@@ -469,3 +469,61 @@ html.inv-movement-tab-transition::view-transition-new(root) {
 .inv-core-page :is(.entries-tabs,.outputs-tabs) .mat-mdc-tab-body-content .inv-core-table-wrap {
   margin-top: 0;
 }
+
+
+/* Entradas y Salidas comparten el patrón de sección del Catálogo general:
+   las pestañas viven en la página y cada pestaña aloja su propio workspace. */
+.inv-core-page.entries-page > .entries-tabs,
+.inv-core-page.outputs-page > .outputs-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.inv-core-page .entries-tab-workspace,
+.inv-core-page .outputs-tab-workspace {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+}
+.inv-core-page .entries-tab-workspace > .inv-core-toolbar,
+.inv-core-page .outputs-tab-workspace > .inv-core-toolbar {
+  flex: 0 0 auto;
+}
+.inv-core-page :is(.entries-tabs,.outputs-tabs) .mat-mdc-tab-body-wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.inv-core-page :is(.entries-tabs,.outputs-tabs) .mat-mdc-tab-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.inv-core-page :is(.entries-tabs,.outputs-tabs) .mat-mdc-tab-body-content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.inv-core-page :is(.entries-tabs,.outputs-tabs) .mat-mdc-tab-body-content > :is(.entries-tab-workspace,.outputs-tab-workspace) {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.inv-core-page :is(.entries-tabs,.outputs-tabs) .mat-mdc-tab-body-content .inv-page-table-panel {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
