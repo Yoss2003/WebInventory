@@ -149,28 +149,33 @@
                   aria-label="Información sobre el logo de la empresa"><mat-icon aria-hidden="true">info</mat-icon></button>
               </div>
               <div class="visual-controls">
-                <div class="field">
+                <div class="field visual-color-field">
                   <div class="field-label-row">
                     <span class="field-label">Color principal</span>
                     <button type="button" class="group-info-button"
-                      title="Puedes elegir un color predefinido o usar el selector de color personalizado."
-                      aria-label="Información sobre el color principal"><mat-icon aria-hidden="true">info</mat-icon></button>
-                  </div>
-                  <div class="color-control">
-                    <button type="button" class="palette-launch" (click)="colorPicker.click()"
-                      aria-label="Abrir selector de color principal">
-                      <span class="palette-swatch" [style.background]="form.primaryColorHex || '#A2D149'"></span>
-                      <mat-icon aria-hidden="true">palette</mat-icon><span>Elegir color</span>
+                      title="Puedes elegir un color predefinido o abrir el selector para usar cualquier color."
+                      aria-label="Información sobre el color principal">
+                      <mat-icon aria-hidden="true">info</mat-icon>
                     </button>
-                    <input #colorPicker class="color-picker-accessible" type="color" name="picker"
-                      [(ngModel)]="form.primaryColorHex" (ngModelChange)="syncPresetColor($event)"
-                      aria-label="Selector de color personalizado" />
                   </div>
-                  <label class="field preset-color-field">
-                    <span class="field-label">Colores predefinidos</span>
-                    <app-ui-select [options]="presetColorOptions" [value]="selectedPresetColor"
-                      (valueChange)="chooseColor($event)" ariaLabel="Colores predefinidos" />
-                  </label>
+                  <div class="visual-color-options">
+                    <label class="field preset-color-field">
+                      <span class="field-label">Colores predefinidos</span>
+                      <app-ui-select [options]="presetColorOptions" [value]="selectedPresetColor"
+                        (valueChange)="chooseColor($event)" ariaLabel="Colores predefinidos" />
+                    </label>
+                    <div class="color-control">
+                      <button type="button" class="palette-launch" (click)="colorPicker.click()"
+                        aria-label="Abrir selector de color personalizado">
+                        <span class="palette-swatch" [style.background]="form.primaryColorHex || '#A2D149'"></span>
+                        <mat-icon aria-hidden="true">palette</mat-icon>
+                        <span>Elegir color</span>
+                      </button>
+                      <input #colorPicker class="color-picker-accessible" type="color" name="picker"
+                        [(ngModel)]="form.primaryColorHex" (ngModelChange)="syncPresetColor($event)"
+                        aria-label="Selector de color personalizado" />
+                    </div>
+                  </div>
                 </div>
 
                 <div class="field logo-upload-field">
@@ -183,23 +188,23 @@
                       <button *ngIf="logoPreview" type="button" class="logo-preview-expand"
                         (click)="openCompanyLogoPreview(companyLogoViewer)"
                         aria-label="Ampliar logo de la empresa" title="Ver imagen ampliada">
-                        <mat-icon>open_in_full</mat-icon>
+                        <mat-icon aria-hidden="true">open_in_full</mat-icon>
                       </button>
                     </div>
                     <div class="logo-upload-actions">
                       <button *ngIf="!logoFile" type="button" appUiButton="secondary" class="logo-upload-button"
                         (click)="companyLogoInput.click()" [disabled]="saving || renewing">
-                        <mat-icon>upload_file</mat-icon>{{logoPreview ? 'Cambiar imagen' : 'Cargar imagen'}}
+                        <mat-icon aria-hidden="true">upload_file</mat-icon>{{logoPreview ? 'Cambiar imagen' : 'Cargar imagen'}}
                       </button>
                       <ng-container *ngIf="logoFile">
                         <div class="logo-upload-buttons">
                           <button type="button" appUiButton="danger" class="logo-remove-button"
                             (click)="removeSelectedLogo()" [disabled]="saving || renewing">
-                            <mat-icon>delete_outline</mat-icon>Eliminar
+                            <mat-icon aria-hidden="true">delete_outline</mat-icon>Eliminar
                           </button>
                           <button type="button" appUiButton="secondary" class="logo-upload-button"
                             (click)="companyLogoInput.click()" [disabled]="saving || renewing">
-                            <mat-icon>sync</mat-icon>Cambiar imagen
+                            <mat-icon aria-hidden="true">sync</mat-icon>Cambiar imagen
                           </button>
                         </div>
                         <span class="logo-upload-name" [title]="logoFile.name">{{logoFile.name}}</span>

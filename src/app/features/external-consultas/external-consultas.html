@@ -30,37 +30,29 @@
       </div>
       <p *ngIf="error" class="error" role="alert">{{error}}</p>
 
-      <div *ngIf="sunat" class="ruc-data">
-        <div class="ruc-data__identity">
-          <span class="ruc-data__mark"><mat-icon aria-hidden="true">business</mat-icon></span>
+      <div *ngIf="sunat" class="ruc-result">
+        <div class="ruc-result__identity">
+          <strong>{{sunat.businessName}}</strong>
+          <small>RUC {{sunat.ruc}}</small>
+        </div>
+        <dl class="ruc-result__details">
+          <div class="ruc-result__item--wide">
+            <dt>Actividad económica</dt>
+            <dd>{{sunat.actividadEconomica || '—'}}</dd>
+          </div>
           <div>
-            <strong>{{sunat.businessName}}</strong>
-            <small>RUC {{sunat.ruc}}</small>
+            <dt>Tipo de contribuyente</dt>
+            <dd>{{sunat.tipoContribuyente || '—'}}</dd>
           </div>
-          <app-ui-status *ngIf="sunat.estado" [label]="sunat.estado" tone="success" />
-        </div>
-
-        <div class="ruc-details-grid">
-          <div class="ruc-detail ruc-detail--wide">
-            <span>Dirección fiscal</span><strong>{{sunat.address || '—'}}</strong>
+          <div>
+            <dt>Condición</dt>
+            <dd>{{sunat.condicion || '—'}}</dd>
           </div>
-          <div class="ruc-detail"><span>Condición</span><strong>{{sunat.condicion || '—'}}</strong></div>
-          <div class="ruc-detail"><span>Distrito</span><strong>{{sunat.distrito || '—'}}</strong></div>
-          <div class="ruc-detail"><span>Provincia</span><strong>{{sunat.provincia || '—'}}</strong></div>
-          <div class="ruc-detail"><span>Departamento</span><strong>{{sunat.departamento || '—'}}</strong></div>
-          <div class="ruc-detail"><span>Tipo de contribuyente</span><strong>{{sunat.tipoContribuyente || '—'}}</strong></div>
-          <div class="ruc-detail ruc-detail--wide">
-            <span>Actividad económica</span><strong>{{sunat.actividadEconomica || '—'}}</strong>
+          <div class="ruc-result__item--wide ruc-result__address">
+            <dt>Dirección fiscal</dt>
+            <dd>{{sunat.address || '—'}}</dd>
           </div>
-          <div class="ruc-detail"><span>Número de trabajadores</span><strong>{{sunat.numeroTrabajadores || '—'}}</strong></div>
-          <div class="ruc-detail"><span>Tipo de facturación</span><strong>{{sunat.tipoFacturacion || '—'}}</strong></div>
-          <div class="ruc-detail"><span>Tipo de contabilidad</span><strong>{{sunat.tipoContabilidad || '—'}}</strong></div>
-          <div class="ruc-detail"><span>Comercio exterior</span><strong>{{sunat.comercioExterior || '—'}}</strong></div>
-          <div class="ruc-detail"><span>Ubigeo</span><strong>{{sunat.ubigeo || '—'}}</strong></div>
-        </div>
-        <p class="lookup-advanced-note" *ngIf="sunat.advancedDataAvailable === false">
-          El servicio devolvió la información fiscal básica; algunos campos adicionales no estuvieron disponibles.
-        </p>
+        </dl>
       </div>
       <div *ngIf="!sunat && !error && !loadingRuc" class="fx-empty lookup-hint">
         Ingresa un RUC para consultar sus datos fiscales.
