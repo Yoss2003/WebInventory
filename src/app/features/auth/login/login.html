@@ -4,17 +4,22 @@
     <aside class="login-side"><div class="app-mark"><mat-icon>inventory_2</mat-icon></div><div class="welcome-copy"><span class="eyebrow">OMNISTOCK</span><h1>Controla tu inventario desde un solo lugar.</h1><p>Acceso seguro por empresa. Cada sesión trabaja únicamente con los datos autorizados de la organización seleccionada.</p></div><div class="login-company-chooser">
         <div class="company-field">
           <div class="field-heading"><label for="login-company">Empresa / sucursal <span>*</span></label>
-            <button class="inline-refresh" type="button" appUiButton="secondary" (click)="loadCompanies()" [disabled]="loadingCompanies || submitting" [uiButtonLoading]="loadingCompanies" [uiButtonLoadingText]="'Cargando...'" title="Actualizar empresas">
+            <button class="inline-refresh" type="button" appUiButton="secondary" (click)="loadCompanies(true)" [disabled]="loadingCompanies || submitting" [uiButtonLoading]="loadingCompanies" [uiButtonLoadingText]="'Cargando...'" title="Actualizar empresas">
               <mat-icon>refresh</mat-icon> Actualizar
             </button>
           </div>
           <app-company-selector selectId="login-company" [companies]="companies" [value]="loginForm.get('companyId')?.value" [loading]="loadingCompanies" [disabled]="submitting" (valueChange)="loginForm.patchValue({companyId: $event}); onCompanyChange()" />
-          <p *ngIf="companiesError" class="field-error" role="alert">{{ companiesError }}</p>
+          
           <p *ngIf="!loadingCompanies && !companiesError && companies.length > 1 && !selectedCompany" class="field-hint">Elige la empresa a la que pertenece tu cuenta.</p>
         </div>
         <div class="selected-company" *ngIf="selectedCompany as company">
           <div class="selected-company__logo"><img *ngIf="selectedCompanyLogo as logo; else initials" [src]="logo" [alt]="'Logo de ' + company.businessName" (error)="logoFailed = true" /><ng-template #initials><span>{{ selectedCompanyInitials }}</span></ng-template></div>
           <div class="selected-company__copy"><small>EMPRESA SELECCIONADA</small><strong>{{ company.businessName }}</strong><span>El acceso se validará para esta empresa.</span></div><mat-icon class="company-verified">check_circle</mat-icon>
+        </div>
+        <div class="selected-company selected-company--unavailable" *ngIf="!loadingCompanies && !companies.length" role="status">
+          <div class="selected-company__logo selected-company__logo--unavailable"><mat-icon>help_outline</mat-icon></div>
+          <div class="selected-company__copy"><small>EMPRESA SELECCIONADA</small><strong>-</strong><span>Empresas no disponibles. Puedes volver a consultar.</span></div>
+          <mat-icon class="company-verified">help_outline</mat-icon>
         </div>
       </div><div class="login-side-footer"><mat-icon>verified_user</mat-icon> Sesión vinculada a la empresa</div></aside>
     <section class="login-panel" aria-label="Inicio de sesión">
@@ -23,17 +28,22 @@
         <p>{{initialPasswordToken ? 'Por seguridad, sustituye tu contraseña temporal antes de ingresar.' : 'Selecciona tu empresa e ingresa tus credenciales.'}}</p>
       </header>
       <form *ngIf="!initialPasswordToken" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" autocomplete="on">
+        <fieldset class="login-fields" [disabled]="submitting || loadingCompanies" [attr.aria-busy]="submitting">
         <div class="form-field"><label for="login-username">Usuario <span>*</span></label><div class="input-wrap"><mat-icon>person_outline</mat-icon><input id="login-username" type="text" formControlName="username" maxlength="150" autocomplete="username" spellcheck="false" placeholder="Ingresa tu usuario" /></div></div>
-        <div class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" /><button type="button" class="password-toggle" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
+        <div class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" /><button type="button" class="password-toggle" [disabled]="submitting || loadingCompanies" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
         <label class="remember-me">
           <input type="checkbox" [checked]="rememberMe" (change)="rememberMe = $any($event.target).checked" />
           <span>Recuérdame</span>
         </label>
         <div *ngIf="requiresTwoFactor" class="form-field two-factor-field"><label for="login-2fa">Código de verificación <span>*</span></label><div class="input-wrap"><mat-icon>pin</mat-icon><input id="login-2fa" type="text" formControlName="twoFactorCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" /></div><small>Introduce los 6 dígitos generados por tu aplicación de autenticación.</small></div>
         <div class="login-error" *ngIf="loginError" role="alert"><mat-icon>error_outline</mat-icon><span>{{ loginError }}</span></div>
-        <button type="submit" appUiButton="primary" class="login-submit" [disabled]="submitting || loadingCompanies || !companies.length || loginForm.invalid" [uiButtonLoading]="submitting" [uiButtonLoadingText]="'Validando acceso...'">
-          <mat-icon>login</mat-icon>Ingresar a mi empresa<mat-icon>arrow_forward</mat-icon>
+        <button type="submit" appUiButton="primary" class="login-submit" [disabled]="submitting || loadingCompanies || !companies.length || loginForm.invalid">
+          <mat-icon *ngIf="submitting" class="spinning" aria-hidden="true">autorenew</mat-icon>
+          <mat-icon *ngIf="!submitting" aria-hidden="true">login</mat-icon>
+          <span>{{ submitting ? 'Validando acceso...' : 'Ingresar a mi empresa' }}</span>
+          <mat-icon *ngIf="!submitting" aria-hidden="true">arrow_forward</mat-icon>
         </button>
+        </fieldset>
       </form>
       <form *ngIf="initialPasswordToken" [formGroup]="initialPasswordForm" (ngSubmit)="completeInitialPassword()"
             class="login-form initial-password-form" autocomplete="off">
@@ -74,7 +84,7 @@
       <p *ngIf="initialPasswordDone" class="initial-password-success" role="status">
         Contraseña actualizada. Vuelve a iniciar sesión con tu nueva contraseña.
       </p>
-      <p class="forgot-link"><a href="/forgot-password">¿Olvidaste tu contraseña? Solicitar recuperación</a></p><footer class="panel-footer"><mat-icon>shield</mat-icon> Tu empresa define el ámbito de datos de la sesión.</footer>
+      <p class="forgot-link"><a href="/forgot-password" [class.is-disabled]="submitting" [attr.aria-disabled]="submitting" [attr.tabindex]="submitting ? -1 : 0" (click)="submitting && $event.preventDefault()">¿Olvidaste tu contraseña? Solicitar recuperación</a></p><footer class="panel-footer"><mat-icon>shield</mat-icon> Tu empresa define el ámbito de datos de la sesión.</footer>
     </section>
   </main>
 </div>

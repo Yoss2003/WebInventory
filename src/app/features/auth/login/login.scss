@@ -50,6 +50,8 @@
 .panel-header h2 { margin: 7px 0 6px; font-size: 27px; line-height: 1.2; font-weight: 780; }
 .panel-header p { margin: 0; color: #aabac7; font-size: 12.5px; line-height: 1.5; }
 .login-form { display: flex; flex-direction: column; gap: 14px; margin-top: 25px; }
+.login-fields { display:flex; flex-direction:column; gap:14px; width:100%; min-width:0; margin:0; padding:0; border:0; }
+.login-fields:disabled { opacity:1; }
 .field-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .company-field, .form-field { display: flex; flex-direction: column; min-width: 0; gap: 7px; }
 .company-field label, .form-field label { color: #cfdfeb; font-size: 12px; font-weight: 700; }
@@ -105,7 +107,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .spinning { animation: none; } .login-submit { transition: none; } }
 
-.forgot-link{text-align:center;margin:12px 0}.forgot-link a{color: var(--company-accent);text-decoration:underline;text-underline-offset:3px}
+.forgot-link{text-align:center;margin:12px 0}.forgot-link a{color: var(--company-accent);text-decoration:underline;text-underline-offset:3px}.forgot-link a.is-disabled{opacity:.45;pointer-events:none;cursor:not-allowed;}
 
 /* ESTANDAR_V3_2: selector y foto de empresa juntos en la columna izquierda. */
 :host .login-side {justify-content:space-between;gap:14px;}
@@ -155,3 +157,14 @@
   accent-color: var(--company-accent);
   cursor: pointer;
 }
+
+.selected-company--unavailable {
+  background: color-mix(in srgb,var(--company-accent) 8%,#131e28);
+  border-color: color-mix(in srgb,var(--company-accent) 30%,#526779);
+}
+.selected-company__logo--unavailable { color:var(--company-accent); }
+.selected-company__logo--unavailable mat-icon { width:24px;height:24px;font-size:24px; }
+.selected-company--unavailable .selected-company__copy strong { color:#e2edf4; }
+.selected-company--unavailable .selected-company__copy > span { display:block; }
+.selected-company--unavailable > .company-verified { color:#9eb1bd; }
+.login-fields > * { min-width:0; }
