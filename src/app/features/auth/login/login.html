@@ -29,9 +29,9 @@
       <form *ngIf="!initialPasswordToken" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" autocomplete="on">
         <fieldset class="login-fields" [disabled]="submitting || loadingCompanies" [attr.aria-busy]="submitting">
         <div class="form-field"><label for="login-username">Usuario <span>*</span></label><div class="input-wrap"><mat-icon>person_outline</mat-icon><input id="login-username" type="text" formControlName="username" maxlength="150" autocomplete="username" spellcheck="false" placeholder="Ingresa tu usuario" /></div></div>
-        <div class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" /><button type="button" class="password-toggle" [disabled]="submitting || loadingCompanies" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
+        <div class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" /><button type="button" class="password-toggle" [disabled]="rememberMe || submitting || loadingCompanies" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
         <label class="remember-me">
-          <input type="checkbox" [checked]="rememberMe" (change)="rememberMe = $any($event.target).checked" />
+          <input type="checkbox" [checked]="rememberMe" (change)="onRememberMeChange($any($event.target).checked)" />
           <span>Recuérdame</span>
         </label>
         <div *ngIf="requiresTwoFactor" class="form-field two-factor-field"><label for="login-2fa">Código de verificación <span>*</span></label><div class="input-wrap"><mat-icon>pin</mat-icon><input id="login-2fa" type="text" formControlName="twoFactorCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" /></div><small>Introduce los 6 dígitos generados por tu aplicación de autenticación.</small></div>
@@ -83,7 +83,7 @@
       <p *ngIf="initialPasswordDone" class="initial-password-success" role="status">
         Contraseña actualizada. Vuelve a iniciar sesión con tu nueva contraseña.
       </p>
-      <p class="forgot-link"><a href="/forgot-password" [class.is-disabled]="submitting" [attr.aria-disabled]="submitting" [attr.tabindex]="submitting ? -1 : 0" (click)="submitting && $event.preventDefault()">¿Olvidaste tu contraseña? Solicitar recuperación</a></p><footer class="panel-footer"><mat-icon>shield</mat-icon> Tu empresa define el ámbito de datos de la sesión.</footer>
+      <p class="forgot-link"><a routerLink="/forgot-password" [class.is-disabled]="submitting" [attr.aria-disabled]="submitting" [attr.tabindex]="submitting ? -1 : 0" (click)="submitting && $event.preventDefault()">¿Olvidaste tu contraseña? Solicitar recuperación</a></p><footer class="panel-footer"><mat-icon>shield</mat-icon> Tu empresa define el ámbito de datos de la sesión.</footer>
     </section>
   </main>
 </div>
