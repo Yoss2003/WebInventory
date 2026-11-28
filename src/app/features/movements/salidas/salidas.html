@@ -17,7 +17,7 @@
       <section class="inv-page-workspace outputs-tab-workspace">
         <ng-container *ngTemplateOutlet="outputsToolbar"></ng-container>
         <app-ui-table-panel class="inv-page-table-panel outputs-table-panel"
-          *ngIf="loading || filteredTransfers.length" mode="fill" [loading]="loading" label="traspasos y bajas">
+          *ngIf="loading || filteredTransfers.length" mode="fill" [loading]="loading && !hasLoaded" label="traspasos y bajas">
           <div uiTablePanelContent class="outputs-table inv-core-table-wrap" appUiTablePaging="outputs-transfers">
             <table>
               <thead><tr><th>Fecha</th><th>Artículo</th><th>Código</th><th>Destinatario</th><th>Cantidad</th><th>Tipo</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
@@ -47,7 +47,7 @@
       <section class="inv-page-workspace outputs-tab-workspace">
         <ng-container *ngTemplateOutlet="outputsToolbar"></ng-container>
         <app-ui-table-panel class="inv-page-table-panel outputs-table-panel"
-          *ngIf="loading || filteredSales.length" mode="fill" [loading]="loading" label="ventas">
+          *ngIf="loading || filteredSales.length" mode="fill" [loading]="loading && !hasLoaded" label="ventas">
           <div uiTablePanelContent class="outputs-table inv-core-table-wrap" appUiTablePaging="outputs-sales">
             <table>
               <thead><tr><th>Fecha</th><th>Artículo</th><th>Código</th><th>Cantidad</th><th>Precio</th><th>Total</th><th>Cliente</th><th>Documento</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
