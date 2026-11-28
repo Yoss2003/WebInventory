@@ -107,6 +107,8 @@ button.ui-v2-table-action,
   align-items: center !important;
   justify-content: center !important;
   vertical-align: middle;
+  font-size: 0 !important;
+  overflow: hidden;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
 

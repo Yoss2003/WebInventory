@@ -206,6 +206,14 @@
 .modal-shell__footer-left,
 .modal-shell__footer-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .modal-shell__footer-right { margin-left: auto; }
+.modal-shell__footer-right > [modalFooterBeforePrimary] {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  order: 1;
+}
+.modal-shell__footer-right > button[appUiButton='primary'],
+.modal-shell__footer-right > button[appUiButton='danger'] { order: 2; }
 .modal-shell__footer button { position: relative; }
 .modal-shell__action-label.is-loading { visibility: hidden; }
 .modal-shell__action-loading {

@@ -5,11 +5,15 @@
 .inv-core-page .cell-title {
   font-size: 13px;
   font-weight: 700;
-  color: #eff7fc;
+  color: var(--inv-text);
 }
 .inv-core-page .row-meta,
-.inv-core-page .cell-muted { color: #a7bdcb; font-size: 11px; }
-.inv-core-page .expanded-detail { overflow: hidden; background: #15232d; }
+.inv-core-page .cell-muted { color: var(--inv-muted); font-size: 11px; }
+.inv-core-page .expanded-detail {
+  overflow: hidden;
+  border-top: 1px solid var(--inv-line);
+  background: var(--inv-panel, #172531);
+}
 .inv-core-page .subcategories-wrap {
   display: flex;
   flex-direction: column;
@@ -20,21 +24,37 @@
 }
 .inv-core-page .subcategories-table-viewport {
   min-width: 0;
-  max-height: min(260px, 32dvh);
+  max-height: min(360px, 42dvh);
   overflow: auto;
+  border: 1px solid var(--inv-border);
+  border-radius: 10px;
+  background: var(--inv-panel, #172531);
 }
-.inv-core-page .subcategories-table { min-width: 690px; }
+.inv-core-page .subcategories-table { min-width: 690px; background: var(--inv-panel, #172531); }
+.inv-core-page .subcategories-table thead th {
+  background: var(--inv-panel-head) !important;
+  color: var(--inv-muted) !important;
+}
+.inv-core-page .subcategories-table tbody tr:nth-child(odd) td { background: var(--inv-panel) !important; }
+.inv-core-page .subcategories-table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--inv-company-accent) 5%, var(--inv-panel)) !important;
+}
+.inv-core-page .subcategories-table tbody tr:hover td { background: var(--inv-brand-soft) !important; }
 .inv-core-page .subcategories-table tr.inactive { opacity: .55; }
-.inv-core-page .subcategories-table strong { color: #edf7fd; }
+.inv-core-page .subcategories-table strong { color: var(--inv-text); }
 .inv-core-page .chip {
   display: inline-block; max-width: 220px; padding: 5px 8px;
   border-radius: 6px; font-size: 11px; overflow-wrap: anywhere;
 }
 .inv-core-page .chip.tracking {
-  background: #1b4455; border: 1px solid #316679; color: #b3e5f4;
+  background: color-mix(in srgb, var(--inv-company-accent) 15%, var(--inv-panel));
+  border: 1px solid var(--inv-brand-border);
+  color: var(--inv-brand);
 }
 .inv-core-page .chip.naming {
-  background: #463827; border: 1px solid #645235; color: #ffda87;
+  background: color-mix(in srgb, var(--inv-company-accent) 8%, var(--inv-panel));
+  border: 1px solid var(--inv-brand-border);
+  color: var(--inv-text);
 }
 .inv-core-page .empty-categories {
   padding: 18px; text-align: center; font-size: 12px; color: #a3b9ca;

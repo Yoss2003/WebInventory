@@ -99,9 +99,16 @@
 }
 
 .inv-core-page .category-table .parent-row:nth-child(4n + 3) .mat-mdc-cell {
-  background: rgba(170, 199, 221, .055);
+  background: color-mix(in srgb, var(--inv-company-accent) 4%, var(--core-bg));
 }
-.inv-core-page .category-table .parent-row:hover .mat-mdc-cell { background: #25394a; }
+.inv-core-page .category-table .parent-row:hover .mat-mdc-cell {
+  background: var(--inv-brand-soft) !important;
+  color: var(--inv-text);
+}
+.inv-core-page .category-table .detail-row .mat-mdc-cell {
+  background: var(--inv-panel) !important;
+  border-bottom: 0;
+}
 .inv-core-page .category-table .parent-row.inactive { opacity: .55; }
 .inv-core-page .category-table tr.detail-row { height: 0; }
 

@@ -557,7 +557,21 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   gap: 12px;
 }
 .cdk-overlay-pane.dev-company-editor-modal .editor-group .group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 7px;
+  min-width: 0;
   margin: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .editor-group .group-heading h3 {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .editor-group .group-heading > .inv-info-button {
+  flex: 0 0 24px;
+  margin: 0 !important;
 }
 .cdk-overlay-pane.dev-company-editor-modal .editor-group .group-heading p {
   text-align: right;
