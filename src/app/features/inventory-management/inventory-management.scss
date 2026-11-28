@@ -20,47 +20,13 @@
   min-height: 0;
 }
 
-.inv-manage-card {
-  min-width: 0;
-  padding: 17px;
-  border: 1px solid #526d80;
-  background: #172630;
-  border-radius: var(--inv-radius-card);
-}
+.inv-manage-card { min-width: 0; }
 
 .inv-manage-loading {
   display: grid;
   justify-items: center;
   gap: 12px;
   padding: 24px 10px;
-}
-
-.inv-manage-skeleton {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-
-  span {
-    height: 34px;
-    border-radius: 8px;
-    background: linear-gradient(90deg, #1c2e39 20%, #2c4351 45%, #1c2e39 70%);
-    background-size: 220% 100%;
-    animation: inv-manage-shimmer 1.35s ease-in-out infinite;
-
-    &:nth-child(2) { width: 92%; }
-    &:nth-child(3) { width: 84%; }
-  }
-}
-
-@keyframes inv-manage-shimmer {
-  to { background-position: -220% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .inv-manage-skeleton span {
-    animation: none;
-    background: #263b48;
-  }
 }
 
 .inv-manage-heading {
@@ -107,77 +73,16 @@
 }
 
 .inv-manage-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 35px;
-  border-radius: 9px;
-  padding: 6px 11px;
-  border: 1px solid #688397;
-  background: #274050;
-  color: var(--inv-text);
   text-decoration: none;
-  font-size: 12px;
-  font-weight: 700;
-
-  mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-  }
-
-  &:hover {
-    border-color: var(--inv-brand);
-    background: #2e4b5f;
-  }
+  min-height: var(--inv-button-height);
+  flex: 0 0 auto;
 }
 
-.inv-manage-table {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: none;
-  overflow: auto;
-  scrollbar-width: thin;
-
-  table {
-    min-width: 610px;
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  th {
-    position: sticky;
-    top: 0;
-    background: #233a49;
-    padding: 11px;
-    font-size: 12px;
-    border-bottom: 1px solid #557183;
-    text-align: left;
-    z-index: 1;
-  }
-
-  td {
-    padding: 10px 11px;
-    font-size: 12px;
-    border-bottom: 1px solid #3e5567;
-    vertical-align: middle;
-
-    strong,
-    small {
-      display: block;
-    }
-
-    small {
-      font-size: 11px;
-      margin-top: 3px;
-      color: #a9c2d1;
-    }
-  }
-
-  tbody tr:hover td {
-    background: color-mix(in srgb, var(--inv-brand) 6%, transparent);
-  }
-}
+.inv-manage-table { min-width: 0; }
+.inv-manage-table > table { min-width: 610px; }
+.inv-manage-table td strong,
+.inv-manage-table td small { display: block; }
+.inv-manage-table td small { margin-top: 3px; color: var(--inv-muted); font-size: 11px; }
 
 .inv-manage-active {
   display: inline-block;
