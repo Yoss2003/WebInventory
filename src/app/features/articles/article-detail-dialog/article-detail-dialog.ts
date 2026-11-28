@@ -29,8 +29,8 @@ interface SerialUnitDraft {
   standalone: true,
   imports: [
     MoneyPipe, CommonModule, FormsModule, MatDialogModule, MatIconModule,
-    MatTooltipModule, LoadingIndicatorComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent
-  UiControlDirective, ],
+    MatTooltipModule, LoadingIndicatorComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, UiControlDirective
+  ],
   templateUrl: './article-detail-dialog.html',
   styleUrl: './article-detail-dialog.scss'
 })
