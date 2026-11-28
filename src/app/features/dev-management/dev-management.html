@@ -27,7 +27,7 @@
     </div>
     <p *ngIf="companiesError" class="inline-alert inline-alert--error" role="alert"><mat-icon>error_outline</mat-icon>{{companiesError}}</p>
     <button *ngIf="companiesError" type="button" appUiButton="secondary" (click)="loadCompanies()" [disabled]="loadingCompanies">Reintentar empresas</button>
-    <div class="overflow companies-table inv-core-table-wrap" appUiTablePaging="dev-companies" [uiTablePagingLoading]="loadingCompanies" *ngIf="companies.length || loadingCompanies">
+    <div class="overflow companies-table inv-core-table-wrap" appUiTablePaging="dev-companies" [uiTablePagingLoading]="loadingCompanies && !companiesLoaded" *ngIf="companies.length || loadingCompanies">
       <table>
         <thead><tr><th>Empresa</th><th>Usuarios</th><th>Inventarios</th><th>Licencia</th><th>Vencimiento</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
@@ -298,7 +298,7 @@
           </div>
           <p *ngIf="pendingError" class="inline-alert inline-alert--error" role="alert"><mat-icon>error_outline</mat-icon>{{pendingError}}</p>
           <app-ui-table-panel class="inv-page-table-panel dev-recovery-table-panel"
-            *ngIf="pending.length || loadingPending" mode="fill" [loading]="loadingPending" label="solicitudes de recuperación">
+            *ngIf="pending.length || loadingPending" mode="fill" [loading]="loadingPending && !pendingLoaded" label="solicitudes de recuperación">
             <div uiTablePanelContent class="overflow recovery-table inv-core-table-wrap" appUiTablePaging="dev-pending">
               <table>
                 <thead><tr><th>Usuario</th><th>Empresa</th><th>Fecha de solicitud</th><th>Estado</th><th>Acciones</th></tr></thead>
