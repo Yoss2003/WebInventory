@@ -321,6 +321,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       primaryColorHex: row.primaryColorHex || '#A2D149',
       logoUrl: row.logoUrl
     };
+    this.syncPresetColor(this.form.primaryColorHex || '');
     const currentPlan = row.license?.plan;
     this.renewPlan = this.isKnownPlan(currentPlan) ? currentPlan : 'Básico';
     this.logoFailed = false;
