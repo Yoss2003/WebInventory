@@ -15,7 +15,7 @@ import { UiControlDirective } from '../../shared/ui/directives/ui-control.direct
 
 @Component({
   selector: 'app-assignment-history-dialog', standalone: true,
-  imports: [CleanArticleNamePipe, CommonModule, FormsModule, MatDialogModule, MatIconModule, UiButtonDirective, ModalShellComponent, LoadingIndicatorComponentUiControlDirective, ],
+  imports: [CleanArticleNamePipe, CommonModule, FormsModule, MatDialogModule, MatIconModule, UiButtonDirective, ModalShellComponent, LoadingIndicatorComponent, UiControlDirective],
   templateUrl: './assignment-history-dialog.html', styleUrl: './assignment-history-dialog.scss',
   encapsulation: ViewEncapsulation.None
 })
