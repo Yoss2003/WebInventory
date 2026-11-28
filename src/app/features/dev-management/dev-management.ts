@@ -94,7 +94,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
 
   get companyFooterActions(): ModalFooterAction[] {
     return [
-      { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0 },
+      { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving || this.renewing },
       { id: 'primary', label: this.editing ? 'Editar Empresa' : 'Crear Empresa', tone: 'primary', order: 1, icon: 'save', disabled: this.saving || this.renewing }
     ];
   }
