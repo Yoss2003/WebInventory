@@ -72,7 +72,6 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   companiesError = '';
   pendingError = '';
   saving = false;
-  renewing = false;
   workingRequestId: number | null = null;
   logoFailed = false;
   lookingUpRuc = false;
@@ -104,8 +103,8 @@ export class DevManagementComponent implements OnInit, OnDestroy {
 
   get companyFooterActions(): ModalFooterAction[] {
     return [
-      { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving || this.renewing },
-      { id: 'primary', label: this.editing ? 'Editar Empresa' : 'Crear Empresa', tone: 'primary', order: 1, icon: 'save', disabled: this.saving || this.renewing }
+      { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving },
+      { id: 'primary', label: this.editing ? 'Editar Empresa' : 'Crear Empresa', tone: 'primary', order: 1, icon: 'save', disabled: this.saving }
     ];
   }
 
@@ -124,7 +123,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
 
   removeSelectedLogo(): void {
-    if (!this.logoFile || this.saving || this.renewing) return;
+    if (!this.logoFile || this.saving) return;
     this.clearPendingLogo();
     this.logoFailed = false;
     this.cdr.markForCheck();
@@ -157,7 +156,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
   chooseColor(value: UiSelectValue): void {
     const color = String(value ?? '').toUpperCase();
-    if (this.saving || this.renewing) return;
+    if (this.saving) return;
     this.selectedPresetColor = color;
     if (this.presetColors.includes(color)) this.form.primaryColorHex = color;
     this.cdr.markForCheck();
@@ -169,7 +168,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
   openColorPalette(picker: HTMLInputElement): void {
-    if (this.saving || this.renewing) return;
+    if (this.saving) return;
     try { picker.showPicker(); } catch { picker.focus(); }
     this.cdr.markForCheck();
   }
@@ -354,7 +353,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
 
   select(row: DevCompany): void {
-    if (this.saving || this.renewing) return;
+    if (this.saving) return;
     this.clearPendingLogo();
     this.onRucChanged();
     this.selectedId = row.id;
@@ -377,7 +376,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
 
   openNewCompany(): void {
-    if (this.saving || this.renewing) return;
+    if (this.saving) return;
     this.newCompany();
     this.openCompanyEditor();
   }
@@ -398,7 +397,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
 
   closeCompanyEditor(): void {
-    if (this.saving || this.renewing) return;
+    if (this.saving) return;
     this.companyDialogRef?.close();
     this.companyDialogRef = null;
   }
@@ -422,7 +421,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
 
   newCompany(): void {
-    if (this.saving || this.renewing) return;
+    if (this.saving) return;
     this.clearPendingLogo();
     this.onRucChanged();
     this.selectedId = null;
@@ -465,7 +464,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
 
   save(): void {
-    if (this.saving || this.renewing) return;
+    if (this.saving) return;
     const validation = this.validate();
     if (validation) { this.toasts.warning(validation, 'Revisa el formulario'); this.cdr.markForCheck(); return; }
 
@@ -626,7 +625,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   /** Reactiva solo el estado de la empresa; la licencia existente no se renueva. */
   reactivate(row: DevCompany): void {
     if (this.isProtectedCompany(row) || this.workingRequestId !== null || row.isActive ||
-        this.saving || this.renewing) return;
+        this.saving) return;
     this.askConfirmation({
       title: 'Reactivar empresa',
       message: `¿Deseas reactivar «${row.businessName}»? Se conservarán sus datos, usuarios, inventarios y la licencia actual. Si la licencia está suspendida o vencida, el acceso seguirá bloqueado hasta regularizarla.`,
@@ -635,7 +634,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       icon: 'check_circle'
     }, () => {
       if (this.isProtectedCompany(row) || this.workingRequestId !== null ||
-          row.isActive || this.saving || this.renewing) return;
+          row.isActive || this.saving) return;
       this.workingRequestId = row.id;
       this.cdr.markForCheck();
       this.api.reactivate(row.id).subscribe({
