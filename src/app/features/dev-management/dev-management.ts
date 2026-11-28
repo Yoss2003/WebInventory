@@ -29,11 +29,12 @@ import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../shared/ui/models/modal-standard.model';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-dev-management',
   standalone: true,
-  imports: [UiSelectComponent, UiControlDirective, UiButtonDirective, UiTableActionDirective, UiPageHeadingComponent, UiEmptyStateComponent, UiStatusComponent, CommonModule, FormsModule, MatSelectModule, MatIconModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, ModalShellComponent],
+  imports: [UiSelectComponent, UiControlDirective, UiButtonDirective, UiTableActionDirective, UiPageHeadingComponent, UiEmptyStateComponent, UiStatusComponent, CommonModule, FormsModule, MatSelectModule, MatIconModule, MatTooltipModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, ModalShellComponent],
   templateUrl: './dev-management.html',
   styleUrl: './dev-management.scss'
 })
