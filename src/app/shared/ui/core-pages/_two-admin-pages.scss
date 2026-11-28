@@ -735,3 +735,20 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
     text-align: left;
   }
 }
+
+
+/* El file input se mantiene fuera del área clicable: solo el botón abre el selector. */
+.cdk-overlay-pane.dev-company-editor-modal .visual-controls input.company-logo-input[type='file'] {
+  position: absolute !important;
+  left: -10000px !important;
+  top: auto !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
