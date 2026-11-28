@@ -98,75 +98,12 @@
   accent-color: var(--core-accent);
 }
 
-.inv-core-page .category-table .mat-mdc-header-row { height: 36px; }
-.inv-core-page .category-table .mat-mdc-header-cell {
-  background: var(--core-table-head) !important;
-  color: #bfd1df !important;
-  border-color: var(--core-border) !important;
-  padding: 7px 12px;
-  font-size: 11px;
-  font-weight: 700;
-}
-.inv-core-page .category-table .parent-row .mat-mdc-cell {
-  height: var(--core-row-height);
-  background: transparent;
-  border-color: var(--core-grid-border) !important;
-  color: #e0edf7 !important;
-  padding: 9px 12px;
-  font-size: 12px;
-}
 .inv-core-page .category-table .parent-row:nth-child(4n + 3) .mat-mdc-cell {
   background: rgba(170, 199, 221, .055);
 }
 .inv-core-page .category-table .parent-row:hover .mat-mdc-cell { background: #25394a; }
 .inv-core-page .category-table .parent-row.inactive { opacity: .55; }
 .inv-core-page .category-table tr.detail-row { height: 0; }
-.inv-core-page .category-table tr.detail-row .mat-mdc-cell {
-  height: 0;
-  border: 0 !important;
-  padding: 0;
-}
-
-.inv-core-page .inv-core-table-wrap table :is(th.inv-core-action-cell,td.inv-core-action-cell) {
-  width: 108px;
-  min-width: 108px;
-  text-align: center;
-  white-space: nowrap;
-}
-.inv-core-page button[appUiTableAction] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  box-sizing: border-box;
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  max-width: 28px;
-  max-height: 28px;
-  padding: 0;
-  margin: 0 3px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--core-accent);
-  cursor: pointer;
-}
-.inv-core-page button[appUiTableAction='danger'] { color: #ff9da7; }
-.inv-core-page button[appUiTableAction]:hover:not(:disabled) {
-  background: var(--core-accent-soft);
-  border-color: color-mix(in srgb, var(--core-accent) 45%, var(--core-border));
-}
-.inv-core-page button[appUiTableAction] mat-icon {
-  width: 19px;
-  height: 19px;
-  font-size: 19px;
-  line-height: 19px;
-  margin: 0;
-}
-.inv-core-page .category-table .expand-col { width: 42px; max-width: 42px; padding-inline: 9px 2px; }
 
 .inv-core-page app-ui-status .ui-v2-status {
   background: #243e34;
