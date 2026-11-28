@@ -25,13 +25,15 @@ describe('UiButtonDirective loading state', () => {
     const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
     expect(button.classList.contains('ui-v2-button--loading')).toBe(true);
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(button.getAttribute('data-loading-label')).toBe('Cargando...');
+    expect(button.getAttribute('aria-live')).toBe('polite');
+    expect(button.hasAttribute('data-loading-label')).toBe(false);
 
     fixture.componentInstance.loading.set(false);
     fixture.detectChanges();
 
     expect(button.classList.contains('ui-v2-button--loading')).toBe(false);
     expect(button.hasAttribute('aria-busy')).toBe(false);
+    expect(button.hasAttribute('aria-live')).toBe(false);
     expect(button.hasAttribute('data-loading-label')).toBe(false);
   });
 });
