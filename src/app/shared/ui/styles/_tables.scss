@@ -1,4 +1,4 @@
-:is(.ui-v2-screen, .inv-core-page) :is(
+:is(.ui-v2-screen, .inv-core-page, .ui-v2-dialog) :is(
   .ui-table-shell,
   .inv-core-table-wrap,
   .table-wrapper,
@@ -17,7 +17,7 @@
   min-width: 0;
 }
 
-:is(.ui-v2-screen, .inv-core-page) :is(
+:is(.ui-v2-screen, .inv-core-page, .ui-v2-dialog) :is(
   .ui-table-shell,
   .inv-core-table-wrap,
   .table-wrapper,
