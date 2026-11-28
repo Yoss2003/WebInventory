@@ -190,7 +190,7 @@
               </p>
 
               <div
-                *ngIf="historyRequested && !historyError"
+                *ngIf="historyRequested && !historyError && historyRates.length"
                 class="history-rates-scroll inv-core-table-wrap" appUiTablePaging="consultas-rates" [uiTablePagingLoading]="loadingHistory">
 
                 <table>
@@ -211,14 +211,12 @@
                       <td>{{ rate.sellPrice | money:'PEN':3 }}</td>
                     </tr>
 
-                    <tr *ngIf="historyRates.length === 0">
-                      <td colspan="4" class="fx-empty-result">
-                        No existen cotizaciones guardadas para ese rango.
-                      </td>
-                    </tr>
                   </tbody>
                 </table>
               </div>
+              <app-ui-empty-state *ngIf="historyRequested && !historyError && !loadingHistory && !historyRates.length"
+                icon="currency-dollar" message="No hay cotizaciones para ese rango"
+                hint="Prueba con otras fechas para consultar el historial disponible." />
               <app-ui-pagination *ngIf="historyRates.length" [totalItems]="historyRates.length" [page]="historyPage" [pageSize]="historyPageSize" (pageChange)="historyPage=$event" (pageSizeChange)="historyPageSize=$event;historyPage=1" label="cotizaciones" loadingId="consultas-rates" />
 
             </div>
