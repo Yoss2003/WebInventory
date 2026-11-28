@@ -211,3 +211,16 @@ button.ui-v2-table-action--loading {
 @media (prefers-reduced-motion: reduce) {
   button.ui-v2-table-action--loading::after { animation-duration: 2s; }
 }
+
+/* Encabezado fijo para cualquier tabla alojada en el panel compartido.
+   El scroll ocurre en el viewport proyectado; el encabezado permanece visible. */
+.inv-core-page .ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] :is(
+  table:not(.mat-mdc-table) > thead > tr > th,
+  .mat-mdc-table .mat-mdc-header-cell
+) {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--inv-panel-head, #203342) !important;
+  box-shadow: 0 1px 0 var(--inv-border, #51697c);
+}

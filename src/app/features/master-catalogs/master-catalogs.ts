@@ -3,7 +3,7 @@ import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-acti
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, PLATFORM_ID, TemplateRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnInit, PLATFORM_ID, TemplateRef, ViewChild, inject } from '@angular/core';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -105,6 +105,9 @@ export class MasterCatalogsComponent implements OnInit {
   private readonly modalStandards = inject(ModalStandardService);
   private readonly confirms = inject(ConfirmationDialogService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly zone = inject(NgZone);
+  private readonly platformId = inject(PLATFORM_ID);
+  private activeCatalogTransitions = 0;
   private readonly authService = inject(AuthService);
 
   tab: 'suppliers' | 'parameters' = 'suppliers';
@@ -669,7 +672,48 @@ export class MasterCatalogsComponent implements OnInit {
 
   switchCatalogTab(tab: 'suppliers' | 'parameters'): void {
     if (this.tab === tab) return;
-    this.tab = tab;
-    this.cdr.markForCheck();
+
+    const applyTab = (): void => {
+      this.zone.run(() => {
+        this.tab = tab;
+        this.cdr.detectChanges();
+      });
+    };
+
+    if (!isPlatformBrowser(this.platformId)) {
+      this.tab = tab;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    type DocumentWithViewTransition = Document & {
+      startViewTransition?: (update: () => void | Promise<void>) => { finished: Promise<void> };
+    };
+    const browserDocument = document as DocumentWithViewTransition;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion || typeof browserDocument.startViewTransition !== 'function') {
+      this.tab = tab;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const cleanup = (): void => {
+      this.activeCatalogTransitions = Math.max(0, this.activeCatalogTransitions - 1);
+      if (this.activeCatalogTransitions === 0) {
+        document.documentElement.classList.remove('inv-catalog-tab-transition');
+      }
+    };
+
+    this.activeCatalogTransitions++;
+    document.documentElement.classList.add('inv-catalog-tab-transition');
+
+    try {
+      const transition = browserDocument.startViewTransition(applyTab);
+      void transition.finished.then(cleanup, cleanup);
+    } catch {
+      applyTab();
+      cleanup();
+    }
   }
 }
