@@ -28,6 +28,7 @@ import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
+import type { ModalActionId, ModalFooterAction } from '../../shared/ui/models/modal-standard.model';
 
 @Component({
   selector: 'app-dev-management',
@@ -90,6 +91,34 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   workingRecoveryId: number | null = null;
   form: CompanyEdit = this.empty();
   private remainingDaysById = new Map<number, number | null>();
+
+  get companyFooterActions(): ModalFooterAction[] {
+    return [
+      { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0 },
+      { id: 'primary', label: this.editing ? 'Editar Empresa' : 'Crear Empresa', tone: 'primary', order: 1, icon: 'save', disabled: this.saving || this.renewing }
+    ];
+  }
+
+  onCompanyFooterAction(action: ModalActionId): void {
+    if (action === 'cancel' || action === 'close') this.closeCompanyEditor();
+    else if (action === 'primary') this.save();
+  }
+
+  openCompanyLogoPreview(dialog: HTMLDialogElement): void {
+    if (!this.logoPreview || typeof dialog.showModal !== 'function') return;
+    try { dialog.showModal(); } catch { /* No abrir dos veces el visor. */ }
+  }
+
+  closeCompanyLogoPreviewOnBackdrop(event: MouseEvent, dialog: HTMLDialogElement): void {
+    if (event.target === dialog) dialog.close();
+  }
+
+  removeSelectedLogo(): void {
+    if (!this.logoFile || this.saving || this.renewing) return;
+    this.clearPendingLogo();
+    this.logoFailed = false;
+    this.cdr.markForCheck();
+  }
 
   get loading(): boolean { return this.loadingCompanies || this.loadingPending; }
   get paginatedCompanies(): DevCompany[] { const start = (this.companiesPage - 1) * this.companiesPageSize; return this.filteredCompanies.slice(start, start + this.companiesPageSize); }
@@ -340,8 +369,8 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     if (!this.companyEditorTemplate) return;
     this.companyDialogRef?.close();
     this.companyDialogRef = this.modalStandards.openTemplate(this.companyEditorTemplate, 'mainForm', {
-      panelClass: ['inv-seven-modal', 'dev-company-editor-modal'],
-      width: 'min(1180px, calc(100vw - 32px))',
+      panelClass: ['inv-seven-modal', 'dev-company-editor-modal', 'inv-modal-adaptive-height'],
+      width: 'min(1060px, calc(100vw - 32px))',
       maxWidth: 'calc(100vw - 32px)',
       maxHeight: 'calc(100dvh - 24px)',
       autoFocus: 'first-tabbable',
