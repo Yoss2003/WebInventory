@@ -380,21 +380,6 @@
   }
 }
 
-@keyframes catalog-panel-enter {
-  from { opacity: 0; transform: translateX(12px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-.inv-secondary-page.catalog-page .panel {
-  animation: catalog-panel-enter 250ms cubic-bezier(.22, 1, .36, 1) both;
-}
-html.inv-catalog-tab-transition .inv-secondary-page.catalog-page .panel {
-  animation: none;
-}
-html.inv-catalog-tab-transition::view-transition-old(root),
-html.inv-catalog-tab-transition::view-transition-new(root) {
-  animation: none;
-}
-
 .inv-secondary-page.assignment-page
 .assignment-section:has(.assignment-tabs > button:first-child.active)
 :is(.assignment-table-wrap, .assignment-state:not(.assignment-state--error)) {
@@ -513,3 +498,14 @@ html.inv-catalog-tab-transition::view-transition-new(root) {
 }
 
 
+
+/* Resultado fiscal: separación consistente del cuadro de búsqueda. */
+.inv-secondary-page.lookup-page .ruc-panel .ruc-result {
+  margin-top: 16px;
+}
+
+/* Desactiva el fundido global del documento: solo anima el panel nombrado del catálogo. */
+html.inv-catalog-tab-transition::view-transition-old(root),
+html.inv-catalog-tab-transition::view-transition-new(root) {
+  animation: none;
+}

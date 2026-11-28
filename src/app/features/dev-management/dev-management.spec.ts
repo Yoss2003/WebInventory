@@ -68,7 +68,7 @@ describe('Gestión Dev: Fase 2.2', () => {
     expect('expiresAt' in (capture.body as CompanyEdit)).toBe(false);
   });
 
-  it('al editar mantiene el plan anterior y no envía una fecha de renovación', () => {
+  it('al editar permite cambiar el plan y no envía una fecha de renovación', () => {
     const capture: { body?: CompanyEdit } = {};
     const update: { id?: number } = {};
     TestBed.configureTestingModule({ providers: [
@@ -82,10 +82,12 @@ describe('Gestión Dev: Fase 2.2', () => {
     const page = TestBed.createComponent(DevManagementComponent).componentInstance;
     page.companies = [row];
     page.select(row);
+    page.onPlanChanged('Plus');
     page.form.businessName = 'Nombre actualizado';
     page.save();
     expect(update.id).toBe(4);
-    expect(capture.body?.plan).toBe('Pro');
+    expect(capture.body?.plan).toBe('Plus');
+    expect(capture.body?.maxUsers).toBe(15);
     expect(capture.body?.businessName).toBe('Nombre actualizado');
     expect('expiresAt' in (capture.body as CompanyEdit)).toBe(false);
   });

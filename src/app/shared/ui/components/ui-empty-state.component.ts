@@ -7,6 +7,12 @@ import { MatIconModule } from '@angular/material/icon';
   template: `<div class="ui-empty"><mat-icon aria-hidden="true">{{icon()}}</mat-icon>
     <strong>{{message()}}</strong><p>{{hint()}}</p></div>`,
   styles: [`
+    :host {
+      display:block;
+      width:100%;
+      max-width:100%;
+      min-width:0;
+    }
     .ui-empty {
       display:flex;
       flex-direction:column;
@@ -15,9 +21,10 @@ import { MatIconModule } from '@angular/material/icon';
       gap:7px;
       box-sizing:border-box;
       width:100%;
+      max-width:720px;
       min-width:0;
       min-height:95px;
-      margin:12px 0;
+      margin:12px auto;
       padding:16px;
       border:1px dashed #4c6375;
       border-radius:10px;

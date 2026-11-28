@@ -931,3 +931,70 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   .cdk-overlay-pane.dev-company-editor-modal .visual-color-options { grid-template-columns: minmax(0,1fr); }
   .cdk-overlay-pane.dev-company-editor-modal .logo-upload-control { align-items: flex-start; }
 }
+
+/* Reglas finales del modal de Gestión Dev: controles alineados junto a la preview. */
+.cdk-overlay-pane.dev-company-editor-modal .visual-color-options {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .visual-color-options .color-control {
+  order: 0;
+  align-items: center;
+  min-height: 39px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .visual-color-options .preset-color-field {
+  order: 1;
+  width: 100%;
+  max-width: none;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-control {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 14px;
+  min-width: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview-column {
+  display: flex;
+  flex: 0 0 90px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-name {
+  display: block;
+  width: 100%;
+  max-width: 210px;
+  min-width: 0;
+  color: #a9bfcd;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .cdk-overlay-pane.dev-company-editor-modal .logo-upload-control {
+    flex-wrap: wrap;
+  }
+  .cdk-overlay-pane.dev-company-editor-modal .logo-preview-column {
+    flex-basis: 90px;
+  }
+  .cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
+    flex: 1 1 140px;
+  }
+}

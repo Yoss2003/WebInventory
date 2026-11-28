@@ -56,11 +56,6 @@ export interface CompanyEdit {
   logoUrl: string | null;
 }
 
-export interface RenewLicenseInput {
-  plan: LicensePlan;
-  maxUsers?: number; // Compatibilidad del endpoint; la API ignora este valor.
-}
-
 export interface ResetPending {
   id: number;
   companyId: number;
@@ -89,9 +84,6 @@ export class DevManagementService {
   }
   create(body: CompanyEdit) { return this.http.post<{ id: number }>(`${this.base}/dev/companies`, body); }
   update(id: number, body: CompanyEdit) { return this.http.put<void>(`${this.base}/dev/companies/${id}`, body); }
-  renewLicense(id: number, body: RenewLicenseInput) {
-    return this.http.post<CompanyLicenseInfo>(`${this.base}/dev/companies/${id}/renew-license`, body);
-  }
   deactivate(id: number) { return this.http.delete<void>(`${this.base}/dev/companies/${id}`); }
   reactivate(id: number) { return this.http.post<void>(`${this.base}/dev/companies/${id}/reactivate`, {}); }
   pending() { return this.http.get<ResetPending[]>(`${this.base}/password-recovery/pending`); }

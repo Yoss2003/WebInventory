@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { LoginRequest, AuthResponse } from '../models/auth.model';
 import { Observable, catchError, finalize, of, shareReplay, tap } from 'rxjs';
 import { API_URL } from '../config/api.config';
+import { Router } from '@angular/router';
 import { ApiCacheService } from './api-cache.service';
 
 export type LoginApiResult = AuthResponse | {
@@ -17,7 +18,18 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly cache = inject(ApiCacheService);
+  private readonly router = inject(Router);
   private readonly apiUrl = `${API_URL}/Users`;
+  private readonly inactivityLimitMs = 5 * 60 * 1000;
+  private idleTimer: number | null = null;
+  private lastActivityAt = 0;
+  private lastHeartbeatAt = 0;
+  private readonly recordUserActivity = (): void => {
+    if (!this.session || !isPlatformBrowser(this.platformId)) return;
+    this.lastActivityAt = Date.now();
+    this.resetInactivityTimer();
+    this.sendActivityHeartbeat();
+  };
   private readonly companyPreference = 'inventory-last-company-id';
   private readonly rememberMePreference = 'inventory-remember-me';
   private accessToken: string | null = null;
@@ -28,6 +40,12 @@ export class AuthService {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem('token');
       localStorage.removeItem('userSession');
+      const activityEvents: Array<keyof DocumentEventMap> = [
+        'pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove'
+      ];
+      for (const eventName of activityEvents) {
+        document.addEventListener(eventName, this.recordUserActivity, { passive: true });
+      }
     }
   }
 
@@ -55,7 +73,58 @@ export class AuthService {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem('token');
       localStorage.removeItem('userSession');
+      this.startActivityMonitoring();
     }
+  }
+
+  private startActivityMonitoring(): void {
+    if (!isPlatformBrowser(this.platformId) || !this.session) return;
+    this.stopActivityMonitoring();
+    this.lastActivityAt = Date.now();
+    this.lastHeartbeatAt = Date.now();
+    this.resetInactivityTimer();
+  }
+
+  private resetInactivityTimer(): void {
+    if (!isPlatformBrowser(this.platformId) || !this.session) return;
+    if (this.idleTimer !== null) window.clearTimeout(this.idleTimer);
+    const remaining = Math.max(0, this.inactivityLimitMs - (Date.now() - this.lastActivityAt));
+    this.idleTimer = window.setTimeout(() => {
+      const elapsed = Date.now() - this.lastActivityAt;
+      if (elapsed < this.inactivityLimitMs) {
+        this.resetInactivityTimer();
+        return;
+      }
+      this.logout();
+      if (!this.router.url.startsWith('/login')) {
+        void this.router.navigate(['/login'], { queryParams: { session: 'inactivity' } });
+      }
+    }, remaining);
+  }
+
+  private sendActivityHeartbeat(): void {
+    if (!this.session) return;
+    const now = Date.now();
+    if (now - this.lastHeartbeatAt < 10_000) return;
+    this.lastHeartbeatAt = now;
+    this.http.post<void>(`${this.apiUrl}/KeepAlive`, {}, {
+      withCredentials: true,
+      headers: new HttpHeaders({
+        'X-OmniStock-Request': '1',
+        'Cache-Control': 'no-store'
+      })
+    }).subscribe({
+      error: () => {
+        if (this.session) this.lastHeartbeatAt = 0;
+      }
+    });
+  }
+
+  private stopActivityMonitoring(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (this.idleTimer !== null) window.clearTimeout(this.idleTimer);
+    this.idleTimer = null;
+    this.lastHeartbeatAt = 0;
   }
 
   restoreSession(): Observable<AuthResponse | null> {
@@ -123,6 +192,7 @@ export class AuthService {
   getToken(): string | null { return this.accessToken; }
 
   clearSession(): void {
+    this.stopActivityMonitoring();
     this.accessToken = null;
     this.session = null;
     this.cache.clearAll();

@@ -15,14 +15,14 @@ export type UiButtonTone = 'primary' | 'secondary' | 'danger' | 'ghost' | 'close
     '[class.ui-v2-button--close]': 'effectiveTone() === "close"',
     '[class.ui-v2-button--loading]': 'loading()',
     '[attr.aria-busy]': 'loading() ? "true" : null',
-    '[attr.aria-live]': 'loading() ? "polite" : null',
-    '[attr.data-loading-label]': 'loading() ? loadingText() : null'
+    '[attr.aria-live]': 'loading() ? "polite" : null'
   }
 })
 export class UiButtonDirective {
   readonly tone = input<UiButtonTone | '' | undefined>('secondary', { alias: 'appUiButton' });
 
   readonly loading = input(false, { alias: 'uiButtonLoading' });
+  /** Compatibility input for existing templates; loading state now renders only the spinner. */
   readonly loadingText = input('Cargando', { alias: 'uiButtonLoadingText' });
 
   readonly effectiveTone = computed<UiButtonTone>(() => {
