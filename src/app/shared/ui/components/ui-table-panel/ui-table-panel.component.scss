@@ -48,3 +48,15 @@
 .ui-table-panel--content .ui-table-panel__viewport { flex: 0 0 auto; min-height: auto; }
 :host ::ng-deep .ui-table-panel--content .ui-table-panel__viewport > [uiTablePanelContent] { flex: 0 0 auto; min-height: auto; }
 .ui-table-panel__pagination { flex: 0 0 auto; min-width: 0; }
+
+.ui-table-panel__viewport { position: relative; }
+.ui-table-panel__skeleton {
+  position: absolute;
+  z-index: 4;
+  top: 48px;
+  right: 14px;
+  bottom: 8px;
+  left: 14px;
+  overflow: hidden;
+  pointer-events: none;
+}
