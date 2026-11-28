@@ -752,3 +752,13 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+
+.cdk-overlay-pane.dev-company-editor-modal .editor-group:nth-child(1) .field-wide {
+  grid-column: 1/-1;
+}
+@media (max-width: 640px) {
+  .cdk-overlay-pane.dev-company-editor-modal .modal-shell__content {
+    padding: 12px;
+  }
+}
