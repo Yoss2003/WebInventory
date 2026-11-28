@@ -4,7 +4,7 @@
     <aside class="login-side"><div class="app-mark"><mat-icon>inventory_2</mat-icon></div><div class="welcome-copy"><span class="eyebrow">OMNISTOCK</span><h1>Controla tu inventario desde un solo lugar.</h1><p>Acceso seguro por empresa. Cada sesión trabaja únicamente con los datos autorizados de la organización seleccionada.</p></div><div class="login-company-chooser">
         <div class="company-field">
           <div class="field-heading"><label for="login-company">Empresa / sucursal <span>*</span></label>
-            <button class="inline-refresh" type="button" appUiButton="secondary" (click)="loadCompanies(true)" [disabled]="loadingCompanies || submitting" [uiButtonLoading]="loadingCompanies" [uiButtonLoadingText]="'Cargando...'" title="Actualizar empresas">
+            <button class="inline-refresh ui-v2-inline-action" type="button" appUiButton="ghost" (click)="loadCompanies(true)" [disabled]="loadingCompanies || submitting" [uiButtonLoading]="loadingCompanies" [uiButtonLoadingText]="'Cargando...'" title="Actualizar empresas">
               <mat-icon>refresh</mat-icon> Actualizar
             </button>
           </div>
@@ -28,15 +28,15 @@
       </header>
       <form *ngIf="!initialPasswordToken" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" autocomplete="on">
         <fieldset class="login-fields" [disabled]="submitting || loadingCompanies" [attr.aria-busy]="submitting">
-        <div class="form-field"><label for="login-username">Usuario <span>*</span></label><div class="input-wrap"><mat-icon>person_outline</mat-icon><input id="login-username" type="text" formControlName="username" maxlength="150" autocomplete="username" spellcheck="false" placeholder="Ingresa tu usuario" /></div></div>
-        <div class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" /><button type="button" class="password-toggle" [disabled]="rememberMe || submitting || loadingCompanies" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
+        <div class="form-field"><label for="login-username">Usuario <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>person_outline</mat-icon><input id="login-username" type="text" formControlName="username" maxlength="150" autocomplete="username" spellcheck="false" placeholder="Ingresa tu usuario" appUiControl /></div></div>
+        <div class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" appUiControl /><button type="button" class="password-toggle ui-v2-input-action" appUiButton="ghost" [disabled]="rememberMe || submitting || loadingCompanies" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
         <label class="remember-me">
           <input type="checkbox" [checked]="rememberMe" (change)="onRememberMeChange($any($event.target).checked)" />
           <span>Recuérdame</span>
         </label>
-        <div *ngIf="requiresTwoFactor" class="form-field two-factor-field"><label for="login-2fa">Código de verificación <span>*</span></label><div class="input-wrap"><mat-icon>pin</mat-icon><input id="login-2fa" type="text" formControlName="twoFactorCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" /></div><small>Introduce los 6 dígitos generados por tu aplicación de autenticación.</small></div>
+        <div *ngIf="requiresTwoFactor" class="form-field two-factor-field"><label for="login-2fa">Código de verificación <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>pin</mat-icon><input id="login-2fa" type="text" formControlName="twoFactorCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" appUiControl /></div><small>Introduce los 6 dígitos generados por tu aplicación de autenticación.</small></div>
         <div class="login-error" *ngIf="loginError" role="alert"><mat-icon>error_outline</mat-icon><span>{{ loginError }}</span></div>
-        <button type="submit" appUiButton="primary" class="login-submit" [disabled]="submitting || loadingCompanies || !companies.length || loginForm.invalid">
+        <button type="submit" appUiButton="primary" class="login-submit ui-v2-button--block ui-v2-button--large" [disabled]="submitting || loadingCompanies || !companies.length || loginForm.invalid">
           <mat-icon *ngIf="submitting" class="spinning" aria-hidden="true">autorenew</mat-icon>
           <mat-icon *ngIf="!submitting" aria-hidden="true">login</mat-icon>
           <span>{{ submitting ? 'Validando acceso...' : 'Ingresar a mi empresa' }}</span>
@@ -52,19 +52,19 @@
         </p>
         <div class="form-field">
           <label for="first-password">Nueva contraseña <span>*</span></label>
-          <div class="input-wrap">
+          <div class="input-wrap ui-v2-input-group">
             <mat-icon aria-hidden="true">lock_reset</mat-icon>
             <input id="first-password" type="password" formControlName="newPassword"
               minlength="12" maxlength="128" autocomplete="new-password"
-              placeholder="Mínimo 12 caracteres"/>
+              placeholder="Mínimo 12 caracteres" appUiControl/>
           </div>
         </div>
         <div class="form-field">
           <label for="first-password-confirm">Confirmar contraseña <span>*</span></label>
-          <div class="input-wrap">
+          <div class="input-wrap ui-v2-input-group">
             <mat-icon aria-hidden="true">verified_user</mat-icon>
             <input id="first-password-confirm" type="password" formControlName="confirmPassword"
-              maxlength="128" autocomplete="new-password" placeholder="Repite la nueva contraseña"/>
+              maxlength="128" autocomplete="new-password" placeholder="Repite la nueva contraseña" appUiControl/>
           </div>
         </div>
         <p class="login-error" *ngIf="initialPasswordError" role="alert">
