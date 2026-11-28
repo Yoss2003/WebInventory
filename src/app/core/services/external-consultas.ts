@@ -2,7 +2,25 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_URL } from '../config/api.config';
 
-export interface SunatRuc { ruc: string; businessName: string; address?: string; estado?: string; condicion?: string; distrito?: string; provincia?: string; departamento?: string; }
+export interface SunatRuc {
+  ruc: string;
+  businessName: string;
+  address?: string;
+  estado?: string;
+  condicion?: string;
+  distrito?: string;
+  provincia?: string;
+  departamento?: string;
+  advancedDataAvailable?: boolean;
+  lookupFromCache?: boolean;
+  ubigeo?: string;
+  tipoContribuyente?: string;
+  actividadEconomica?: string;
+  numeroTrabajadores?: string;
+  tipoFacturacion?: string;
+  tipoContabilidad?: string;
+  comercioExterior?: string;
+}
 export interface ReniecDni {
   document_number?: string;
   first_name?: string;
@@ -24,7 +42,7 @@ export interface ExchangeRate { id: number; date: string; baseCurrency: string; 
 export class ExternalConsultasService {
   private readonly http=inject(HttpClient);
   private readonly base=`${API_URL}`;
-  ruc(ruc:string){return this.http.get<SunatRuc>(`${this.base}/consultas/ruc/${encodeURIComponent(ruc)}`);}
+  ruc(ruc:string){return this.http.get<SunatRuc>(`${this.base}/Suppliers/ruc/${encodeURIComponent(ruc)}`);}
   dni(dni: string) {
     return this.http.get<ReniecDni>(
       `${this.base}/Customers/dni/${encodeURIComponent(dni)}`
