@@ -21,15 +21,14 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly apiUrl = `${API_URL}/Users`;
   private readonly inactivityLimitMs = 5 * 60 * 1000;
-  private idleTimer: ReturnType<typeof setTimeout> | null = null;
-  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  private idleTimer: number | null = null;
   private lastActivityAt = 0;
-  private activityPending = false;
+  private lastHeartbeatAt = 0;
   private readonly recordUserActivity = (): void => {
     if (!this.session || !isPlatformBrowser(this.platformId)) return;
     this.lastActivityAt = Date.now();
-    this.activityPending = true;
     this.resetInactivityTimer();
+    this.sendActivityHeartbeat();
   };
   private readonly companyPreference = 'inventory-last-company-id';
   private readonly rememberMePreference = 'inventory-remember-me';
@@ -82,9 +81,8 @@ export class AuthService {
     if (!isPlatformBrowser(this.platformId) || !this.session) return;
     this.stopActivityMonitoring();
     this.lastActivityAt = Date.now();
-    this.activityPending = true;
+    this.lastHeartbeatAt = Date.now();
     this.resetInactivityTimer();
-    this.heartbeatTimer = window.setInterval(() => this.sendActivityHeartbeat(), 60_000);
   }
 
   private resetInactivityTimer(): void {
@@ -105,9 +103,10 @@ export class AuthService {
   }
 
   private sendActivityHeartbeat(): void {
-    if (!this.session || !this.activityPending) return;
-    // Un temporizador en segundo plano no puede mantener viva una sesión inactiva.
-    this.activityPending = false;
+    if (!this.session) return;
+    const now = Date.now();
+    if (now - this.lastHeartbeatAt < 30_000) return;
+    this.lastHeartbeatAt = now;
     this.http.post<void>(`${this.apiUrl}/KeepAlive`, {}, {
       withCredentials: true,
       headers: new HttpHeaders({
@@ -116,7 +115,7 @@ export class AuthService {
       })
     }).subscribe({
       error: () => {
-        if (this.session) this.activityPending = true;
+        if (this.session) this.lastHeartbeatAt = 0;
       }
     });
   }
@@ -124,10 +123,8 @@ export class AuthService {
   private stopActivityMonitoring(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     if (this.idleTimer !== null) window.clearTimeout(this.idleTimer);
-    if (this.heartbeatTimer !== null) window.clearInterval(this.heartbeatTimer);
     this.idleTimer = null;
-    this.heartbeatTimer = null;
-    this.activityPending = false;
+    this.lastHeartbeatAt = 0;
   }
 
   restoreSession(): Observable<AuthResponse | null> {
