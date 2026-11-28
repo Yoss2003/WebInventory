@@ -130,10 +130,10 @@
           </div>
         </div>
 
-        <div class="sale-document-switch" role="group" aria-label="Tipo de documento">
-          <button type="button" [class.is-active]="documentType === 'DNI'"
+        <div class="sale-document-switch ui-v2-segmented-control ui-v2-segmented-control--stretch ui-v2-segmented-control--spaced" role="group" aria-label="Tipo de documento">
+          <button type="button" appUiButton="ghost" [class.is-active]="documentType === 'DNI'"
             [attr.aria-pressed]="documentType === 'DNI'" (click)="setDocumentType('DNI')">DNI</button>
-          <button type="button" [class.is-active]="documentType === 'RUC'"
+          <button type="button" appUiButton="ghost" [class.is-active]="documentType === 'RUC'"
             [attr.aria-pressed]="documentType === 'RUC'" (click)="setDocumentType('RUC')">RUC</button>
         </div>
 
