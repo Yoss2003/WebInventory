@@ -27,7 +27,7 @@
     <p class="master-error" *ngIf="error" role="alert">{{ error }}</p>
 
     <app-ui-table-panel class="inv-page-table-panel master-table-panel"
-      *ngIf="filtered.length || loading" mode="fill" [loading]="loading" label="inventarios maestros">
+      *ngIf="filtered.length || loading" mode="fill" [loading]="loading && !hasLoaded" label="inventarios maestros">
       <div uiTablePanelContent class="inv-core-table-wrap master-table" appUiTablePaging="master-inventories">
         <table>
           <thead>
