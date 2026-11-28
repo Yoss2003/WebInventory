@@ -36,8 +36,10 @@
           </tbody>
         </table>
       </div>
-      <app-ui-pagination [totalItems]="filteredEmployees.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="empleados" loadingId="worker-picker" />
-      <div class="empty-results" *ngIf="!loading && !error && !filteredEmployees.length"><mat-icon aria-hidden="true">person_search</mat-icon><strong>No se encontraron destinatarios</strong><p>{{ search ? 'No hay resultados que coincidan con tu búsqueda.' : 'No tienes empleados activos vinculados a cuentas disponibles para este inventario.' }}</p></div>
+      <app-ui-pagination *ngIf="filteredEmployees.length" [totalItems]="filteredEmployees.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="empleados" loadingId="worker-picker" />
+      <app-ui-empty-state *ngIf="!loading && !error && !filteredEmployees.length"
+        icon="person_search" message="No se encontraron destinatarios"
+        [hint]="search ? 'No hay resultados que coincidan con tu búsqueda.' : 'No tienes empleados activos vinculados a cuentas disponibles para este inventario.'" />
     </div>
   </div>
 </app-modal-shell>
