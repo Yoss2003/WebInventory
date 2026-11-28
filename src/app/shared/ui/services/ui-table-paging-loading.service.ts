@@ -17,8 +17,9 @@ export class UiTablePagingLoadingService {
     const id = String(tableId ?? '').trim();
     if (!id) return;
 
-    const existing = this.timers.get(id);
-    if (existing) clearTimeout(existing);
+    // A repeated click while the same indicator is already visible must not
+    // restart the animation or extend it indefinitely.
+    if (this.timers.has(id)) return;
 
     this.update(id, true);
     const timer = setTimeout(() => {
