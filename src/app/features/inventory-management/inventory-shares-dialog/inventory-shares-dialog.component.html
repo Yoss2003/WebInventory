@@ -28,7 +28,9 @@
       <mat-icon aria-hidden="true">error_outline</mat-icon>{{ error }}
     </p>
 
-    <div class="inv-core-table-wrap shares-dialog-table" appUiTablePaging="inventory-shares-dialog" [uiTablePagingLoading]="loading" *ngIf="loading || (!error && shares.length)">
+    <app-ui-table-panel class="shares-dialog-table-panel" mode="content"
+      [loading]="loading && !hasLoadedOnce" label="colaboradores">
+    <div uiTablePanelContent class="inv-core-table-wrap shares-dialog-table" appUiTablePaging="inventory-shares-dialog" [uiTablePagingLoading]="loading">
       <table>
         <thead>
           <tr>
@@ -66,7 +68,9 @@
         </tbody>
       </table>
     </div>
-    <app-ui-pagination [totalItems]="shares.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="colaboradores" loadingId="inventory-shares-dialog" />
+      <app-ui-pagination [totalItems]="shares.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="colaboradores" loadingId="inventory-shares-dialog" />
+    </app-ui-table-panel>
+
 
     <div class="shares-dialog-empty" *ngIf="!loading && !error && !shares.length">
       <mat-icon aria-hidden="true">group_off</mat-icon>

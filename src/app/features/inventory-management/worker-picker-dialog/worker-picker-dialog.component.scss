@@ -143,16 +143,7 @@
   min-height: clamp(168px, 25vh, 190px);
 }
 
-.worker-table-wrap {
-  border: 1px solid #354a5a;
-  border-radius: 10px;
-  background: #101c26;
-  overflow-x: auto;
-  overflow-y: auto;
-  max-height: 48vh;
-  overscroll-behavior: contain;
-}
-
+.worker-table-wrap { min-width: 0; }
 .worker-table {
   width: 100%;
   border-collapse: collapse;
