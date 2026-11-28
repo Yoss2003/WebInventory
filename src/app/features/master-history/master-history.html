@@ -18,7 +18,7 @@
     <div role="alert" *ngIf="optionsError" class="error">{{optionsError}}</div>
     <div role="alert" *ngIf="error" class="error">{{error}}</div>
 
-    <app-ui-table-panel class="inv-page-table-panel history-table-panel" *ngIf="!error" mode="fill" [loading]="loading" label="movimientos">
+    <app-ui-table-panel class="inv-page-table-panel history-table-panel" *ngIf="!error" mode="fill" [loading]="loading && !hasLoaded" label="movimientos">
       <div uiTablePanelContent class="table-wrapper inv-core-table-wrap"
         appUiTablePaging="master-history">
         <table *ngIf="items.length">

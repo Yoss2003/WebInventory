@@ -17,40 +17,56 @@
 }
 
 .ui-table-paging-skeleton {
-  position: sticky;
-  z-index: 8;
-  top: var(--ui-table-header-height, 0px);
-  display: block;
-  flex: 0 0 3px;
+  position: absolute;
+  z-index: 5;
+  top: var(--ui-table-header-height, 48px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(42px, 1fr));
   box-sizing: border-box;
-  width: 100%;
-  height: 3px;
   min-width: 0;
-  margin: 0 0 -3px;
-  padding: 0;
   overflow: hidden;
-  border-radius: 3px;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--inv-company-accent, #a2d149) 35%, transparent) 24%,
-    var(--inv-company-accent, #a2d149) 50%,
-    color-mix(in srgb, var(--inv-company-accent, #a2d149) 35%, transparent) 76%,
-    transparent 100%);
-  background-size: 220% 100%;
-  background-position: 100% 0;
-  animation: ui-table-paging-shimmer 420ms cubic-bezier(.22, 1, .36, 1) 1 both;
+  padding: 0 8px;
+  background: color-mix(in srgb, var(--inv-panel-bg, #111a23) 88%, transparent);
   pointer-events: none;
 }
 
-@keyframes ui-table-paging-shimmer {
-  from { background-position: 100% 0; opacity: .55; }
-  to { background-position: -120% 0; opacity: 1; }
+.ui-table-skeleton__row {
+  display: grid;
+  grid-template-columns: minmax(60px,.85fr) minmax(110px,1.75fr) minmax(76px,1fr) minmax(72px,.9fr) minmax(48px,.7fr);
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--inv-line, #40576a) 65%, transparent);
+}
+.ui-table-skeleton__cell {
+  display: block;
+  width: 72%;
+  height: 12px;
+  max-width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #243846 18%, #3a5363 42%, #243846 68%);
+  background-size: 220% 100%;
+  animation: ui-table-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+.ui-table-skeleton__cell:nth-child(2) { width: 88%; }
+.ui-table-skeleton__cell:nth-child(3) { width: 62%; }
+.ui-table-skeleton__cell:nth-child(4) { width: 78%; }
+.ui-table-skeleton__cell:nth-child(5) { width: 48%; }
+
+@keyframes ui-table-skeleton-shimmer {
+  0% { background-position: 110% 0; opacity: .62; }
+  50% { opacity: 1; }
+  100% { background-position: -110% 0; opacity: .62; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-table-paging-skeleton__cell {
+  .ui-table-skeleton__cell {
     animation: none;
-    background: #263b48;
+    background: #2b4352;
   }
 }
 

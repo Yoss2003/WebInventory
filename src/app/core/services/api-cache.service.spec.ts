@@ -40,4 +40,10 @@ describe('ApiCacheService', () => {
 
     expect(service.get(key)).toBeNull();
   });
+
+  it('keeps share and access snapshots cached across inventory view visits', () => {
+    expect(service.ttlFor('/api/Inventories')).toBe(300_000);
+    expect(service.ttlFor('/api/Inventories/17/Shared')).toBe(300_000);
+    expect(service.ttlFor('/api/Access/me')).toBe(60_000);
+  });
 });

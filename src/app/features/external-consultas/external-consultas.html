@@ -190,8 +190,8 @@
               </p>
 
               <div
-                *ngIf="historyRequested && !historyError && historyRates.length"
-                class="history-rates-scroll inv-core-table-wrap" appUiTablePaging="consultas-rates" [uiTablePagingLoading]="loadingHistory">
+                *ngIf="loadingHistory || (historyRequested && !historyError && historyRates.length)"
+                class="history-rates-scroll inv-core-table-wrap" appUiTablePaging="consultas-rates" [uiTablePagingLoading]="loadingHistory && !historyHasLoaded">
 
                 <table>
                   <thead>

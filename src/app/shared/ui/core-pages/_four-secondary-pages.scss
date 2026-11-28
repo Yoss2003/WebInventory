@@ -851,3 +851,32 @@
 .inv-secondary-page .inv-secondary-tabs {
   margin-bottom: 12px;
 }
+
+
+/* Catálogo general: ambas tablas respetan el ancho completo del mismo panel compartido. */
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-panel,
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-panel,
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-panel .ui-table-panel__viewport,
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-panel .ui-table-panel__viewport,
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-viewport,
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-viewport > table,
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport > table {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: fixed;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport {
+  max-height: none !important;
+  overflow: auto;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport td {
+  overflow-wrap: anywhere;
+}

@@ -27,7 +27,7 @@
     </div>
     <p *ngIf="companiesError" class="inline-alert inline-alert--error" role="alert"><mat-icon>error_outline</mat-icon>{{companiesError}}</p>
     <button *ngIf="companiesError" type="button" appUiButton="secondary" (click)="loadCompanies()" [disabled]="loadingCompanies">Reintentar empresas</button>
-    <div class="overflow companies-table inv-core-table-wrap" appUiTablePaging="dev-companies" [uiTablePagingLoading]="loadingCompanies" *ngIf="companies.length || loadingCompanies">
+    <div class="overflow companies-table inv-core-table-wrap" appUiTablePaging="dev-companies" [uiTablePagingLoading]="loadingCompanies && !companiesLoaded" *ngIf="companies.length || loadingCompanies">
       <table>
         <thead><tr><th>Empresa</th><th>Usuarios</th><th>Inventarios</th><th>Licencia</th><th>Vencimiento</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
@@ -106,7 +106,7 @@
                 <h3>Datos de la empresa</h3>
                 <button type="button" class="group-info-button"
                   title="La consulta de RUC recupera la razón social desde Decolecta/SUNAT. El dueño fiscal y correo se completan manualmente; si falla el servicio, puedes continuar con datos validados."
-                  aria-label="Información sobre los datos de la empresa"><mat-icon>info_outline</mat-icon></button>
+                  aria-label="Información sobre los datos de la empresa"><mat-icon aria-hidden="true">info</mat-icon></button>
               </div>
               <div class="fields-grid">
                 <div class="dev-ruc-inline">
@@ -146,7 +146,7 @@
                 <h3>Identidad visual</h3>
                 <button type="button" class="group-info-button"
                   title="La imagen se almacena en la base de datos. Si no seleccionas una nueva, se conserva el logo actual."
-                  aria-label="Información sobre el logo de la empresa"><mat-icon>info_outline</mat-icon></button>
+                  aria-label="Información sobre el logo de la empresa"><mat-icon aria-hidden="true">info</mat-icon></button>
               </div>
               <div class="visual-controls">
                 <div class="field">
@@ -154,16 +154,17 @@
                     <span class="field-label">Color principal</span>
                     <button type="button" class="group-info-button"
                       title="Puedes elegir un color predefinido o usar el selector de color personalizado."
-                      aria-label="Información sobre el color principal"><mat-icon>info_outline</mat-icon></button>
+                      aria-label="Información sobre el color principal"><mat-icon aria-hidden="true">info</mat-icon></button>
                   </div>
                   <div class="color-control">
-                    <label class="palette-launch" aria-label="Elegir color principal">
+                    <button type="button" class="palette-launch" (click)="colorPicker.click()"
+                      aria-label="Abrir selector de color principal">
                       <span class="palette-swatch" [style.background]="form.primaryColorHex || '#A2D149'"></span>
-                      <mat-icon>palette</mat-icon><span>Elegir color</span>
-                      <input #colorPicker class="color-picker-accessible" type="color" name="picker"
-                        [(ngModel)]="form.primaryColorHex" (ngModelChange)="syncPresetColor($event)"
-                        aria-label="Selector de color personalizado" />
-                    </label>
+                      <mat-icon aria-hidden="true">palette</mat-icon><span>Elegir color</span>
+                    </button>
+                    <input #colorPicker class="color-picker-accessible" type="color" name="picker"
+                      [(ngModel)]="form.primaryColorHex" (ngModelChange)="syncPresetColor($event)"
+                      aria-label="Selector de color personalizado" />
                   </div>
                   <label class="field preset-color-field">
                     <span class="field-label">Colores predefinidos</span>
@@ -218,7 +219,7 @@
                 <h3>Licencia y usuarios</h3>
                 <button type="button" class="group-info-button"
                   [title]="'El plan ' + form.plan + ' tendrá una vigencia de ' + durationLabel + ' desde su registro en el servidor.'"
-                  aria-label="Información sobre la vigencia de la licencia"><mat-icon>info_outline</mat-icon></button>
+                  aria-label="Información sobre la vigencia de la licencia"><mat-icon aria-hidden="true">info</mat-icon></button>
               </div>
               <div class="fields-grid license-fields">
                 <div class="field">
@@ -297,7 +298,7 @@
           </div>
           <p *ngIf="pendingError" class="inline-alert inline-alert--error" role="alert"><mat-icon>error_outline</mat-icon>{{pendingError}}</p>
           <app-ui-table-panel class="inv-page-table-panel dev-recovery-table-panel"
-            *ngIf="pending.length || loadingPending" mode="fill" [loading]="loadingPending" label="solicitudes de recuperación">
+            *ngIf="pending.length || loadingPending" mode="fill" [loading]="loadingPending && !pendingLoaded" label="solicitudes de recuperación">
             <div uiTablePanelContent class="overflow recovery-table inv-core-table-wrap" appUiTablePaging="dev-pending">
               <table>
                 <thead><tr><th>Usuario</th><th>Empresa</th><th>Fecha de solicitud</th><th>Estado</th><th>Acciones</th></tr></thead>

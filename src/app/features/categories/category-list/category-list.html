@@ -17,7 +17,7 @@
     <p *ngIf="error" role="alert" class="empty-categories">{{error}}</p>
     <app-ui-table-panel class="inv-page-table-panel category-table-panel"
       *ngIf="loading || (hasLoaded && (!error || rawDataCount))"
-      mode="fill" [loading]="loading" label="categorías">
+      mode="fill" [loading]="loading && !hasLoaded" label="categorías">
       <div uiTablePanelContent class="inv-core-table-wrap category-overview__table-wrap" appUiTablePaging="categories-main">
     <table mat-table [dataSource]="paginatedCategories" multiTemplateDataRows class="category-table">
       <ng-container matColumnDef="expand"><th mat-header-cell *matHeaderCellDef class="expand-col"></th>

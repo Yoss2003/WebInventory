@@ -18,8 +18,10 @@ export class ApiCacheService {
     const path = url.toLowerCase();
     if (path.includes('/login') || path.includes('/refreshsession') || path.includes('/logout')) return 0;
     if (path.includes('/movements') || path.includes('/sales') || path.includes('/assignments')) return 20_000;
+    if (path.includes('/access/me')) return 60_000;
     if (path.includes('/users') || path.includes('/permissions') || path.includes('/roles')) return 30_000;
-    if (path.includes('/articles') || path.includes('/inventories')) return 60_000;
+    if (path.includes('/articles')) return 60_000;
+    if (path.includes('/inventories')) return 300_000;
     if (path.includes('/suppliers') || path.includes('/brands')) return 180_000;
     if (path.includes('/categories') || path.includes('/parameters') || path.includes('/measurementunits')) return 300_000;
     if (path.includes('/companies/active')) return 300_000;

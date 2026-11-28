@@ -19,7 +19,7 @@
         <strong>Colaboradores autorizados</strong>
         <small>Administra los permisos de acceso a este almacén.</small>
       </div>
-      <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading || refreshing" [uiButtonLoading]="refreshing" [uiButtonLoadingText]="'Cargando...'">
+      <button type="button" appUiButton="secondary" (click)="load(true)" [disabled]="loading || refreshing" [uiButtonLoading]="refreshing" [uiButtonLoadingText]="'Cargando...'">
         <mat-icon aria-hidden="true">refresh</mat-icon> Actualizar
       </button>
     </div>

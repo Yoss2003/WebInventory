@@ -12,7 +12,7 @@ describe('Login company selection', () => {
     let logins=0;
     await TestBed.configureTestingModule({imports:[Login],providers:[provideRouter([]),
       {provide:CompanyPublicService,useValue:{getActiveCompanies:()=>requests,publicLogoUrl:()=>null}},
-      {provide:AuthService,useValue:{getLastSelectedCompanyId:()=>2,getRememberMePreference:()=>false,login:()=>{logins++;return of({});}}}
+      {provide:AuthService,useValue:{getLastSelectedCompanyId:()=>2,getRememberMePreference:()=>false,setRememberMePreference:()=>undefined,login:()=>{logins++;return of({});}}}
     ]}).compileComponents();
     const fixture=TestBed.createComponent(Login);
     fixture.detectChanges();
@@ -24,5 +24,19 @@ describe('Login company selection', () => {
     expect(logins).toBe(0);
     requests.next([{id:1,businessName:'A'},{id:3,businessName:'C'}]);
     expect(fixture.componentInstance.selectedCompany).toBeNull();
+  });
+
+  it('persists the remember-me selection when it changes', async () => {
+    const stored: boolean[] = [];
+    await TestBed.configureTestingModule({imports:[Login],providers:[provideRouter([]),
+      {provide:CompanyPublicService,useValue:{getActiveCompanies:()=>of([]),publicLogoUrl:()=>null}},
+      {provide:AuthService,useValue:{getLastSelectedCompanyId:()=>null,getRememberMePreference:()=>false,
+        setRememberMePreference:(value:boolean)=>stored.push(value),login:()=>of({})}}
+    ]}).compileComponents();
+    const fixture=TestBed.createComponent(Login);
+    fixture.detectChanges();
+    fixture.componentInstance.onRememberMeChange(true);
+    fixture.componentInstance.onRememberMeChange(false);
+    expect(stored).toEqual([true,false]);
   });
 });

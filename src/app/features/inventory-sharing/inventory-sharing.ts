@@ -87,13 +87,13 @@ export class InventorySharingComponent implements OnInit {
     });
   }
 
-  refresh(): void {
+  refresh(forceRefresh = false): void {
     if (this.loading) return;
     this.loading = true;
     this.error = '';
     this.cdr.markForCheck();
 
-    this.api.getInventories().pipe(
+    this.api.getInventories(forceRefresh).pipe(
       timeout({ first: 15000 }),
       finalize(() => {
         this.loading = false;
@@ -110,7 +110,7 @@ export class InventorySharingComponent implements OnInit {
           this.sharesError = '';
           this.loadedSharesInventoryId = null;
         }
-        if (this.currentInventoryId) this.loadShares();
+        if (this.currentInventoryId) this.loadShares(forceRefresh);
         else {
           this.requestId++;
           this.shares = [];
@@ -127,7 +127,7 @@ export class InventorySharingComponent implements OnInit {
     });
   }
 
-  loadShares(): void {
+  loadShares(forceRefresh = false): void {
     const inventoryId = this.currentInventoryId;
     if (!inventoryId) {
       this.shares = [];
@@ -149,7 +149,7 @@ export class InventorySharingComponent implements OnInit {
     }
     this.cdr.markForCheck();
 
-    this.api.getShares(inventoryId).pipe(
+    this.api.getShares(inventoryId, forceRefresh).pipe(
       timeout({ first: 15000 }),
       finalize(() => {
         if (requestId !== this.requestId || inventoryId !== this.currentInventoryId) return;

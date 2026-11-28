@@ -24,7 +24,7 @@
         label="Buscar usuarios" />
     </div>
     <p *ngIf="error" class="users-error" role="alert">{{error}}</p>
-    <app-ui-table-panel *ngIf="filtered.length || loading" mode="fill" [loading]="loading" label="usuarios">
+    <app-ui-table-panel *ngIf="filtered.length || loading" mode="fill" [loading]="loading && !hasLoaded" label="usuarios">
       <div uiTablePanelContent class="inv-core-table-wrap users-table" appUiTablePaging="user-directory">
       <table>
         <thead><tr>

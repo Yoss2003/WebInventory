@@ -125,7 +125,7 @@ export class ShareInventoryDialogComponent implements OnInit {
     this.sharesError = '';
     this.cdr.markForCheck();
 
-    this.api.getShares(this.selectedInventoryId).pipe(
+    this.api.getShares(this.selectedInventoryId, fromRefresh).pipe(
       timeout({ first: 15000 }),
       finalize(() => {
         if (requestId !== this.sharesRequestId) return;

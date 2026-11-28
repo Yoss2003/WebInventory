@@ -19,7 +19,7 @@
 
     <app-ui-table-panel class="inv-page-table-panel article-table-panel"
       *ngIf="hasOperationalInventory && (loading || filtered.length > 0 || (error && dataSource.length > 0))"
-      mode="fill" [loading]="loading" label="artículos">
+      mode="fill" [loading]="loading && !hasLoaded" label="artículos">
       <div uiTablePanelContent class="inv-core-table-wrap catalog-table-wrap" appUiTablePaging="articles-main">
         <table>
           <thead><tr><th>Código</th><th>Artículo</th><th>Categoría</th><th>Marca</th><th>Modelo</th><th>Stock</th><th>Unidad</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
