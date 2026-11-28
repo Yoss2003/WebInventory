@@ -16,7 +16,11 @@ export const apiCacheInterceptor: HttpInterceptorFn = (req, next) => {
     const ttl = cache.ttlFor(req.url);
     if (ttl > 0) {
       const scope = auth.getCacheScope();
-      const inventoryId = inventory.activeInventoryId ?? 0;
+      const path = req.url.toLowerCase();
+      // Inventories endpoints are self-scoped by URL (including {inventoryId}/Shared);
+      // Access/me and inventory lists do not depend on the currently selected inventory.
+      const inventoryIndependent = path.includes('/access/me') || path.includes('/inventories');
+      const inventoryId = inventoryIndependent ? 0 : (inventory.activeInventoryId ?? 0);
       const key = scope + '|inventory:' + inventoryId + '|' + req.urlWithParams;
       const cached = cache.get(key);
       if (cached) return of(cached);
