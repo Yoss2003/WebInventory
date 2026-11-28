@@ -164,11 +164,6 @@
                     </button>
                   </div>
                   <div class="visual-color-options">
-                    <label class="field preset-color-field">
-                      <span class="field-label">Colores predefinidos</span>
-                      <app-ui-select [options]="presetColorOptions" [value]="selectedPresetColor"
-                        (valueChange)="chooseColor($event)" ariaLabel="Colores predefinidos" />
-                    </label>
                     <div class="color-control">
                       <button type="button" class="palette-launch" appUiButton="secondary" (click)="colorPicker.click()"
                         aria-label="Abrir selector de color personalizado">
@@ -180,21 +175,29 @@
                         [(ngModel)]="form.primaryColorHex" (ngModelChange)="syncPresetColor($event)"
                         aria-label="Selector de color personalizado" />
                     </div>
+                    <label class="field preset-color-field">
+                      <span class="field-label">Colores predefinidos</span>
+                      <app-ui-select [options]="presetColorOptions" [value]="selectedPresetColor"
+                        (valueChange)="chooseColor($event)" ariaLabel="Colores predefinidos" />
+                    </label>
                   </div>
                 </div>
 
                 <div class="field logo-upload-field">
                   <span class="field-label">Logo de la empresa (PNG, JPG o WebP, máximo 2 MB)</span>
                   <div class="logo-upload-control">
-                    <div class="logo-preview" [style.borderColor]="form.primaryColorHex || '#526779'">
-                      <img *ngIf="logoPreview as preview" [src]="preview" alt="Logo de la empresa"
-                        (error)="logoFailed = true" />
-                      <mat-icon *ngIf="!logoPreview">business</mat-icon>
-                      <button *ngIf="logoPreview" type="button" class="logo-preview-expand ui-v2-input-action" appUiButton="ghost"
-                        (click)="openCompanyLogoPreview(companyLogoViewer)"
-                        aria-label="Ampliar logo de la empresa" title="Ver imagen ampliada">
-                        <mat-icon aria-hidden="true">open_in_full</mat-icon>
-                      </button>
+                    <div class="logo-preview-column">
+                      <div class="logo-preview" [style.borderColor]="form.primaryColorHex || '#526779'">
+                        <img *ngIf="logoPreview as preview" [src]="preview" alt="Logo de la empresa"
+                          (error)="logoFailed = true" />
+                        <mat-icon *ngIf="!logoPreview">business</mat-icon>
+                        <button *ngIf="logoPreview" type="button" class="logo-preview-expand ui-v2-input-action" appUiButton="ghost"
+                          (click)="openCompanyLogoPreview(companyLogoViewer)"
+                          aria-label="Ampliar logo de la empresa" title="Ver imagen ampliada">
+                          <mat-icon aria-hidden="true">open_in_full</mat-icon>
+                        </button>
+                      </div>
+                      <span *ngIf="logoFile" class="logo-upload-name" [title]="logoFile.name">{{logoFile.name}}</span>
                     </div>
                     <div class="logo-upload-actions">
                       <button *ngIf="!logoFile" type="button" appUiButton="secondary" class="logo-upload-button"
@@ -212,7 +215,6 @@
                             <mat-icon aria-hidden="true">sync</mat-icon>Cambiar imagen
                           </button>
                         </div>
-                        <span class="logo-upload-name" [title]="logoFile.name">{{logoFile.name}}</span>
                       </ng-container>
                     </div>
                   </div>
@@ -228,19 +230,15 @@
               <div class="group-heading">
                 <h3>Licencia y usuarios</h3>
                 <button type="button" class="inv-info-button"
-                  [matTooltip]="'El plan ' + form.plan + ' tendrá una vigencia de ' + durationLabel + ' desde su registro en el servidor.'" matTooltipPosition="above"
+                  [matTooltip]="editing ? 'Cambiar el plan actualiza el cupo de usuarios, pero no modifica la fecha de vencimiento ni confirma un pago.' : 'El plan ' + form.plan + ' tendrá una vigencia de ' + durationLabel + ' desde su registro en el servidor.'" matTooltipPosition="above"
                   aria-label="Información sobre la vigencia de la licencia"><mat-icon aria-hidden="true">info</mat-icon></button>
               </div>
               <div class="fields-grid license-fields">
                 <div class="field">
                   <label class="field-label" for="dev-license-plan">Tipo de licencia <span class="required" *ngIf="!editing">*</span></label>
-                  <app-ui-select *ngIf="!editing; else currentPlan" class="dev-select" id="dev-license-plan"
-                    name="plan" [(ngModel)]="form.plan" (selectionChange)="onPlanChanged()"
-                    panelClass="inventory-select-options">
-                    <mat-option *ngFor="let plan of plans" [value]="plan">{{plan}}</mat-option>
-                  </app-ui-select>
-                  <ng-template #currentPlan><input class="read-only" [value]="form.plan" readonly
-                    aria-label="Plan actual" appUiControl /></ng-template>
+                  <app-ui-select class="dev-select" id="dev-license-plan"
+                    [options]="licensePlanOptions" [value]="form.plan"
+                    (valueChange)="onPlanChanged($event)" ariaLabel="Tipo de licencia" />
                 </div>
                 <label class="field" *ngIf="editing"><span class="field-label">Usuarios activos</span>
                   <input class="read-only" [value]="currentUserCount" type="number" readonly disabled appUiControl />
@@ -256,28 +254,12 @@
                 <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="form.licenseEnabled"
                   [disabled]="isSelectedProtected" /> Licencia habilitada</label>
               </div>
-              <p class="field-help" *ngIf="editing">Editar los datos no cambia el plan ni la fecha de vencimiento. Cambia el plan desde Renovación independiente.</p>
+              <p class="field-help" *ngIf="editing">El cambio de plan modifica el cupo, pero conserva la fecha de vencimiento. La renovación automática requerirá verificar el abono mediante un proveedor de pago.</p>
               <p class="field-help warning" *ngIf="isSelectedProtected">Esta empresa está vinculada a tu sesión de desarrollador. La API protege su licencia.</p>
             </div>
           </fieldset>
         </form>
 
-        <div *ngIf="editing" class="renew-box" aria-label="Renovar licencia">
-          <div><h3>Renovación independiente</h3><p>Renovar añade tiempo al vencimiento actual si aún está vigente. Si venció, la nueva vigencia inicia hoy.</p></div>
-          <div class="renew-controls">
-            <app-ui-select class="dev-select" [(ngModel)]="renewPlan" [ngModelOptions]="{standalone:true}"
-              panelClass="inventory-select-options" aria-label="Plan para renovar"
-              [disabled]="isSelectedProtected || !selectedCompany?.isActive || renewing || saving">
-              <mat-option *ngFor="let plan of plans" [value]="plan">{{plan}}</mat-option>
-            </app-ui-select>
-            <button type="button" appUiButton="primary" (click)="renewLicense()"
-              [disabled]="renewing || saving || isSelectedProtected || !selectedCompany?.isActive"
-              [uiButtonLoading]="renewing" [uiButtonLoadingText]="'Renovando...'">
-              <mat-icon>event_repeat</mat-icon>Renovar {{renewDurationLabel}}
-            </button>
-          </div>
-          <small *ngIf="isSelectedProtected">La renovación de la empresa administradora está bloqueada por la API.</small>
-        </div>
       </section>
 
       <dialog #companyLogoViewer class="company-logo-lightbox"
