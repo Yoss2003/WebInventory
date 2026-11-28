@@ -146,8 +146,8 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     return value === null || value === undefined ? '—' : String(value);
   }
   get displayedLimit(): string { return this.displayLimit(this.form.plan, this.form.maxUsers); }
-  onPlanChanged(value: UiSelectValue): void {
-    const plan = String(value ?? '').trim();
+  onPlanChanged(value?: UiSelectValue): void {
+    const plan = String(value ?? this.form.plan ?? '').trim();
     if (!plan) return;
     this.form.plan = plan;
     const limit = this.planLimit(plan);
