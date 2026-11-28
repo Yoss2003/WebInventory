@@ -94,7 +94,7 @@
 
   <ng-template #companyEditorTemplate>
     <app-modal-shell type="mainForm" [title]="editing ? 'Editar empresa' : 'Crear empresa'"
-      icon="apartment" [sections]="[]" [sectionsVisible]="false"
+      [subtitleVisible]="false" icon="apartment" [sections]="[]" [sectionsVisible]="false"
       [infoVisible]="false" [closeVisible]="false" [footerVisible]="true"
       [footerActions]="companyFooterActions" [busyActionId]="saving ? 'primary' : null"
       loadingText="Guardando..." (actionClicked)="onCompanyFooterAction($event)">
