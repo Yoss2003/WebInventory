@@ -16,6 +16,7 @@ import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-p
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 import { WorkerPickerDialogComponent, WorkerPickerDialogData } from '../worker-picker-dialog/worker-picker-dialog.component';
 import { finalize, timeout } from 'rxjs';
+import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 
 export interface ShareInventoryDialogData {
   inventory: InventorySummary;
@@ -29,7 +30,7 @@ export interface ShareInventoryDialogData {
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatIconModule, InventoryDialogMotionDirective,
-    UiButtonDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent
+    UiButtonDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent
   ],
   templateUrl: './share-inventory-dialog.component.html',
   styleUrl: './share-inventory-dialog.component.scss',

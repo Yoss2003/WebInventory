@@ -196,59 +196,22 @@
 .current-access-table-wrap {
   box-sizing: border-box;
   width: 100%;
-  max-width: 100%;
+  min-width: 0;
   height: 130px;
   min-height: 130px;
   max-height: 130px;
-  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior: contain;
-  border: 1px solid var(--inv-border);
-  border-radius: var(--inv-radius-control);
   scrollbar-width: thin;
   scrollbar-color: var(--inv-brand) transparent;
   scrollbar-gutter: stable;
 }
-
 .current-access-table-wrap.has-overflow {
   overflow-y: auto;
 }
 
-.current-access-table {
-  width: 100%;
-  min-width: 470px;
-  border-collapse: separate;
-  border-spacing: 0;
-  text-align: left;
-}
-
-.current-access-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  height: 34px;
-  box-sizing: border-box;
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--inv-line);
-  background: var(--inv-panel-head);
-  color: var(--inv-muted);
-  font-size: 10px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
-.current-access-table td {
-  box-sizing: border-box;
-  height: 46px;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--inv-line);
-  color: var(--inv-text);
-  font-size: 11px;
-  vertical-align: middle;
-}
-
-.current-access-table tbody tr:last-child td { border-bottom: 0; }
+.current-access-table { min-width: 470px; }
 .current-access-table tbody tr.current-access-state-row td {
   height: 92px;
   text-align: center;
@@ -262,7 +225,6 @@
 .current-access-state-row td > button {
   margin-left: 8px;
 }
-.current-access-table tbody tr:hover td { background: color-mix(in srgb, var(--inv-brand) 6%, transparent); }
 .current-access-table td strong,
 .current-access-table td small { display: block; min-width: 0; overflow-wrap: anywhere; }
 .current-access-table td strong { font-size: 11px; font-weight: 700; }

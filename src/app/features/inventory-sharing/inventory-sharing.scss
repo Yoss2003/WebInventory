@@ -95,56 +95,7 @@
   white-space: nowrap;
 }
 
-:host .sharing-table-wrap {
-  width: 100%;
-  max-height: 340px;
-  overflow: auto;
-}
-
-:host .sharing-table-wrap > table {
-  width: 100%;
-  min-width: 560px;
-}
-
-:host .sharing-loading-skeleton {
-  display: grid;
-  gap: 9px;
-  padding: 6px 0;
-}
-
-:host .sharing-loading-skeleton span {
-  display: block;
-  height: 34px;
-  border-radius: 7px;
-  background: linear-gradient(90deg, #1b2d39 20%, #2b4250 45%, #1b2d39 70%);
-  background-size: 220% 100%;
-  animation: sharing-skeleton 1.25s ease-in-out infinite;
-}
-
-:host .sharing-loading-skeleton span:nth-child(2) { width: 92%; }
-:host .sharing-loading-skeleton span:nth-child(3) { width: 85%; }
-
-:host .sharing-members-error {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-}
-
-:host .sharing-members-error span { flex: 1; min-width: 0; }
-:host .sharing-members-error button { flex: none; }
-
-:host .sharing-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-@keyframes sharing-skeleton {
-  to { background-position: -220% 0; }
-}
+:host .sharing-table-wrap > table { min-width: 560px; }
 
 @media (max-width: 1050px) {
   :host .inv-secondary-page.sharing-page .sharing-setup {
@@ -171,6 +122,3 @@
   :host .sharing-members-error { align-items: flex-start; flex-wrap: wrap; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :host .sharing-loading-skeleton span { animation: none; }
-}
