@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError, Subject } from 'rxjs';
 import { ExternalConsultasComponent } from './external-consultas';
-import { ExternalConsultasService, ExchangeRate } from '../../core/services/external-consultas';
+import { ExternalConsultasService, ExchangeRate, SunatRuc } from '../../core/services/external-consultas';
+import { ToastService } from '../../shared/toast/toast.service';
 
 const quote=(date='2026-11-06'):ExchangeRate=>({id:1,date,baseCurrency:'EUR',quoteCurrency:'PEN',buyPrice:4,sellPrice:4.1});
 
@@ -37,5 +38,27 @@ describe('Exchange rate partial results',()=>{
     expect(calls).toBe(2);expect(page.usd).toBeNull();
     response.next(quote());response.complete();
     expect(page.loadingRates).toBe(false);
+  });
+});
+
+
+describe('RUC consultation validation',()=>{
+  it('accepts an eleven-digit RUC and calls the Suppliers consultation endpoint',()=>{
+    const result:SunatRuc={ruc:'20100070970',businessName:'EMPRESA DE PRUEBA'};
+    let consulted='';
+    const api={
+      ruc:(value:string)=>{consulted=value;return of(result);},
+      exchangeRate:()=>of(quote())
+    };
+    TestBed.configureTestingModule({providers:[
+      {provide:ExternalConsultasService,useValue:api},
+      {provide:ToastService,useValue:{warning:()=>undefined,error:()=>undefined,success:()=>undefined,info:()=>undefined}}
+    ]});
+    const page=TestBed.createComponent(ExternalConsultasComponent).componentInstance;
+    page.ruc='20100070970';
+    page.searchRuc();
+    expect(consulted).toBe('20100070970');
+    expect(page.sunat?.businessName).toBe('EMPRESA DE PRUEBA');
+    expect(page.error).toBe('');
   });
 });
