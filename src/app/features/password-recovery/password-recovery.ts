@@ -7,6 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
 import { CompanyThemeService } from '../../shared/ui/services/company-theme.service';
 import { MatIconModule } from '@angular/material/icon';
+import { ToastService } from '../../shared/toast/toast.service';
 import { CompanySelectorComponent } from '../../shared/company-selector/company-selector';
 import { CompanyPublic } from '../../core/models/company-public.model';
 @Component({
@@ -28,6 +29,7 @@ export class PasswordRecoveryComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly companiesApi = inject(CompanyPublicService);
   private readonly companyTheme = inject(CompanyThemeService);
+  private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   loadingCompanies = false;
@@ -59,7 +61,7 @@ export class PasswordRecoveryComponent implements OnInit {
     return this.companiesApi.publicLogoUrl(this.selectedCompany?.logoUrl);
   }
   get selectedCompanyInitials(): string {
-    const words = (this.selectedCompany?.businessName || 'Empresa').trim().split(/\\s+/);
+    const words = (this.selectedCompany?.businessName || 'Empresa').trim().split(/\s+/);
     return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
   }
 
@@ -83,14 +85,17 @@ export class PasswordRecoveryComponent implements OnInit {
           : (data.length === 1 ? data[0].id : null);
         this.loadingCompanies = false;
         this.onCompanyChange(this.companyId);
-        if (!data.length) this.companiesError = 'No hay empresas activas disponibles.';
+        if (!data.length) {
+          this.companiesError = 'No hay empresas activas disponibles.';
+          this.toast.warning(this.companiesError, 'Empresas no disponibles');
+        }
         this.cdr.markForCheck();
       },
       error: () => {
-        this.companies = [];
-        this.companyId = null;
         this.loadingCompanies = false;
         this.companiesError = 'No fue posible consultar empresas. Vuelve a intentar.';
+        this.toast.error(this.companiesError, 'Error al consultar empresas');
+        this.onCompanyChange(this.companyId);
         this.cdr.markForCheck();
       }
     });
