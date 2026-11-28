@@ -56,12 +56,6 @@
 .company-field, .form-field { display: flex; flex-direction: column; min-width: 0; gap: 7px; }
 .company-field label, .form-field label { color: #cfdfeb; font-size: 12px; font-weight: 700; }
 .company-field label span, .form-field label span { color: var(--company-accent); }
-.inline-refresh { display: inline-flex; align-items: center; gap: 3px; border: 0; color: #b7cbd5; background: transparent; font-size: 11px; cursor: pointer; }
-.inline-refresh mat-icon { font-size: 17px; width: 17px; height: 17px; }
-.inline-refresh:hover:not(:disabled) { color: var(--company-accent); }
-.inline-refresh:disabled { opacity: .5; cursor: not-allowed; }
-
-
 .selected-company {
   display: flex; align-items: center; gap: 11px;
   background: #172720; border: 1px solid #456348;
@@ -75,20 +69,11 @@
 .selected-company__copy > span { color: #a8bdaf; font-size: 10px; }
 .company-verified { color: var(--company-accent); flex: none; }
 
-.input-wrap { display: flex; align-items: center; gap: 10px; height: 46px; background: #0d151e; border: 1px solid #637587; border-radius: 9px; padding: 0 12px; transition: border-color .15s; }
-.input-wrap:focus-within { border-color: var(--company-accent); box-shadow: 0 0 0 1px var(--company-accent); }
-.input-wrap > mat-icon { color: #93a8b8; width: 19px; height: 19px; font-size: 19px; }
-.input-wrap input { display: block; width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #f0f5f8; font: inherit; font-size: 13px; }
-.input-wrap input::placeholder { color: #718596; }
-.password-toggle { flex: none; border: 0; background: transparent; color: #a5b5c3; display: grid; place-items: center; padding: 5px; cursor: pointer; }
-.password-toggle:hover { color: white; }
 .two-factor-field small, .field-hint { font-size: 11px; color: #9bb1c0; margin: 0; }
 .field-error { font-size: 11px; color: #ffa9a9; margin: 0; }
 .login-error { background: #382024; border: 1px solid #a6565a; color: #f5bdc0; border-radius: 9px; padding: 10px 12px; display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 1.4; }
 .login-error mat-icon { flex: none; font-size: 19px; width: 19px; height: 19px; }
-.login-submit {
-  margin-top: 6px; width: 100%; min-height: 47px;
-}
+.login-submit { margin-top: 6px; }
 .spinning { animation: rotate 1s linear infinite; }
 @keyframes rotate { to { transform: rotate(360deg); } }
 .panel-footer { display: flex; gap: 7px; align-items: center; margin-top: 22px; color: #7f96a5; font-size: 10px; }

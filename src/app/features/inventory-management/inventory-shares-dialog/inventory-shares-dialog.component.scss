@@ -34,44 +34,10 @@
   min-height: 180px;
 }
 
-.shares-dialog-table {
-  max-height: min(58vh, 520px);
-  overflow: auto;
-  border: 1px solid #354a5a;
-  border-radius: 10px;
-}
-
-.shares-dialog-table table {
-  width: 100%;
-  min-width: 580px;
-  border-collapse: collapse;
-}
-
-.shares-dialog-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 10px 12px;
-  background: #1c2c3a;
-  color: #c9dbe7;
-  text-align: left;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.shares-dialog-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid #283a48;
-  color: #e5f1f9;
-  font-size: 12px;
-  vertical-align: middle;
-}
-
-.shares-dialog-table td strong,
-.shares-dialog-table td small { display: block; }
-.shares-dialog-table td small { margin-top: 3px; color: #8fa5b6; font-size: 10px; }
-.shares-dialog-table tbody tr:hover td { background: color-mix(in srgb, var(--inv-brand) 6%, transparent); }
-
+.shares-dialog-table { max-height: min(58vh, 520px); overflow: auto; }
+.shares-dialog-table table { min-width: 580px; }
+.shares-dialog-table td strong, .shares-dialog-table td small { display: block; }
+.shares-dialog-table td small { margin-top: 3px; color: var(--inv-muted); font-size: 10px; }
 .share-access-chip {
   display: inline-flex;
   align-items: center;

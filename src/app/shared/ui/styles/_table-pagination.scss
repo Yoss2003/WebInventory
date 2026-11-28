@@ -16,23 +16,6 @@
   isolation: isolate;
 }
 
-.ui-table-paging-skeleton {
-  position: absolute;
-  z-index: 5;
-  top: var(--ui-table-header-height, 48px);
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: grid;
-  grid-template-rows: repeat(6, minmax(42px, 1fr));
-  box-sizing: border-box;
-  min-width: 0;
-  overflow: hidden;
-  padding: 0 8px;
-  background: color-mix(in srgb, var(--inv-panel-bg, #111a23) 88%, transparent);
-  pointer-events: none;
-}
-
 .ui-table-skeleton__row {
   display: grid;
   grid-template-columns: minmax(60px,.85fr) minmax(110px,1.75fr) minmax(76px,1fr) minmax(72px,.9fr) minmax(48px,.7fr);

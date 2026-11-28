@@ -7,6 +7,7 @@ import { MeasurementUnit } from '../../../../core/services/measurement-units';
 import { UiButtonDirective } from '../../../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../../../shared/ui/models/modal-standard.model';
+import { UiControlDirective } from '../../../../shared/ui/directives/ui-control.directive';
 
 export interface CategoryUnitPickerData {
   units: MeasurementUnit[];
@@ -17,7 +18,7 @@ export interface CategoryUnitPickerData {
 @Component({
   selector: 'app-category-unit-picker-dialog',
   standalone: true,
-  imports: [CommonModule, MatCheckboxModule, MatIconModule, UiButtonDirective, ModalShellComponent],
+  imports: [CommonModule, MatCheckboxModule, MatIconModule, UiButtonDirective, UiControlDirective, ModalShellComponent],
   templateUrl: './category-unit-picker-dialog.html',
   styleUrl: './category-unit-picker-dialog.scss'
 })

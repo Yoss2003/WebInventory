@@ -12,10 +12,11 @@ import { CompanyPublicService } from '../../../core/services/companies';
 import { CompanyThemeService } from '../../../shared/ui/services/company-theme.service';
 import { CompanyPublic } from '../../../core/models/company-public.model';
 import { LoginRequest } from '../../../core/models/auth.model';
+import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [UiButtonDirective, CommonModule, ReactiveFormsModule, MatIconModule, RouterModule, CompanySelectorComponent],
+  imports: [UiButtonDirective, UiControlDirective, CommonModule, ReactiveFormsModule, MatIconModule, RouterModule, CompanySelectorComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })

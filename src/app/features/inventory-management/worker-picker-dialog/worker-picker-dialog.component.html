@@ -11,10 +11,10 @@
   (closeRequested)="dialogRef.close()">
   <div class="worker-picker-dialog ui-v2-dialog">
     <div class="worker-dialog-search-bar">
-      <div class="search-input-wrap">
+      <div class="search-input-wrap ui-v2-input-group">
         <mat-icon aria-hidden="true">search</mat-icon>
         <input type="search" [(ngModel)]="search" (ngModelChange)="page=1" placeholder="Buscar por DNI, nombre o nombre de usuario..." aria-label="Buscar por DNI, nombre o nombre de usuario" appUiControl />
-        <button *ngIf="search" type="button" class="clear-search" (click)="search = ''" aria-label="Limpiar búsqueda"><mat-icon aria-hidden="true">close</mat-icon></button>
+        <button *ngIf="search" type="button" class="clear-search ui-v2-input-action" appUiButton="ghost" (click)="search = ''" aria-label="Limpiar búsqueda"><mat-icon aria-hidden="true">close</mat-icon></button>
       </div>
       <div class="search-count" *ngIf="!loading">{{ filteredEmployees.length }} {{ filteredEmployees.length === 1 ? 'empleado' : 'empleados' }}</div>
       <button type="button" appUiButton="secondary" (click)="refresh()" [disabled]="loading || refreshing" [uiButtonLoading]="refreshing" [uiButtonLoadingText]="'Cargando...'">
@@ -23,7 +23,9 @@
     </div>
     <div class="worker-dialog-content">
       <p *ngIf="error && !loading" class="error-notice" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ error }}</span><button type="button" appUiButton="secondary" (click)="refresh()">Reintentar</button></p>
-      <div class="inv-core-table-wrap worker-table-wrap" appUiTablePaging="worker-picker" [uiTablePagingLoading]="loading" *ngIf="loading || (!error && filteredEmployees.length)">
+      <app-ui-table-panel class="worker-table-panel" *ngIf="loading || (!error && filteredEmployees.length)"
+        mode="fill" [loading]="loading && !hasLoadedOnce" label="empleados">
+      <div uiTablePanelContent class="inv-core-table-wrap worker-table-wrap" appUiTablePaging="worker-picker" [uiTablePagingLoading]="loading">
         <table class="worker-table">
           <thead><tr><th scope="col">DNI</th><th scope="col">Nombre</th><th scope="col">Nombre de usuario</th><th scope="col" class="action-col">Acción</th></tr></thead>
           <tbody>
@@ -36,7 +38,9 @@
           </tbody>
         </table>
       </div>
-      <app-ui-pagination *ngIf="filteredEmployees.length" [totalItems]="filteredEmployees.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="empleados" loadingId="worker-picker" />
+        <app-ui-pagination *ngIf="filteredEmployees.length" [totalItems]="filteredEmployees.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="empleados" loadingId="worker-picker" />
+      </app-ui-table-panel>
+
       <app-ui-empty-state *ngIf="!loading && !error && !filteredEmployees.length"
         icon="person_search" message="No se encontraron destinatarios"
         [hint]="search ? 'No hay resultados que coincidan con tu búsqueda.' : 'No tienes empleados activos vinculados a cuentas disponibles para este inventario.'" />

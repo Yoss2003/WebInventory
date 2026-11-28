@@ -18,6 +18,7 @@ import { DecodeHintType } from '@zxing/library';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
+import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 
 interface SerialUnitDraft {
   serialNumber: string;
@@ -28,7 +29,7 @@ interface SerialUnitDraft {
   standalone: true,
   imports: [
     MoneyPipe, CommonModule, FormsModule, MatDialogModule, MatIconModule,
-    MatTooltipModule, LoadingIndicatorComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent
+    MatTooltipModule, LoadingIndicatorComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, UiControlDirective
   ],
   templateUrl: './article-detail-dialog.html',
   styleUrl: './article-detail-dialog.scss'

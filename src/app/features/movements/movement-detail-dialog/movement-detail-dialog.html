@@ -32,7 +32,8 @@
           <div><span>Número de cuotas</span><strong>{{details.installments.length}}</strong></div>
           <div><span>Frecuencia</span><strong>{{details.installments[0]?.frequency || '—'}}</strong></div>
         </div>
-        <div class="credit-table-scroll" appUiTablePaging="movement-installments">
+        <app-ui-table-panel class="movement-installments-table-panel" mode="content" label="cuotas">
+        <div uiTablePanelContent class="credit-table-scroll inv-core-table-wrap" appUiTablePaging="movement-installments">
           <table class="credit-table">
             <thead><tr><th>Cuota</th><th>Vencimiento</th><th>Importe</th><th>Abonado</th><th>Saldo</th><th>Estado</th></tr></thead>
             <tbody>
@@ -47,7 +48,9 @@
             </tbody>
           </table>
         </div>
-        <app-ui-pagination *ngIf="details.installments.length" [totalItems]="details.installments.length" [page]="installmentPage" [pageSize]="installmentPageSize" (pageChange)="installmentPage=$event" (pageSizeChange)="installmentPageSize=$event;installmentPage=1" label="cuotas" loadingId="movement-installments" />
+          <app-ui-pagination *ngIf="details.installments.length" [totalItems]="details.installments.length" [page]="installmentPage" [pageSize]="installmentPageSize" (pageChange)="installmentPage=$event" (pageSizeChange)="installmentPageSize=$event;installmentPage=1" label="cuotas" loadingId="movement-installments" />
+        </app-ui-table-panel>
+
         <div class="credit-receipts" *ngIf="(details.amountReceived || 0) > (details.downPayment || 0)">
           <strong>Abonos registrados</strong>
           <ng-container *ngFor="let row of details.installments">

@@ -7,11 +7,12 @@ import { ManagedUser, UserManagementService } from '../../../core/services/user-
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../../shared/ui/models/modal-standard.model';
+import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 
 @Component({
   selector: 'app-resend-credentials-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, ModalShellComponent],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, UiControlDirective, ModalShellComponent],
   templateUrl: './resend-credentials-dialog.html',
   styleUrl: './resend-credentials-dialog.scss'
 })

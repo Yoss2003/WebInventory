@@ -141,7 +141,8 @@
 }
 
 .inv-secondary-page.catalog-page .parameter-table-panel .parameter-table-viewport {
-  max-height: min(282px, 42dvh) !important;
+  max-height: none !important;
+  min-height: 0;
   overflow: auto;
 }
 

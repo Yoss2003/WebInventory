@@ -8,26 +8,8 @@
 }
 .inv-admin-page, .inv-admin-page * { box-sizing: border-box; }
 .inv-admin-page :is(h2,h3) { color: #edf5fc; }
-.inv-admin-page button { font: inherit; cursor: pointer; }
-.inv-admin-page button:disabled { opacity: .48; cursor: not-allowed; }
-.inv-admin-page button:focus-visible,
-.inv-admin-page :is(input,select,textarea):focus-visible { outline: 2px solid var(--core-accent); outline-offset: 2px; }
-.inv-admin-page button mat-icon { width: 19px; height: 19px; font-size: 19px; line-height: 19px; vertical-align: middle; }
 .inv-admin-page :is(.inv-core-table-wrap,.dev-card) { min-width: 0; }
 .inv-admin-page :is(.inv-core-table-wrap,.dev-card) p { line-height: 1.5; }
-.inv-admin-page :is(input.ui-v2-control,textarea.ui-v2-control):not([type='checkbox']):not([type='file']):not([type='color']) {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  height: 39px;
-  padding: 8px 11px;
-  border: 1px solid #657b8d;
-  border-radius: 9px;
-  background: var(--admin-field-bg);
-  color: #f0f7fc;
-  font: inherit;
-  font-size: 12px;
-}
 .inv-admin-page :is(.inv-core-table-wrap,.companies-table,.recovery-table) { scrollbar-width: thin; }
 .inv-admin-page .inv-core-table-wrap > table > tbody > tr > td { min-width: 0; }
 
@@ -133,14 +115,6 @@
 .inv-admin-page.dev-page .section-head h2 { margin: 0 0 4px; font-size: 17px; }
 .inv-admin-page.dev-page .section-head small { display: block; margin: 0; color: #adbfce; font-size: 12px; }
 .inv-admin-page.dev-page .section-head app-ui-search { --inv-search-width:360px; --inv-control-height:42px; flex:0 1 360px; max-width:100%; }
-.inv-admin-page.dev-page :is(.section-head,.dev-form,.editor-group) button:not([appUiTableAction]) {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  box-sizing: border-box;
-  min-height: 39px; padding: 7px 12px;
-  border: 1px solid #60798a; border-radius: 9px;
-  background: #263947; color: #e8f3fb;
-  font-size: 12px; font-weight: 650;
-}
 .inv-admin-page.dev-page :is(.section-head,.dev-form,.editor-group) button:disabled { opacity: .48; }
 .inv-admin-page.dev-page :is(button.save,button.renew-btn,.ruc-lookup button):not(:disabled) {
   border-color: var(--core-accent);
@@ -206,19 +180,6 @@
 }
 .inv-admin-page.dev-page .plan-tag.plan-max { background: #342b47; border-color: #7b68a9; color: #dbcfff; }
 .inv-admin-page.dev-page .table-actions { display: flex; justify-content: center; align-items: center; gap: 6px; }
-.inv-admin-page.dev-page .table-actions > button {
-  display: inline-flex; align-items: center; justify-content: center;
-  box-sizing: border-box;
-  flex: 0 0 28px;
-  width: 28px; height: 28px; min-height: 28px;
-  margin: 0; padding: 0;
-  border: 1px solid transparent; border-radius: 7px;
-  background: transparent; color: var(--core-accent);
-  font-size: 0; line-height: 1; overflow: hidden;
-}
-.inv-admin-page.dev-page .table-actions > button mat-icon { flex: none; width: 19px; height: 19px; font-size: 19px; line-height: 19px; }
-.inv-admin-page.dev-page .table-actions > button.danger-button { color: #ffacb4; }
-.inv-admin-page.dev-page .table-actions > button.action-reactivate { color: var(--core-accent, var(--inv-company-accent)); }
 .inv-admin-page.dev-page .table-actions > button:hover:not(:disabled) {
   background: var(--core-accent-soft);
   border-color: color-mix(in srgb, var(--core-accent) 45%, var(--core-border));
@@ -238,13 +199,6 @@
 .inv-admin-page.dev-page .field-wide { grid-column: span 1; }
 .inv-admin-page.dev-page .field-label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; color: #cbd9e4; font-weight: 700; }
 .inv-admin-page.dev-page .required { color: var(--core-accent); }
-.inv-admin-page.dev-page .field input:not([type='file']):not([type='color']),
-.inv-admin-page.dev-page .color-control input.color-hex {
-  width: 100%; min-width: 0; height: 39px;
-  border: 1px solid #657b8d; border-radius: 9px;
-  background: var(--admin-field-bg); color: #f0f7fc;
-  padding: 8px 11px; font: inherit; font-size: 12px;
-}
 .inv-admin-page.dev-page .field input[readonly] { background: #21303b; border-color: #526b7b; color: #b7c9d6; }
 .inv-admin-page.dev-page .field-help { margin: 0; line-height: 1.5; color: #a8bdcc; font-size: 11px; }
 .inv-admin-page.dev-page .field-help.warning { color: #ffdaa4; }
@@ -269,19 +223,10 @@
 .inv-admin-page.dev-page .logo-preview mat-icon { width: 34px; height: 34px; font-size: 34px; color: #acbfcc; }
 .inv-admin-page.dev-page .visual-controls { display: grid; gap: 10px; min-width: 0; }
 .inv-admin-page.dev-page .color-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.inv-admin-page.dev-page .palette-launch {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 39px;
-  border: 1px solid #637b8a; border-radius: 9px; background: #253846;
-  color: #edf4fb; padding: 5px 10px 5px 5px; font-size: 12px;
-}
 .inv-admin-page.dev-page .palette-swatch { display: block; width: 30px; height: 28px; border-radius: 7px; border: 1px solid #8296a3; }
-.inv-admin-page.dev-page input.color-picker-accessible { width: 43px; min-width: 43px; height: 39px; padding: 4px; cursor: pointer; border: 1px solid #647d8b; border-radius: 8px; background: #1e2e3c; }
-.inv-admin-page.dev-page input.color-hex { flex: 1 1 140px; min-width: 120px; max-width: 240px; }
 .inv-admin-page.dev-page .color-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
 .inv-admin-page.dev-page .preset-swatch { width: 29px; height: 29px; min-width: 29px; min-height: 29px; padding: 0; border: 2px solid #718694; border-radius: 8px; }
 .inv-admin-page.dev-page .preset-swatch.preset-current { outline: 2px solid var(--core-accent); outline-offset: 2px; }
-.inv-admin-page.dev-page .visual-controls input[type='file'] { width: 100%; min-height: 39px; height: auto; padding: 8px; border: 1px solid #647d8e; border-radius: 9px; background: #152430; color: #e7f2fa; }
-.inv-admin-page.dev-page .visual-controls input[type='file']::file-selector-button { margin-right: 8px; padding: 6px 9px; border: 1px solid #657d8c; border-radius: 7px; background: #253847; color: #eaf4fc; }
 .inv-admin-page.dev-page .check { display: inline-flex; align-items: center; gap: 8px; min-height: 39px; font-size: 12px; color: #c5d7e2; }
 .inv-admin-page.dev-page .check input { width: 18px; height: 18px; accent-color: var(--core-accent); }
 .inv-admin-page.dev-page .dev-select { width: 100%; min-width: 0; margin: 0; }
@@ -526,19 +471,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
 .cdk-overlay-pane.dev-company-editor-modal .logo-preview img { width: 100%; height: 100%; object-fit: contain; }
 .cdk-overlay-pane.dev-company-editor-modal .visual-controls { display: grid; gap: 10px; min-width: 0; }
 .cdk-overlay-pane.dev-company-editor-modal .color-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cdk-overlay-pane.dev-company-editor-modal .palette-launch,
-.cdk-overlay-pane.dev-company-editor-modal .renew-controls button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 39px;
-  padding: 6px 10px;
-  border: 1px solid #637b8a;
-  border-radius: 9px;
-  background: #253846;
-  color: #edf4fb;
-  font-size: 12px;
-}
 .cdk-overlay-pane.dev-company-editor-modal .palette-swatch { width: 30px; height: 28px; border: 1px solid #8296a3; border-radius: 7px; }
 .cdk-overlay-pane.dev-company-editor-modal .color-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
 .cdk-overlay-pane.dev-company-editor-modal .preset-swatch { width: 29px; height: 29px; min-width: 29px; min-height: 29px; padding: 0; border: 2px solid #718694; border-radius: 8px; }
@@ -565,20 +497,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
 .cdk-overlay-pane.dev-company-editor-modal .renew-controls .dev-select { min-width: 155px; flex: 1 1 180px; }
 .cdk-overlay-pane.dev-company-editor-modal .form-actions { display: flex; justify-content: flex-end; }
 .cdk-overlay-pane.dev-company-editor-modal .form-actions button.save { min-height: 39px; padding: 8px 12px; }
-.cdk-overlay-pane.dev-company-editor-modal .dev-form button:not([appUiTableAction]):not([appUiButton]):not(.palette-launch):not(.group-info-button):not(.logo-preview-expand) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 39px;
-  padding: 7px 12px;
-  border: 1px solid #60798a;
-  border-radius: 9px;
-  background: #263947;
-  color: #e8f3fb;
-  font-size: 12px;
-  font-weight: 650;
-}
 .cdk-overlay-pane.dev-company-editor-modal .dev-form button:disabled { opacity: .48; }
 @media (max-width: 760px) {
   .cdk-overlay-pane.dev-company-editor-modal .fields-grid,
@@ -596,11 +514,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   background: var(--inv-company-accent,#a2d149);
   color: var(--inv-company-on-accent,#12202b);
   font-weight: 750;
-}
-.cdk-overlay-pane.dev-company-editor-modal .dev-form button.palette-launch {
-  border-color: #637b8a;
-  background: #253846;
-  color: #edf4fb;
 }
 
 
@@ -665,30 +578,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   flex-wrap: wrap;
   gap: 10px;
   min-width: 0;
-}
-.cdk-overlay-pane.dev-company-editor-modal .logo-upload-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  min-height: 39px;
-  padding: 7px 12px;
-  border: 1px solid #60798a;
-  border-radius: 9px;
-  background: #263947;
-  color: #e8f3fb;
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-}
-.cdk-overlay-pane.dev-company-editor-modal .logo-upload-button:hover:not(:disabled) {
-  border-color: var(--inv-company-accent,#a2d149);
-  background: #304857;
-}
-.cdk-overlay-pane.dev-company-editor-modal .logo-upload-button:disabled {
-  opacity: .48;
-  cursor: not-allowed;
 }
 .cdk-overlay-pane.dev-company-editor-modal .logo-upload-name {
   min-width: 0;
@@ -823,25 +712,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   margin:0;
   font-size:14px;
 }
-.cdk-overlay-pane.dev-company-editor-modal .group-info-button {
-  display:inline-grid;
-  flex:0 0 25px;
-  place-items:center;
-  width:25px;
-  height:25px;
-  min-height:25px;
-  padding:0;
-  border:1px solid #526a7c;
-  border-radius:8px;
-  background:#233847;
-  color:#bfd2df;
-  cursor:help;
-}
-.cdk-overlay-pane.dev-company-editor-modal .group-info-button mat-icon {
-  width:17px;
-  height:17px;
-  font-size:17px;
-}
 .cdk-overlay-pane.dev-company-editor-modal .fields-grid {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -860,24 +730,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   gap:6px;
   min-width:0;
 }
-.cdk-overlay-pane.dev-company-editor-modal .field-label-row .group-info-button {margin-left:0;}
 .cdk-overlay-pane.dev-company-editor-modal .color-control {display:flex;align-items:center;gap:8px;min-width:0;}
-.cdk-overlay-pane.dev-company-editor-modal .palette-launch {
-  position:relative;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  min-height:40px;
-  padding:5px 12px 5px 6px;
-  border:1px solid #637b8a;
-  border-radius:9px;
-  background:#253846;
-  color:#edf4fb;
-  font-size:12px;
-  font-weight:650;
-  cursor:pointer;
-  overflow:hidden;
-}
 .cdk-overlay-pane.dev-company-editor-modal .palette-swatch {
   display:block;
   width:30px;
@@ -917,23 +770,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
 }
 .cdk-overlay-pane.dev-company-editor-modal .logo-preview img {width:100%;height:100%;object-fit:contain;padding:4px;}
 .cdk-overlay-pane.dev-company-editor-modal .logo-preview > mat-icon {width:30px;height:30px;font-size:30px;color:#acbfcc;}
-.cdk-overlay-pane.dev-company-editor-modal .logo-preview-expand {
-  position:absolute;
-  right:5px;
-  top:5px;
-  display:grid;
-  place-items:center;
-  width:26px;
-  height:26px;
-  min-height:26px;
-  padding:0;
-  border:1px solid #8093a0;
-  border-radius:7px;
-  background:rgba(15,24,35,.88);
-  color:#f6fbff;
-  cursor:pointer;
-}
-.cdk-overlay-pane.dev-company-editor-modal .logo-preview-expand mat-icon {width:16px;height:16px;font-size:16px;}
 .cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
   display:flex;
   flex:1 1 auto;
@@ -1013,25 +849,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
 .cdk-overlay-pane.dev-company-editor-modal .group-heading h3 {
   flex: 0 1 auto; min-width: 0; margin: 0; line-height: 1.3;
 }
-.cdk-overlay-pane.dev-company-editor-modal .group-info-button,
-.cdk-overlay-pane.dev-company-editor-modal .field-label-row .group-info-button {
-  display: inline-grid !important; flex: 0 0 25px !important; place-items: center !important;
-  box-sizing: border-box !important; width: 25px !important; min-width: 25px !important;
-  max-width: 25px !important; height: 25px !important; min-height: 25px !important;
-  max-height: 25px !important; margin: 0 !important; padding: 0 !important;
-  border: 1px solid #526a7c !important; border-radius: 8px !important;
-  background: #233847 !important; color: #bfd2df !important; box-shadow: none !important;
-  cursor: help;
-}
-.cdk-overlay-pane.dev-company-editor-modal .group-info-button mat-icon {
-  display: block !important; box-sizing: border-box; width: 17px !important;
-  height: 17px !important; margin: 0 !important; font-size: 17px !important; line-height: 17px !important;
-}
-.cdk-overlay-pane.dev-company-editor-modal .group-info-button:focus-visible,
-.cdk-overlay-pane.dev-company-editor-modal .logo-preview-expand:focus-visible,
-.cdk-overlay-pane.dev-company-editor-modal .palette-launch:focus-visible {
-  outline: 2px solid var(--inv-company-accent,#a2d149); outline-offset: 2px;
-}
 .cdk-overlay-pane.dev-company-editor-modal .visual-controls {
   display: grid; flex: 1 1 auto; grid-template-columns: repeat(2,minmax(0,1fr));
   align-items: stretch; align-content: start; gap: 14px; min-width: 0; min-height: 0;
@@ -1049,16 +866,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
 }
 .cdk-overlay-pane.dev-company-editor-modal .preset-color-field app-ui-select { display: block; width: 100%; min-width: 0; }
 .cdk-overlay-pane.dev-company-editor-modal .color-control { display: flex; align-items: end; min-width: 0; }
-.cdk-overlay-pane.dev-company-editor-modal .palette-launch {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  box-sizing: border-box; min-height: 39px; padding: 5px 9px;
-  border: 1px solid #637b8a; border-radius: 9px; background: #253846;
-  color: #edf4fb; font-size: 11px; font-weight: 650; white-space: nowrap; cursor: pointer;
-}
-.cdk-overlay-pane.dev-company-editor-modal .palette-swatch {
-  display: block; flex: 0 0 24px; width: 24px; height: 24px;
-  border: 1px solid #8296a3; border-radius: 6px;
-}
+.cdk-overlay-pane.dev-company-editor-modal .palette-swatch { display:block; width:24px; height:24px; border-radius:6px; }
 .cdk-overlay-pane.dev-company-editor-modal .color-picker-accessible {
   position: absolute !important; width: 1px !important; height: 1px !important;
   padding: 0 !important; margin: -1px !important; overflow: hidden !important;
@@ -1080,26 +888,11 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
 .cdk-overlay-pane.dev-company-editor-modal .logo-preview > mat-icon {
   width: 28px; height: 28px; color: #acbfcc; font-size: 28px;
 }
-.cdk-overlay-pane.dev-company-editor-modal .logo-preview-expand {
-  position: absolute; top: 4px; right: 4px; display: grid; place-items: center;
-  box-sizing: border-box; width: 25px; height: 25px; min-width: 25px; min-height: 25px;
-  padding: 0; border: 1px solid #8093a0; border-radius: 7px;
-  background: rgba(15,24,35,.88); color: #f6fbff; cursor: pointer;
-}
-.cdk-overlay-pane.dev-company-editor-modal .logo-preview-expand mat-icon {
-  width: 16px; height: 16px; margin: 0; font-size: 16px; line-height: 16px;
-}
 .cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
   display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start;
   justify-content: center; flex-wrap: wrap; gap: 8px; min-width: 0;
 }
-.cdk-overlay-pane.dev-company-editor-modal .logo-upload-buttons {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
-}
-.cdk-overlay-pane.dev-company-editor-modal .logo-upload-button,
-.cdk-overlay-pane.dev-company-editor-modal .logo-remove-button {
-  min-height: 35px; padding: 6px 9px; font-size: 11px; white-space: nowrap;
-}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 .cdk-overlay-pane.dev-company-editor-modal .logo-upload-name {
   display: block; max-width: 100%; min-width: 0; color: #a9bfcd;
   font-size: 11px; line-height: 1.35; overflow-wrap: anywhere;

@@ -10,11 +10,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { ToastService } from '../../shared/toast/toast.service';
 import { CompanySelectorComponent } from '../../shared/company-selector/company-selector';
 import { CompanyPublic } from '../../core/models/company-public.model';
+import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 @Component({
   selector: 'app-password-recovery',
   standalone: true,
   imports: [
     UiButtonDirective,
+    UiControlDirective,
     CommonModule,
     FormsModule,
     RouterModule,

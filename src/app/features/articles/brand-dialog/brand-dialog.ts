@@ -21,6 +21,8 @@ import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/m
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 import type { ModalActionId, ModalFooterAction } from '../../../shared/ui/models/modal-standard.model';
+import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiEmptyStateComponent } from '../../../shared/ui/components/ui-empty-state.component';
 
 export interface BrandDialogData {
   categoryId: number;
@@ -32,7 +34,7 @@ export interface BrandDialogData {
 @Component({
   selector: 'app-brand-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatIconModule, UiButtonDirective, UiControlDirective, UiTableActionDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatIconModule, UiButtonDirective, UiControlDirective, UiTableActionDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiEmptyStateComponent],
   templateUrl: './brand-dialog.html',
   styleUrls: ['./brand-dialog.scss']
 })

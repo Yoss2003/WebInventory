@@ -39,7 +39,8 @@
           <app-ui-empty-state *ngIf="!element.subcategorias?.length" icon="category"
             message="Este grupo todavía no tiene subcategorías." />
           <div class="subcategories-wrap" *ngIf="element.subcategorias?.length">
-            <div class="subcategories-table-viewport" appUiTablePaging="categories-sub">
+              <app-ui-table-panel class="subcategories-table-panel" mode="content" label="subcategorías">
+          <div uiTablePanelContent class="subcategories-table-viewport inv-core-table-wrap" appUiTablePaging="categories-sub">
               <table class="subcategories-table">
                 <thead><tr><th>Subcategoría</th><th>Descripción</th><th>Tracking</th><th>Nombramiento</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
                 <tbody><tr *ngFor="let sub of paginatedSubcategories(element)" [class.inactive]="!sub.isActive">
@@ -51,7 +52,9 @@
                 </tr></tbody>
               </table>
             </div>
-            <app-ui-pagination *ngIf="element.subcategorias?.length" [totalItems]="element.subcategorias.length" [page]="getSubcategoryPage(element.id)" [pageSize]="getSubcategoryPageSize(element.id)" (pageChange)="setSubcategoryPage(element.id,$event)" (pageSizeChange)="setSubcategoryPageSize(element.id,$event)" label="subcategorías" loadingId="categories-sub" />
+              <app-ui-pagination *ngIf="element.subcategorias?.length" [totalItems]="element.subcategorias.length" [page]="getSubcategoryPage(element.id)" [pageSize]="getSubcategoryPageSize(element.id)" (pageChange)="setSubcategoryPage(element.id,$event)" (pageSizeChange)="setSubcategoryPageSize(element.id,$event)" label="subcategorías" loadingId="categories-sub" />
+            </app-ui-table-panel>
+
           </div>
         </div>
       </td></ng-container>

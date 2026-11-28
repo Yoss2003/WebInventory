@@ -30,13 +30,13 @@
       </div>
       <p *ngIf="error" class="error" role="alert">{{error}}</p>
 
-      <div *ngIf="sunat" class="ruc-result">
-        <div class="ruc-result__identity">
+      <div *ngIf="sunat" class="ui-v2-detail-summary ruc-result">
+        <div class="ui-v2-detail-summary__identity">
           <strong>{{sunat.businessName}}</strong>
           <small>RUC {{sunat.ruc}}</small>
         </div>
-        <dl class="ruc-result__details">
-          <div class="ruc-result__item--wide">
+        <dl class="ui-v2-definition-list">
+          <div class="is-wide">
             <dt>Actividad económica</dt>
             <dd>{{sunat.actividadEconomica || '—'}}</dd>
           </div>
@@ -48,7 +48,7 @@
             <dt>Condición</dt>
             <dd>{{sunat.condicion || '—'}}</dd>
           </div>
-          <div class="ruc-result__item--wide ruc-result__address">
+          <div class="is-wide">
             <dt>Dirección fiscal</dt>
             <dd>{{sunat.address || '—'}}</dd>
           </div>
@@ -181,9 +181,11 @@
                 {{ historyError }}
               </p>
 
-              <div
+              <app-ui-table-panel class="fx-history-table-panel"
                 *ngIf="loadingHistory || (historyRequested && !historyError && historyRates.length)"
-                class="history-rates-scroll inv-core-table-wrap" appUiTablePaging="consultas-rates" [uiTablePagingLoading]="loadingHistory && !historyHasLoaded">
+                mode="content" [loading]="loadingHistory && !historyHasLoaded" label="cotizaciones">
+                <div uiTablePanelContent class="history-rates-scroll inv-core-table-wrap"
+                  appUiTablePaging="consultas-rates" [uiTablePagingLoading]="loadingHistory && !historyHasLoaded">
 
                 <table>
                   <thead>
@@ -205,11 +207,13 @@
 
                   </tbody>
                 </table>
-              </div>
+                </div>
+                <app-ui-pagination *ngIf="historyRates.length" [totalItems]="historyRates.length" [page]="historyPage" [pageSize]="historyPageSize" (pageChange)="historyPage=$event" (pageSizeChange)="historyPageSize=$event;historyPage=1" label="cotizaciones" loadingId="consultas-rates" />
+              </app-ui-table-panel>
               <app-ui-empty-state *ngIf="historyRequested && !historyError && !loadingHistory && !historyRates.length"
                 icon="currency_exchange" message="No hay cotizaciones para ese rango"
                 hint="Prueba con otras fechas para consultar el historial disponible." />
-              <app-ui-pagination *ngIf="historyRates.length" [totalItems]="historyRates.length" [page]="historyPage" [pageSize]="historyPageSize" (pageChange)="historyPage=$event" (pageSizeChange)="historyPageSize=$event;historyPage=1" label="cotizaciones" loadingId="consultas-rates" />
+
 
             </div>
           </div>

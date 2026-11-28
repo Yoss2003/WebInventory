@@ -12,6 +12,7 @@ import { UiPaginationComponent } from '../../../shared/ui/components/ui-paginati
 import { UiEmptyStateComponent } from '../../../shared/ui/components/ui-empty-state.component';
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 import { finalize, timeout } from 'rxjs';
+import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 
 export interface WorkerPickerDialogData {
   inventoryId: number;
@@ -21,7 +22,7 @@ export interface WorkerPickerDialogData {
 @Component({
   selector: 'app-worker-picker-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, MatTooltipModule, UiButtonDirective, UiControlDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, MatTooltipModule, UiButtonDirective, UiControlDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent, UiTablePanelComponent],
   templateUrl: './worker-picker-dialog.component.html',
   styleUrl: './worker-picker-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

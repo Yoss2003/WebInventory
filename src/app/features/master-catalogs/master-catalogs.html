@@ -48,13 +48,13 @@
                 </td>
                 <td data-label="Acciones" *ngIf="canManage" class="supplier-actions-col">
                   <div class="supplier-action-group">
-                    <button type="button" class="supplier-icon-button supplier-edit"
+                    <button type="button" class="supplier-icon-button supplier-edit" appUiTableAction="normal"
                       (click)="$event.stopPropagation();editSupplier(item)" [disabled]="!item.isActive"
                       [attr.title]="'Editar ' + item.businessName"
                       [attr.aria-label]="'Editar proveedor ' + item.businessName" appUiTableAction="normal">
                       <mat-icon aria-hidden="true">edit</mat-icon>
                     </button>
-                    <button type="button" class="supplier-icon-button supplier-disable"
+                    <button type="button" class="supplier-icon-button supplier-disable" appUiTableAction="danger"
                       (click)="$event.stopPropagation();disableSupplier(item)" [disabled]="!item.isActive"
                       [attr.title]="'Desactivar ' + item.businessName"
                       [attr.aria-label]="'Desactivar proveedor ' + item.businessName" appUiTableAction="danger">

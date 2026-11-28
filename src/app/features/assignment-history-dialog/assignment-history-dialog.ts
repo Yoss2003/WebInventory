@@ -11,10 +11,11 @@ import { AuthService } from '../../core/services/auth.service';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import { LoadingIndicatorComponent } from '../../shared/loading/loading-indicator';
+import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 
 @Component({
   selector: 'app-assignment-history-dialog', standalone: true,
-  imports: [CleanArticleNamePipe, CommonModule, FormsModule, MatDialogModule, MatIconModule, UiButtonDirective, ModalShellComponent, LoadingIndicatorComponent],
+  imports: [CleanArticleNamePipe, CommonModule, FormsModule, MatDialogModule, MatIconModule, UiButtonDirective, ModalShellComponent, LoadingIndicatorComponent, UiControlDirective],
   templateUrl: './assignment-history-dialog.html', styleUrl: './assignment-history-dialog.scss',
   encapsulation: ViewEncapsulation.None
 })

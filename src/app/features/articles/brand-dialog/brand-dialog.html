@@ -54,7 +54,7 @@
       </div>
 
       <label class="inactive-toggle">
-        <input type="checkbox" [checked]="showInactive" (change)="onShowInactiveChange($event)" [disabled]="isLoading || isSaving" />
+        <input type="checkbox" [checked]="showInactive" (change)="onShowInactiveChange($event)" [disabled]="isLoading || isSaving" appUiControl />
         <span>Mostrar marcas inactivas</span>
         <span *ngIf="inactiveCount > 0" class="inactive-counter">{{ inactiveCount }}</span>
       </label>
@@ -66,15 +66,14 @@
                [disabled]="isLoading || isSaving" />
       </label>
 
-      <div class="table-scroll" aria-live="polite" appUiTablePaging="brands-list" [uiTablePagingLoading]="isLoading">
+      <app-ui-table-panel class="brand-table-panel" *ngIf="isLoading || errorMessage || filteredBrands.length"
+        mode="fill" [loading]="isLoading && !hasLoadedBrands" label="marcas">
+      <div uiTablePanelContent class="inv-core-table-wrap table-scroll" aria-live="polite" appUiTablePaging="brands-list">
         <div *ngIf="errorMessage && !isLoading" class="feedback error list-error" role="alert">
           {{ errorMessage }}
           <button type="button" appUiButton="secondary" (click)="loadBrands(true)">Reintentar</button>
         </div>
-        <p class="list-message" *ngIf="!isLoading && !errorMessage && !filteredBrands.length">
-          {{ visibleBrandCount ? 'Ninguna marca coincide con tu búsqueda.' : 'No hay marcas para mostrar.' }}
-        </p>
-
+        
         <table *ngIf="!isLoading && !errorMessage && filteredBrands.length" class="brand-table">
           <colgroup>
             <col class="col-brand" />
@@ -118,7 +117,11 @@
           </tbody>
         </table>
       </div>
-      <app-ui-pagination *ngIf="filteredBrands.length" [totalItems]="filteredBrands.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="marcas" loadingId="brands-list" />
+        <app-ui-pagination *ngIf="filteredBrands.length" [totalItems]="filteredBrands.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="marcas" loadingId="brands-list" />
+      </app-ui-table-panel>
+      <app-ui-empty-state *ngIf="!isLoading && !errorMessage && !filteredBrands.length"
+        icon="sell" [message]="visibleBrandCount ? 'Ninguna marca coincide con tu búsqueda.' : 'No hay marcas para mostrar.'" />
+
       <p class="list-hint">Para asignar una marca al artículo, selecciónala en el ComboBox del formulario.</p>
     </section>
   

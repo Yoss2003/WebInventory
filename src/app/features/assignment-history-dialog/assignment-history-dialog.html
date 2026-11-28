@@ -249,7 +249,7 @@
             type="number"
             min="0.01"
             [max]="data.remainingQuantity"
-            step="0.01" />
+            step="0.01" appUiControl />
         </label>
 
         <label>
@@ -257,7 +257,7 @@
           <input
             [(ngModel)]="observation"
             maxlength="2000"
-            placeholder="Observación opcional" />
+            placeholder="Observación opcional" appUiControl />
         </label>
       </div>
 
