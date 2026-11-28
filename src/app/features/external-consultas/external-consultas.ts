@@ -26,7 +26,7 @@ import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-pagi
 @Component({selector:'app-external-consultas',standalone:true,imports:[MoneyPipe, UiControlDirective, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, UiStatusComponent, CommonModule,FormsModule,MatIconModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,ModalShellComponent,UiTablePagingDirective, UiPaginationComponent],providers:[provideNativeDateAdapter(),{provide:MAT_DATE_LOCALE,useValue:'es-PE'}],templateUrl:'./external-consultas.html',styleUrl:'./external-consultas.scss'})
 export class ExternalConsultasComponent implements OnInit {
   private readonly api=inject(ExternalConsultasService);
-  private readonly router=inject(Router);
+  private readonly router=inject(Router, { optional: true });
   private readonly cdr=inject(ChangeDetectorRef);
   private readonly matDialog=inject(MatDialog);
   private readonly modalStandards=inject(ModalStandardService);
@@ -68,7 +68,7 @@ export class ExternalConsultasComponent implements OnInit {
   get refreshing(): boolean { return this.loadingRates || this.loadingRuc; }
 
   openSupplierCatalog(): void {
-    void this.router.navigate(['/dashboard/catalogo-general']);
+    void this.router?.navigate(['/dashboard/catalogo-general']);
   }
 
   refresh(): void {
