@@ -529,7 +529,7 @@
             <mat-icon>remove</mat-icon>
           </button>
           <label class="media-viewer-zoom" aria-label="Porcentaje de ampliación">
-            <input type="number" min="25" max="500" step="5" inputmode="numeric" [value]="mediaZoomPercent" (change)="onMediaZoomInput($event)" aria-label="Zoom en porcentaje" title="Escribe el porcentaje de zoom" />
+            <input type="number" min="25" max="500" step="5" inputmode="numeric" [value]="mediaZoomPercent" (change)="onMediaZoomInput($event)" aria-label="Zoom en porcentaje" title="Escribe el porcentaje de zoom" appUiControl />
             <span>%</span>
           </label>
           <button type="button" class="media-viewer-control ui-v2-input-action" appUiButton="ghost" title="Ampliar 5 %" aria-label="Aumentar zoom 5 %" [disabled]="mediaZoomPercent >= 500" (click)="adjustMediaZoom(5)">

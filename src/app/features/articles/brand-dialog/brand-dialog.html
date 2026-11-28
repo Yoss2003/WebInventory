@@ -54,7 +54,7 @@
       </div>
 
       <label class="inactive-toggle">
-        <input type="checkbox" [checked]="showInactive" (change)="onShowInactiveChange($event)" [disabled]="isLoading || isSaving" />
+        <input type="checkbox" [checked]="showInactive" (change)="onShowInactiveChange($event)" [disabled]="isLoading || isSaving" appUiControl />
         <span>Mostrar marcas inactivas</span>
         <span *ngIf="inactiveCount > 0" class="inactive-counter">{{ inactiveCount }}</span>
       </label>
