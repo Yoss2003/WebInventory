@@ -215,7 +215,7 @@
                 </table>
               </div>
               <app-ui-empty-state *ngIf="historyRequested && !historyError && !loadingHistory && !historyRates.length"
-                icon="currency-dollar" message="No hay cotizaciones para ese rango"
+                icon="currency_exchange" message="No hay cotizaciones para ese rango"
                 hint="Prueba con otras fechas para consultar el historial disponible." />
               <app-ui-pagination *ngIf="historyRates.length" [totalItems]="historyRates.length" [page]="historyPage" [pageSize]="historyPageSize" (pageChange)="historyPage=$event" (pageSizeChange)="historyPageSize=$event;historyPage=1" label="cotizaciones" loadingId="consultas-rates" />
 
