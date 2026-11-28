@@ -46,13 +46,6 @@
   to { background-position: -120% 0; opacity: 1; }
 }
 
-@media (max-width: 560px) {
-  .ui-table-paging-skeleton__row {
-    grid-template-columns: minmax(55px, 1fr) minmax(75px, 1.6fr) minmax(48px, .8fr);
-  }
-  .ui-table-paging-skeleton__cell:nth-child(n + 4) { display: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ui-table-paging-skeleton__cell {
     animation: none;
