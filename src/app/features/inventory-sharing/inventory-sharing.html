@@ -92,7 +92,7 @@
         <button type="button" appUiButton="secondary" (click)="loadShares()">Reintentar</button>
       </p>
 
-      <div class="sharing-table-wrap inv-core-table-wrap" appUiTablePaging="inventory-shares" [uiTablePagingLoading]="loadingShares" *ngIf="loadingShares || (sharesLoaded && shares.length)">
+      <div class="sharing-table-wrap inv-core-table-wrap" appUiTablePaging="inventory-shares" [uiTablePagingLoading]="loadingShares && !sharesLoaded" *ngIf="loadingShares || (sharesLoaded && shares.length)">
         <table>
           <thead>
             <tr><th>Usuario</th><th>Permiso</th><th>Desde</th><th>Acciones</th></tr>
