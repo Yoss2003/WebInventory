@@ -119,6 +119,7 @@ export class MasterHistoryComponent implements OnInit {
   items: MasterMovementRow[] = [];
   total = 0;
   loading = false;
+  hasLoaded = false;
   page = 1;
   pageSize = 10;
   inventoryId = '';
@@ -245,10 +246,12 @@ export class MasterHistoryComponent implements OnInit {
         this.items = result.items ?? [];
         this.total = result.total ?? 0;
         this.loading = false;
+        this.hasLoaded = true;
         this.cdr.markForCheck();
       },
       error: err => {
         this.loading = false;
+        this.hasLoaded = true;
         this.error = String(err?.error?.error || 'No se pudo consultar el historial de la empresa.');
         this.toast.error(this.error, 'Historial administrativo');
         this.cdr.markForCheck();
