@@ -19,7 +19,7 @@
             <h2>Inventario de origen</h2>
             <p>Selecciona el almacén cuyo acceso deseas administrar.</p>
           </div>
-          <button type="button" appUiButton="secondary" (click)="refresh()"
+          <button type="button" appUiButton="secondary" (click)="refresh(true)"
             [disabled]="loading" [uiButtonLoading]="loading" [uiButtonLoadingText]="'Cargando...'" aria-label="Actualizar inventarios">
             <mat-icon>refresh</mat-icon> Actualizar
           </button>
