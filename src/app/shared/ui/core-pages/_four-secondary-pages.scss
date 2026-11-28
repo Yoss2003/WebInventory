@@ -639,7 +639,7 @@
 }
 .inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport {
   flex: 1 1 auto;
-  max-height: none;
+  max-height: none !important;
   min-height: 0;
   overflow: auto;
 }
