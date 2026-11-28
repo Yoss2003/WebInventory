@@ -45,8 +45,9 @@ export class InventoryService {
   getMasterCatalogs(masterId: number): Observable<unknown> {
     return this.http.get<unknown>(`${this.url}/masters/${masterId}/catalogs`);
   }
-  companyInventories(): Observable<InventorySummary[]> {
-    return this.http.get<InventorySummary[]>(`${this.url}/company-operational`);
+  companyInventories(forceRefresh = false): Observable<InventorySummary[]> {
+    const headers = forceRefresh ? new HttpHeaders({ 'X-Bypass-Api-Cache': '1' }) : undefined;
+    return this.http.get<InventorySummary[]>(`${this.url}/company-operational`, { headers });
   }
   create(name: string, alias: string | null): Observable<InventorySummary> {
     return this.http.post<InventorySummary>(this.url, { inventoryName: name, alias });
