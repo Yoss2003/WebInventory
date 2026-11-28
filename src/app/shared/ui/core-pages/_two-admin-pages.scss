@@ -1006,7 +1006,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
 .cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(1),
 .cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(2) {
   align-self: stretch;
-  height: 100% !important;
+  height: auto !important;
 }
 .cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(2) {
   display: flex;
@@ -1064,4 +1064,23 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   .cdk-overlay-pane.dev-company-editor-modal .visual-controls > .field {
     gap: 10px;
   }
+}
+
+
+.cdk-overlay-pane.dev-company-editor-modal .color-picker-accessible {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.cdk-overlay-pane.dev-company-editor-modal .palette-launch:focus-visible {
+  outline: 2px solid var(--inv-company-accent,#a2d149);
+  outline-offset: 2px;
 }
