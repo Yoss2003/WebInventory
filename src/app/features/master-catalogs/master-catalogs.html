@@ -51,13 +51,13 @@
                     <button type="button" class="supplier-icon-button supplier-edit" appUiTableAction="normal"
                       (click)="$event.stopPropagation();editSupplier(item)" [disabled]="!item.isActive"
                       [attr.title]="'Editar ' + item.businessName"
-                      [attr.aria-label]="'Editar proveedor ' + item.businessName" appUiTableAction="normal">
+                      [attr.aria-label]="'Editar proveedor ' + item.businessName">
                       <mat-icon aria-hidden="true">edit</mat-icon>
                     </button>
                     <button type="button" class="supplier-icon-button supplier-disable" appUiTableAction="danger"
                       (click)="$event.stopPropagation();disableSupplier(item)" [disabled]="!item.isActive"
                       [attr.title]="'Desactivar ' + item.businessName"
-                      [attr.aria-label]="'Desactivar proveedor ' + item.businessName" appUiTableAction="danger">
+                      [attr.aria-label]="'Desactivar proveedor ' + item.businessName">
                       <mat-icon aria-hidden="true">block</mat-icon>
                     </button>
                   </div>
@@ -90,14 +90,16 @@
           <app-ui-select [options]="parameterTypeFilterSelectOptions" [value]="parameterTypeFilter"
             (valueChange)="setParameterTypeFilter($event)" ariaLabel="Filtrar por tipo" />
         </div>
-        <button type="button" class="inv-info-button"
-          matTooltip="Los parámetros comunes permiten mantener áreas, tipos de contrato, posiciones y ubicaciones. Las contraseñas, tokens y claves de API tienen una gestión separada."
-          matTooltipPosition="above" aria-label="Información sobre los parámetros generales">
-          <mat-icon aria-hidden="true">info_outline</mat-icon>
-        </button>
-        <button type="button" appUiButton="primary" (click)="openNewParameter()" *ngIf="canManage">
-          <mat-icon aria-hidden="true">add</mat-icon>Nuevo parámetro
-        </button>
+        <div class="parameter-new-action-group" *ngIf="canManage">
+          <button type="button" class="inv-info-button"
+            matTooltip="Los parámetros comunes permiten mantener áreas, tipos de contrato, posiciones y ubicaciones. Las contraseñas, tokens y claves de API tienen una gestión separada."
+            matTooltipPosition="above" aria-label="Información sobre los parámetros generales">
+            <mat-icon aria-hidden="true">info_outline</mat-icon>
+          </button>
+          <button type="button" appUiButton="primary" (click)="openNewParameter()">
+            <mat-icon aria-hidden="true">add</mat-icon>Nuevo parámetro general
+          </button>
+        </div>
       </div>
 
       <app-ui-table-panel class="catalog-table-panel parameter-table-panel"
@@ -186,12 +188,13 @@
             maxlength="700" rows="1" placeholder="Ej.: distribuidor habitual de equipos y accesorios" appUiControl></textarea>
         </label>
       </div>
-      <div class="catalog-modal-inline-actions" *ngIf="!editingSupplierId">
-        <button type="button" appUiButton="secondary" (click)="clearSupplierFields()" [disabled]="saving || !hasSupplierFormData">
-          <mat-icon aria-hidden="true">cleaning_services</mat-icon>Limpiar campos
-        </button>
-      </div>
     </form>
+    <div modalFooterBeforePrimary class="catalog-modal-footer-extra" *ngIf="!editingSupplierId">
+      <button type="button" appUiButton="secondary" (click)="clearSupplierFields()"
+        [disabled]="saving || !hasSupplierFormData">
+        <mat-icon aria-hidden="true">cleaning_services</mat-icon>Limpiar campos
+      </button>
+    </div>
   </app-modal-shell>
 </ng-template>
 

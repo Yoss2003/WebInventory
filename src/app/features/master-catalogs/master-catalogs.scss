@@ -6,8 +6,18 @@
 :host .supplier-toolbar { align-items: center; gap: 12px; }
 :host .supplier-toolbar > app-ui-search { flex: 1 1 360px; min-width: 220px; }
 :host .supplier-toolbar > button { flex: 0 0 auto; white-space: nowrap; }
+:host .parameter-new-action-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+:host .parameter-new-action-group .inv-info-button { margin: 0; }
+:host .parameter-new-action-group > button[appUiButton] { white-space: nowrap; }
 @media (max-width: 600px) {
   :host .supplier-list { padding: 12px; }
   :host .supplier-toolbar { align-items: stretch; }
   :host .supplier-toolbar > button { align-self: flex-end; }
+  :host .parameter-new-action-group { margin-left: auto; }
 }

@@ -23,5 +23,6 @@ describe('CategoryListComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
     expect(fixture.componentInstance.dataSource.data).toEqual([]);
     expect(fixture.componentInstance.loading).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-ui-pagination')).toBeNull();
   });
 });

@@ -71,12 +71,12 @@
                 title="Registrar primer administrador y su inventario personal">
                 <mat-icon aria-hidden="true">person_add</mat-icon>Primer administrador
               </button>
-              <button type="button" appUiTableAction="normal" class="action-edit" (click)="select(c)" [disabled]="saving || renewing"><mat-icon>edit</mat-icon>Editar</button>
-              <button *ngIf="c.isActive" type="button" appUiTableAction="danger" class="danger-button" (click)="deactivate(c)" [disabled]="isProtectedCompany(c) || workingRequestId !== null || saving || renewing" [title]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Desactivar empresa si no tiene registros asociados'">
-                <mat-icon>{{workingRequestId === c.id ? 'hourglass_top' : 'block'}}</mat-icon>{{workingRequestId === c.id ? 'Procesando...' : 'Desactivar'}}
+              <button type="button" appUiTableAction="normal" class="action-edit" (click)="select(c)" [disabled]="saving || renewing" [attr.title]="'Editar ' + c.businessName" [attr.aria-label]="'Editar empresa ' + c.businessName"><mat-icon aria-hidden="true">edit</mat-icon></button>
+              <button *ngIf="c.isActive" type="button" appUiTableAction="danger" class="danger-button" (click)="deactivate(c)" [disabled]="isProtectedCompany(c) || workingRequestId !== null || saving || renewing" [title]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Desactivar empresa si no tiene registros asociados'" [attr.aria-label]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Desactivar empresa ' + c.businessName">
+                <mat-icon aria-hidden="true">{{workingRequestId === c.id ? 'hourglass_top' : 'block'}}</mat-icon>
               </button>
-              <button *ngIf="!c.isActive" type="button" appUiTableAction="success" class="action-reactivate" (click)="reactivate(c)" [disabled]="isProtectedCompany(c) || workingRequestId !== null || saving || renewing" [title]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Reactivar sin modificar la licencia'">
-                <mat-icon>{{workingRequestId === c.id ? 'hourglass_top' : 'check_circle_outline'}}</mat-icon>{{workingRequestId === c.id ? 'Procesando...' : 'Reactivar'}}
+              <button *ngIf="!c.isActive" type="button" appUiTableAction="success" class="action-reactivate" (click)="reactivate(c)" [disabled]="isProtectedCompany(c) || workingRequestId !== null || saving || renewing" [title]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Reactivar sin modificar la licencia'" [attr.aria-label]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Reactivar empresa ' + c.businessName">
+                <mat-icon aria-hidden="true">{{workingRequestId === c.id ? 'hourglass_top' : 'check_circle_outline'}}</mat-icon>
               </button>
             </div></td>
           </tr>

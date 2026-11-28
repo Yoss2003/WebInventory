@@ -136,7 +136,7 @@
 }
 
 .inv-secondary-page.catalog-page .supplier-table-panel .supplier-table-viewport--scroll {
-  max-height: 190px !important;
+  max-height: 140px !important;
   overflow-y: auto;
 }
 
@@ -272,6 +272,15 @@
   overflow: auto;
 }
 
+.cdk-overlay-pane.catalog-parameter-form-modal .catalog-form-modal .parameter-form-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+}
+.cdk-overlay-pane.catalog-parameter-form-modal .catalog-form-modal .parameter-form-heading h2 { margin: 0; }
+
 .cdk-overlay-pane:is(.catalog-supplier-form-modal, .catalog-parameter-form-modal) .catalog-form-modal .parameter-fields .parameter-description-field {
   grid-column: 1 / -1;
 }
@@ -284,11 +293,10 @@
   overflow: auto;
 }
 
-.inv-secondary-page.catalog-page .catalog-modal-inline-actions {
+.cdk-overlay-pane.catalog-supplier-form-modal .modal-shell__footer-right > .catalog-modal-footer-extra {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  flex: 0 0 auto;
 }
 
 .inv-secondary-page.catalog-page .parameter-list-heading h2 {
