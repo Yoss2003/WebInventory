@@ -187,6 +187,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
         this.lookingUpRuc = false;
         this.rucResult = response;
         this.form.businessName = response.businessName;
+        this.toasts.success('Consulta RUC completada.', 'Datos fiscales obtenidos');
         this.cdr.markForCheck();
       },
       error: e => {
@@ -339,8 +340,8 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     this.companyDialogRef?.close();
     this.companyDialogRef = this.modalStandards.openTemplate(this.companyEditorTemplate, 'mainForm', {
       panelClass: ['inv-seven-modal', 'dev-company-editor-modal'],
-      width: 'min(900px, calc(100vw - 24px))',
-      maxWidth: 'calc(100vw - 24px)',
+      width: 'min(1180px, calc(100vw - 32px))',
+      maxWidth: 'calc(100vw - 32px)',
       maxHeight: 'calc(100dvh - 24px)',
       autoFocus: 'first-tabbable',
       restoreFocus: true,
@@ -378,6 +379,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     this.onRucChanged();
     this.selectedId = null;
     this.form = this.empty();
+    this.selectedPresetColor = this.form.primaryColorHex || '#A2D149';
     this.renewPlan = 'Básico';
     this.logoFailed = false;
     this.cdr.markForCheck();
