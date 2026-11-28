@@ -503,3 +503,9 @@
 .inv-secondary-page.lookup-page .ruc-panel .ruc-result {
   margin-top: 16px;
 }
+
+/* Desactiva el fundido global del documento: solo anima el panel nombrado del catálogo. */
+html.inv-catalog-tab-transition::view-transition-old(root),
+html.inv-catalog-tab-transition::view-transition-new(root) {
+  animation: none;
+}
