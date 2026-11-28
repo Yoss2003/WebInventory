@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { finalize, forkJoin, timeout } from 'rxjs';
 import {  ManagedRole, PermissionItem, UserManagementService } from '../../../core/services/user-management';
 import { ConfirmationDialogService } from '../../../shared/confirm-dialog/confirmation-dialog.service';
+import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 import { UiSelectComponent, UiSelectOption } from '../../../shared/ui/components/ui-select/ui-select.component';
@@ -14,7 +15,7 @@ import type { ModalActionId, ModalFooterAction } from '../../../shared/ui/models
 @Component({
   selector: 'app-role-permissions-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule,
+  imports: [CommonModule, FormsModule, MatIconModule, UiButtonDirective,
     ModalShellComponent, LoadingIndicatorComponent, UiSelectComponent],
   templateUrl: './role-permissions-dialog.html',
   styleUrl: './role-permissions-dialog.scss'
