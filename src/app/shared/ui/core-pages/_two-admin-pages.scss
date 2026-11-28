@@ -995,3 +995,73 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   .cdk-overlay-pane.dev-company-editor-modal .editor-group:nth-child(3) .fields-grid {grid-template-columns:minmax(0,1fr);}
   .cdk-overlay-pane.dev-company-editor-modal .logo-upload-control {align-items:flex-start;}
 }
+
+
+/* Identidad visual comparte la altura de la fila con Datos de la empresa.
+   Los controles se distribuyen en dos columnas para evitar que el grupo crezca
+   solo por apilar el selector, la paleta y la carga del logo. */
+.cdk-overlay-pane.dev-company-editor-modal .form-lock {
+  align-items: stretch;
+}
+.cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(1),
+.cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(2) {
+  align-self: stretch;
+  height: 100% !important;
+}
+.cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+}
+.cdk-overlay-pane.dev-company-editor-modal .visual-controls {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  align-items: stretch;
+  align-content: stretch;
+  gap: 14px;
+  min-height: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .visual-controls > .field {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-field {
+  align-self: stretch;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-control {
+  align-items: center;
+  gap: 10px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview {
+  flex-basis: 76px;
+  width: 76px;
+  height: 76px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
+  flex: 1 1 auto;
+  align-content: center;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-button,
+.cdk-overlay-pane.dev-company-editor-modal .logo-remove-button {
+  min-height: 36px;
+  padding-inline: 9px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media(max-width:900px) {
+  .cdk-overlay-pane.dev-company-editor-modal .visual-controls {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  }
+}
+@media(max-width:560px) {
+  .cdk-overlay-pane.dev-company-editor-modal .visual-controls {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .cdk-overlay-pane.dev-company-editor-modal .visual-controls > .field {
+    gap: 10px;
+  }
+}
