@@ -10,6 +10,7 @@ import { SalesService, SaleInstallmentsSummary } from '../../../core/services/sa
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
+import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 
 @Component({
   selector: 'app-movement-detail-dialog',
@@ -21,7 +22,7 @@ import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-p
     MatDialogModule,
     MatIconModule,
     ModalShellComponent,
-    UiTablePagingDirective, UiPaginationComponent
+    UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent
   ],
   templateUrl: './movement-detail-dialog.html',
   styleUrl: './movement-detail-dialog.scss'

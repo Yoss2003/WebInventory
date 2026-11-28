@@ -22,24 +22,8 @@
   min-width: 0;
   max-height: min(260px, 32dvh);
   overflow: auto;
-  border: 1px solid #3b5263;
-  border-radius: 8px;
 }
-.inv-core-page .subcategories-table {
-  width: 100%; min-width: 690px; border-collapse: collapse;
-  font-size: 12px; background: #15232d;
-}
-.inv-core-page .subcategories-table th {
-  height: 36px; padding: 7px 12px;
-  background: #233646; color: #bed0dd;
-  border-bottom: 1px solid #506677; text-align: left; font-size: 11px;
-}
-.inv-core-page .subcategories-table td {
-  padding: 9px 12px; border-bottom: 1px solid #3b5263;
-}
-.inv-core-page .subcategories-table tr:nth-child(even) td {
-  background: rgba(170, 199, 221, .055);
-}
+.inv-core-page .subcategories-table { min-width: 690px; }
 .inv-core-page .subcategories-table tr.inactive { opacity: .55; }
 .inv-core-page .subcategories-table strong { color: #edf7fd; }
 .inv-core-page .chip {

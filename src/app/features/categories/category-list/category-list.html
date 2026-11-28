@@ -39,7 +39,7 @@
           <app-ui-empty-state *ngIf="!element.subcategorias?.length" icon="category"
             message="Este grupo todavía no tiene subcategorías." />
           <div class="subcategories-wrap" *ngIf="element.subcategorias?.length">
-            <div class="subcategories-table-viewport" appUiTablePaging="categories-sub">
+            <div class="subcategories-table-viewport inv-core-table-wrap" appUiTablePaging="categories-sub">
               <table class="subcategories-table">
                 <thead><tr><th>Subcategoría</th><th>Descripción</th><th>Tracking</th><th>Nombramiento</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
                 <tbody><tr *ngFor="let sub of paginatedSubcategories(element)" [class.inactive]="!sub.isActive">

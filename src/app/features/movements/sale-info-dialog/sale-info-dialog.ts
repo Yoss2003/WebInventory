@@ -4,6 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
+import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 
 export interface SaleInfoDialogData {
   kind: 'schedule' | 'summary';
@@ -25,7 +26,7 @@ export interface SaleInfoDialogData {
 @Component({
   selector: 'app-sale-info-dialog',
   standalone: true,
-  imports: [CommonModule, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent],
+  imports: [CommonModule, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
   templateUrl: './sale-info-dialog.html',
   styleUrl: './sale-info-dialog.scss'
 })
