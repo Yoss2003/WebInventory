@@ -11,10 +11,10 @@
   (closeRequested)="dialogRef.close()">
   <div class="worker-picker-dialog ui-v2-dialog">
     <div class="worker-dialog-search-bar">
-      <div class="search-input-wrap">
+      <div class="search-input-wrap ui-v2-input-group">
         <mat-icon aria-hidden="true">search</mat-icon>
         <input type="search" [(ngModel)]="search" (ngModelChange)="page=1" placeholder="Buscar por DNI, nombre o nombre de usuario..." aria-label="Buscar por DNI, nombre o nombre de usuario" appUiControl />
-        <button *ngIf="search" type="button" class="clear-search" (click)="search = ''" aria-label="Limpiar búsqueda"><mat-icon aria-hidden="true">close</mat-icon></button>
+        <button *ngIf="search" type="button" class="clear-search ui-v2-input-action" appUiButton="ghost" (click)="search = ''" aria-label="Limpiar búsqueda"><mat-icon aria-hidden="true">close</mat-icon></button>
       </div>
       <div class="search-count" *ngIf="!loading">{{ filteredEmployees.length }} {{ filteredEmployees.length === 1 ? 'empleado' : 'empleados' }}</div>
       <button type="button" appUiButton="secondary" (click)="refresh()" [disabled]="loading || refreshing" [uiButtonLoading]="refreshing" [uiButtonLoadingText]="'Cargando...'">
