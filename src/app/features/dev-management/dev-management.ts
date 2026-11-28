@@ -66,6 +66,8 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   selectedId: number | null = null;
   loadingCompanies = false;
   loadingPending = false;
+  companiesLoaded = false;
+  pendingLoaded = false;
   companiesError = '';
   pendingError = '';
   saving = false;
@@ -308,10 +310,12 @@ export class DevManagementComponent implements OnInit, OnDestroy {
         this.companies = rows;
         this.updateDaysRemaining(rows);
         this.loadingCompanies = false;
+        this.companiesLoaded = true;
         this.cdr.markForCheck();
       },
       error: () => {
         this.loadingCompanies = false;
+        this.companiesLoaded = true;
         this.companiesError = 'No se pudieron actualizar las empresas. Los datos visibles pueden estar desactualizados.';
         this.toasts.error(this.companiesError, 'Error al cargar empresas');
         this.cdr.markForCheck();
@@ -324,9 +328,10 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     this.pendingError = '';
     this.cdr.markForCheck();
     this.api.pending().subscribe({
-      next: rows => { this.pending = rows; this.loadingPending = false; this.cdr.markForCheck(); },
+      next: rows => { this.pending = rows; this.loadingPending = false; this.pendingLoaded = true; this.cdr.markForCheck(); },
       error: () => {
         this.loadingPending = false;
+        this.pendingLoaded = true;
         this.pendingError = 'No se pudieron actualizar las recuperaciones. Los datos visibles pueden estar desactualizados.';
         this.toasts.error(this.pendingError, 'Error al cargar recuperaciones');
         this.cdr.markForCheck();
