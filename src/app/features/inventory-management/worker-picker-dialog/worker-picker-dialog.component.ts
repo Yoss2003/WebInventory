@@ -9,6 +9,7 @@ import { UiControlDirective } from '../../../shared/ui/directives/ui-control.dir
 import { InventoryService, InventoryShareRecipient } from '../../../core/services/inventories';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
+import { UiEmptyStateComponent } from '../../../shared/ui/components/ui-empty-state.component';
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 import { finalize, timeout } from 'rxjs';
 
@@ -20,7 +21,7 @@ export interface WorkerPickerDialogData {
 @Component({
   selector: 'app-worker-picker-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, MatTooltipModule, UiButtonDirective, UiControlDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, MatTooltipModule, UiButtonDirective, UiControlDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent],
   templateUrl: './worker-picker-dialog.component.html',
   styleUrl: './worker-picker-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
