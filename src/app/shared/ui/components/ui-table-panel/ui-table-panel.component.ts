@@ -15,17 +15,16 @@ export class UiTablePanelComponent {
   readonly skeletonRows = [0, 1, 2, 3, 4, 5];
   readonly skeletonCells = [0, 1, 2, 3, 4];
   private currentLoading = false;
-  private firstLoadPending = false;
-  private loadingInputInitialized = false;
+  private firstLoadPending = true;
+  private firstLoadObserved = false;
 
   @Input()
   set loading(value: boolean) {
     this.currentLoading = Boolean(value);
-    if (!this.loadingInputInitialized) {
-      this.loadingInputInitialized = true;
-      this.firstLoadPending = this.currentLoading;
-    } else if (!this.currentLoading) {
-      // Una vez terminada la primera consulta, las actualizaciones no vuelven a mostrar skeleton.
+    if (this.currentLoading && this.firstLoadPending) {
+      this.firstLoadObserved = true;
+    } else if (!this.currentLoading && this.firstLoadObserved) {
+      // La primera consulta terminó. Las recargas posteriores no vuelven a mostrar skeleton.
       this.firstLoadPending = false;
     }
   }
