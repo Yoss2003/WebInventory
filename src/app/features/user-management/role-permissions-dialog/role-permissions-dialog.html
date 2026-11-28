@@ -10,7 +10,7 @@
   [footerActions]="modalFooterActions"
   [busyActionId]="saving ? 'primary' : null"
   (actionClicked)="handleModalAction($event)"
-  [contentScrollable]="false" (closeRequested)="close()">
+  [contentScrollable]="true" (closeRequested)="close()">
   <div class="roles-modal">
   <div class="roles-modal__body">
     <p class="roles-modal__hint">
@@ -18,13 +18,21 @@
       del administrador, así como los permisos del personal.
     </p>
     <div *ngIf="loading" class="roles-modal__status" role="status"><app-loading-indicator message="Consultando permisos del rol..." /></div>
-    <div *ngIf="error" class="roles-modal__error" role="alert">{{error}}</div>
-    <label *ngIf="!loading" class="roles-modal__selector">
+    <div *ngIf="error" class="roles-modal__error" role="alert">
+      <span>{{error}}</span>
+      <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading">
+        <mat-icon aria-hidden="true">refresh</mat-icon>Reintentar
+      </button>
+    </div>
+    <p *ngIf="!loading && !error && !roles.length" class="roles-modal__empty">
+      No hay roles de personal disponibles para configurar.
+    </p>
+    <label *ngIf="!loading && !error && roles.length" class="roles-modal__selector">
       <span>Rol a configurar</span>
       <app-ui-select [(ngModel)]="roleId" (ngModelChange)="selectRole($event)"
         [ngModelOptions]="{standalone:true}" [options]="roleSelectOptions" ariaLabel="Rol a configurar" />
     </label>
-    <div class="roles-modal__grid" *ngIf="!loading">
+    <div class="roles-modal__grid" *ngIf="!loading && !error && roles.length">
       <label class="roles-modal__permission" *ngFor="let item of permissions">
         <input type="checkbox" [checked]="selectedIds.has(item.id)"
           (change)="toggle(item.id,$any($event.target).checked)"/>

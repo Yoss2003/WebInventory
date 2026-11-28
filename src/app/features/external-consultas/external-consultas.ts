@@ -1,10 +1,10 @@
-import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-action.directive';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
+import { UiStatusComponent } from '../../shared/ui/components/ui-status.component';
 import { CommonModule } from '@angular/common';
 import { MoneyPipe } from '../../shared/money.pipe';
-import { ChangeDetectorRef, Component, ElementRef, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -13,17 +13,20 @@ import { MatInputModule } from '@angular/material/input';
 import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { finalize, timeout } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { ExternalConsultasService, SupplierContact, SunatRuc, ExchangeRate } from '../../core/services/external-consultas';
+import { Router } from '@angular/router';
+import { ExternalConsultasService, SunatRuc, ExchangeRate } from '../../core/services/external-consultas';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../shared/ui/models/modal-standard.model';
 import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
+import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state.component';
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 
-@Component({selector:'app-external-consultas',standalone:true,imports:[MoneyPipe, UiControlDirective, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, CommonModule,FormsModule,MatIconModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,ModalShellComponent,UiTablePagingDirective, UiPaginationComponent],providers:[provideNativeDateAdapter(),{provide:MAT_DATE_LOCALE,useValue:'es-PE'}],templateUrl:'./external-consultas.html',styleUrl:'./external-consultas.scss'})
+@Component({selector:'app-external-consultas',standalone:true,imports:[MoneyPipe, UiControlDirective, UiButtonDirective, UiPageHeadingComponent, UiStatusComponent, CommonModule,FormsModule,MatIconModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,ModalShellComponent,UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent],providers:[provideNativeDateAdapter(),{provide:MAT_DATE_LOCALE,useValue:'es-PE'}],templateUrl:'./external-consultas.html',styleUrl:'./external-consultas.scss'})
 export class ExternalConsultasComponent implements OnInit {
   private readonly api=inject(ExternalConsultasService);
+  private readonly router=inject(Router, { optional: true });
   private readonly cdr=inject(ChangeDetectorRef);
   private readonly matDialog=inject(MatDialog);
   private readonly modalStandards=inject(ModalStandardService);
@@ -38,75 +41,6 @@ export class ExternalConsultasComponent implements OnInit {
   historyError=''; historyRates:ExchangeRate[]=[];
   historyPage = 1; historyPageSize = 10;
   get paginatedHistoryRates(): ExchangeRate[] { const start = (this.historyPage - 1) * this.historyPageSize; return this.historyRates.slice(start, start + this.historyPageSize); }
-  // PROVEEDORES_CONSULTAS_V1: catálogo de lectura dentro de Consultas SUNAT.
-  @ViewChild('rucLookupPanel') private rucLookupPanel?: ElementRef<HTMLElement>;
-  suppliersOpen = false;
-  suppliersLoaded = false;
-  suppliersLoading = false;
-  suppliersError = '';
-  supplierSearch = '';
-  supplierPage = 1; supplierPageSize = 10;
-  get paginatedSuppliers(): SupplierContact[] { const start = (this.supplierPage - 1) * this.supplierPageSize; return this.filteredSuppliers.slice(start, start + this.supplierPageSize); }
-  suppliers: SupplierContact[] = [];
-
-  get filteredSuppliers(): SupplierContact[] {
-    const search = this.supplierSearch.trim().toLocaleLowerCase('es');
-    const visible = this.suppliers.filter(item => item?.isActive !== false);
-    const filtered = !search ? visible : visible.filter(item =>
-      [item.ruc, item.businessName, item.contactName, item.email, item.phone]
-        .some(value => String(value ?? '').toLocaleLowerCase('es').includes(search)));
-    return filtered.sort((a, b) => String(a.businessName ?? '')
-      .localeCompare(String(b.businessName ?? ''), 'es'));
-  }
-
-  toggleSuppliers(): void {
-    this.suppliersOpen = !this.suppliersOpen;
-    if (this.suppliersOpen && !this.suppliersLoaded && !this.suppliersLoading)
-      this.loadSuppliers();
-  }
-
-  loadSuppliers(): void {
-    if (this.suppliersLoading) return;
-    this.suppliersLoading = true;
-    this.suppliersError = '';
-    this.api.suppliers().pipe(
-      timeout(20000),
-      finalize(() => { this.suppliersLoading = false; this.cdr.markForCheck(); })
-    ).subscribe({
-      next: list => {
-        this.suppliers = Array.isArray(list) ? list.filter(item => item && item.isActive !== false) : [];
-        this.suppliersLoaded = true;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.suppliersError = 'No se pudieron cargar los proveedores de tu empresa. Intenta nuevamente.';
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
-  consultSupplierRuc(supplier: SupplierContact): void {
-    const ruc = String(supplier.ruc ?? '').trim();
-    if (!/^\d{11}$/.test(ruc)) {
-      this.toast.warning('Este proveedor no tiene un RUC válido para consultar.');
-      return;
-    }
-    if (this.loadingRuc) return;
-    this.ruc = ruc;
-    this.searchRuc(); // Reutiliza la consulta SUNAT existente, sin guardar datos.
-    this.rucLookupPanel?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  supplierEmailLink(value?: string | null): string | null {
-    const email = String(value ?? '').trim();
-    return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email) ? `mailto:${email}` : null;
-  }
-
-  supplierPhoneLink(value?: string | null): string | null {
-    const phone = String(value ?? '').trim().replace(/[\s().-]/g, '');
-    return /^\+?\d{6,15}$/.test(phone) ? `tel:${phone}` : null;
-  }
-
   openAdvancedFilters():void {
     if (!this.fxHistoryTemplate || this.fxHistoryRef) return;
     const ref=this.matDialog.open(this.fxHistoryTemplate,this.modalStandards.createDialogConfig('filters',{
@@ -131,7 +65,23 @@ export class ExternalConsultasComponent implements OnInit {
   setRatesFrom(date:Date|null):void { this.ratesFrom=this.dateOnly(date); }
   setRatesTo(date:Date|null):void { this.ratesTo=this.dateOnly(date); }
   private dateOnly(date:Date|null):string { if(!date||Number.isNaN(date.getTime()))return '';const pad=(n:number)=>String(n).padStart(2,'0');return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate()); }
-  clearRuc():void { this.ruc=''; this.sunat=null; this.error=''; this.cdr.markForCheck(); }
+  get refreshing(): boolean { return this.loadingRates || this.loadingRuc; }
+
+  openSupplierCatalog(): void {
+    void this.router?.navigate(['/dashboard/catalogo-general']);
+  }
+
+  refresh(): void {
+    this.loadRates();
+    if (/^\\d{11}$/.test(this.ruc.trim())) this.searchRuc();
+  }
+
+  clearRuc():void {
+    this.ruc='';
+    this.sunat=null;
+    this.error='';
+    this.cdr.markForCheck();
+  }
 
   loadHistoryRates():void {
     if(this.loadingHistory)return;
@@ -155,15 +105,32 @@ export class ExternalConsultasComponent implements OnInit {
   }
 
   searchRuc():void {
-    this.error='';this.sunat=null;
-    if(!/^\d{11}$/.test(this.ruc)){this.error='RUC inválido (11 dígitos).';this.toast.warning(this.error);return;}
-    if(this.loadingRuc)return;
-    this.loadingRuc=true;this.cdr.markForCheck();
-    this.api.ruc(this.ruc).subscribe({
-      next:r=>{this.sunat=r;this.loadingRuc=false;this.cdr.markForCheck();},
-      error:()=>{
-        this.error='No se pudo consultar el RUC. Verifica el servicio de consulta en la API.';this.toast.error(this.error);
-        this.loadingRuc=false;this.cdr.markForCheck();
+    const ruc = this.ruc.trim();
+    this.error = '';
+    this.sunat = null;
+    if (!/^\\d{11}$/.test(ruc)) {
+      this.error = 'RUC inválido (11 dígitos).';
+      this.toast.warning(this.error);
+      return;
+    }
+    if (this.loadingRuc) return;
+    this.loadingRuc = true;
+    this.cdr.markForCheck();
+    this.api.ruc(ruc).pipe(
+      timeout(20000),
+      finalize(() => {
+        this.loadingRuc = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: result => {
+        this.sunat = result;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.error = 'No se pudo consultar el RUC. Verifica el servicio de consulta en la API.';
+        this.toast.error(this.error);
+        this.cdr.markForCheck();
       }
     });
   }

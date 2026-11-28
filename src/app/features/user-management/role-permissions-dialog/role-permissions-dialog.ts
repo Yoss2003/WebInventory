@@ -3,9 +3,10 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { forkJoin } from 'rxjs';
+import { finalize, forkJoin, timeout } from 'rxjs';
 import {  ManagedRole, PermissionItem, UserManagementService } from '../../../core/services/user-management';
 import { ConfirmationDialogService } from '../../../shared/confirm-dialog/confirmation-dialog.service';
+import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 import { UiSelectComponent, UiSelectOption } from '../../../shared/ui/components/ui-select/ui-select.component';
@@ -14,7 +15,7 @@ import type { ModalActionId, ModalFooterAction } from '../../../shared/ui/models
 @Component({
   selector: 'app-role-permissions-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule,
+  imports: [CommonModule, FormsModule, MatIconModule, UiButtonDirective,
     ModalShellComponent, LoadingIndicatorComponent, UiSelectComponent],
   templateUrl: './role-permissions-dialog.html',
   styleUrl: './role-permissions-dialog.scss'
@@ -25,9 +26,7 @@ export class RolePermissionsDialogComponent {
   private readonly confirms = inject(ConfirmationDialogService);
   private readonly cdr = inject(ChangeDetectorRef);
   roles: ManagedRole[] = [];
-  get roleSelectOptions(): UiSelectOption[] {
-    return this.roles.map(role => ({ value: role.id, label: role.name }));
-  }
+  roleSelectOptions: UiSelectOption[] = [];
   permissions: PermissionItem[] = [];
   roleId = 0;
   selectedIds = new Set<number>();
@@ -50,21 +49,36 @@ export class RolePermissionsDialogComponent {
   constructor() { this.load(); }
 
   load(): void {
+    if (this.loading && this.roles.length > 0) return;
     this.loading = true;
     this.error = '';
-    forkJoin({ roles: this.api.globalRoles(), permissions: this.api.globalPermissions() }).subscribe({
-      next: ({roles, permissions}) => {
-        this.roles = (roles || []).filter(r => r.id >= 2);
-        this.permissions = permissions || [];
-        if (!this.roles.some(r => r.id === this.roleId))
-          this.roleId = this.roles[0]?.id ?? 0;
-        this.selectRole(this.roleId);
+    this.cdr.markForCheck();
+
+    forkJoin({
+      roles: this.api.globalRoles(),
+      permissions: this.api.globalPermissions()
+    }).pipe(
+      timeout(15000),
+      finalize(() => {
         this.loading = false;
         this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: ({ roles, permissions }) => {
+        this.roles = (roles || []).filter(role => role.id >= 2);
+        this.roleSelectOptions = this.roles.map(role => ({
+          value: role.id,
+          label: role.name
+        }));
+        this.permissions = permissions || [];
+        if (!this.roles.some(role => role.id === this.roleId))
+          this.roleId = this.roles[0]?.id ?? 0;
+        this.selectRole(this.roleId);
       },
-      error: e => {
-        this.loading = false;
-        this.error = String(e?.error?.error || 'No se pudieron consultar roles o permisos.');
+      error: error => {
+        this.error = error?.name === 'TimeoutError'
+          ? 'La consulta de roles o permisos tardó demasiado. Puedes volver a intentarlo.'
+          : String(error?.error?.error || 'No se pudieron consultar roles o permisos.');
         this.cdr.markForCheck();
       }
     });

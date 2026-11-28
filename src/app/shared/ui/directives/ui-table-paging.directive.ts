@@ -64,18 +64,16 @@ export class UiTablePagingDirective implements OnChanges, OnDestroy {
     this.renderer.setAttribute(overlay, 'role', 'status');
     this.renderer.setAttribute(overlay, 'aria-label', 'Cargando registros de la tabla');
 
-    for (let index = 0; index < 4; index++) {
-      const row = this.renderer.createElement('div');
-      this.renderer.addClass(row, 'ui-table-paging-skeleton__row');
-      for (let cellIndex = 0; cellIndex < 5; cellIndex++) {
-        const cell = this.renderer.createElement('span');
-        this.renderer.addClass(cell, 'ui-table-paging-skeleton__cell');
-        this.renderer.appendChild(row, cell);
-      }
-      this.renderer.appendChild(overlay, row);
-    }
-
-    this.renderer.appendChild(host, overlay);
+    // Keep the table header and all existing row contents visible. The
+    // indicator is inserted before the table and sticks just below its header.
+    const table = host.querySelector('table');
+    const tableHead = table?.querySelector('thead');
+    const materialHead = host.querySelector('.mat-mdc-header-row');
+    const headerHeight = tableHead?.getBoundingClientRect().height ||
+      materialHead?.getBoundingClientRect().height || 0;
+    this.renderer.setStyle(host, '--ui-table-header-height', `${Math.ceil(headerHeight)}px`);
+    if (table) this.renderer.insertBefore(host, overlay, table);
+    else this.renderer.appendChild(host, overlay);
     this.overlay = overlay;
   }
 }

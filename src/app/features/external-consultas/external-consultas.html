@@ -1,124 +1,111 @@
 <div class="lookup-page inv-core-page inv-secondary-page">
   <header class="inv-core-header">
-    <app-ui-page-heading icon="account_balance" title="Consultas SUNAT y tipo de cambio" subtitle="Información fiscal y cotizaciones verificadas por la API."></app-ui-page-heading>
+    <app-ui-page-heading icon="account_balance" title="Consultas SUNAT y tipo de cambio"
+      subtitle="Información fiscal y cotizaciones verificadas por la API."></app-ui-page-heading>
+    <div class="inv-core-header-actions">
+      <button type="button" appUiButton="secondary" (click)="openSupplierCatalog()">
+        <mat-icon aria-hidden="true">storefront</mat-icon>Catálogo de proveedores
+      </button>
+      <button type="button" appUiButton="secondary" (click)="refresh()" [disabled]="refreshing"
+        [uiButtonLoading]="refreshing" [uiButtonLoadingText]="'Actualizando...'">
+        <mat-icon aria-hidden="true">refresh</mat-icon>Actualizar
+      </button>
+    </div>
   </header>
+
   <div class="lookup-grid">
-    <section class="ruc-panel" #rucLookupPanel>
+    <section class="ruc-panel">
       <h2>Consultar RUC</h2>
       <div class="lookup-inline">
-        <input [(ngModel)]="ruc" maxlength="11" inputmode="numeric" placeholder="Número RUC (11 dígitos)" aria-label="Número de RUC" appUiControl />
-        <button type="button" appUiButton="primary" (click)="searchRuc()" [disabled]="loadingRuc" [uiButtonLoading]="loadingRuc" [uiButtonLoadingText]="'Consultando...'">
-          <mat-icon>search</mat-icon> Consultar
+        <input [(ngModel)]="ruc" maxlength="11" inputmode="numeric"
+          placeholder="Número RUC (11 dígitos)" aria-label="Número de RUC" appUiControl />
+        <button type="button" appUiButton="primary" (click)="searchRuc()" [disabled]="loadingRuc"
+          [uiButtonLoading]="loadingRuc" [uiButtonLoadingText]="'Consultando...'">
+          <mat-icon>search</mat-icon>Consultar
         </button>
-        <button type="button" appUiButton="secondary" class="lookup-clear" (click)="clearRuc()" [disabled]="loadingRuc || (!ruc && !sunat && !error)"><mat-icon>close</mat-icon><span>Limpiar</span></button>
+        <button type="button" appUiButton="secondary" class="lookup-clear" (click)="clearRuc()"
+          [disabled]="loadingRuc || (!ruc && !sunat && !error)">
+          <mat-icon>close</mat-icon><span>Limpiar</span>
+        </button>
       </div>
       <p *ngIf="error" class="error" role="alert">{{error}}</p>
-      <div *ngIf="sunat" class="data">
-        <p><strong>{{sunat.businessName}}</strong> · {{sunat.ruc}}</p>
-        <p>{{sunat.address || 'Sin dirección'}}</p>
-        <p>Estado: {{sunat.estado || 'Sin información'}} · Condición: {{sunat.condicion || 'Sin información'}}</p>
-      </div>
-      <div *ngIf="!sunat && !error && !loadingRuc" class="fx-empty lookup-hint">Ingresa un RUC para consultar sus datos fiscales.</div>
-      <!-- PROVEEDORES_CONSULTAS_V1: consulta de proveedores propios, sin cambiar la columna de tipo de cambio -->
-      <div class="registered-suppliers">
-        <button type="button" class="registered-suppliers__toggle"
-                (click)="toggleSuppliers()" [attr.aria-expanded]="suppliersOpen"
-                aria-controls="supplier-lookup-panel">
-          <span class="registered-suppliers__heading">
-            <mat-icon aria-hidden="true">business</mat-icon>
-            <span>Mis proveedores</span>
-            <small *ngIf="suppliersLoaded">{{ suppliers.length }}</small>
-          </span>
-          <mat-icon class="registered-suppliers__chevron" [class.is-open]="suppliersOpen" aria-hidden="true">expand_more</mat-icon>
-        </button>
-        <div id="supplier-lookup-panel" class="registered-suppliers__body" *ngIf="suppliersOpen">
-          <p class="registered-suppliers__intro">Consulta proveedores registrados en tu empresa. Sus contactos provienen del catálogo general.</p>
-          <div class="registered-suppliers__tools">
-            <label class="registered-suppliers__search">
-              <mat-icon aria-hidden="true">search</mat-icon>
-              <input type="search" [(ngModel)]="supplierSearch" (ngModelChange)="supplierPage=1" maxlength="120"
-                     placeholder="Buscar nombre, RUC o contacto"
-                     aria-label="Buscar proveedores" appUiControl />
-            </label>
-            <button class="registered-suppliers__refresh" type="button"
-                    (click)="loadSuppliers()" [disabled]="suppliersLoading"
-                    title="Actualizar proveedores" aria-label="Actualizar proveedores">
-              <mat-icon aria-hidden="true">refresh</mat-icon>
-            </button>
-          </div>
-          <p class="registered-suppliers__error" *ngIf="suppliersError" role="alert">{{ suppliersError }}</p>
-          <div class="registered-suppliers__table-viewport inv-core-table-wrap" appUiTablePaging="consultas-suppliers" [uiTablePagingLoading]="suppliersLoading"
-               *ngIf="suppliersLoading || (!suppliersError && filteredSuppliers.length)">
-            <table class="registered-suppliers__table">
-              <thead>
-                <tr>
-                  <th scope="col">Proveedor</th>
-                  <th scope="col" class="registered-suppliers__contact-col">Contacto</th>
-                  <th scope="col" class="registered-suppliers__actions-col">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let supplier of paginatedSuppliers">
-                  <td class="registered-suppliers__business-cell">
-                    <strong [title]="supplier.businessName || ''">{{ supplier.businessName || 'Proveedor sin razón social' }}</strong>
-                    <small>RUC {{ supplier.ruc || 'no registrado' }}</small>
-                  </td>
-                  <td class="registered-suppliers__contact-col">
-                    <span [title]="supplier.contactName || ''">{{ supplier.contactName || '—' }}</span>
-                  </td>
-                  <td class="registered-suppliers__actions-col">
-                    <div class="registered-suppliers__action-group">
-                      <button type="button" appUiTableAction="normal"
-                              (click)="consultSupplierRuc(supplier)"
-                              [disabled]="loadingRuc || !supplier.ruc || supplier.ruc.length !== 11"
-                              title="Consultar RUC ante SUNAT"
-                              [attr.aria-label]="'Consultar RUC de ' + supplier.businessName">
-                        <mat-icon aria-hidden="true">manage_search</mat-icon>
-                      </button>
-                      <a *ngIf="supplierEmailLink(supplier.email) as emailLink"
-                         [href]="emailLink" class="ui-v2-table-action" title="Enviar correo"
-                         [attr.aria-label]="'Enviar correo a ' + supplier.businessName">
-                        <mat-icon aria-hidden="true">mail_outline</mat-icon>
-                      </a>
-                      <a *ngIf="supplierPhoneLink(supplier.phone) as phoneLink"
-                         [href]="phoneLink" class="ui-v2-table-action" title="Llamar"
-                         [attr.aria-label]="'Llamar a ' + supplier.businessName">
-                        <mat-icon aria-hidden="true">phone</mat-icon>
-                      </a>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <app-ui-pagination *ngIf="filteredSuppliers.length" [totalItems]="filteredSuppliers.length" [page]="supplierPage" [pageSize]="supplierPageSize" (pageChange)="supplierPage=$event" (pageSizeChange)="supplierPageSize=$event;supplierPage=1" label="proveedores" loadingId="consultas-suppliers" />
-          <p class="registered-suppliers__state" *ngIf="!suppliersLoading && !suppliersError && suppliersLoaded && !filteredSuppliers.length">
-            {{ supplierSearch ? 'No hay proveedores que coincidan con tu búsqueda.' : 'No tienes proveedores activos registrados.' }}
-          </p>
-          <p class="registered-suppliers__footnote">Contactar o buscar aquí no modifica el proveedor. La edición se realiza desde Catálogo general.</p>
-        </div>
-      </div>
 
+      <div *ngIf="sunat" class="ruc-data">
+        <div class="ruc-data__identity">
+          <span class="ruc-data__mark"><mat-icon aria-hidden="true">business</mat-icon></span>
+          <div>
+            <strong>{{sunat.businessName}}</strong>
+            <small>RUC {{sunat.ruc}}</small>
+          </div>
+          <app-ui-status *ngIf="sunat.estado" [label]="sunat.estado" tone="success" />
+        </div>
+
+        <div class="ruc-details-grid">
+          <div class="ruc-detail ruc-detail--wide">
+            <span>Dirección fiscal</span><strong>{{sunat.address || '—'}}</strong>
+          </div>
+          <div class="ruc-detail"><span>Condición</span><strong>{{sunat.condicion || '—'}}</strong></div>
+          <div class="ruc-detail"><span>Distrito</span><strong>{{sunat.distrito || '—'}}</strong></div>
+          <div class="ruc-detail"><span>Provincia</span><strong>{{sunat.provincia || '—'}}</strong></div>
+          <div class="ruc-detail"><span>Departamento</span><strong>{{sunat.departamento || '—'}}</strong></div>
+          <div class="ruc-detail"><span>Tipo de contribuyente</span><strong>{{sunat.tipoContribuyente || '—'}}</strong></div>
+          <div class="ruc-detail ruc-detail--wide">
+            <span>Actividad económica</span><strong>{{sunat.actividadEconomica || '—'}}</strong>
+          </div>
+          <div class="ruc-detail"><span>Número de trabajadores</span><strong>{{sunat.numeroTrabajadores || '—'}}</strong></div>
+          <div class="ruc-detail"><span>Tipo de facturación</span><strong>{{sunat.tipoFacturacion || '—'}}</strong></div>
+          <div class="ruc-detail"><span>Tipo de contabilidad</span><strong>{{sunat.tipoContabilidad || '—'}}</strong></div>
+          <div class="ruc-detail"><span>Comercio exterior</span><strong>{{sunat.comercioExterior || '—'}}</strong></div>
+          <div class="ruc-detail"><span>Ubigeo</span><strong>{{sunat.ubigeo || '—'}}</strong></div>
+        </div>
+        <p class="lookup-advanced-note" *ngIf="sunat.advancedDataAvailable === false">
+          El servicio devolvió la información fiscal básica; algunos campos adicionales no estuvieron disponibles.
+        </p>
+      </div>
+      <div *ngIf="!sunat && !error && !loadingRuc" class="fx-empty lookup-hint">
+        Ingresa un RUC para consultar sus datos fiscales.
+      </div>
     </section>
+
     <section class="fx-dashboard" aria-labelledby="fx-heading">
-      <div class="fx-heading"><div><h2 id="fx-heading">Tipo de cambio referencial</h2><p>Última cotización verificada y consulta histórica</p></div><button type="button" appUiButton="secondary" class="fx-advanced-trigger" (click)="openAdvancedFilters()"><mat-icon>tune</mat-icon>Filtro avanzado</button></div>
-      <div class="fx-grid" *ngIf="usd || eur; else fxEmpty">
-        <article class="fx-card" *ngIf="usd">
-          <header class="fx-card-heading"><div class="fx-symbol">$</div><div class="fx-title"><strong>Dólar estadounidense</strong><small>USD / PEN</small></div></header>
-          <span class="fx-status" [class.fx-historical]="usdStatus !== 'Actual según fecha de API'">{{usdStatus}}</span>
-          <div class="fx-prices"><div><span>Compra</span><strong>S/ {{usd.buyPrice | number:'1.3-3'}}</strong></div><div><span>Venta</span><strong>S/ {{usd.sellPrice | number:'1.3-3'}}</strong></div></div>
-          <footer class="fx-date">Fecha informada: {{usd.date.slice(0,10) | date:'dd/MM/yyyy':'UTC'}}</footer>
+      <div class="fx-heading">
+        <div><h2 id="fx-heading">Tipo de cambio referencial</h2><p>Última cotización verificada y consulta histórica</p></div>
+        <button type="button" appUiButton="secondary" class="fx-advanced-trigger" (click)="openAdvancedFilters()">
+          <mat-icon>tune</mat-icon>Filtro avanzado
+        </button>
+      </div>
+      <div class="fx-grid">
+        <article class="fx-card">
+          <header class="fx-card-heading">
+            <div class="fx-symbol">$</div>
+            <div class="fx-title"><strong>Dólar estadounidense</strong><small>USD / PEN</small></div>
+          </header>
+          <span class="fx-status" [class.fx-historical]="usd && usdStatus !== 'Actual según fecha de API'">
+            {{usdStatus || (loadingRates ? 'Consultando...' : 'No disponible')}}
+          </span>
+          <div class="fx-prices">
+            <div><span>Compra</span><strong>{{usd?.buyPrice != null ? ('S/ ' + (usd.buyPrice | number:'1.3-3')) : '—'}}</strong></div>
+            <div><span>Venta</span><strong>{{usd?.sellPrice != null ? ('S/ ' + (usd.sellPrice | number:'1.3-3')) : '—'}}</strong></div>
+          </div>
+          <footer class="fx-date">Fecha informada: {{usd?.date ? (usd.date.slice(0,10) | date:'dd/MM/yyyy':'UTC') : '—'}}</footer>
         </article>
-        <article class="fx-card" *ngIf="eur">
-          <header class="fx-card-heading"><div class="fx-symbol fx-euro">€</div><div class="fx-title"><strong>Euro</strong><small>EUR / PEN</small></div></header>
-          <span class="fx-status" [class.fx-historical]="eurStatus !== 'Actual según fecha de API'">{{eurStatus}}</span>
-          <div class="fx-prices"><div><span>Compra</span><strong>S/ {{eur.buyPrice | number:'1.3-3'}}</strong></div><div><span>Venta</span><strong>S/ {{eur.sellPrice | number:'1.3-3'}}</strong></div></div>
-          <footer class="fx-date">Fecha informada: {{eur.date.slice(0,10) | date:'dd/MM/yyyy':'UTC'}}</footer>
+
+        <article class="fx-card">
+          <header class="fx-card-heading">
+            <div class="fx-symbol fx-euro">€</div>
+            <div class="fx-title"><strong>Euro</strong><small>EUR / PEN</small></div>
+          </header>
+          <span class="fx-status" [class.fx-historical]="eur && eurStatus !== 'Actual según fecha de API'">
+            {{eurStatus || (loadingRates ? 'Consultando...' : 'No disponible')}}
+          </span>
+          <div class="fx-prices">
+            <div><span>Compra</span><strong>{{eur?.buyPrice != null ? ('S/ ' + (eur.buyPrice | number:'1.3-3')) : '—'}}</strong></div>
+            <div><span>Venta</span><strong>{{eur?.sellPrice != null ? ('S/ ' + (eur.sellPrice | number:'1.3-3')) : '—'}}</strong></div>
+          </div>
+          <footer class="fx-date">Fecha informada: {{eur?.date ? (eur.date.slice(0,10) | date:'dd/MM/yyyy':'UTC') : '—'}}</footer>
         </article>
       </div>
-      <ng-template #fxEmpty><div class="fx-empty">{{loadingRates ? 'Consultando las últimas cotizaciones...' : 'No hay cotizaciones verificadas disponibles.'}}</div></ng-template>
       <p *ngIf="usdError || eurError" class="error">{{usdError}} {{eurError}}</p>
-      
       <ng-template #fxHistoryDialog>
         <app-modal-shell
           type="filters"
@@ -203,7 +190,7 @@
               </p>
 
               <div
-                *ngIf="historyRequested && !historyError"
+                *ngIf="historyRequested && !historyError && historyRates.length"
                 class="history-rates-scroll inv-core-table-wrap" appUiTablePaging="consultas-rates" [uiTablePagingLoading]="loadingHistory">
 
                 <table>
@@ -224,14 +211,12 @@
                       <td>{{ rate.sellPrice | money:'PEN':3 }}</td>
                     </tr>
 
-                    <tr *ngIf="historyRates.length === 0">
-                      <td colspan="4" class="fx-empty-result">
-                        No existen cotizaciones guardadas para ese rango.
-                      </td>
-                    </tr>
                   </tbody>
                 </table>
               </div>
+              <app-ui-empty-state *ngIf="historyRequested && !historyError && !loadingHistory && !historyRates.length"
+                icon="currency_exchange" message="No hay cotizaciones para ese rango"
+                hint="Prueba con otras fechas para consultar el historial disponible." />
               <app-ui-pagination *ngIf="historyRates.length" [totalItems]="historyRates.length" [page]="historyPage" [pageSize]="historyPageSize" (pageChange)="historyPage=$event" (pageSizeChange)="historyPageSize=$event;historyPage=1" label="cotizaciones" loadingId="consultas-rates" />
 
             </div>
@@ -240,7 +225,6 @@
         </app-modal-shell>
       </ng-template>
 
-      <p class="fx-disclaimer">Solo se muestran cotizaciones verificadas. Las fechas históricas están limitadas a los registros guardados por la API.</p>
     </section>
   </div>
 </div>

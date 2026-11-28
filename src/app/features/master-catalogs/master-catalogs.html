@@ -83,20 +83,6 @@
   <!-- Catálogo de parámetros generales -->
   <section class="panel parameter-panel inv-page-workspace inv-page-workspace--flush" *ngIf="tab==='parameters'">
     <div class="list parameter-list">
-      <header class="parameter-list-heading">
-        <h2>Parámetros visibles ({{parameters.length}})</h2>
-        <div class="parameter-list-heading__actions">
-          <button type="button" appUiButton="primary" (click)="openNewParameter()" *ngIf="canManage">
-            <mat-icon aria-hidden="true">add</mat-icon>Nuevo parámetro
-          </button>
-          <button type="button" class="inv-info-button"
-            matTooltip="Los parámetros comunes permiten mantener áreas, tipos de contrato, posiciones y ubicaciones. Las contraseñas, tokens y claves de API tienen una gestión separada."
-            matTooltipPosition="above" aria-label="Información sobre los parámetros generales">
-            <mat-icon aria-hidden="true">info_outline</mat-icon>
-          </button>
-        </div>
-      </header>
-
       <div class="inv-core-toolbar parameter-toolbar">
         <app-ui-search [value]="parameterSearch" (valueChange)="parameterSearch=$event;parameterPage=1"
           placeholder="Buscar parámetro" label="Buscar parámetros" />
@@ -104,6 +90,14 @@
           <app-ui-select [options]="parameterTypeFilterSelectOptions" [value]="parameterTypeFilter"
             (valueChange)="setParameterTypeFilter($event)" ariaLabel="Filtrar por tipo" />
         </div>
+        <button type="button" class="inv-info-button"
+          matTooltip="Los parámetros comunes permiten mantener áreas, tipos de contrato, posiciones y ubicaciones. Las contraseñas, tokens y claves de API tienen una gestión separada."
+          matTooltipPosition="above" aria-label="Información sobre los parámetros generales">
+          <mat-icon aria-hidden="true">info_outline</mat-icon>
+        </button>
+        <button type="button" appUiButton="primary" (click)="openNewParameter()" *ngIf="canManage">
+          <mat-icon aria-hidden="true">add</mat-icon>Nuevo parámetro
+        </button>
       </div>
 
       <app-ui-table-panel class="catalog-table-panel parameter-table-panel"
