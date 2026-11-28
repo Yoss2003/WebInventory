@@ -9,8 +9,8 @@ export class UiTablePagingDirective implements OnChanges, OnDestroy {
   @Input() uiTablePagingLoading = false;
 
   private overlay?: HTMLElement;
-  private firstLoadPending = false;
-  private loadingInputInitialized = false;
+  private firstLoadPending = true;
+  private firstLoadObserved = false;
 
   constructor(
     private readonly element: ElementRef<HTMLElement>,
@@ -24,11 +24,10 @@ export class UiTablePagingDirective implements OnChanges, OnDestroy {
 
     const loadingChange = changes['uiTablePagingLoading'];
     if (loadingChange) {
-      if (!this.loadingInputInitialized) {
-        this.loadingInputInitialized = true;
-        this.firstLoadPending = Boolean(loadingChange.currentValue);
-      } else if (!loadingChange.currentValue) {
-        // El primer ciclo termina al recibir su primer false. Las recargas posteriores no muestran skeleton.
+      if (Boolean(loadingChange.currentValue) && this.firstLoadPending) {
+        this.firstLoadObserved = true;
+      } else if (!Boolean(loadingChange.currentValue) && this.firstLoadObserved) {
+        // La primera consulta terminó. Las recargas posteriores no muestran skeleton.
         this.firstLoadPending = false;
       }
       this.updateOverlay();
