@@ -105,27 +105,6 @@
 .inv-core-page .category-table .parent-row.inactive { opacity: .55; }
 .inv-core-page .category-table tr.detail-row { height: 0; }
 
-.inv-core-page app-ui-status .ui-v2-status {
-  background: #243e34;
-  border: 1px solid #477b56;
-  color: #b9edc4;
-}
-.inv-core-page app-ui-status .ui-v2-status--danger {
-  background: #462c35;
-  border-color: #91606b;
-  color: #ffb6bd;
-}
-.inv-core-page app-ui-status .ui-v2-status--warning {
-  background: #433a29;
-  border-color: #796343;
-  color: #f4d3a0;
-}
-.inv-core-page app-ui-status .ui-v2-status--neutral {
-  background: #263849;
-  border-color: #62798b;
-  color: #d6e5ef;
-}
-
 /* Width constraints are content requirements, not alternate table themes. */
 .inv-core-page .article-table-panel .inv-core-table-wrap > table { min-width: 1040px; }
 .inv-core-page.entries-page .inv-core-table-wrap > table { min-width: 820px; }

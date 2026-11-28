@@ -190,7 +190,7 @@
                       <img *ngIf="logoPreview as preview" [src]="preview" alt="Logo de la empresa"
                         (error)="logoFailed = true" />
                       <mat-icon *ngIf="!logoPreview">business</mat-icon>
-                      <button *ngIf="logoPreview" type="button" class="logo-preview-expand" appUiTableAction="normal"
+                      <button *ngIf="logoPreview" type="button" class="logo-preview-expand ui-v2-input-action" appUiButton="ghost"
                         (click)="openCompanyLogoPreview(companyLogoViewer)"
                         aria-label="Ampliar logo de la empresa" title="Ver imagen ampliada">
                         <mat-icon aria-hidden="true">open_in_full</mat-icon>
