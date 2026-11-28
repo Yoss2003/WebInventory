@@ -19,8 +19,7 @@
         *ngIf="filteredSuppliers.length || initialLoading"
         mode="fill" [loading]="initialLoading" label="proveedores">
         <div uiTablePanelContent class="supplier-table-viewport inv-core-table-wrap"
-          appUiTablePaging="master-suppliers"
-          [class.supplier-table-viewport--scroll]="filteredSuppliers.length > 2">
+          appUiTablePaging="master-suppliers">
           <table class="supplier-table" [class.supplier-table-readonly]="!canManage">
             <thead>
               <tr>

@@ -374,13 +374,25 @@
   ::view-transition-old(assignment-tab),
   ::view-transition-old(catalog-tab),
   ::view-transition-new(assignment-tab),
-  ::view-transition-new(catalog-tab) {
+  ::view-transition-new(catalog-tab),
+  .inv-secondary-page.catalog-page .panel {
     animation: none;
   }
 }
 
+@keyframes catalog-panel-enter {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
 .inv-secondary-page.catalog-page .panel {
-  animation: tabRevealA 250ms ease both;
+  animation: catalog-panel-enter 250ms cubic-bezier(.22, 1, .36, 1) both;
+}
+html.inv-catalog-tab-transition .inv-secondary-page.catalog-page .panel {
+  animation: none;
+}
+html.inv-catalog-tab-transition::view-transition-old(root),
+html.inv-catalog-tab-transition::view-transition-new(root) {
+  animation: none;
 }
 
 .inv-secondary-page.assignment-page
