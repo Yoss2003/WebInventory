@@ -106,7 +106,7 @@
         </div>
       </div>
 
-      <div class="current-access-table-wrap" [class.has-overflow]="totalAccessCount > 2" appUiTablePaging="share-inventory-current-access" [uiTablePagingLoading]="loadingShares">
+      <div class="current-access-table-wrap" [class.has-overflow]="totalAccessCount > 2" appUiTablePaging="share-inventory-current-access" [uiTablePagingLoading]="loadingShares && !hasLoadedShares">
         <table class="current-access-table">
           <thead>
             <tr><th scope="col">Usuario</th><th scope="col">Rol de acceso</th><th scope="col">Fecha</th></tr>
