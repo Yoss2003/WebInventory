@@ -19,7 +19,6 @@ export class AuthService {
   private readonly cache = inject(ApiCacheService);
   private readonly apiUrl = `${API_URL}/Users`;
   private readonly companyPreference = 'inventory-last-company-id';
-  private readonly rememberMePreference = 'inventory-remember-me';
   private accessToken: string | null = null;
   private session: AuthResponse | null = null;
   private refreshInFlight: Observable<AuthResponse | null> | null = null;
@@ -43,7 +42,6 @@ export class AuthService {
       this.setSession(result);
       if (isPlatformBrowser(this.platformId)) {
         localStorage.setItem(this.companyPreference, String(credentials.companyId));
-        localStorage.setItem(this.rememberMePreference, String(credentials.rememberMe === true));
       }
     }));
   }
@@ -100,12 +98,6 @@ export class AuthService {
   completeInitialPassword(token: string, newPassword: string) {
     return this.http.post<{ message: string }>(
       `${API_URL}/password-recovery/complete`, { token, newPassword });
-  }
-
-  getRememberMePreference(): boolean {
-    if (!isPlatformBrowser(this.platformId)) return false;
-    try { return localStorage.getItem(this.rememberMePreference) === 'true'; }
-    catch { return false; }
   }
 
   getLastSelectedCompanyId(): number | null {

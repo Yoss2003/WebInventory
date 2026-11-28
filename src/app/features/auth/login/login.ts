@@ -90,11 +90,7 @@ export class Login implements OnInit {
   rememberMe = false;
   logoFailed = false;
 
-  ngOnInit(): void {
-    this.rememberMe = this.authService.getRememberMePreference();
-    this.companyTheme.reset();
-    this.loadCompanies();
-  }
+  ngOnInit(): void { this.companyTheme.reset(); this.loadCompanies(); }
 
   get selectedCompany(): CompanyPublic | null {
     const id = Number(this.loginForm.get('companyId')?.value);
@@ -121,13 +117,13 @@ export class Login implements OnInit {
     return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
   }
 
-  loadCompanies(forceRefresh = false): void {
+  loadCompanies(): void {
     if (this.loadingCompanies || this.submitting) return;
     this.loadingCompanies = true;
     this.companiesError = '';
     this.loginError = '';
     this.cdr.markForCheck();
-    this.companiesService.getActiveCompanies(forceRefresh).subscribe({
+    this.companiesService.getActiveCompanies().subscribe({
       next: companies => {
         this.companies = companies;
         // Si el usuario acaba de refrescar, priorizar su selección actual si sigue activa.
@@ -139,18 +135,14 @@ export class Login implements OnInit {
         this.loginForm.patchValue({ companyId: initialId });
         this.onCompanyChange();
         this.loadingCompanies = false;
-        this.companiesError = '';
-        if (!companies.length) this.toast.warning('No hay empresas activas disponibles para iniciar sesión.', 'Empresas no disponibles');
+        if (!companies.length) this.companiesError = 'No hay empresas activas disponibles para iniciar sesión.';
         this.cdr.markForCheck();
       },
       error: () => {
+        this.companies = [];
+        this.loginForm.patchValue({ companyId: null });
         this.loadingCompanies = false;
-        if (!this.companies.length) {
-          this.loginForm.patchValue({ companyId: null });
-          this.onCompanyChange();
-        }
-        this.companiesError = '';
-        this.toast.error('No se pudieron cargar las empresas. Comprueba la conexión con la API y vuelve a intentar.', 'Error al consultar empresas');
+        this.companiesError = 'No se pudieron cargar las empresas. Comprueba la conexión con la API y vuelve a intentar.';
         this.cdr.markForCheck();
       }
     });

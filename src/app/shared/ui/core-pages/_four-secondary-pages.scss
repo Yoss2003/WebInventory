@@ -845,3 +845,9 @@
   .inv-secondary-page.lookup-page .ruc-detail--wide { grid-column: auto; }
   .inv-secondary-page.lookup-page .fx-grid { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Espaciado compartido entre las pestañas y el panel de búsqueda/tabla. */
+.inv-secondary-page .inv-secondary-tabs {
+  margin-bottom: 12px;
+}
