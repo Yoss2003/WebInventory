@@ -105,7 +105,7 @@ export class AuthService {
   private sendActivityHeartbeat(): void {
     if (!this.session) return;
     const now = Date.now();
-    if (now - this.lastHeartbeatAt < 30_000) return;
+    if (now - this.lastHeartbeatAt < 10_000) return;
     this.lastHeartbeatAt = now;
     this.http.post<void>(`${this.apiUrl}/KeepAlive`, {}, {
       withCredentials: true,
