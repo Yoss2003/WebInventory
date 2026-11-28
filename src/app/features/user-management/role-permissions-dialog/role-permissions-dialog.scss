@@ -80,7 +80,35 @@
 .roles-modal__permission small { margin-top: 3px; color: #a9c1d0; font-size: 9px; }
 
 .roles-modal__status { padding: 10px 0; color: #afc6d5; font-size: 12px; }
-.roles-modal__error { color: #ffbac2; font-size: 12px; }
+.roles-modal__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #ffbac2;
+  font-size: 12px;
+}
+.roles-modal__error button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid #657d8e;
+  border-radius: 8px;
+  background: #263947;
+  color: #edf5fa;
+  cursor: pointer;
+}
+.roles-modal__empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed #536b7b;
+  border-radius: 10px;
+  color: #b6cbd8;
+  text-align: center;
+}
 
 @media (max-width: 900px) {
   .roles-modal__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
