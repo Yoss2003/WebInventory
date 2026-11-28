@@ -548,3 +548,161 @@
 .inv-secondary-page.assignment-page .assignment-table-panel .ui-table-panel__pagination {
   padding: 0 16px 12px;
 }
+
+
+/* Catálogo general: el panel interno mantiene un inset visible y la tabla
+   utiliza el ancho real disponible, sin heredar el min-width de otras tablas. */
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-panel,
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+}
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-panel .ui-table-panel__viewport,
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-panel .ui-table-panel__viewport {
+  box-sizing: border-box;
+  padding: 12px 14px 8px;
+}
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-panel .ui-table-panel__pagination,
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-panel .ui-table-panel__pagination {
+  padding: 0 14px 12px;
+}
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-viewport,
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: auto;
+}
+.inv-secondary-page.inv-core-page.catalog-page .supplier-table-viewport > table {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0 !important;
+  max-width: 100%;
+  table-layout: fixed;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 12px;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar > app-ui-search {
+  flex: 1 1 360px;
+  width: auto;
+  min-width: 180px;
+  max-width: none;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar .parameter-type-filter {
+  flex: 0 1 235px;
+  width: 235px;
+  min-width: 180px;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar .parameter-type-filter app-ui-select {
+  display: block;
+  width: 100%;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar > .inv-info-button {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar > button[appUiButton] {
+  flex: 0 0 auto;
+  min-height: 39px;
+  white-space: nowrap;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+  overflow: auto;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport > table {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 760px;
+  table-layout: fixed;
+}
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport > table > thead > tr > th:nth-child(1) { width: 17%; }
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport > table > thead > tr > th:nth-child(2) { width: 26%; }
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport > table > thead > tr > th:nth-child(3) { width: auto; }
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport > table > thead > tr > th:last-child { width: 100px; }
+
+/* La regla general de botones de catálogo no debe ocultar los iconos
+   Material del paginador compartido. */
+.inv-secondary-page.inv-core-page.catalog-page app-ui-pagination .ui-pagination__controls button {
+  display: inline-grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border: 1px solid #536b7d !important;
+  border-radius: 8px !important;
+  background: #223746 !important;
+  color: #e5f1f8 !important;
+  font-size: 0 !important;
+}
+.inv-secondary-page.inv-core-page.catalog-page app-ui-pagination .ui-pagination__controls button mat-icon {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  color: currentColor !important;
+  font-size: 18px !important;
+  line-height: 18px !important;
+}
+.inv-secondary-page.inv-core-page.catalog-page app-ui-pagination .ui-pagination__controls button:disabled {
+  opacity: .38 !important;
+}
+@media (max-width: 760px) {
+  .inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar > app-ui-search {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+  .inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar .parameter-type-filter {
+    flex: 1 1 200px;
+    width: auto;
+  }
+  .inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar > .inv-info-button {
+    align-self: center;
+  }
+  .inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar > button[appUiButton] {
+    margin-left: auto;
+  }
+}
