@@ -36,7 +36,8 @@
       </td></ng-container>
       <ng-container matColumnDef="expandedDetail"><td mat-cell *matCellDef="let element" [attr.colspan]="columnsToDisplay.length" class="expanded-cell">
         <div class="expanded-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'">
-          <div *ngIf="!element.subcategorias?.length" class="empty-categories">Este grupo todavía no tiene subcategorías.</div>
+          <app-ui-empty-state *ngIf="!element.subcategorias?.length" icon="category"
+            message="Este grupo todavía no tiene subcategorías." />
           <div class="subcategories-wrap" *ngIf="element.subcategorias?.length">
             <div class="subcategories-table-viewport" appUiTablePaging="categories-sub">
               <table class="subcategories-table">
