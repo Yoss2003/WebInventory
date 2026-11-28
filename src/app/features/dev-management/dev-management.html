@@ -12,7 +12,7 @@
       <button type="button" appUiButton="secondary" (click)="openRecoveryRequests()">
         <mat-icon>lock_reset</mat-icon>Recuperaciones <span class="count-chip">{{pending.length}}</span>
       </button>
-      <button type="button" appUiButton="primary" (click)="openNewCompany()" [disabled]="saving || renewing">
+      <button type="button" appUiButton="primary" (click)="openNewCompany()" [disabled]="saving">
         <mat-icon>add_business</mat-icon>Agregar empresa
       </button>
     </div>
@@ -66,16 +66,16 @@
               <button *ngIf="c.isActive && c.adminCount === 0" type="button"
                 appUiButton="secondary"
                 class="action-first-admin" (click)="registerFirstAdmin(c)"
-                [disabled]="saving || renewing || workingRequestId !== null"
+                [disabled]="saving || workingRequestId !== null"
                 [attr.aria-label]="'Registrar primer administrador de ' + c.businessName"
                 title="Registrar primer administrador y su inventario personal">
                 <mat-icon aria-hidden="true">person_add</mat-icon>Primer administrador
               </button>
-              <button type="button" appUiTableAction="normal" class="action-edit" (click)="select(c)" [disabled]="saving || renewing" [attr.title]="'Editar ' + c.businessName" [attr.aria-label]="'Editar empresa ' + c.businessName"><mat-icon aria-hidden="true">edit</mat-icon></button>
-              <button *ngIf="c.isActive" type="button" appUiTableAction="danger" class="danger-button" (click)="deactivate(c)" [disabled]="isProtectedCompany(c) || workingRequestId !== null || saving || renewing" [title]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Desactivar empresa si no tiene registros asociados'" [attr.aria-label]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Desactivar empresa ' + c.businessName">
+              <button type="button" appUiTableAction="normal" class="action-edit" (click)="select(c)" [disabled]="saving" [attr.title]="'Editar ' + c.businessName" [attr.aria-label]="'Editar empresa ' + c.businessName"><mat-icon aria-hidden="true">edit</mat-icon></button>
+              <button *ngIf="c.isActive" type="button" appUiTableAction="danger" class="danger-button" (click)="deactivate(c)" [disabled]="isProtectedCompany(c) || workingRequestId !== null || saving" [title]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Desactivar empresa si no tiene registros asociados'" [attr.aria-label]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Desactivar empresa ' + c.businessName">
                 <mat-icon aria-hidden="true">{{workingRequestId === c.id ? 'hourglass_top' : 'block'}}</mat-icon>
               </button>
-              <button *ngIf="!c.isActive" type="button" appUiTableAction="success" class="action-reactivate" (click)="reactivate(c)" [disabled]="isProtectedCompany(c) || workingRequestId !== null || saving || renewing" [title]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Reactivar sin modificar la licencia'" [attr.aria-label]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Reactivar empresa ' + c.businessName">
+              <button *ngIf="!c.isActive" type="button" appUiTableAction="success" class="action-reactivate" (click)="reactivate(c)" [disabled]="isProtectedCompany(c) || workingRequestId !== null || saving" [title]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Reactivar sin modificar la licencia'" [attr.aria-label]="isProtectedCompany(c) ? 'Empresa administradora protegida' : 'Reactivar empresa ' + c.businessName">
                 <mat-icon aria-hidden="true">{{workingRequestId === c.id ? 'hourglass_top' : 'check_circle_outline'}}</mat-icon>
               </button>
             </div></td>
@@ -105,7 +105,7 @@
       loadingText="Guardando..." (actionClicked)="onCompanyFooterAction($event)">
       <section class="dev-modal-content company-editor" aria-label="Formulario de empresa">
         <form id="companyEditorForm" (ngSubmit)="save()" class="dev-form" #companyForm="ngForm">
-          <fieldset class="form-lock" [disabled]="saving || renewing" [attr.aria-busy]="saving">
+          <fieldset class="form-lock" [disabled]="saving" [attr.aria-busy]="saving">
             <div class="editor-group">
               <div class="group-heading">
                 <h3>Datos de la empresa</h3>
@@ -201,17 +201,17 @@
                     </div>
                     <div class="logo-upload-actions">
                       <button *ngIf="!logoFile" type="button" appUiButton="secondary" class="logo-upload-button"
-                        (click)="companyLogoInput.click()" [disabled]="saving || renewing">
+                        (click)="companyLogoInput.click()" [disabled]="saving">
                         <mat-icon aria-hidden="true">upload_file</mat-icon>{{logoPreview ? 'Cambiar imagen' : 'Cargar imagen'}}
                       </button>
                       <ng-container *ngIf="logoFile">
                         <div class="logo-upload-buttons">
                           <button type="button" appUiButton="danger" class="logo-remove-button"
-                            (click)="removeSelectedLogo()" [disabled]="saving || renewing">
+                            (click)="removeSelectedLogo()" [disabled]="saving">
                             <mat-icon aria-hidden="true">delete_outline</mat-icon>Eliminar
                           </button>
                           <button type="button" appUiButton="secondary" class="logo-upload-button"
-                            (click)="companyLogoInput.click()" [disabled]="saving || renewing">
+                            (click)="companyLogoInput.click()" [disabled]="saving">
                             <mat-icon aria-hidden="true">sync</mat-icon>Cambiar imagen
                           </button>
                         </div>
@@ -220,7 +220,7 @@
                   </div>
                   <input #companyLogoInput class="company-logo-input" type="file"
                     accept="image/png,image/jpeg,image/webp" aria-label="Seleccionar logo de la empresa"
-                    (change)="onLogoSelected($event)" [disabled]="saving || renewing" />
+                    (change)="onLogoSelected($event)" [disabled]="saving" />
                   <p *ngIf="logoInputError" class="error" role="alert">{{logoInputError}}</p>
                 </div>
               </div>
