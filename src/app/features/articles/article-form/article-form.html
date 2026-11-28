@@ -185,7 +185,7 @@
             <div class="empty-state" *ngIf="!selectedCategory">
               <mat-icon>category</mat-icon>
               <p>Selecciona una categoría en «Datos generales» para ver sus atributos.</p>
-              <button type="button" class="text-link" (click)="setSubTab('general')">Ir a datos generales</button>
+              <button type="button" class="text-link ui-v2-inline-action" appUiButton="ghost" (click)="setSubTab('general')">Ir a datos generales</button>
             </div>
             <div class="empty-state" *ngIf="selectedCategory && attributeFields.length === 0">
               <mat-icon>check_circle</mat-icon><p>Esta categoría no tiene atributos adicionales.</p>
@@ -237,7 +237,7 @@
 
                 <div class="preview-box" *ngIf="mainPhotoPreview && !isCameraOpen">
                   <img [src]="mainPhotoPreview" alt="Vista previa de la foto principal" />
-                  <button type="button" class="preview-expand" (click)="openMediaPreview('photo')" aria-label="Ampliar foto principal" title="Ver foto ampliada">
+                  <button type="button" class="preview-expand" appUiButton="secondary" (click)="openMediaPreview('photo')" aria-label="Ampliar foto principal" title="Ver foto ampliada">
                     <mat-icon>open_in_full</mat-icon> Ampliar
                   </button>
                   <div class="media-toolbar">
@@ -269,7 +269,7 @@
                 <div *ngIf="voucherPreview" class="preview-box">
                   <img *ngIf="!isVoucherPdf" [src]="voucherPreview" alt="Vista previa del comprobante" />
                   <iframe *ngIf="isVoucherPdf && voucherPdfPreview" [src]="voucherPdfPreview" title="Vista previa del comprobante PDF" class="voucher-pdf-frame"></iframe>
-                  <button type="button" class="preview-expand" (click)="openMediaPreview('voucher')" aria-label="Ampliar comprobante" title="Ver comprobante ampliado">
+                  <button type="button" class="preview-expand" appUiButton="secondary" (click)="openMediaPreview('voucher')" aria-label="Ampliar comprobante" title="Ver comprobante ampliado">
                     <mat-icon>open_in_full</mat-icon> Ampliar
                   </button>
                   <div class="media-toolbar">
@@ -525,17 +525,17 @@
       </div>
       <div class="media-lightbox-actions">
         <ng-container *ngIf="!(mediaPreviewKind === 'voucher' && isVoucherPdf)">
-          <button type="button" class="media-viewer-control" title="Reducir 5 %" aria-label="Reducir zoom 5 %" [disabled]="mediaZoomPercent <= 25" (click)="adjustMediaZoom(-5)">
+          <button type="button" class="media-viewer-control ui-v2-input-action" appUiButton="ghost" title="Reducir 5 %" aria-label="Reducir zoom 5 %" [disabled]="mediaZoomPercent <= 25" (click)="adjustMediaZoom(-5)">
             <mat-icon>remove</mat-icon>
           </button>
           <label class="media-viewer-zoom" aria-label="Porcentaje de ampliación">
             <input type="number" min="25" max="500" step="5" inputmode="numeric" [value]="mediaZoomPercent" (change)="onMediaZoomInput($event)" aria-label="Zoom en porcentaje" title="Escribe el porcentaje de zoom" />
             <span>%</span>
           </label>
-          <button type="button" class="media-viewer-control" title="Ampliar 5 %" aria-label="Aumentar zoom 5 %" [disabled]="mediaZoomPercent >= 500" (click)="adjustMediaZoom(5)">
+          <button type="button" class="media-viewer-control ui-v2-input-action" appUiButton="ghost" title="Ampliar 5 %" aria-label="Aumentar zoom 5 %" [disabled]="mediaZoomPercent >= 500" (click)="adjustMediaZoom(5)">
             <mat-icon>add</mat-icon>
           </button>
-          <button type="button" class="media-viewer-control" title="Restablecer tamaño" aria-label="Restablecer zoom" [disabled]="mediaPreviewZoom === 1" (click)="resetMediaZoom()">
+          <button type="button" class="media-viewer-control ui-v2-input-action" appUiButton="ghost" title="Restablecer tamaño" aria-label="Restablecer zoom" [disabled]="mediaPreviewZoom === 1" (click)="resetMediaZoom()">
             <mat-icon>restart_alt</mat-icon>
           </button>
         </ng-container>
@@ -569,7 +569,7 @@
         </div>
       </div>
       <div class="media-lightbox-actions">
-        <button type="button" class="media-button primary multi-action-btn" (click)="toggleCameraMode()">
+        <button type="button" class="media-button primary multi-action-btn" appUiButton="primary" (click)="toggleCameraMode()">
           <mat-icon>{{ isCameraActive ? 'list' : 'photo_camera' }}</mat-icon> 
           {{ isCameraActive ? 'Ver Lista' : 'Escanear todo' }}
         </button>
@@ -593,7 +593,7 @@
                  (input)="setDraftSerial(idx, $event)" 
                  placeholder="Número de serie único o escanea..." />
                  
-          <button type="button" class="media-button" (click)="openSingleEntryCamera(idx)" title="Escanear esta serie específica">
+          <button type="button" class="media-button" appUiButton="secondary" (click)="openSingleEntryCamera(idx)" title="Escanear esta serie específica">
             <mat-icon>qr_code_scanner</mat-icon> Escanear
           </button>
         </div>
@@ -618,7 +618,7 @@
     <footer class="media-lightbox-help multi-scanner-footer">
       <span>Puedes escribir manualmente en cada casilla o usar el botón de escaneo.</span>
       <!-- Botón Guardar y Cerrar: Valida duplicados, guarda y notifica -->
-      <button type="button" class="media-button primary multi-action-btn" (click)="saveAndCloseMultiScannerModal()">Guardar y Cerrar</button>
+      <button type="button" class="media-button primary multi-action-btn" appUiButton="primary" (click)="saveAndCloseMultiScannerModal()">Guardar y Cerrar</button>
     </footer>
   </div>
 </dialog>

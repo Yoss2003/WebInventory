@@ -140,7 +140,7 @@
               <div *ngFor="let row of batchRows; let i = index" class="serial-batch-row">
                 <input [(ngModel)]="row.serialNumber" [name]="'serial-' + i" maxlength="150"
                   placeholder="Serie / IMEI" [attr.aria-label]="'Serie ' + (i + 1)" />
-                <button type="button" class="serial-scan-row" (click)="openBatchScanner(i)"
+                <button type="button" class="serial-scan-row" appUiButton="secondary" (click)="openBatchScanner(i)"
                   [disabled]="registeringBatch || isScanningBatch" [title]="'Escanear serie ' + (i + 1)"
                   [attr.aria-label]="'Escanear serie ' + (i + 1)">
                   <mat-icon>qr_code_scanner</mat-icon>
@@ -200,19 +200,19 @@
 
         <div class="lightbox-controls">
           <ng-container *ngIf="!previewMedia.isPdf">
-            <button type="button" class="lb-btn" (click)="zoomPreview(-0.25)" [disabled]="previewZoom <= 0.5" title="Alejar">
+            <button type="button" class="lb-btn" appUiButton="ghost" (click)="zoomPreview(-0.25)" [disabled]="previewZoom <= 0.5" title="Alejar">
               <mat-icon>zoom_out</mat-icon>
             </button>
             <span class="lb-zoom-readout">{{ (previewZoom * 100) | number:'1.0-0' }}%</span>
-            <button type="button" class="lb-btn" (click)="zoomPreview(0.25)" [disabled]="previewZoom >= 4" title="Acercar">
+            <button type="button" class="lb-btn" appUiButton="ghost" (click)="zoomPreview(0.25)" [disabled]="previewZoom >= 4" title="Acercar">
               <mat-icon>zoom_in</mat-icon>
             </button>
-            <button type="button" class="lb-btn" (click)="resetPreviewTransform()" title="Restablecer zoom">
+            <button type="button" class="lb-btn" appUiButton="ghost" (click)="resetPreviewTransform()" title="Restablecer zoom">
               <mat-icon>fit_screen</mat-icon>
             </button>
           </ng-container>
 
-          <a class="lb-btn" [href]="previewMedia.url" target="_blank" rel="noopener" title="Abrir en pestaña nueva">
+          <a class="lb-btn" appUiButton="ghost" [href]="previewMedia.url" target="_blank" rel="noopener" title="Abrir en pestaña nueva">
             <mat-icon>open_in_new</mat-icon>
           </a>
           <button type="button" appUiButton="close" class="lb-btn lb-close" (click)="closeMediaPreview()" title="Cerrar visor" aria-label="Cerrar visor">

@@ -85,7 +85,7 @@
               </div>
               <div class="category-field units-selection">
                 <label>Unidades de medida permitidas <span class="required">*</span></label>
-                <button type="button" class="unit-selection-trigger" (click)="openUnitPicker()"
+                <button type="button" class="unit-selection-trigger" appUiButton="secondary" (click)="openUnitPicker()"
                   [disabled]="cargandoUnidades || !unidadesDisponibles.length"
                   [title]="selectedUnitAbbreviations" aria-label="Abrir selector de unidades de medida">
                   <span class="unit-selection-trigger__value"
@@ -210,10 +210,10 @@
                 <p class="tags-hint">Pulsa una etiqueta para añadirla o quitarla:</p>
                 <div class="tags-chips">
                   <button type="button" *ngFor="let tag of ['Marca', 'Código', 'Serie', 'Modelo', 'Pres.']"
-                    class="tag-btn" [ngClass]="getTagStatus(tag)" (click)="toggleTag('[' + tag + ']')">{{ tag
+                    class="tag-btn" appUiButton="ghost" [ngClass]="getTagStatus(tag)" (click)="toggleTag('[' + tag + ']')">{{ tag
                     }}</button>
                   <ng-container *ngFor="let i of [1,2,3,4,5,6]">
-                    <button type="button" *ngIf="attributesForm.get('label' + i)?.value" class="tag-btn dynamic"
+                    <button type="button" *ngIf="attributesForm.get('label' + i)?.value" class="tag-btn dynamic" appUiButton="ghost"
                       [disabled]="!isFormulaTagEnabled(i)"
                       [ngClass]="getTagStatus(attributesForm.get('label' + i)?.value)"
                       (click)="toggleTag('[' + attributesForm.get('label' + i)?.value + ']')">
