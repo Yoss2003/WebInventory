@@ -118,8 +118,8 @@ export class InventoryManagementComponent implements OnInit {
         }
 
         const inventories$ = this.isManager
-          ? this.api.companyInventories()
-          : this.api.getInventories();
+          ? this.api.companyInventories(fromRefresh)
+          : this.api.getInventories(fromRefresh);
 
         inventories$.pipe(
           timeout({ first: 15000 }),
