@@ -111,9 +111,9 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   onPlanChanged(): void { this.form.maxUsers = this.planLimit(this.form.plan); this.cdr.markForCheck(); }
   chooseColor(value: UiSelectValue): void {
     const color = String(value ?? '').toUpperCase();
-    if (this.saving || this.renewing || !this.presetColors.includes(color)) return;
-    this.form.primaryColorHex = color;
+    if (this.saving || this.renewing) return;
     this.selectedPresetColor = color;
+    if (this.presetColors.includes(color)) this.form.primaryColorHex = color;
     this.cdr.markForCheck();
   }
 
