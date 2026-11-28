@@ -120,6 +120,7 @@ export class MasterHistoryComponent implements OnInit {
   total = 0;
   loading = false;
   hasLoaded = false;
+  hasLoaded = false;
   page = 1;
   pageSize = 10;
   inventoryId = '';
@@ -251,6 +252,7 @@ export class MasterHistoryComponent implements OnInit {
       },
       error: err => {
         this.loading = false;
+        this.hasLoaded = true;
         this.hasLoaded = true;
         this.error = String(err?.error?.error || 'No se pudo consultar el historial de la empresa.');
         this.toast.error(this.error, 'Historial administrativo');
