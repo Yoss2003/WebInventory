@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterModule } from '@angular/router';
 import { CompanySelectorComponent } from '../../../shared/company-selector/company-selector';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -15,7 +16,7 @@ import { LoginRequest } from '../../../core/models/auth.model';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [UiButtonDirective, CommonModule, ReactiveFormsModule, MatIconModule, CompanySelectorComponent],
+  imports: [UiButtonDirective, CommonModule, ReactiveFormsModule, MatIconModule, RouterModule, CompanySelectorComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
@@ -94,6 +95,50 @@ export class Login implements OnInit {
     this.rememberMe = this.authService.getRememberMePreference();
     this.companyTheme.reset();
     this.loadCompanies();
+    void this.restoreRememberedCredentials();
+  }
+
+  private async restoreRememberedCredentials(): Promise<void> {
+    if (!this.rememberMe || typeof navigator === 'undefined' || !navigator.credentials) return;
+    const credentials = navigator.credentials as unknown as {
+      get(options: { password: true; mediation: 'optional' }): Promise<unknown>;
+    };
+    try {
+      const result = await credentials.get({ password: true, mediation: 'optional' }) as
+        { type?: string; id?: string; password?: string } | null;
+      if (!result || result.type !== 'password' || !result.id || typeof result.password !== 'string') return;
+      // No reemplazar lo que el usuario ya escribió ni un autofill del gestor del navegador.
+      if (this.loginForm.get('username')?.value || this.loginForm.get('password')?.value) return;
+      this.loginForm.patchValue({ username: result.id, password: result.password });
+      this.cdr.markForCheck();
+    } catch {
+      // Los navegadores sin PasswordCredential continúan usando su gestor nativo y autocomplete.
+    }
+  }
+
+  onRememberMeChange(checked: boolean): void {
+    this.rememberMe = checked;
+    this.authService.setRememberMePreference(checked);
+    if (checked) void this.restoreRememberedCredentials();
+  }
+
+  private rememberBrowserCredential(username: string, password: string): void {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined' || !navigator.credentials) return;
+    const PasswordCredential = (window as unknown as {
+      PasswordCredential?: new(data: { id: string; password: string }) => unknown;
+    }).PasswordCredential;
+    const credentials = navigator.credentials as unknown as {
+      store?: (credential: unknown) => Promise<unknown>;
+      preventSilentAccess?: () => Promise<void>;
+    };
+    if (this.rememberMe && PasswordCredential && credentials.store) {
+      try {
+        const credential = new PasswordCredential({ id: username, password });
+        void credentials.store(credential).catch(() => undefined);
+      } catch { /* El guardado depende de que el navegador admita credenciales de contraseña. */ }
+    } else if (!this.rememberMe && credentials.preventSilentAccess) {
+      void credentials.preventSilentAccess().catch(() => undefined);
+    }
   }
 
   get selectedCompany(): CompanyPublic | null {
@@ -206,6 +251,8 @@ export class Login implements OnInit {
           return;
         }
         if ('token' in result && result.token) {
+          // El gestor seguro del navegador conserva la contraseña; no se guarda en localStorage.
+          this.rememberBrowserCredential(payload.username, payload.password || '');
           // Mantener el botón bloqueado mientras Angular cambia de página.
           void this.router.navigate(['/dashboard/articulos']).then(navigated => {
             if (!navigated) {
