@@ -1,5 +1,5 @@
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
-import { UiSelectComponent } from '../../shared/ui/components/ui-select/ui-select.component';
+import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../shared/ui/components/ui-select/ui-select.component';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-action.directive';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
@@ -82,6 +82,11 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   renewPlan: LicensePlan = 'Básico';
   companySearch = '';
   readonly presetColors = ['#A2D149','#FFFFFF','#1F2937','#0EA5E9','#2563EB','#14B8A6','#16A34A','#EAB308','#F97316','#EF4444','#EC4899','#8B5CF6'];
+  readonly presetColorOptions: UiSelectOption[] = [
+    { value: '', label: 'Color personalizado' },
+    ...this.presetColors.map(color => ({ value: color, label: color }))
+  ];
+  selectedPresetColor = '#A2D149';
   workingRecoveryId: number | null = null;
   form: CompanyEdit = this.empty();
   private remainingDaysById = new Map<number, number | null>();
@@ -104,7 +109,19 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
   get displayedLimit(): string { return this.displayLimit(this.form.plan, this.form.maxUsers); }
   onPlanChanged(): void { this.form.maxUsers = this.planLimit(this.form.plan); this.cdr.markForCheck(); }
-  chooseColor(color: string): void { if (!this.saving && !this.renewing) {this.form.primaryColorHex = color;this.cdr.markForCheck();} }
+  chooseColor(value: UiSelectValue): void {
+    const color = String(value ?? '').toUpperCase();
+    if (this.saving || this.renewing || !this.presetColors.includes(color)) return;
+    this.form.primaryColorHex = color;
+    this.selectedPresetColor = color;
+    this.cdr.markForCheck();
+  }
+
+  syncPresetColor(value: string): void {
+    const color = String(value ?? '').trim().toUpperCase();
+    this.selectedPresetColor = this.presetColors.includes(color) ? color : '';
+    this.cdr.markForCheck();
+  }
   openColorPalette(picker: HTMLInputElement): void {
     if (this.saving || this.renewing) return;
     try { picker.showPicker(); } catch { picker.focus(); }
