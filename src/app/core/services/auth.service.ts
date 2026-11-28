@@ -102,6 +102,12 @@ export class AuthService {
       `${API_URL}/password-recovery/complete`, { token, newPassword });
   }
 
+  setRememberMePreference(remember: boolean): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try { localStorage.setItem(this.rememberMePreference, String(remember)); }
+    catch { /* La sesión sigue funcionando aunque el navegador restrinja el almacenamiento. */ }
+  }
+
   getRememberMePreference(): boolean {
     if (!isPlatformBrowser(this.platformId)) return false;
     try { return localStorage.getItem(this.rememberMePreference) === 'true'; }
