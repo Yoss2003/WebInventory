@@ -93,133 +93,192 @@
   </section>
 
   <ng-template #companyEditorTemplate>
-    <app-modal-shell type="mainForm" [title]="editing ? 'Editar empresa' : 'Registrar empresa'"
-      subtitle="Administración de datos, identidad visual y licencia de la empresa."
-      icon="apartment" [sections]="[]" [sectionsVisible]="false"
-      [infoVisible]="false" [closeVisible]="true" [footerVisible]="false"
-      (closeRequested)="closeCompanyEditor()">
-        <section class="dev-modal-content company-editor" aria-label="Formulario de empresa">
-          <form (ngSubmit)="save()" class="dev-form" #companyForm="ngForm">
-            <fieldset class="form-lock" [disabled]="saving || renewing" [attr.aria-busy]="saving">
+    <app-modal-shell type="mainForm" [title]="editing ? 'Editar empresa' : 'Crear empresa'"
+      [subtitleVisible]="false" icon="apartment" [sections]="[]" [sectionsVisible]="false"
+      [infoVisible]="false" [closeVisible]="false" [footerVisible]="true"
+      [footerActions]="companyFooterActions" [busyActionId]="saving ? 'primary' : null"
+      loadingText="Guardando..." (actionClicked)="onCompanyFooterAction($event)">
+      <section class="dev-modal-content company-editor" aria-label="Formulario de empresa">
+        <form id="companyEditorForm" (ngSubmit)="save()" class="dev-form" #companyForm="ngForm">
+          <fieldset class="form-lock" [disabled]="saving || renewing" [attr.aria-busy]="saving">
             <div class="editor-group">
-              <div class="group-heading"><h3>Datos de la empresa</h3><p>Identificación y contacto</p></div>
+              <div class="group-heading">
+                <h3>Datos de la empresa</h3>
+                <button type="button" class="group-info-button"
+                  title="La consulta de RUC recupera la razón social desde Decolecta/SUNAT. El dueño fiscal y correo se completan manualmente; si falla el servicio, puedes continuar con datos validados."
+                  aria-label="Información sobre los datos de la empresa"><mat-icon>info_outline</mat-icon></button>
+              </div>
               <div class="fields-grid">
-                <div class="dev-ruc-inline"><label class="field"><span class="field-label">RUC <span class="required">*</span></span>
-                  <input name="ruc" [(ngModel)]="form.ruc" (ngModelChange)="onRucChanged()" type="text" inputmode="numeric" maxlength="11" minlength="11" pattern="[0-9]{11}" required
-                    [readonly]="isSelectedProtected" placeholder="11 dígitos"  appUiControl />
-                </label>
-                <div class="ruc-lookup"><button type="button" appUiButton="secondary" (click)="lookupRuc()" [disabled]="lookingUpRuc || form.ruc.length !== 11" [uiButtonLoading]="lookingUpRuc" [uiButtonLoadingText]="'Consultando...'">
-                    <mat-icon>manage_search</mat-icon>Consultar RUC
-                  </button></div></div>
-                <div *ngIf="rucLookupError" class="ruc-feedback ruc-feedback--error" role="alert"><mat-icon>{{rucNeedsConfiguration ? 'settings' : 'info_outline'}}</mat-icon><span>{{rucLookupError}}</span></div>
+                <div class="dev-ruc-inline">
+                  <label class="field"><span class="field-label">RUC <span class="required">*</span></span>
+                    <input name="ruc" [(ngModel)]="form.ruc" (ngModelChange)="onRucChanged()" type="text"
+                      inputmode="numeric" maxlength="11" minlength="11" pattern="[0-9]{11}" required
+                      [readonly]="isSelectedProtected" placeholder="11 dígitos" appUiControl />
+                  </label>
+                  <div class="ruc-lookup">
+                    <button type="button" appUiButton="secondary" (click)="lookupRuc()"
+                      [disabled]="lookingUpRuc || form.ruc.length !== 11"
+                      [uiButtonLoading]="lookingUpRuc" [uiButtonLoadingText]="'Consultando...'">
+                      <mat-icon>manage_search</mat-icon>Consultar RUC
+                    </button>
+                  </div>
+                </div>
+                <div *ngIf="rucLookupError" class="ruc-feedback ruc-feedback--error" role="alert">
+                  <mat-icon>{{rucNeedsConfiguration ? 'settings' : 'info_outline'}}</mat-icon><span>{{rucLookupError}}</span>
+                </div>
                 <label class="field field-wide"><span class="field-label">Razón social <span class="required">*</span></span>
-                  <input name="businessName" [(ngModel)]="form.businessName" maxlength="255" required placeholder="Razón social de la empresa"  appUiControl />
+                  <input name="businessName" [(ngModel)]="form.businessName" maxlength="255" required
+                    placeholder="Razón social de la empresa" appUiControl />
                 </label>
                 <label class="field"><span class="field-label">Dueño fiscal <span class="required" *ngIf="!editing">*</span></span>
-                  <input name="fiscalOwnerName" [(ngModel)]="form.fiscalOwnerName" maxlength="255" [required]="!editing" placeholder="Nombre completo"  appUiControl />
+                  <input name="fiscalOwnerName" [(ngModel)]="form.fiscalOwnerName" maxlength="255"
+                    [required]="!editing" placeholder="Nombre completo" appUiControl />
                 </label>
-                <label class="field field-wide"><span class="field-label">Correo empresarial <span class="required" *ngIf="!editing">*</span></span>
-                  <input name="contactEmail" [(ngModel)]="form.contactEmail" type="email" maxlength="254" [required]="!editing" placeholder="contacto@empresa.com"  appUiControl />
+                <label class="field"><span class="field-label">Correo empresarial <span class="required" *ngIf="!editing">*</span></span>
+                  <input name="contactEmail" [(ngModel)]="form.contactEmail" type="email" maxlength="254"
+                    [required]="!editing" placeholder="contacto@empresa.com" appUiControl />
                 </label>
               </div>
-              <p class="field-help">La consulta de RUC recupera la razón social desde Decolecta/SUNAT. El dueño fiscal y correo se completan manualmente; si falla el servicio, puedes continuar con datos validados.</p>
             </div>
-      
+
             <div class="editor-group">
-              <div class="group-heading"><h3>Identidad visual</h3><p>Color principal y logo</p></div>
-              <div class="visual-fields">
-                <div class="logo-preview" [style.borderColor]="form.primaryColorHex || '#526779'">
-                  <img *ngIf="logoPreview as preview" [src]="preview" alt="Logo actual de la empresa" (error)="logoFailed = true" />
-                  <mat-icon *ngIf="!logoPreview">business</mat-icon>
-                </div>
-                <div class="visual-controls">
-                  <div class="field">
+              <div class="group-heading">
+                <h3>Identidad visual</h3>
+                <button type="button" class="group-info-button"
+                  title="La imagen se almacena en la base de datos. Si no seleccionas una nueva, se conserva el logo actual."
+                  aria-label="Información sobre el logo de la empresa"><mat-icon>info_outline</mat-icon></button>
+              </div>
+              <div class="visual-controls">
+                <div class="field">
+                  <div class="field-label-row">
                     <span class="field-label">Color principal</span>
-                    <div class="color-control">
-                      <button type="button" class="palette-launch" (click)="openColorPalette(colorPicker)" aria-label="Abrir selector de color" title="Abrir paleta de colores">
-                        <span class="palette-swatch" [style.background]="form.primaryColorHex || '#A2D149'"></span><mat-icon>palette</mat-icon> Elegir color
-                      </button>
-                      <input #colorPicker class="color-picker-accessible" type="color" name="picker" [(ngModel)]="form.primaryColorHex"
-                        (ngModelChange)="syncPresetColor($event)" aria-label="Paleta de colores con puntero" />
-                      <input class="color-hex" type="text" name="color" [(ngModel)]="form.primaryColorHex"
-                        (ngModelChange)="syncPresetColor($event)" maxlength="7" placeholder="#A2D149" aria-label="Código hexadecimal del color" appUiControl />
-                    </div>
-                    <label class="field preset-color-field">
-                      <span class="field-label">Colores predefinidos</span>
-                      <app-ui-select [options]="presetColorOptions" [value]="selectedPresetColor"
-                        (valueChange)="chooseColor($event)" ariaLabel="Colores predefinidos" />
+                    <button type="button" class="group-info-button"
+                      title="Puedes elegir un color predefinido o usar el selector de color personalizado."
+                      aria-label="Información sobre el color principal"><mat-icon>info_outline</mat-icon></button>
+                  </div>
+                  <div class="color-control">
+                    <label class="palette-launch" aria-label="Elegir color principal">
+                      <span class="palette-swatch" [style.background]="form.primaryColorHex || '#A2D149'"></span>
+                      <mat-icon>palette</mat-icon><span>Elegir color</span>
+                      <input #colorPicker class="color-picker-accessible" type="color" name="picker"
+                        [(ngModel)]="form.primaryColorHex" (ngModelChange)="syncPresetColor($event)"
+                        aria-label="Selector de color personalizado" />
                     </label>
-                    <p class="field-help">Puedes elegir un color predefinido o usar el selector y el código hexadecimal.</p>
                   </div>
-                  <div class="field logo-upload-field">
-                    <span class="field-label">Logo de la empresa (PNG, JPG o WebP, máximo 2 MB)</span>
-                    <div class="logo-upload-control">
-                      <button type="button" appUiButton="secondary" class="logo-upload-button"
-                        (click)="companyLogoInput.click()" [disabled]="saving || renewing">
-                        <mat-icon aria-hidden="true">upload_file</mat-icon>Seleccionar archivo
+                  <label class="field preset-color-field">
+                    <span class="field-label">Colores predefinidos</span>
+                    <app-ui-select [options]="presetColorOptions" [value]="selectedPresetColor"
+                      (valueChange)="chooseColor($event)" ariaLabel="Colores predefinidos" />
+                  </label>
+                </div>
+
+                <div class="field logo-upload-field">
+                  <span class="field-label">Logo de la empresa (PNG, JPG o WebP, máximo 2 MB)</span>
+                  <div class="logo-upload-control">
+                    <div class="logo-preview" [style.borderColor]="form.primaryColorHex || '#526779'">
+                      <img *ngIf="logoPreview as preview" [src]="preview" alt="Logo de la empresa"
+                        (error)="logoFailed = true" />
+                      <mat-icon *ngIf="!logoPreview">business</mat-icon>
+                      <button *ngIf="logoPreview" type="button" class="logo-preview-expand"
+                        (click)="openCompanyLogoPreview(companyLogoViewer)"
+                        aria-label="Ampliar logo de la empresa" title="Ver imagen ampliada">
+                        <mat-icon>open_in_full</mat-icon>
                       </button>
-                      <span class="logo-upload-name">{{logoFile?.name || 'Ningún archivo seleccionado'}}</span>
                     </div>
-                    <input #companyLogoInput class="company-logo-input" type="file"
-                      accept="image/png,image/jpeg,image/webp" aria-label="Seleccionar logo de la empresa"
-                      (change)="onLogoSelected($event)" [disabled]="saving || renewing" />
+                    <div class="logo-upload-actions">
+                      <button *ngIf="!logoFile" type="button" appUiButton="secondary" class="logo-upload-button"
+                        (click)="companyLogoInput.click()" [disabled]="saving || renewing">
+                        <mat-icon>upload_file</mat-icon>{{logoPreview ? 'Cambiar imagen' : 'Cargar imagen'}}
+                      </button>
+                      <ng-container *ngIf="logoFile">
+                        <div class="logo-upload-buttons">
+                          <button type="button" appUiButton="danger" class="logo-remove-button"
+                            (click)="removeSelectedLogo()" [disabled]="saving || renewing">
+                            <mat-icon>delete_outline</mat-icon>Eliminar
+                          </button>
+                          <button type="button" appUiButton="secondary" class="logo-upload-button"
+                            (click)="companyLogoInput.click()" [disabled]="saving || renewing">
+                            <mat-icon>sync</mat-icon>Cambiar imagen
+                          </button>
+                        </div>
+                        <span class="logo-upload-name" [title]="logoFile.name">{{logoFile.name}}</span>
+                      </ng-container>
+                    </div>
                   </div>
-                  <p class="field-help" *ngIf="logoFile">Imagen seleccionada: {{logoFile.name}}. Se guardará junto con la empresa.</p>
+                  <input #companyLogoInput class="company-logo-input" type="file"
+                    accept="image/png,image/jpeg,image/webp" aria-label="Seleccionar logo de la empresa"
+                    (change)="onLogoSelected($event)" [disabled]="saving || renewing" />
                   <p *ngIf="logoInputError" class="error" role="alert">{{logoInputError}}</p>
-                  <p class="field-help">La foto se almacena en la base de datos. Si no seleccionas una nueva, se conserva el logo actual.</p>
                 </div>
               </div>
             </div>
-      
+
             <div class="editor-group">
-              <div class="group-heading"><h3>Licencia y usuarios</h3><p>El servidor controla la vigencia</p></div>
-              <div class="fields-grid">
+              <div class="group-heading">
+                <h3>Licencia y usuarios</h3>
+                <button type="button" class="group-info-button"
+                  [title]="'El plan ' + form.plan + ' tendrá una vigencia de ' + durationLabel + ' desde su registro en el servidor.'"
+                  aria-label="Información sobre la vigencia de la licencia"><mat-icon>info_outline</mat-icon></button>
+              </div>
+              <div class="fields-grid license-fields">
                 <div class="field">
                   <label class="field-label" for="dev-license-plan">Tipo de licencia <span class="required" *ngIf="!editing">*</span></label>
-                  <app-ui-select *ngIf="!editing; else currentPlan" class="dev-select" id="dev-license-plan" name="plan" [(ngModel)]="form.plan" (selectionChange)="onPlanChanged()" panelClass="inventory-select-options">
-                      <mat-option *ngFor="let plan of plans" [value]="plan">{{plan}}</mat-option>
-                    </app-ui-select>
-                  <ng-template #currentPlan><input class="read-only" [value]="form.plan" readonly aria-label="Plan actual"  appUiControl /></ng-template>
+                  <app-ui-select *ngIf="!editing; else currentPlan" class="dev-select" id="dev-license-plan"
+                    name="plan" [(ngModel)]="form.plan" (selectionChange)="onPlanChanged()"
+                    panelClass="inventory-select-options">
+                    <mat-option *ngFor="let plan of plans" [value]="plan">{{plan}}</mat-option>
+                  </app-ui-select>
+                  <ng-template #currentPlan><input class="read-only" [value]="form.plan" readonly
+                    aria-label="Plan actual" appUiControl /></ng-template>
                 </div>
-                <label class="field"><span class="field-label">Usuarios activos</span>
-                  <input class="read-only" [value]="currentUserCount" type="number" readonly  appUiControl />
+                <label class="field" *ngIf="editing"><span class="field-label">Usuarios activos</span>
+                  <input class="read-only" [value]="currentUserCount" type="number" readonly disabled appUiControl />
                 </label>
                 <label class="field"><span class="field-label">Usuarios permitidos</span>
-                  <input class="read-only" [value]="displayedLimit" type="text" readonly  appUiControl />
+                  <input class="read-only" [value]="displayedLimit" type="text" readonly appUiControl />
                 </label>
                 <label class="field"><span class="field-label">Vencimiento</span>
-                  <input class="read-only" [value]="selectedCompany?.license?.expiresAt ? (selectedCompany?.license?.expiresAt | date:'dd/MM/yyyy') : 'Se asigna al crear'" readonly  appUiControl />
+                  <input class="read-only"
+                    [value]="selectedCompany?.license?.expiresAt ? (selectedCompany?.license?.expiresAt | date:'dd/MM/yyyy') : 'Se asigna al crear'"
+                    readonly appUiControl />
                 </label>
-                <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="form.licenseEnabled" [disabled]="isSelectedProtected" /> Licencia habilitada</label>
+                <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="form.licenseEnabled"
+                  [disabled]="isSelectedProtected" /> Licencia habilitada</label>
               </div>
-              <p class="field-help" *ngIf="!editing">El plan {{form.plan}} tendrá una vigencia de {{durationLabel}} desde su registro en el servidor.</p>
               <p class="field-help" *ngIf="editing">Editar los datos no cambia el plan ni la fecha de vencimiento. Cambia el plan desde Renovación independiente.</p>
               <p class="field-help warning" *ngIf="isSelectedProtected">Esta empresa está vinculada a tu sesión de desarrollador. La API protege su licencia.</p>
             </div>
-      
-            <div class="form-actions">
-              <button type="submit" appUiButton="primary" [uiButtonLoading]="saving"
-                [disabled]="saving || renewing || !companyForm.valid">
-                <mat-icon>save</mat-icon> {{editing ? 'Guardar cambios' : 'Crear empresa'}}
-              </button>
-            </div>
-            </fieldset>
-          </form>
-      
-          <div *ngIf="editing" class="renew-box" aria-label="Renovar licencia">
-            <div><h3>Renovación independiente</h3><p>Renovar añade tiempo al vencimiento actual si aún está vigente. Si venció, la nueva vigencia inicia hoy.</p></div>
-            <div class="renew-controls">
-              <app-ui-select class="dev-select" [(ngModel)]="renewPlan" [ngModelOptions]="{standalone:true}" panelClass="inventory-select-options" aria-label="Plan para renovar" [disabled]="isSelectedProtected || !selectedCompany?.isActive || renewing || saving">
-                  <mat-option *ngFor="let plan of plans" [value]="plan">{{plan}}</mat-option>
-                </app-ui-select>
-              <button type="button" appUiButton="primary" (click)="renewLicense()"
-                [disabled]="renewing || saving || isSelectedProtected || !selectedCompany?.isActive" [uiButtonLoading]="renewing" [uiButtonLoadingText]="'Renovando...'">
-                <mat-icon>event_repeat</mat-icon> Renovar {{renewDurationLabel}}
-              </button>
-            </div>
-            <small *ngIf="isSelectedProtected">La renovación de la empresa administradora está bloqueada por la API.</small>
+          </fieldset>
+        </form>
+
+        <div *ngIf="editing" class="renew-box" aria-label="Renovar licencia">
+          <div><h3>Renovación independiente</h3><p>Renovar añade tiempo al vencimiento actual si aún está vigente. Si venció, la nueva vigencia inicia hoy.</p></div>
+          <div class="renew-controls">
+            <app-ui-select class="dev-select" [(ngModel)]="renewPlan" [ngModelOptions]="{standalone:true}"
+              panelClass="inventory-select-options" aria-label="Plan para renovar"
+              [disabled]="isSelectedProtected || !selectedCompany?.isActive || renewing || saving">
+              <mat-option *ngFor="let plan of plans" [value]="plan">{{plan}}</mat-option>
+            </app-ui-select>
+            <button type="button" appUiButton="primary" (click)="renewLicense()"
+              [disabled]="renewing || saving || isSelectedProtected || !selectedCompany?.isActive"
+              [uiButtonLoading]="renewing" [uiButtonLoadingText]="'Renovando...'">
+              <mat-icon>event_repeat</mat-icon>Renovar {{renewDurationLabel}}
+            </button>
           </div>
-        </section>
+          <small *ngIf="isSelectedProtected">La renovación de la empresa administradora está bloqueada por la API.</small>
+        </div>
+      </section>
+
+      <dialog #companyLogoViewer class="company-logo-lightbox"
+        (click)="closeCompanyLogoPreviewOnBackdrop($event, companyLogoViewer)">
+        <div class="company-logo-lightbox__shell">
+          <header><div><mat-icon>image</mat-icon><strong>Logo de la empresa</strong></div>
+            <button type="button" appUiButton="secondary" (click)="companyLogoViewer.close()"
+              aria-label="Cerrar vista previa"><mat-icon>close</mat-icon></button>
+          </header>
+          <img *ngIf="logoPreview as preview" [src]="preview" alt="Logo de la empresa ampliado" />
+        </div>
+      </dialog>
     </app-modal-shell>
   </ng-template>
 

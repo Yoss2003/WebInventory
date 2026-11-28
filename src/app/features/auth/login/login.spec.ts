@@ -12,7 +12,7 @@ describe('Login company selection', () => {
     let logins=0;
     await TestBed.configureTestingModule({imports:[Login],providers:[provideRouter([]),
       {provide:CompanyPublicService,useValue:{getActiveCompanies:()=>requests,publicLogoUrl:()=>null}},
-      {provide:AuthService,useValue:{getLastSelectedCompanyId:()=>2,login:()=>{logins++;return of({});}}}
+      {provide:AuthService,useValue:{getLastSelectedCompanyId:()=>2,getRememberMePreference:()=>false,login:()=>{logins++;return of({});}}}
     ]}).compileComponents();
     const fixture=TestBed.createComponent(Login);
     fixture.detectChanges();

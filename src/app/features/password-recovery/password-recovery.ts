@@ -5,6 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
+import { CompanyThemeService } from '../../shared/ui/services/company-theme.service';
+import { MatIconModule } from '@angular/material/icon';
+import { ToastService } from '../../shared/toast/toast.service';
 import { CompanySelectorComponent } from '../../shared/company-selector/company-selector';
 import { CompanyPublic } from '../../core/models/company-public.model';
 @Component({
@@ -15,6 +18,7 @@ import { CompanyPublic } from '../../core/models/company-public.model';
     CommonModule,
     FormsModule,
     RouterModule,
+    MatIconModule,
     CompanySelectorComponent
   ],
   templateUrl: './password-recovery.html',
@@ -24,6 +28,8 @@ export class PasswordRecoveryComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly companiesApi = inject(CompanyPublicService);
+  private readonly companyTheme = inject(CompanyThemeService);
+  private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   loadingCompanies = false;
@@ -38,34 +44,67 @@ export class PasswordRecoveryComponent implements OnInit {
   message = '';
   error = '';
 
+  get selectedCompany(): CompanyPublic | null {
+    return this.companies.find(company => Number(company.id) === Number(this.companyId)) ?? null;
+  }
+  get selectedCompanyAccent(): string {
+    const value = this.selectedCompany?.primaryColorHex?.trim() ?? '';
+    return /^#[0-9a-f]{6}$/i.test(value) ? value : '#a2d149';
+  }
+  get selectedCompanyContrast(): string {
+    const hex = this.selectedCompanyAccent.slice(1);
+    const channels = [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255);
+    const linear = channels.map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.38 ? '#101a23' : '#ffffff';
+  }
+  get selectedCompanyLogo(): string | null {
+    return this.companiesApi.publicLogoUrl(this.selectedCompany?.logoUrl);
+  }
+  get selectedCompanyInitials(): string {
+    const words = (this.selectedCompany?.businessName || 'Empresa').trim().split(/\s+/);
+    return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
+  }
+
   ngOnInit(): void {
+    this.companyTheme.reset();
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
     if (!this.token) this.loadCompanies();
   }
 
-  loadCompanies(): void {
+  loadCompanies(forceRefresh = false): void {
     if (this.loadingCompanies || this.sending) return;
     this.loadingCompanies = true;
     this.companiesError = '';
     this.cdr.markForCheck();
-    this.companiesApi.getActiveCompanies().subscribe({
+    this.companiesApi.getActiveCompanies(forceRefresh).subscribe({
       next: data => {
         this.companies = data;
-        this.companyId = data.some(c => c.id === this.companyId)
-          ? this.companyId
+        const preferredCompanyId = this.companyId ?? this.authService.getLastSelectedCompanyId();
+        this.companyId = data.some(c => c.id === preferredCompanyId)
+          ? preferredCompanyId
           : (data.length === 1 ? data[0].id : null);
         this.loadingCompanies = false;
-        if (!data.length) this.companiesError = 'No hay empresas activas disponibles.';
+        this.onCompanyChange(this.companyId);
+        if (!data.length) {
+          this.companiesError = 'No hay empresas activas disponibles.';
+          this.toast.warning(this.companiesError, 'Empresas no disponibles');
+        }
         this.cdr.markForCheck();
       },
       error: () => {
-        this.companies = [];
-        this.companyId = null;
         this.loadingCompanies = false;
         this.companiesError = 'No fue posible consultar empresas. Vuelve a intentar.';
+        this.toast.error(this.companiesError, 'Error al consultar empresas');
+        this.onCompanyChange(this.companyId);
         this.cdr.markForCheck();
       }
     });
+  }
+
+  onCompanyChange(companyId: number | null): void {
+    this.companyId = companyId;
+    this.companyTheme.apply(this.selectedCompany?.primaryColorHex);
+    this.cdr.markForCheck();
   }
 
   submit(): void {

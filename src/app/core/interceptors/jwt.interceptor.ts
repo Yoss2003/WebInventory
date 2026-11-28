@@ -1,10 +1,12 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
+  const router = inject(Router);
   const path = req.url.toLowerCase();
   const isSessionEndpoint = path.includes('/api/users/login') ||
     path.includes('/api/users/refreshsession') ||
@@ -23,18 +25,24 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
       return throwError(() => error);
     }
     return auth.refreshSession(true).pipe(
+      catchError(refreshError => {
+        auth.clearSession();
+        if (!router.url.startsWith('/login')) {
+          void router.navigate(['/login'], { queryParams: { session: 'expired' } });
+        }
+        return throwError(() => refreshError);
+      }),
       switchMap(session => {
         if (!session?.token) {
           auth.clearSession();
+          if (!router.url.startsWith('/login')) {
+            void router.navigate(['/login'], { queryParams: { session: 'expired' } });
+          }
           return throwError(() => error);
         }
         return next(request.clone({
           setHeaders: { Authorization: `Bearer ${session.token}` }
         }));
-      }),
-      catchError(refreshError => {
-        auth.clearSession();
-        return throwError(() => refreshError);
       })
     );
   }));

@@ -762,3 +762,236 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
     padding: 12px;
   }
 }
+
+
+/* Ajuste de composición del editor de empresas: cada grupo se ajusta a su contenido. */
+.cdk-overlay-pane.dev-company-editor-modal .modal-shell {
+  height:auto;
+  flex:0 1 auto;
+  max-height:calc(100dvh - 24px);
+}
+.cdk-overlay-pane.dev-company-editor-modal .modal-shell__content {
+  flex:0 1 auto;
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:14px 18px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .dev-modal-content.company-editor {
+  width:100%;
+  min-width:0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .dev-form,
+.cdk-overlay-pane.dev-company-editor-modal .form-lock {
+  width:100%;
+  min-width:0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .form-lock {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:12px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group {
+  height:auto !important;
+  min-width:0;
+  align-self:start;
+  align-content:start;
+  padding:14px;
+  gap:10px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(1) {
+  grid-column:1;
+  grid-row:1;
+}
+.cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(2) {
+  grid-column:2;
+  grid-row:1;
+}
+.cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(3) {
+  grid-column:1/-1;
+  grid-row:2;
+}
+.cdk-overlay-pane.dev-company-editor-modal .group-heading {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  margin:0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .group-heading h3 {
+  margin:0;
+  font-size:14px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .group-info-button {
+  display:inline-grid;
+  flex:0 0 25px;
+  place-items:center;
+  width:25px;
+  height:25px;
+  min-height:25px;
+  padding:0;
+  border:1px solid #526a7c;
+  border-radius:8px;
+  background:#233847;
+  color:#bfd2df;
+  cursor:help;
+}
+.cdk-overlay-pane.dev-company-editor-modal .group-info-button mat-icon {
+  width:17px;
+  height:17px;
+  font-size:17px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .fields-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+  gap:10px;
+  min-width:0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .fields-grid > * {min-width:0;}
+.cdk-overlay-pane.dev-company-editor-modal .dev-ruc-inline {grid-column:1/-1;}
+.cdk-overlay-pane.dev-company-editor-modal .editor-group:nth-child(3) .fields-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.cdk-overlay-pane.dev-company-editor-modal .field-label-row {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .field-label-row .group-info-button {margin-left:0;}
+.cdk-overlay-pane.dev-company-editor-modal .color-control {display:flex;align-items:center;gap:8px;min-width:0;}
+.cdk-overlay-pane.dev-company-editor-modal .palette-launch {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  padding:5px 12px 5px 6px;
+  border:1px solid #637b8a;
+  border-radius:9px;
+  background:#253846;
+  color:#edf4fb;
+  font-size:12px;
+  font-weight:650;
+  cursor:pointer;
+  overflow:hidden;
+}
+.cdk-overlay-pane.dev-company-editor-modal .palette-swatch {
+  display:block;
+  width:30px;
+  height:28px;
+  border:1px solid #8296a3;
+  border-radius:7px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .palette-launch .color-picker-accessible {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:2;
+  width:100% !important;
+  height:100% !important;
+  opacity:0;
+  cursor:pointer;
+}
+.cdk-overlay-pane.dev-company-editor-modal .preset-color-field {max-width:100%;}
+.cdk-overlay-pane.dev-company-editor-modal .preset-color-field app-ui-select {display:block;width:100%;}
+.cdk-overlay-pane.dev-company-editor-modal .visual-controls {display:flex;flex-direction:column;gap:12px;min-width:0;}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-control {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview {
+  position:relative;
+  display:grid;
+  flex:0 0 84px;
+  place-items:center;
+  width:84px;
+  height:84px;
+  overflow:hidden;
+  border:1px solid #647887;
+  border-radius:12px;
+  background:#253743;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview img {width:100%;height:100%;object-fit:contain;padding:4px;}
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview > mat-icon {width:30px;height:30px;font-size:30px;color:#acbfcc;}
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview-expand {
+  position:absolute;
+  right:5px;
+  top:5px;
+  display:grid;
+  place-items:center;
+  width:26px;
+  height:26px;
+  min-height:26px;
+  padding:0;
+  border:1px solid #8093a0;
+  border-radius:7px;
+  background:rgba(15,24,35,.88);
+  color:#f6fbff;
+  cursor:pointer;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview-expand mat-icon {width:16px;height:16px;font-size:16px;}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
+  display:flex;
+  flex:1 1 auto;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-buttons {display:flex;flex-wrap:wrap;gap:8px;}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-name {
+  min-width:0;
+  max-width:100%;
+  color:#a9bfcd;
+  font-size:11px;
+  overflow-wrap:anywhere;
+}
+.cdk-overlay-pane.dev-company-editor-modal .company-logo-input {
+  position:absolute !important;
+  width:1px !important;
+  height:1px !important;
+  padding:0 !important;
+  margin:-1px !important;
+  overflow:hidden !important;
+  clip:rect(0,0,0,0) !important;
+  white-space:nowrap !important;
+  border:0 !important;
+}
+.cdk-overlay-pane.dev-company-editor-modal .license-fields .field {min-width:0;}
+.cdk-overlay-pane.dev-company-editor-modal .modal-shell__footer {
+  min-height:58px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .company-logo-lightbox {
+  width:min(900px,calc(100vw - 32px));
+  max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 32px);
+  padding:0;
+  overflow:hidden;
+  border:1px solid #60788a;
+  border-radius:15px;
+  background:#101c26;
+  color:#edf5fc;
+  box-shadow:0 25px 90px #000b;
+}
+.cdk-overlay-pane.dev-company-editor-modal .company-logo-lightbox::backdrop {background:rgba(3,9,15,.82);backdrop-filter:blur(5px);}
+.cdk-overlay-pane.dev-company-editor-modal .company-logo-lightbox__shell {display:flex;flex-direction:column;max-height:calc(100dvh - 34px);padding:12px;}
+.cdk-overlay-pane.dev-company-editor-modal .company-logo-lightbox__shell header {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;}
+.cdk-overlay-pane.dev-company-editor-modal .company-logo-lightbox__shell header > div {display:flex;align-items:center;gap:8px;}
+.cdk-overlay-pane.dev-company-editor-modal .company-logo-lightbox__shell header strong {font-size:13px;}
+.cdk-overlay-pane.dev-company-editor-modal .company-logo-lightbox__shell > img {display:block;max-width:100%;max-height:calc(100dvh - 120px);margin:auto;object-fit:contain;}
+@media(max-width:900px) {
+  .cdk-overlay-pane.dev-company-editor-modal .form-lock {grid-template-columns:minmax(0,1fr);}
+  .cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(1),
+  .cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(2),
+  .cdk-overlay-pane.dev-company-editor-modal .form-lock > .editor-group:nth-child(3) {grid-column:1;grid-row:auto;}
+  .cdk-overlay-pane.dev-company-editor-modal .editor-group:nth-child(3) .fields-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:640px) {
+  .cdk-overlay-pane.dev-company-editor-modal .modal-shell__content {padding:10px;}
+  .cdk-overlay-pane.dev-company-editor-modal .editor-group:nth-child(3) .fields-grid {grid-template-columns:minmax(0,1fr);}
+  .cdk-overlay-pane.dev-company-editor-modal .logo-upload-control {align-items:flex-start;}
+}
