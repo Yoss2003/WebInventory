@@ -83,13 +83,20 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   logoInputError = '';
   private temporaryLogoUrl: string | null = null;
   private lookupGeneration = 0;
-  renewPlan: LicensePlan = 'Básico';
   companySearch = '';
   readonly presetColors = ['#A2D149','#FFFFFF','#1F2937','#0EA5E9','#2563EB','#14B8A6','#16A34A','#EAB308','#F97316','#EF4444','#EC4899','#8B5CF6'];
   readonly presetColorOptions: UiSelectOption[] = [
     { value: '', label: 'Color personalizado' },
     ...this.presetColors.map(color => ({ value: color, label: color }))
   ];
+  get licensePlanOptions(): UiSelectOption[] {
+    const currentPlan = String(this.form.plan ?? '').trim();
+    const options: UiSelectOption[] = this.plans.map(plan => ({ value: plan, label: plan }));
+    if (currentPlan && !this.isKnownPlan(currentPlan)) {
+      options.unshift({ value: currentPlan, label: currentPlan + ' (histórico)' });
+    }
+    return options;
+  }
   selectedPresetColor = '#A2D149';
   workingRecoveryId: number | null = null;
   form: CompanyEdit = this.empty();
@@ -140,7 +147,14 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     return value === null || value === undefined ? '—' : String(value);
   }
   get displayedLimit(): string { return this.displayLimit(this.form.plan, this.form.maxUsers); }
-  onPlanChanged(): void { this.form.maxUsers = this.planLimit(this.form.plan); this.cdr.markForCheck(); }
+  onPlanChanged(value: UiSelectValue): void {
+    const plan = String(value ?? '').trim();
+    if (!plan) return;
+    this.form.plan = plan;
+    const limit = this.planLimit(plan);
+    if (limit >= 0) this.form.maxUsers = limit;
+    this.cdr.markForCheck();
+  }
   chooseColor(value: UiSelectValue): void {
     const color = String(value ?? '').toUpperCase();
     if (this.saving || this.renewing) return;
@@ -168,7 +182,6 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   }
   get currentUserCount(): number { return this.selectedCompany?.userCount ?? 0; }
   get durationLabel(): string { return this.form.plan === 'Max' ? '3 meses' : '1 mes'; }
-  get renewDurationLabel(): string { return this.renewPlan === 'Max' ? '3 meses' : '1 mes'; }
   /** La API devuelve una ruta pública del logo; si falla, solo esa fila muestra el ícono genérico. */
   getCompanyLogoUrl(row: DevCompany): string | null {
     const resolved = this.publicCompanies.publicLogoUrl(row.logoUrl);
@@ -358,7 +371,6 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     };
     this.syncPresetColor(this.form.primaryColorHex || '');
     const currentPlan = row.license?.plan;
-    this.renewPlan = this.isKnownPlan(currentPlan) ? currentPlan : 'Básico';
     this.logoFailed = false;
     this.cdr.markForCheck();
     this.openCompanyEditor();
@@ -416,7 +428,6 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     this.selectedId = null;
     this.form = this.empty();
     this.selectedPresetColor = this.form.primaryColorHex || '#A2D149';
-    this.renewPlan = 'Básico';
     this.logoFailed = false;
     this.cdr.markForCheck();
   }
@@ -439,11 +450,17 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     }
     if (color && !/^#[0-9a-f]{6}$/i.test(color)) return 'El color debe tener el formato #RRGGBB.';
     if (!Number.isInteger(maxUsers) || maxUsers < 0) return 'El cupo de la licencia no es válido.';
-    if (!this.editing && maxUsers !== this.planLimit(this.form.plan)) return 'El cupo no corresponde al plan seleccionado.';
-    if (!this.editing && !this.isKnownPlan(this.form.plan)) return 'Selecciona una licencia Básico, Pro, Plus o Max.';
-    // No modificar el plan existente desde Guardar; se cambia solo mediante Renovar.
-    if (this.editing && this.selectedCompany?.license && this.form.plan !== this.selectedCompany.license.plan)
-      return 'El plan existente solo puede cambiarse mediante la renovación.';
+    if (!this.isKnownPlan(this.form.plan) &&
+        (!this.editing || this.form.plan !== this.selectedCompany?.license?.plan)) {
+      return 'Selecciona una licencia Básico, Pro, Plus o Max.';
+    }
+    if (this.isKnownPlan(this.form.plan)) {
+      const planLimit = this.planLimit(this.form.plan);
+      if (maxUsers !== planLimit) return 'El cupo no corresponde al plan seleccionado.';
+      if (this.editing && planLimit > 0 && planLimit < this.currentUserCount) {
+        return 'El plan seleccionado admite menos usuarios que los que están activos en esta empresa.';
+      }
+    }
     return null;
   }
 
@@ -460,7 +477,9 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       contactEmail: String(this.form.contactEmail ?? '').trim() || null,
       primaryColorHex: String(this.form.primaryColorHex ?? '').trim() || null,
       logoUrl: this.form.logoUrl?.trim() || null,
-      maxUsers: this.editing ? Number(this.form.maxUsers) : this.planLimit(this.form.plan)
+      maxUsers: this.isKnownPlan(this.form.plan)
+        ? this.planLimit(this.form.plan)
+        : Number(this.form.maxUsers)
     };
     // La API exige dueño fiscal/correo al crear; en ediciones históricas permite null.
     const wasEditing = this.editing;
@@ -573,48 +592,6 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       data
     }).afterClosed().subscribe((confirmed: boolean | string | undefined) => {
       if (confirmed === true) onConfirm();
-    });
-  }
-
-  renewLicense(): void {
-    const row = this.selectedCompany;
-    if (!row || !row.isActive || this.isSelectedProtected || this.saving || this.renewing) return;
-    if (!this.isKnownPlan(this.renewPlan)) { this.toasts.warning('Selecciona un plan válido.'); return; }
-    const maxUsers = this.planLimit(this.renewPlan);
-    if (maxUsers < 0 || (maxUsers > 0 && maxUsers < row.userCount)) {
-      this.toasts.warning('El plan seleccionado admite menos usuarios que los que están activos.');
-      return;
-    }
-    const selectedPlan = this.renewPlan;
-    const duration = this.renewDurationLabel;
-    this.askConfirmation({
-      title: 'Renovar licencia',
-      message: `¿Renovar la licencia de «${row.businessName}» al plan ${selectedPlan}? Se añadirán ${duration} a su vigencia, según las reglas del servidor.`,
-      confirmLabel: 'Renovar licencia',
-      tone: 'primary',
-      icon: 'event_repeat'
-    }, () => {
-      if (this.saving || this.renewing || this.workingRequestId !== null) return;
-      this.renewing = true;
-      this.cdr.markForCheck();
-      this.api.renewLicense(row.id, { plan: selectedPlan, maxUsers }).subscribe({
-        next: license => {
-          this.renewing = false;
-          this.form.plan = license.plan;
-          this.form.maxUsers = license.maxUsers;
-          this.form.licenseEnabled = license.isEnabled;
-          this.companies = this.companies.map(c => c.id === row.id ? { ...c, license } : c);
-          this.updateDaysRemaining(this.companies);
-          this.toasts.success('Licencia renovada. La fecha mostrada proviene del servidor.');
-          this.loadCompanies();
-          this.cdr.markForCheck();
-        },
-        error: e => {
-          this.renewing = false;
-          this.toasts.error(this.errorFromApi(e, 'No se pudo renovar la licencia.'), 'Error al renovar');
-          this.cdr.markForCheck();
-        }
-      });
     });
   }
 
