@@ -73,7 +73,7 @@ export class ExternalConsultasComponent implements OnInit {
 
   refresh(): void {
     this.loadRates();
-    if (/^\\d{11}$/.test(this.ruc.trim())) this.searchRuc();
+    if (/^\d{11}$/.test(this.ruc.trim())) this.searchRuc();
   }
 
   clearRuc():void {
@@ -108,7 +108,7 @@ export class ExternalConsultasComponent implements OnInit {
     const ruc = this.ruc.trim();
     this.error = '';
     this.sunat = null;
-    if (!/^\\d{11}$/.test(ruc)) {
+    if (!/^\d{11}$/.test(ruc)) {
       this.error = 'RUC inválido (11 dígitos).';
       this.toast.warning(this.error);
       return;
