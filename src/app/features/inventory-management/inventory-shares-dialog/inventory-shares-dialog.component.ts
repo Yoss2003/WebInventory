@@ -77,7 +77,7 @@ export class InventorySharesDialogComponent implements OnInit {
     return this.data.users?.find(u => u.id === userId)?.email || null;
   }
 
-  load(): void {
+  load(forceRefresh = false): void {
     if (this.loading || this.refreshing) return;
     const requestId = ++this.requestId;
     const keepExisting = this.hasLoadedOnce;
@@ -86,7 +86,7 @@ export class InventorySharesDialogComponent implements OnInit {
     this.error = '';
     this.cdr.markForCheck();
 
-    this.api.getShares(this.data.inventory.id).pipe(
+    this.api.getShares(this.data.inventory.id, forceRefresh).pipe(
       timeout({ first: 15000 }),
       finalize(() => {
         if (requestId !== this.requestId) return;
