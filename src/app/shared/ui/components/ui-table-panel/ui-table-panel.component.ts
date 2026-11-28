@@ -11,7 +11,5 @@ import { Component, Input } from '@angular/core';
 export class UiTablePanelComponent {
   @Input() mode: 'fill' | 'content' = 'fill';
   @Input() loading = false;
-  @Input() skeletonRows = 5;
   @Input() label = 'registros';
-  readonly skeletonItems = [0, 1, 2, 3, 4, 5];
 }
