@@ -37,7 +37,7 @@ export class ExternalConsultasComponent implements OnInit {
   usdStatus='';eurStatus='';
   error=''; usdError=''; eurError=''; loadingRuc=false; loadingRates=false;
   private pendingRates=0;
-  ratesFrom=''; ratesTo=''; loadingHistory=false; historyRequested=false;
+  ratesFrom=''; ratesTo=''; loadingHistory=false; historyRequested=false; historyHasLoaded=false;
   historyError=''; historyRates:ExchangeRate[]=[];
   historyPage = 1; historyPageSize = 10;
   get paginatedHistoryRates(): ExchangeRate[] { const start = (this.historyPage - 1) * this.historyPageSize; return this.historyRates.slice(start, start + this.historyPageSize); }
@@ -92,7 +92,7 @@ export class ExternalConsultasComponent implements OnInit {
     }
     if(this.ratesFrom>this.ratesTo){this.historyError='La fecha Desde no puede ser posterior a Hasta.';this.cdr.markForCheck();return;}
     this.loadingHistory=true;this.cdr.markForCheck();
-    this.api.exchangeRatesAll().pipe(timeout(20000),finalize(()=>{this.loadingHistory=false;this.cdr.markForCheck();})).subscribe({
+    this.api.exchangeRatesAll().pipe(timeout(20000),finalize(()=>{this.loadingHistory=false;this.historyHasLoaded=true;this.cdr.markForCheck();})).subscribe({
       next:rates=>{
         this.historyRates=(Array.isArray(rates)?rates:[]).filter(rate=>
           (rate.baseCurrency==='USD'||rate.baseCurrency==='EUR') &&
