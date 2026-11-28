@@ -3,7 +3,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { permissionGuard } from './core/guards/permission.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', redirectTo: 'dashboard/articulos', pathMatch: 'full' },
   { path: 'forgot-password', loadComponent: () => import('./features/password-recovery/password-recovery').then(m => m.PasswordRecoveryComponent) },
   { path: 'reset-password', loadComponent: () => import('./features/password-recovery/password-recovery').then(m => m.PasswordRecoveryComponent) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then(m => m.Login) },
