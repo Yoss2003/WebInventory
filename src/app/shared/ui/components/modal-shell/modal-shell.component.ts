@@ -72,6 +72,8 @@ export class ModalShellComponent implements AfterViewInit, OnChanges, OnDestroy 
   private contentAnimation: Animation | null = null;
   private viewReady = false;
 
+  readonly trackAction = (_index: number, action: ModalResolvedFooterAction): ModalActionId => action.id;
+
   get standard() { return this.standards.get(this.type); }
   get effectiveSubtitle(): string { return this.subtitle ?? this.standard.header.subtitle; }
   get effectiveIcon(): string {
