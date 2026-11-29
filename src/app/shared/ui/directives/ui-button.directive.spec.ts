@@ -8,12 +8,15 @@ import { UiButtonDirective } from './ui-button.directive';
   template: `
     <button appUiButton="primary"
       [uiButtonLoading]="loading()"
-      [uiButtonLoadingText]="loadingText()">Guardar</button>
+      [uiButtonLoadingText]="loadingText()"
+      [uiButtonSize]="size()"
+      [uiButtonBlock]="true">Guardar</button>
   `
 })
 class UiButtonDirectiveHost {
   loading = signal(true);
   loadingText = signal('Cargando...');
+  size = signal<'default' | 'compact' | 'large'>('compact');
 }
 
 describe('UiButtonDirective loading state', () => {
@@ -25,6 +28,8 @@ describe('UiButtonDirective loading state', () => {
     const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
     const loading = button.querySelector('.ui-v2-button__loading') as HTMLElement;
     expect(button.classList.contains('ui-v2-button--loading')).toBe(true);
+    expect(button.classList.contains('ui-v2-button--size-compact')).toBe(true);
+    expect(button.classList.contains('ui-v2-button--block')).toBe(true);
     expect(button.getAttribute('aria-busy')).toBe('true');
     expect(button.getAttribute('aria-live')).toBe('polite');
     expect(loading).not.toBeNull();
@@ -35,7 +40,10 @@ describe('UiButtonDirective loading state', () => {
     expect(button.textContent).toContain('Guardar');
 
     fixture.componentInstance.loadingText.set('Consultando...');
+    fixture.componentInstance.size.set('large');
     fixture.detectChanges();
+    expect(button.classList.contains('ui-v2-button--size-compact')).toBe(false);
+    expect(button.classList.contains('ui-v2-button--size-large')).toBe(true);
     expect(loading.textContent).toBe('Consultando...');
 
     fixture.componentInstance.loading.set(false);
