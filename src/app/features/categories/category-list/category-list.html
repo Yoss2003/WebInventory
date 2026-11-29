@@ -53,8 +53,8 @@
               </table>
             </div>
             <app-ui-pagination
-              *ngIf="element.subcategorias.length"
-              [totalItems]="element.subcategorias.length"
+              *ngIf="element.subcategorias?.length"
+              [totalItems]="element.subcategorias?.length ?? 0"
               [page]="getSubcategoryPage(element.id)"
               [pageSize]="subcategoryPageSize"
               [pageSizeOptions]="[5, 10, 20]"

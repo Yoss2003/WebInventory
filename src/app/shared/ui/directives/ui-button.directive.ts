@@ -51,7 +51,8 @@ export class UiButtonDirective implements OnInit, OnChanges {
     this.renderer.addClass(container, 'ui-v2-button__loading');
     this.renderer.addClass(spinner, 'ui-v2-button__loading-spinner');
     this.renderer.addClass(label, 'ui-v2-button__loading-text');
-    this.renderer.setAttribute(container, 'aria-hidden', 'true');
+    this.renderer.setAttribute(container, 'role', 'status');
+    this.renderer.setAttribute(container, 'aria-live', 'polite');
     this.renderer.appendChild(container, spinner);
     this.renderer.appendChild(container, label);
     this.renderer.appendChild(this.host.nativeElement, container);

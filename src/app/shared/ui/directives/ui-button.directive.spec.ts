@@ -28,6 +28,8 @@ describe('UiButtonDirective loading state', () => {
     expect(button.getAttribute('aria-busy')).toBe('true');
     expect(button.getAttribute('aria-live')).toBe('polite');
     expect(loading).not.toBeNull();
+    expect(loading.getAttribute('role')).toBe('status');
+    expect(loading.getAttribute('aria-live')).toBe('polite');
     expect(loading.querySelector('.ui-v2-button__loading-spinner')).not.toBeNull();
     expect(loading.querySelector('.ui-v2-button__loading-text')?.textContent).toBe('Cargando...');
     expect(button.textContent).toContain('Guardar');

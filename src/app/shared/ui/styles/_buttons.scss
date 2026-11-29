@@ -166,6 +166,10 @@ button[appUiButton],
 
 
 /* Estado de carga compartido: conserva el ancho y muestra spinner + texto. */
+.ui-v2-button__loading {
+  display: none;
+}
+
 button.ui-v2-button--loading {
   position: relative;
   pointer-events: none;
@@ -176,6 +180,7 @@ button.ui-v2-button--loading {
   }
 
   > .ui-v2-button__loading {
+    display: inline-flex;
     position: absolute;
     inset: 0;
     display: inline-flex;
