@@ -8,12 +8,12 @@ import { UiButtonDirective } from './ui-button.directive';
   template: `
     <button appUiButton="primary"
       [uiButtonLoading]="loading()"
-      [uiButtonLoadingText]="loadingText">Guardar</button>
+      [uiButtonLoadingText]="loadingText()">Guardar</button>
   `
 })
 class UiButtonDirectiveHost {
   loading = signal(true);
-  loadingText = 'Cargando...';
+  loadingText = signal('Cargando...');
 }
 
 describe('UiButtonDirective loading state', () => {
@@ -34,7 +34,7 @@ describe('UiButtonDirective loading state', () => {
     expect(loading.querySelector('.ui-v2-button__loading-text')?.textContent).toBe('Cargando...');
     expect(button.textContent).toContain('Guardar');
 
-    fixture.componentInstance.loadingText = 'Consultando...';
+    fixture.componentInstance.loadingText.set('Consultando...');
     fixture.detectChanges();
     expect(loading.textContent).toBe('Consultando...');
 
