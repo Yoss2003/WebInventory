@@ -39,7 +39,7 @@ function checkTemplate(path, source) {
   for (const match of source.matchAll(/<button\b(?:"[^"]*"|'[^']*'|[^'">])*?>/gi)) {
     const tag = match[0];
     const classes = classAttribute(tag);
-    const sharedAction = /\bappUiButton\s*=|\bappUiTableAction\s*=/.test(tag);
+    const sharedAction = /\bappUiButton\s*=|\[\s*appUiButton\s*\]\s*=|\bappUiTableAction\s*=|\[\s*appUiTableAction\s*\]\s*=/.test(tag);
     const documentedSpecial = classes.some(value => buttonExceptions.has(value)) ||
       /\brole\s*=\s*["']tab["']/i.test(tag) && /\binv-secondary-tabs\b/.test(source) ||
       /\bmat-menu-item\b/.test(tag);
