@@ -1,12 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { UiButtonDirective } from '../../directives/ui-button.directive';
+import { UiControlDirective } from '../../directives/ui-control.directive';
 
 @Component({
   selector: 'app-ui-pagination',
   standalone: true,
   host: { class: 'ui-pagination-host' },
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, MatIconModule, UiButtonDirective, UiControlDirective],
   templateUrl: './ui-pagination.component.html',
   styleUrl: './ui-pagination.component.scss'
 })

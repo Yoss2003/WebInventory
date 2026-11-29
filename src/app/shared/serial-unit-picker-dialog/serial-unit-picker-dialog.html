@@ -14,7 +14,7 @@
     <label class="serial-picker__search-label" for="serial-picker-search">Buscar serie o número de unidad</label>
     <div class="serial-picker__search">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input id="serial-picker-search" type="search" [value]="search" (input)="onSearch($event)"
+      <input id="serial-picker-search" appUiControl type="search" [value]="search" (input)="onSearch($event)"
         autocomplete="off" placeholder="Escribe un número de serie..." />
     </div>
 

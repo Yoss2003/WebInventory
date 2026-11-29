@@ -18,6 +18,8 @@ jobs:
           cache: 'npm'
       - name: Dependencias
         run: npm ci
+      - name: Cumplimiento de estandarización UI
+        run: npm run check:ui-standardization
       - name: Pruebas unitarias
         run: npm run test:ci
       - name: Compilación

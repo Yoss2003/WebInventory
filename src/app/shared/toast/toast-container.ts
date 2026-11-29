@@ -1,11 +1,12 @@
 import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, PLATFORM_ID, ViewChild, effect, inject } from '@angular/core';
 import { ToastService, ToastType } from './toast.service';
+import { UiButtonDirective } from '../ui/directives/ui-button.directive';
 
 @Component({
   selector: 'app-toast-container',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, UiButtonDirective],
   templateUrl: './toast-container.html',
   styleUrl: './toast-container.scss'
 })

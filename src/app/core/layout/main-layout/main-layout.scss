@@ -227,3 +227,29 @@ app-ui-select.active-inventory-select.is-disabled{opacity:.6}
   outline: 2px solid var(--inv-brand); outline-offset: 2px;
 }
 
+
+
+/* Mantiene las dimensiones de navegación al aplicar la directiva compartida. */
+button.sidebar-group-trigger[appUiButton="ghost"] {
+  display:flex!important; justify-content:flex-start!important; align-items:center!important;
+  width:100%!important; min-width:0!important; min-height:46px!important; height:46px!important;
+  padding:0 12px!important; border:0!important; border-radius:9px!important;
+  background:transparent!important; color:#c4d4e2!important; text-align:left!important;
+  white-space:normal!important; font:inherit!important;
+}
+button.sidebar-group-trigger[appUiButton="ghost"]:hover:not(:disabled) {
+  background:#243746!important; color:#eaf3fa!important;
+}
+button.menu-trigger[appUiButton="ghost"],
+button.logout-button[appUiButton="ghost"] {
+  display:grid!important; place-items:center!important; flex:0 0 36px!important;
+  box-sizing:border-box!important; width:36px!important; min-width:36px!important;
+  height:36px!important; min-height:36px!important; padding:0!important;
+  border:1px solid #53697b!important; border-radius:9px!important;
+  background:#1c2d3b!important; color:#e9f4fc!important;
+}
+button.menu-trigger[appUiButton="ghost"]:hover:not(:disabled),
+button.logout-button[appUiButton="ghost"]:hover:not(:disabled) {
+  border-color:var(--inv-company-accent,#a2d149)!important;
+  background:#263b4a!important; color:#fff!important;
+}

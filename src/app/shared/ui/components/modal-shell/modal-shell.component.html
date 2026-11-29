@@ -29,7 +29,7 @@
         <button
           *ngFor="let section of effectiveSections; let index = index"
           type="button"
-          class="modal-shell__section-tab"
+          appUiButton="ghost" class="modal-shell__section-tab"
           [class.is-active]="activeSection === index"
           [class.is-completed]="section.completed"
           [attr.aria-selected]="activeSection === index"

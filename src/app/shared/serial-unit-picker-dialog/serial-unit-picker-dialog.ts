@@ -5,6 +5,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { SerialUnit } from '../../core/services/serial-units';
 import { UiButtonDirective } from '../ui/directives/ui-button.directive';
+import { UiControlDirective } from '../ui/directives/ui-control.directive';
 import { ModalShellComponent } from '../ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../ui/models/modal-standard.model';
 
@@ -18,7 +19,7 @@ export interface SerialUnitPickerData {
 @Component({
   selector: 'app-serial-unit-picker-dialog',
   standalone: true,
-  imports: [CommonModule, MatCheckboxModule, MatIconModule, UiButtonDirective, ModalShellComponent],
+  imports: [CommonModule, MatCheckboxModule, MatIconModule, UiButtonDirective, UiControlDirective, ModalShellComponent],
   templateUrl: './serial-unit-picker-dialog.html',
   styleUrl: './serial-unit-picker-dialog.scss'
 })

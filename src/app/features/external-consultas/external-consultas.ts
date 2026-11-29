@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -28,7 +28,7 @@ export class ExternalConsultasComponent implements OnInit {
   private readonly api=inject(ExternalConsultasService);
   private readonly router=inject(Router, { optional: true });
   private readonly cdr=inject(ChangeDetectorRef);
-  private readonly matDialog=inject(MatDialog);
+
   private readonly modalStandards=inject(ModalStandardService);
   @ViewChild('fxHistoryDialog') private fxHistoryTemplate?: TemplateRef<unknown>;
   private fxHistoryRef?: MatDialogRef<unknown>;
@@ -43,11 +43,11 @@ export class ExternalConsultasComponent implements OnInit {
   get paginatedHistoryRates(): ExchangeRate[] { const start = (this.historyPage - 1) * this.historyPageSize; return this.historyRates.slice(start, start + this.historyPageSize); }
   openAdvancedFilters():void {
     if (!this.fxHistoryTemplate || this.fxHistoryRef) return;
-    const ref=this.matDialog.open(this.fxHistoryTemplate,this.modalStandards.createDialogConfig('filters',{
+    const ref=this.modalStandards.openTemplate(this.fxHistoryTemplate,'filters',{
       panelClass:['fx-history-modal'],
       width:'min(620px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',
       maxHeight:'calc(100dvh - 24px)',autoFocus:false,restoreFocus:true
-    }));
+    });
     this.fxHistoryRef=ref;
     ref.afterClosed().subscribe(()=>{if(this.fxHistoryRef===ref)this.fxHistoryRef=undefined;});
   }

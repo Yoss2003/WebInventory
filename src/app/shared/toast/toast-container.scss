@@ -55,3 +55,16 @@
   overflow: visible; z-index: 2147483647;
 }
 @media (max-width: 600px) { .toast-stack, .toast-stack:popover-open { inset: auto 12px 12px 12px; } }
+
+
+/* El cierre es una acción compacta: conserva el tamaño del toast con el botón compartido. */
+button.toast-close[appUiButton="ghost"] {
+  display:grid!important; place-items:center!important; flex:0 0 24px!important;
+  width:24px!important; min-width:24px!important; height:24px!important; min-height:24px!important;
+  padding:0!important; border:0!important; border-radius:5px!important;
+  background:transparent!important; color:#c6d6e1!important;
+  font-size:21px!important; line-height:1!important;
+}
+button.toast-close[appUiButton="ghost"]:hover:not(:disabled) {
+  color:#fff!important; background:#354b5b!important;
+}
