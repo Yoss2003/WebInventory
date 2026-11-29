@@ -20,6 +20,11 @@ export interface SunatRuc {
   tipoFacturacion?: string;
   tipoContabilidad?: string;
   comercioExterior?: string;
+  advancedDataAvailable?: boolean;
+  lookupFromCache?: boolean;
+  fiscalDataJson?: string | null;
+  esAgenteRetencion?: boolean | null;
+  esBuenContribuyente?: boolean | null;
 }
 export interface ReniecDni {
   document_number?: string;
