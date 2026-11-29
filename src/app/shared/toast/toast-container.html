@@ -13,7 +13,7 @@
         <strong>{{ toast.title }}</strong>
         <p>{{ toast.message }}</p>
       </div>
-      <button type="button" class="toast-close"
+      <button type="button" appUiButton="ghost" class="toast-close"
               (click)="alerts.dismiss(toast.id)" aria-label="Cerrar notificación"
               title="Cerrar">&times;</button>
     </div>
