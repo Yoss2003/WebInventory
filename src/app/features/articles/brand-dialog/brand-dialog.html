@@ -61,7 +61,7 @@
 
       <label class="search-field">
         <mat-icon>search</mat-icon>
-        <input type="search" [value]="query" (input)="onSearch($event)"
+        <input appUiControl type="search" [value]="query" (input)="onSearch($event)"
                placeholder="Buscar una marca..." aria-label="Buscar marca"
                [disabled]="isLoading || isSaving" />
       </label>
