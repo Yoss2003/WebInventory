@@ -277,3 +277,22 @@
   overflow: hidden !important;
   scrollbar-width: none;
 }
+
+
+/* Las pestañas del modal usan el botón compartido sin perder el patrón compacto. */
+.modal-shell__section-tab[appUiButton="ghost"] {
+  display:inline-flex!important; align-items:center!important; justify-content:center!important;
+  gap:8px!important; flex:0 0 auto!important; min-height:36px!important; height:auto!important;
+  padding:6px 12px!important; border:1px solid #34495c!important; border-radius:10px!important;
+  background:rgba(13,25,37,.58)!important; color:#b9c7d5!important;
+  font:inherit!important; font-size:11px!important; font-weight:700!important;
+  white-space:nowrap!important; text-align:center!important;
+}
+.modal-shell__section-tab[appUiButton="ghost"]:hover:not(:disabled) {
+  border-color:var(--inv-company-accent,#a2d149)!important;
+  background:rgba(34,52,67,.9)!important; color:#edf5fc!important;
+}
+.modal-shell__section-tab[appUiButton="ghost"].is-active {
+  border-color:var(--inv-brand-border)!important; background:var(--inv-brand-soft)!important;
+  color:var(--inv-brand)!important;
+}
