@@ -28,7 +28,7 @@ export class ExternalConsultasComponent implements OnInit {
   private readonly api=inject(ExternalConsultasService);
   private readonly router=inject(Router, { optional: true });
   private readonly cdr=inject(ChangeDetectorRef);
-  
+
   private readonly modalStandards=inject(ModalStandardService);
   @ViewChild('fxHistoryDialog') private fxHistoryTemplate?: TemplateRef<unknown>;
   private fxHistoryRef?: MatDialogRef<unknown>;
@@ -47,7 +47,7 @@ export class ExternalConsultasComponent implements OnInit {
       panelClass:['fx-history-modal'],
       width:'min(620px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',
       maxHeight:'calc(100dvh - 24px)',autoFocus:false,restoreFocus:true
-    }));
+    });
     this.fxHistoryRef=ref;
     ref.afterClosed().subscribe(()=>{if(this.fxHistoryRef===ref)this.fxHistoryRef=undefined;});
   }
