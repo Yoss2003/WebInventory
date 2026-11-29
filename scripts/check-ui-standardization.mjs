@@ -37,11 +37,13 @@ function checkTemplate(path, source) {
     'media-card'                   // Accessible media preview surface
   ]);
 
-  for (const match of source.matchAll(/<button\b[^>]*>/gi)) {
+  for (const match of source.matchAll(/<button\b(?:"[^"]*"|'[^']*'|[^'">])*?>/gi)) {
     const tag = match[0];
     const classes = classAttribute(tag);
     const sharedAction = /\bappUiButton\s*=|\bappUiTableAction\s*=/.test(tag);
-    const documentedSpecial = classes.some(value => buttonExceptions.has(value));
+    const documentedSpecial = classes.some(value => buttonExceptions.has(value)) ||
+      /\brole\s*=\s*["']tab["']/i.test(tag) && /\binv-secondary-tabs\b/.test(source) ||
+      /\bmat-menu-item\b/.test(tag);
     if (!sharedAction && !documentedSpecial) {
       addError(path, source, match.index, 'button must use appUiButton/appUiTableAction or a documented specialized control.');
     }
@@ -50,10 +52,10 @@ function checkTemplate(path, source) {
     }
   }
 
-  for (const match of source.matchAll(/<(?:input|textarea)\b[^>]*>/gi)) {
+  for (const match of source.matchAll(/<(?:input|textarea)\b(?:"[^"]*"|'[^']*'|[^'">])*?>/gi)) {
     const tag = match[0];
     const type = tag.match(/\btype\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase() ?? 'text';
-    const nativeSpecial = ['checkbox', 'radio', 'file', 'hidden', 'submit', 'reset', 'button'].includes(type);
+    const nativeSpecial = ['checkbox', 'radio', 'file', 'hidden', 'submit', 'reset', 'button', 'color'].includes(type);
     const materialControl = /\bmatInput\b/.test(tag);
     const sharedControl = /\bappUiControl\b/.test(tag);
     if (!nativeSpecial && !materialControl && !sharedControl) {
@@ -61,7 +63,7 @@ function checkTemplate(path, source) {
     }
   }
 
-  for (const match of source.matchAll(/<select\b[^>]*>/gi)) {
+  for (const match of source.matchAll(/<select\b(?:"[^"]*"|'[^']*'|[^'">])*?>/gi)) {
     if (!/\bappUiControl\b/.test(match[0])) {
       addError(path, source, match.index, 'native select must use appUiControl; prefer app-ui-select for form selectors.');
     }
@@ -96,6 +98,10 @@ const tsFiles = (await (async function walkTs(directory) {
 
 for (const path of tsFiles) {
   const source = await readFile(path, 'utf8');
+  const nativeDialog = /\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/.exec(source);
+  if (nativeDialog) {
+    addError(path, source, nativeDialog.index, 'native browser dialogs are prohibited; use ToastService/ConfirmationDialogService.');
+  }
   const directDialog = /\b(?:matDialog|dialog)\s*\.\s*open\s*\(/.exec(source);
   if (directDialog) {
     addError(path, source, directDialog.index, 'open dialogs through ModalStandardService.open/openTemplate.');
