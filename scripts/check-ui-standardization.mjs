@@ -4,7 +4,6 @@ import { extname, join, relative } from 'node:path';
 const root = process.cwd();
 const appRoot = join(root, 'src', 'app');
 const featureRoot = join(appRoot, 'features');
-const dialogRoot = join(appRoot, 'shared', 'serial-unit-picker-dialog');
 const errors = [];
 
 async function filesUnder(directory) {
