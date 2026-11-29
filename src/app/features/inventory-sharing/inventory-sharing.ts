@@ -177,13 +177,16 @@ export class InventorySharingComponent implements OnInit {
       next: data => {
         if (requestId !== this.requestId || inventoryId !== this.currentInventoryId) return;
         this.shares = Array.isArray(data) ? data : [];
+        this.page = 1;
         this.sharesError = '';
+        this.cdr.markForCheck();
       },
       error: err => {
         if (requestId !== this.requestId || inventoryId !== this.currentInventoryId) return;
         this.sharesError = err?.name === 'TimeoutError'
           ? 'La consulta de colaboradores tardó demasiado. Actualiza para volver a intentarlo.'
           : String(err?.error?.error || 'No se pudieron consultar los permisos de este inventario.');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -309,5 +312,11 @@ export class InventorySharingComponent implements OnInit {
         error: err => this.toast.error(String(err?.error?.error ?? 'No se pudo revocar.'))
       });
     });
+  }
+
+  onInventoryChange(inventoryId: number | null): void {
+    this.currentInventoryId = inventoryId;
+    this.page = 1;
+    this.loadShares();
   }
 }

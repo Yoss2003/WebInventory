@@ -2,11 +2,10 @@
   <header class="inv-core-header">
     <app-ui-page-heading icon="group_add" title="Compartir inventario"
       subtitle="Permisos de lectura o edición para un inventario específico."></app-ui-page-heading>
-    <div class="sharing-info">
-      <button type="button" class="inv-info-button"
-        matTooltip="Compartir el inventario completo es distinto de asignar artículos. Las asignaciones individuales se consultan desde «Artículos asignados» sin otorgar acceso general al almacén."
-        matTooltipPosition="above" aria-label="Información sobre los permisos">
-        <mat-icon aria-hidden="true">info_outline</mat-icon>
+    <div class="sharing-header-actions">
+      <button type="button" appUiButton="secondary" (click)="refresh(true)"
+        [disabled]="loading" [uiButtonLoading]="loading" [uiButtonLoadingText]="'Cargando...'" aria-label="Actualizar inventarios">
+        <mat-icon>refresh</mat-icon> Actualizar
       </button>
     </div>
   </header>
@@ -16,23 +15,26 @@
       <section class="sharing-card sharing-source-card">
         <div class="sharing-card-heading">
           <div>
-            <h2>Inventario de origen</h2>
+            <div class="sharing-card-title-row">
+              <h2>Inventario de origen</h2>
+              <button type="button" class="inv-info-button"
+                matTooltip="Compartir el inventario completo es distinto de asignar artículos. Las asignaciones individuales se consultan desde «Artículos asignados» sin otorgar acceso general al almacén."
+                matTooltipPosition="above" aria-label="Información sobre los permisos">
+                <mat-icon aria-hidden="true">info_outline</mat-icon>
+              </button>
+            </div>
             <p>Selecciona el almacén cuyo acceso deseas administrar.</p>
           </div>
-          <button type="button" appUiButton="secondary" (click)="refresh(true)"
-            [disabled]="loading" [uiButtonLoading]="loading" [uiButtonLoadingText]="'Cargando...'" aria-label="Actualizar inventarios">
-            <mat-icon>refresh</mat-icon> Actualizar
-          </button>
         </div>
 
         <app-loading-indicator *ngIf="loading && !hasLoaded" message="Cargando inventarios..." />
         <ng-container *ngIf="hasLoaded || !loading">
           <label for="sharing-inventory">Seleccionar inventario propio</label>
-          <app-ui-select id="sharing-inventory" [(ngModel)]="currentInventoryId" (selectionChange)="loadShares()" panelClass="inventory-select-options sharing-inventory-options" ariaLabel="Inventario propio">
-              <mat-option *ngFor="let inventory of ownedInventories" [value]="inventory.id">
-                {{ inventoryLabel(inventory) }}
-              </mat-option>
-            </app-ui-select>
+          <app-ui-select id="sharing-inventory" [ngModel]="currentInventoryId" (ngModelChange)="onInventoryChange($event)" panelClass="inventory-select-options sharing-inventory-options" ariaLabel="Inventario propio">
+            <mat-option *ngFor="let inventory of ownedInventories" [value]="inventory.id">
+              {{ inventoryLabel(inventory) }}
+            </mat-option>
+          </app-ui-select>
           <small class="sharing-hint" *ngIf="ownedInventories.length > 1">
             Los inventarios con nombres repetidos se distinguen por ID.
           </small>
@@ -42,7 +44,6 @@
           </div>
         </ng-container>
       </section>
-
     </div>
 
     <section class="sharing-card sharing-members" *ngIf="currentInventoryId">
@@ -66,40 +67,51 @@
         <button type="button" appUiButton="secondary" (click)="loadShares()">Reintentar</button>
       </p>
 
-      <app-ui-table-panel class="sharing-table-panel" *ngIf="loadingShares || (sharesLoaded && shares.length)"
-        mode="content" [loading]="loadingShares && !sharesLoaded" label="colaboradores">
-      <div uiTablePanelContent class="sharing-table-wrap inv-core-table-wrap" appUiTablePaging="inventory-shares" [uiTablePagingLoading]="loadingShares && !sharesLoaded">
-        <table>
-          <thead>
-            <tr><th>Usuario</th><th>Permiso</th><th>Desde</th><th>Acciones</th></tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of paginatedShares">
-              <td>{{ item.username || ('Usuario #' + item.userId) }}</td>
-              <td>{{ item.accessLevel === 2 ? 'Editor' : 'Lector' }}</td>
-              <td>{{ item.sharedDate | date:'dd/MM/yyyy' }}</td>
-              <td class="sharing-actions">
-                <button *ngIf="canManageAccess" type="button" appUiTableAction="normal"
-                  (click)="changeAccess(item)" [disabled]="updatingShareId === item.id" [uiTableActionLoading]="updatingShareId === item.id"
-                  [title]="item.accessLevel === 2 ? 'Cambiar a lector' : 'Cambiar a editor'"
-                  [attr.aria-label]="item.accessLevel === 2 ? 'Cambiar a lector' : 'Cambiar a editor'">
-                  <mat-icon>swap_horiz</mat-icon>
-                </button>
-                <button *ngIf="canManageAccess" type="button" appUiTableAction="danger"
-                  (click)="revoke(item)" title="Revocar acceso" aria-label="Revocar acceso">
-                  <mat-icon>person_remove</mat-icon>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <app-ui-empty-state *ngIf="sharesLoaded && !loadingShares && !sharesError && !shares.length"
-        icon="group_off" message="No hay colaboradores autorizados"
-        hint="Cuando compartas este inventario, las personas autorizadas aparecerán aquí." />
-        <app-ui-pagination *ngIf="shares.length" [totalItems]="shares.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="colaboradores" loadingId="inventory-shares" />
+      <app-ui-table-panel class="sharing-table-panel"
+        mode="fill" [loading]="loadingShares && !sharesLoaded" label="colaboradores">
+        <div uiTablePanelContent class="sharing-table-wrap inv-core-table-wrap" appUiTablePaging="inventory-shares" [uiTablePagingLoading]="loadingShares && !sharesLoaded">
+          <table>
+            <thead>
+              <tr><th>Usuario</th><th>Permiso</th><th>Desde</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of paginatedShares">
+                <td>{{ item.username || ('Usuario #' + item.userId) }}</td>
+                <td>{{ item.accessLevel === 2 ? 'Editor' : 'Lector' }}</td>
+                <td>{{ item.sharedDate | date:'dd/MM/yyyy' }}</td>
+                <td class="sharing-actions">
+                  <button *ngIf="canManageAccess" type="button" appUiTableAction="normal"
+                    (click)="changeAccess(item)" [disabled]="updatingShareId === item.id" [uiTableActionLoading]="updatingShareId === item.id"
+                    [title]="item.accessLevel === 2 ? 'Cambiar a lector' : 'Cambiar a editor'"
+                    [attr.aria-label]="item.accessLevel === 2 ? 'Cambiar a lector' : 'Cambiar a editor'">
+                    <mat-icon>swap_horiz</mat-icon>
+                  </button>
+                  <button *ngIf="canManageAccess" type="button" appUiTableAction="danger"
+                    (click)="revoke(item)" title="Revocar acceso" aria-label="Revocar acceso">
+                    <mat-icon>person_remove</mat-icon>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="sharesLoaded && !loadingShares && !sharesError && !shares.length" class="sharing-empty-row">
+                <td colspan="4">
+                  <app-ui-empty-state
+                    icon="group_off"
+                    message="No hay colaboradores autorizados"
+                    hint="Cuando compartas este inventario, las personas autorizadas aparecerán aquí." />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-ui-pagination
+          [totalItems]="shares.length"
+          [page]="page"
+          [pageSize]="pageSize"
+          (pageChange)="page=$event"
+          (pageSizeChange)="pageSize=$event;page=1"
+          label="colaboradores"
+          loadingId="inventory-shares" />
       </app-ui-table-panel>
-
     </section>
   </div>
 

@@ -1,21 +1,46 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
+}
+
+:host .inv-secondary-page.sharing-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+:host .sharing-header-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
 }
 
 :host .inv-secondary-page.sharing-page .sharing-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1 1 auto;
   gap: 15px;
+  width: 100%;
   min-width: 0;
+  min-height: 0;
 }
 
 :host .inv-secondary-page.sharing-page .sharing-setup {
   display: block;
+  flex: 0 0 auto;
+  width: 100%;
   min-width: 0;
 }
 
 :host .inv-secondary-page.sharing-page .sharing-card {
+  width: 100%;
+  box-sizing: border-box;
   min-width: 0;
   align-content: start;
 }
@@ -26,6 +51,16 @@
 
 :host .inv-secondary-page.sharing-page .sharing-card-heading > div {
   min-width: 0;
+}
+
+:host .sharing-card-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:host .sharing-card-title-row h2 {
+  margin: 0;
 }
 
 :host .inv-secondary-page.sharing-page .sharing-card-heading p {
@@ -54,7 +89,11 @@
 }
 
 :host .sharing-members {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
   width: 100%;
+  min-height: 0;
 }
 
 :host .sharing-members-heading {
@@ -83,19 +122,58 @@
   white-space: nowrap;
 }
 
-:host .sharing-table-wrap > table { min-width: 560px; }
+:host .sharing-table-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
 
-@media (max-width: 1050px) {
+:host .sharing-table-wrap {
+  flex: 1 1 auto;
+  min-height: 180px;
+  overflow: auto;
+}
+
+:host .sharing-table-wrap > table {
+  min-width: 560px;
+}
+
+:host .sharing-table-wrap:has(.sharing-empty-row) {
+  overflow-y: hidden;
+}
+
+:host .sharing-empty-row td {
+  padding: 3px 16px;
+  border-bottom: none;
+  text-align: center;
+  vertical-align: middle;
+}
+
+:host .sharing-empty-row app-ui-empty-state {
+  display: block;
+  margin: 0 auto;
+}
+
+:host .sharing-table-panel ::ng-deep app-ui-pagination label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  white-space: nowrap;
 }
 
 @media (max-width: 650px) {
-  :host .sharing-card { padding: 16px; }
-  :host .sharing-members-error { align-items: flex-start; flex-wrap: wrap; }
+  :host .sharing-card {
+    padding: 16px;
+  }
+
+  :host .sharing-members-error {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
 }
 
-
-
-/* Projected body of the standard "Otorgar acceso" subtask modal. */
 .sharing-grant-dialog {
   display: flex;
   flex-direction: column;
@@ -105,40 +183,48 @@
   padding: 18px;
   color: var(--inv-text);
 }
+
 .sharing-grant-dialog .sharing-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
+
 .sharing-grant-dialog .recipient-cell,
 .sharing-grant-dialog .permission-cell {
   display: grid;
   gap: 7px;
   min-width: 0;
 }
+
 .sharing-grant-dialog label {
   color: var(--inv-text);
   font-size: 12px;
   font-weight: 700;
 }
+
 .sharing-grant-dialog .recipient-input-group {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
+
 .sharing-grant-dialog .recipient-input-group input {
   flex: 1 1 auto;
   min-width: 0;
 }
+
 .sharing-grant-dialog .picker-launch-btn {
   flex: 0 0 auto;
   white-space: nowrap;
 }
+
 @media (max-width: 480px) {
   .sharing-grant-dialog .recipient-input-group {
     flex-wrap: wrap;
   }
+
   .sharing-grant-dialog .picker-launch-btn {
     width: 100%;
   }
