@@ -16,7 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TabViewTransitionDirective } from '../../../shared/ui/directives/tab-view-transition.directive';
-import { MatDialog } from '@angular/material/dialog';
+
 import { ModalStandardService } from '../../../shared/ui/services/modal-standard.service';
 import { Router } from '@angular/router';
 import { forkJoin, filter, take } from 'rxjs';
@@ -43,7 +43,7 @@ export class SalidasComponent implements OnInit {
   private readonly salesApi=inject(SalesService);
   private readonly articlesApi=inject(ArticleService);
   private readonly inventoryContext=inject(InventoryContextService);
-  private readonly dialog=inject(MatDialog);
+  
   private readonly modalStandards = inject(ModalStandardService);
   private readonly confirms=inject(ConfirmationDialogService);
   private readonly cdr=inject(ChangeDetectorRef);
@@ -87,7 +87,7 @@ export class SalidasComponent implements OnInit {
   }
   openAdvancedFilters(): void {
     if (!this.advancedFiltersTemplate || this.advancedFiltersRef) return;
-    const ref = this.dialog.open(this.advancedFiltersTemplate, this.modalStandards.createDialogConfig('filters', {
+    const ref = this.modalStandards.openTemplate(this.advancedFiltersTemplate, 'filters', {
       panelClass: ['inv-seven-modal', 'fx-history-modal', 'outputs-advanced-filter-modal'],
       width: 'min(620px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
