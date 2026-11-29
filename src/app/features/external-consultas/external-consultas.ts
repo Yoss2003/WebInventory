@@ -104,6 +104,47 @@ export class ExternalConsultasComponent implements OnInit {
     });
   }
 
+  private normalizeSunatResult(result: SunatRuc): SunatRuc {
+    let fiscal: Record<string, unknown> = {};
+    try {
+      const parsed: unknown = JSON.parse(result.fiscalDataJson || '{}');
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        fiscal = parsed as Record<string, unknown>;
+      }
+    } catch {
+      // Una instantánea histórica inválida no debe impedir mostrar el resto de la consulta.
+    }
+
+    const textValue = (direct: string | null | undefined, key: string): string | undefined => {
+      const current = String(direct ?? '').trim();
+      if (current && current !== '-') return current;
+      const fallback = fiscal[key];
+      if (fallback == null || fallback === '') return undefined;
+      if (typeof fallback === 'boolean') return fallback ? 'Sí' : 'No';
+      const normalized = String(fallback).trim();
+      return normalized && normalized !== '-' ? normalized : undefined;
+    };
+    const booleanValue = (direct: boolean | null | undefined, key: string): boolean | undefined => {
+      if (typeof direct === 'boolean') return direct;
+      const fallback = fiscal[key];
+      return typeof fallback === 'boolean' ? fallback : undefined;
+    };
+
+    return {
+      ...result,
+      tipoContribuyente: textValue(result.tipoContribuyente, 'tipo'),
+      actividadEconomica: textValue(result.actividadEconomica, 'actividad_economica'),
+      ubigeo: textValue(result.ubigeo, 'ubigeo'),
+      numeroTrabajadores: textValue(result.numeroTrabajadores, 'numero_trabajadores'),
+      tipoFacturacion: textValue(result.tipoFacturacion, 'tipo_facturacion'),
+      tipoContabilidad: textValue(result.tipoContabilidad, 'tipo_contabilidad'),
+      comercioExterior: textValue(result.comercioExterior, 'comercio_exterior'),
+      esAgenteRetencion: booleanValue(result.esAgenteRetencion, 'es_agente_retencion'),
+      esBuenContribuyente: booleanValue(result.esBuenContribuyente, 'es_buen_contribuyente'),
+      advancedDataAvailable: result.advancedDataAvailable ?? Object.keys(fiscal).length > 0
+    };
+  }
+
   searchRuc():void {
     const ruc = this.ruc.trim();
     this.error = '';
@@ -124,7 +165,7 @@ export class ExternalConsultasComponent implements OnInit {
       })
     ).subscribe({
       next: result => {
-        this.sunat = result;
+        this.sunat = this.normalizeSunatResult(result);
         this.cdr.markForCheck();
       },
       error: () => {
