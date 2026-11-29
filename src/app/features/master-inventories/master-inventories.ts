@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { UiSearchComponent } from '../../shared/ui/components/ui-search.component';
 import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state.component';
+import { UiStatusComponent } from '../../shared/ui/components/ui-status.component';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-action.directive';
 import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
@@ -35,6 +36,7 @@ interface MasterInventory {
     UiPageHeadingComponent,
     UiSearchComponent,
     UiEmptyStateComponent,
+    UiStatusComponent,
     UiButtonDirective,
     UiTableActionDirective,
     UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent

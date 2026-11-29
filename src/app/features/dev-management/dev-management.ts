@@ -602,8 +602,6 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       FirstAdminDialogComponent, 'mainForm', {
         data: { companyId: company.id, companyName: company.businessName },
         panelClass: 'inv-seven-modal',
-        enterAnimationDuration: 260,
-        exitAnimationDuration: 220,
         width: 'min(680px, calc(100vw - 24px))',
         maxWidth: 'calc(100vw - 24px)',
         maxHeight: 'calc(100dvh - 24px)',
@@ -630,8 +628,6 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       width: 'min(470px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
       maxHeight: 'calc(100dvh - 24px)',
-      enterAnimationDuration: 260,
-      exitAnimationDuration: 220,
       autoFocus: 'first-tabbable',
       restoreFocus: true,
       data

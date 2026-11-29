@@ -972,8 +972,6 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
 
     const dialogRef = this.modalStandards.open(ArticleSupplierDialogComponent, 'mainForm', {
       panelClass: 'inv-seven-modal',
-      enterAnimationDuration: 260,
-      exitAnimationDuration: 220,
       width: 'min(900px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
       maxHeight: 'calc(100dvh - 24px)',

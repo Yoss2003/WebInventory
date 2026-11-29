@@ -10,7 +10,7 @@
     </button>
   </header>
 
-  <section class="master-section">
+  <section class="master-section inv-page-workspace">
     <div class="master-section__heading">
       <div>
         <h2>Maestros por empresa</h2>
@@ -38,10 +38,8 @@
               <td><strong>{{ item.companyName }}</strong><small>Empresa #{{ item.companyId }}</small></td>
               <td><strong>{{ item.alias || item.inventoryName }}</strong><small>ID {{ item.id }} · {{ item.inventoryName }}</small></td>
               <td>
-                <span class="master-active" [class.master-inactive]="!item.isActive">
-                  <mat-icon aria-hidden="true">{{ item.isActive ? 'check_circle' : 'warning_amber' }}</mat-icon>
-                  {{ item.isActive ? 'Activo' : 'Inactivo' }}
-                </span>
+                <app-ui-status [label]="item.isActive ? 'Activo' : 'Inactivo'"
+                  [tone]="item.isActive ? 'success' : 'warning'" />
               </td>
               <td class="inv-core-action-cell">
                 <button type="button" appUiTableAction="normal"

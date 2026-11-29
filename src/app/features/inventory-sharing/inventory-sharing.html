@@ -43,38 +43,6 @@
         </ng-container>
       </section>
 
-      <section class="sharing-card sharing-grant-card" *ngIf="currentInventoryId">
-        <div class="sharing-card-heading">
-          <div>
-            <h2>Otorgar acceso</h2>
-            <p>Elige al colaborador y define qué podrá hacer.</p>
-          </div>
-        </div>
-        <form *ngIf="canManageAccess" (ngSubmit)="share()" class="sharing-form">
-          <div class="recipient-cell">
-            <label for="share-recipient">Usuario, correo o DNI</label>
-            <div class="recipient-input-group">
-              <input id="share-recipient" type="text" name="recipient"
-                [(ngModel)]="identifier" (ngModelChange)="onIdentifierInput($event)"
-                maxlength="180" placeholder="Seleccionar o escribir identificador"
-                required appUiControl />
-              <button type="button" appUiButton="secondary" class="picker-launch-btn"
-                (click)="openWorkerPicker()" title="Buscar y seleccionar trabajador activo">
-                <mat-icon aria-hidden="true">badge</mat-icon> Buscar
-              </button>
-            </div>
-          </div>
-          <div class="permission-cell">
-            <label for="share-access">Nivel de acceso</label>
-            <app-ui-select id="share-access" name="permission" [(ngModel)]="accessLevel" panelClass="inventory-select-options" ariaLabel="Permiso de colaborador">
-                <mat-option [value]="1">Solo lectura</mat-option>
-                <mat-option [value]="2">Editar inventario</mat-option>
-              </app-ui-select>
-          </div>
-          <button appUiButton="primary" type="submit" [uiButtonLoading]="saving"
-            [disabled]="saving || !identifier.trim()">Compartir</button>
-        </form>
-      </section>
     </div>
 
     <section class="sharing-card sharing-members" *ngIf="currentInventoryId">
@@ -83,7 +51,13 @@
           <h2>Colaboradores autorizados</h2>
           <p>Personas que ya tienen acceso a este inventario.</p>
         </div>
-        <span class="sharing-members-count">{{ shares.length }} autorizados</span>
+        <div class="sharing-members-actions">
+          <span class="sharing-members-count">{{ shares.length }} autorizados</span>
+          <button *ngIf="canManageAccess" type="button" appUiButton="primary"
+            (click)="openGrantAccessDialog()" [disabled]="!currentInventoryId">
+            <mat-icon aria-hidden="true">person_add</mat-icon>Otorgar acceso
+          </button>
+        </div>
       </div>
 
       <p *ngIf="sharesError" class="sharing-error sharing-members-error" role="alert">
@@ -128,4 +102,50 @@
 
     </section>
   </div>
+
+  <ng-template #grantAccessDialog>
+    <app-modal-shell
+      type="subTask"
+      title="Otorgar acceso"
+      subtitle="Elige al colaborador y define sus permisos."
+      icon="group_add"
+      [sections]="[]"
+      [sectionsVisible]="false"
+      [infoVisible]="true"
+      infoTooltip="Puedes seleccionar un trabajador activo o identificarlo por usuario, correo electrónico o DNI. Define si tendrá permiso de lectura o edición."
+      [closeVisible]="true"
+      [footerActions]="grantAccessModalActions"
+      [busyActionId]="saving ? 'primary' : null"
+      loadingText="Compartiendo..."
+      (actionClicked)="handleGrantAccessAction($event)"
+      (closeRequested)="closeGrantAccessDialog()">
+      <div class="sharing-grant-dialog">
+        <div class="sharing-form">
+          <div class="recipient-cell">
+            <label for="share-recipient">Usuario, correo o DNI</label>
+            <div class="recipient-input-group">
+              <input id="share-recipient" type="text"
+                [(ngModel)]="identifier" (ngModelChange)="onIdentifierInput($event)"
+                maxlength="180" placeholder="Seleccionar o escribir identificador"
+                [disabled]="saving" appUiControl />
+              <button type="button" appUiButton="secondary" class="picker-launch-btn"
+                (click)="openWorkerPicker()" [disabled]="saving"
+                title="Buscar y seleccionar trabajador activo">
+                <mat-icon aria-hidden="true">badge</mat-icon>Buscar
+              </button>
+            </div>
+          </div>
+          <div class="permission-cell">
+            <label for="share-access">Nivel de acceso</label>
+            <app-ui-select id="share-access" [(ngModel)]="accessLevel"
+              [disabled]="saving" panelClass="inventory-select-options"
+              ariaLabel="Permiso de colaborador">
+              <mat-option [value]="1">Solo lectura</mat-option>
+              <mat-option [value]="2">Editar inventario</mat-option>
+            </app-ui-select>
+          </div>
+        </div>
+      </div>
+    </app-modal-shell>
+  </ng-template>
 </section>
