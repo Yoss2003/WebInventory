@@ -13,7 +13,7 @@
     (selectionChange)="select($event.value)"
     (openedChange)="handleOpenedChange($event)">
     <mat-option *ngIf="allowEmpty && !multiple" value="">{{emptyLabel}}</mat-option>
-    <mat-option *ngFor="let option of effectiveOptions" [value]="option.value" [disabled]="option.disabled">
+    <mat-option *ngFor="let option of effectiveOptions; trackBy: trackOption" [value]="option.value" [disabled]="option.disabled">
       {{option.label}}
     </mat-option>
   </mat-select>
