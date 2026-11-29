@@ -100,65 +100,24 @@
 }
 
 .ui-v2-screen.dev-page {
-  border: 0 !important;
-  background: transparent !important;
-  padding: 0 !important;
+  border: 0;
+  background: transparent;
+  padding: 0;
   gap: 16px;
 }
 
 .ui-v2-screen.lookup-page {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   grid-template-columns: minmax(0, 1fr);
 }
 
 .ui-v2-screen.assignment-page {
-  padding: 18px 20px 20px !important;
   display: flex;
   flex-direction: column;
+  padding: 18px 20px 20px;
   gap: 16px;
-}
-
-app-main-layout {
-  .logo-mark {
-    color: var(--inv-brand);
-    background: var(--inv-brand-soft);
-  }
-
-  .sidenav {
-    &,
-    .mat-drawer-inner-container,
-    mat-nav-list {
-      overflow-x: hidden !important;
-    }
-
-    .mat-drawer-inner-container {
-      overflow-y: auto;
-      scrollbar-width: none;
-
-      &::-webkit-scrollbar {
-        display: none;
-      }
-    }
-
-    .mat-mdc-list-item.active-link {
-      background: var(--inv-brand-soft) !important;
-      color: var(--inv-brand) !important;
-
-      mat-icon {
-        color: var(--inv-brand) !important;
-      }
-    }
-  }
-
-  .top-toolbar .active-inventory-field {
-    box-sizing: border-box;
-    flex: 0 1 245px;
-    width: min(245px, 36vw);
-    min-width: 115px;
-    margin: 0;
-  }
 }
 
 @media (max-width: 768px) {
@@ -171,16 +130,11 @@ app-main-layout {
     justify-content: flex-start;
   }
 
-  app-main-layout .top-toolbar .active-inventory-field {
-    flex: 0 1 185px;
-    width: min(185px, 43vw);
-    min-width: 90px;
-  }
 }
 
 @media (max-width: 480px) {
   .ui-v2-screen {
-    padding: 12px !important;
+    padding: 12px;
   }
 
   .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) > app-ui-search {
