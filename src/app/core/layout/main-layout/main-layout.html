@@ -10,7 +10,7 @@
 
           <button
             type="button"
-            class="sidebar-group-trigger"
+            appUiButton="ghost" class="sidebar-group-trigger"
             [class.group-active]="activeGroup() === group.id"
             [attr.aria-expanded]="isSidebarOpen() && expandedGroup() === group.id"
             [attr.aria-label]="group.title"
@@ -56,7 +56,7 @@
   </mat-sidenav>
   <mat-sidenav-content>
     <mat-toolbar class="top-toolbar">
-      <button type="button" class="menu-trigger" (click)="toggleSidebar()" [attr.aria-expanded]="isSidebarOpen()" [attr.aria-label]="isSidebarOpen()?'Contraer menú':'Expandir menú'">
+      <button type="button" appUiButton="ghost" class="menu-trigger" (click)="toggleSidebar()" [attr.aria-expanded]="isSidebarOpen()" [attr.aria-label]="isSidebarOpen()?'Contraer menú':'Expandir menú'">
         <span class="hamburger" [class.open]="isSidebarOpen()" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
       <span class="current-title">{{ currentTitle() }}</span>
@@ -66,7 +66,7 @@
           <mat-option *ngIf="!inventories.length" [value]="null" disabled>{{loadingInventories ? 'Cargando...' : 'Sin inventario operativo'}}</mat-option>
           <mat-option *ngFor="let item of inventories" [value]="item.id">{{item.alias || item.inventoryName}} ({{item.id}})</mat-option>
         </app-ui-select>
-      <button mat-icon-button (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión"><mat-icon>logout</mat-icon></button>
+      <button type="button" appUiButton="ghost" class="logout-button" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión"><mat-icon>logout</mat-icon></button>
     </mat-toolbar>
     <div class="main-content">
       <div class="route-transition-host">
