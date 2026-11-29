@@ -62,3 +62,52 @@ describe('RUC consultation validation',()=>{
     expect(page.error).toBe('');
   });
 });
+
+describe('RUC consultation: expanded fiscal snapshot', () => {
+  it('maps advanced fields saved in the supplier fiscal snapshot when the API serves a cached supplier', () => {
+    const api = {
+      ruc: () => of({
+        ruc: '20100070970',
+        businessName: 'EMPRESA DE PRUEBA',
+        address: 'AV. EJEMPLO 123',
+        estado: 'ACTIVO',
+        condicion: 'HABIDO',
+        lookupFromCache: true,
+        fiscalDataJson: JSON.stringify({
+          tipo: 'SOCIEDAD ANONIMA CERRADA',
+          actividad_economica: 'VENTA AL POR MAYOR',
+          ubigeo: '150101',
+          numero_trabajadores: '25',
+          tipo_facturacion: 'COMPUTARIZADO',
+          tipo_contabilidad: 'COMPUTARIZADO',
+          comercio_exterior: 'NO',
+          es_agente_retencion: false,
+          es_buen_contribuyente: true
+        })
+      }),
+      exchangeRate: () => of(quote())
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ExternalConsultasService, useValue: api },
+        { provide: ToastService, useValue: { warning: () => undefined, error: () => undefined, success: () => undefined, info: () => undefined } }
+      ]
+    });
+
+    const page = TestBed.createComponent(ExternalConsultasComponent).componentInstance;
+    page.ruc = '20100070970';
+    page.searchRuc();
+
+    expect(page.sunat?.lookupFromCache).toBe(true);
+    expect(page.sunat?.tipoContribuyente).toBe('SOCIEDAD ANONIMA CERRADA');
+    expect(page.sunat?.actividadEconomica).toBe('VENTA AL POR MAYOR');
+    expect(page.sunat?.ubigeo).toBe('150101');
+    expect(page.sunat?.numeroTrabajadores).toBe('25');
+    expect(page.sunat?.tipoFacturacion).toBe('COMPUTARIZADO');
+    expect(page.sunat?.tipoContabilidad).toBe('COMPUTARIZADO');
+    expect(page.sunat?.comercioExterior).toBe('NO');
+    expect(page.sunat?.esAgenteRetencion).toBe(false);
+    expect(page.sunat?.esBuenContribuyente).toBe(true);
+    expect(page.sunat?.advancedDataAvailable).toBe(true);
+  });
+});
