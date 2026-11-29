@@ -272,9 +272,6 @@ button.ui-v2-button--danger.ui-v2-button--loading {
 .ui-v2-button--size-compact { min-height: 32px; padding: 5px 10px; font-size: 11px; }
 .ui-v2-button--size-large { min-height: 47px; padding: 12px 16px; }
 
-/* Compatibilidad temporal con plantillas que aún usen la clase anterior. */
-.ui-v2-button--large { min-height: 47px; padding: 12px 16px; }
-
 
 /* Shared segmented selector for mutually exclusive document and recipient modes. */
 .ui-v2-segmented-control {
