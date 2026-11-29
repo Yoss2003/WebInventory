@@ -998,3 +998,91 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
     flex: 1 1 140px;
   }
 }
+
+/* Editor de empresas: bloque de logo compacto, alineado y sin desbordar el modal. */
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-field,
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-control,
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview-column,
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-control {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-preview-column {
+  display: flex;
+  width: 90px;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
+  display: flex;
+  width: 100%;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #40596a;
+  border-radius: 12px;
+  background: color-mix(in srgb, #0e1a24 70%, transparent);
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions > button,
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-buttons > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  justify-content: center;
+  padding-inline: 8px;
+  white-space: normal;
+  text-align: center;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions button mat-icon {
+  flex: 0 0 auto;
+}
+.cdk-overlay-pane.dev-company-editor-modal .logo-upload-name {
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .cdk-overlay-pane.dev-company-editor-modal .logo-upload-control {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .cdk-overlay-pane.dev-company-editor-modal .logo-preview-column {
+    width: 82px;
+  }
+  .cdk-overlay-pane.dev-company-editor-modal .logo-preview {
+    width: 82px;
+    height: 82px;
+  }
+  .cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions {
+    padding: 6px;
+    gap: 6px;
+  }
+  .cdk-overlay-pane.dev-company-editor-modal .logo-upload-actions > button,
+  .cdk-overlay-pane.dev-company-editor-modal .logo-upload-buttons > button {
+    min-height: 36px;
+    font-size: 11px;
+  }
+}
