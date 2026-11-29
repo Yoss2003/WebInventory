@@ -44,6 +44,10 @@
             <dt>Tipo de contribuyente</dt>
             <dd>{{sunat.tipoContribuyente || '—'}}</dd>
           </div>
+          <div *ngIf="sunat.estado">
+            <dt>Estado SUNAT</dt>
+            <dd>{{sunat.estado}}</dd>
+          </div>
           <div>
             <dt>Condición</dt>
             <dd>{{sunat.condicion || '—'}}</dd>
@@ -51,6 +55,46 @@
           <div class="is-wide">
             <dt>Dirección fiscal</dt>
             <dd>{{sunat.address || '—'}}</dd>
+          </div>
+          <div *ngIf="sunat.distrito">
+            <dt>Distrito</dt>
+            <dd>{{sunat.distrito}}</dd>
+          </div>
+          <div *ngIf="sunat.provincia">
+            <dt>Provincia</dt>
+            <dd>{{sunat.provincia}}</dd>
+          </div>
+          <div *ngIf="sunat.departamento">
+            <dt>Departamento</dt>
+            <dd>{{sunat.departamento}}</dd>
+          </div>
+          <div *ngIf="sunat.ubigeo">
+            <dt>Ubigeo</dt>
+            <dd>{{sunat.ubigeo}}</dd>
+          </div>
+          <div *ngIf="sunat.numeroTrabajadores">
+            <dt>Número de trabajadores</dt>
+            <dd>{{sunat.numeroTrabajadores}}</dd>
+          </div>
+          <div *ngIf="sunat.tipoFacturacion">
+            <dt>Tipo de facturación</dt>
+            <dd>{{sunat.tipoFacturacion}}</dd>
+          </div>
+          <div *ngIf="sunat.tipoContabilidad">
+            <dt>Tipo de contabilidad</dt>
+            <dd>{{sunat.tipoContabilidad}}</dd>
+          </div>
+          <div *ngIf="sunat.comercioExterior">
+            <dt>Comercio exterior</dt>
+            <dd>{{sunat.comercioExterior}}</dd>
+          </div>
+          <div *ngIf="sunat.esAgenteRetencion !== null && sunat.esAgenteRetencion !== undefined">
+            <dt>Agente de retención</dt>
+            <dd>{{sunat.esAgenteRetencion ? 'Sí' : 'No'}}</dd>
+          </div>
+          <div *ngIf="sunat.esBuenContribuyente !== null && sunat.esBuenContribuyente !== undefined">
+            <dt>Buen contribuyente</dt>
+            <dd>{{sunat.esBuenContribuyente ? 'Sí' : 'No'}}</dd>
           </div>
         </dl>
       </div>
