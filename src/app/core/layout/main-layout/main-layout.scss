@@ -30,6 +30,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  transition: margin-left 260ms cubic-bezier(.2, .7, .2, 1);
 }
 .logo-container {
   display: flex;
