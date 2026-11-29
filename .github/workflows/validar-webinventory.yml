@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Node
         uses: actions/setup-node@v4
         with:
@@ -20,6 +22,8 @@ jobs:
         run: npm ci
       - name: Cumplimiento de estandarización UI
         run: npm run check:ui-standardization
+      - name: Baseline de deuda CSS
+        run: npm run check:css-baseline
       - name: Pruebas unitarias
         run: npm run test:ci
       - name: Compilación
