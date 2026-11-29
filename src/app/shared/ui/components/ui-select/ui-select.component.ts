@@ -51,6 +51,9 @@ export class UiSelectComponent implements ControlValueAccessor, AfterContentInit
   private projectedOptionsQuery!: QueryList<MatOption>;
   private projectedOptions: UiSelectOption[] = [];
 
+  readonly trackOption = (_index: number, option: UiSelectOption): string =>
+    `${typeof option.value}:${String(option.value)}`;
+
   get effectiveOptions(): UiSelectOption[] {
     return this.options.length ? this.options : this.projectedOptions;
   }
