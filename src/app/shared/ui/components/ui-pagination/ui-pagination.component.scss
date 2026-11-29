@@ -6,6 +6,8 @@
 .ui-pagination__size select{height:30px;min-width:58px;padding:0 7px;border:1px solid #536b7d;border-radius:7px;background:var(--inv-input-bg,#101b25);color:var(--inv-text,#edf5fa);font:inherit;font-size:11px;cursor:pointer}
 .ui-pagination__controls{display:inline-flex;align-items:center;gap:8px}
 .ui-pagination__controls button{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #536b7d;border-radius:8px;background:#223746;color:#e5f1f8;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}
+.ui-pagination__controls button[appUiButton="ghost"]{display:inline-grid!important;place-items:center!important;box-sizing:border-box!important;min-width:30px!important;min-height:30px!important;width:30px!important;height:30px!important;padding:0!important;gap:0!important;border:1px solid #536b7d!important;border-radius:8px!important;background:#223746!important;color:#e5f1f8!important}
+.ui-pagination__controls button[appUiButton="ghost"]:hover:not(:disabled){border-color:var(--inv-company-accent,#a2d149)!important;background:var(--inv-brand-soft,#2b3e36)!important;color:#fff!important}
 .ui-pagination__controls button:hover:not(:disabled){border-color:var(--inv-company-accent,#a2d149);background:var(--inv-brand-soft,#2b3e36)}
 .ui-pagination__controls button:disabled{opacity:.38;cursor:not-allowed}
 .ui-pagination__controls mat-icon{width:18px;height:18px;font-size:18px}
