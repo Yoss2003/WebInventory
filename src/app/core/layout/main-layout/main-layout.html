@@ -69,7 +69,9 @@
       <button mat-icon-button (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión"><mat-icon>logout</mat-icon></button>
     </mat-toolbar>
     <div class="main-content">
-      <router-outlet></router-outlet>
+      <div class="route-transition-host">
+        <router-outlet></router-outlet>
+      </div>
     </div>
   </mat-sidenav-content>
 </mat-sidenav-container>

@@ -1,0 +1,49 @@
+/*
+ * Estándar global de transición entre vistas del dashboard OmniStock.
+ * Solo se anima el área nombrada del router; el menú y la barra superior
+ * permanecen estáticos. Los pseudo-elementos deben declararse globalmente.
+ */
+
+@keyframes inv-route-content-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes inv-route-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html.inv-route-transition::view-transition-old(root),
+html.inv-route-transition::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(inv-route-content) {
+  animation: inv-route-content-exit 110ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(inv-route-content) {
+  animation: inv-route-content-enter 190ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(inv-route-content),
+  ::view-transition-new(inv-route-content) {
+    animation: none;
+  }
+}

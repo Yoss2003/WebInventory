@@ -226,3 +226,27 @@ app-ui-select.active-inventory-select.is-disabled{opacity:.6}
 .inventory-setup-notice a:focus-visible {
   outline: 2px solid var(--inv-brand); outline-offset: 2px;
 }
+
+
+/* Contenedor persistente de las vistas enrutadas: no modifica la geometría de cada página. */
+.route-transition-host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.route-transition-host > :not(router-outlet) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
