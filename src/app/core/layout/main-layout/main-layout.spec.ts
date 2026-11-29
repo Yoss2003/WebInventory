@@ -15,6 +15,7 @@ describe('MainLayoutComponent', () => {
     const fixture = TestBed.createComponent(MainLayoutComponent);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('mat-sidenav-container')?.hasAttribute('autosize')).toBe(true);
     const trigger = element.querySelector<HTMLButtonElement>('.menu-trigger')!;
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     trigger.click();
