@@ -36,9 +36,9 @@
 }
 
 
-/* Angular Material navigation styles live at application scope so component
-   encapsulation does not need ::ng-deep. The app root limits the override to
-   the inventory sidebar and prevents side effects in other lists. */
+/* Angular Material navigation styles live at application scope. The app root
+   limits these selectors to the inventory sidebar and prevents side effects
+   in other lists. */
 app-main-layout .sidenav { overflow: hidden; }
 app-main-layout .sidenav .mat-drawer-inner-container { overflow: hidden; }
 app-main-layout .sidenav :is(mat-nav-list, .sidebar-group-items) { overflow-x: hidden; }
