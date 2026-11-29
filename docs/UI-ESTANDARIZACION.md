@@ -44,6 +44,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - Listados jerárquicos pueden paginar cada nivel con instancias del mismo componente.
 - El viewport de tabla gestiona el scroll; los encabezados permanecen visibles cuando el panel lo permite.
 - Los estilos de encabezados, filas, acciones, bordes y estados se heredan de `_tables.scss` y del panel compartido. La vista solo define requisitos específicos como ancho mínimo de columnas o contenido particular.
+- El espacio de paginación se reserva desde el host compartido (`_table-pagination.scss`), no mediante márgenes locales en cada vista. El scroll de datos vive en el viewport proyectado; la paginación permanece fuera de ese scroll.
 
 ## 6. Estados, avisos y feedback
 

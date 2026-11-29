@@ -1,14 +1,57 @@
-.ui-pagination-host {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
+/* El componente proyectado ocupa un viewport flexible; el scroll pertenece
+   exclusivamente a este contenedor y no a la página completa. */
+.ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] {
+  display: block;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] > :is(
+  .inv-core-table-wrap,
+  .overflow,
+  .table-wrapper,
+  .table-viewport
+) {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  margin-block-start: 2px;
-  padding: 8px 0 2px;
+}
+
+.ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] table {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Los paneles de contenido no reservan una altura flexible: crecen según
+   su contenido y dejan que la vista controle el espacio disponible. */
+.ui-table-panel--content .ui-table-panel__viewport {
+  flex: 0 0 auto;
+  min-height: auto;
+}
+
+.ui-table-panel--content .ui-table-panel__viewport > [uiTablePanelContent] {
+  flex: 0 0 auto;
+  min-height: auto;
+}
+
+/* La paginación tiene una zona propia y constante. El espacio no depende
+   del margen de la tabla ni de reglas locales de cada pantalla. */
+.ui-pagination-host {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px 6px;
 }
 
 .ui-table-paging-host {
@@ -25,6 +68,7 @@
   padding: 7px 10px;
   border-bottom: 1px solid color-mix(in srgb, var(--inv-line, #40576a) 65%, transparent);
 }
+
 .ui-table-skeleton__cell {
   display: block;
   width: 72%;
@@ -35,6 +79,7 @@
   background-size: 220% 100%;
   animation: ui-table-skeleton-shimmer 1.35s ease-in-out infinite;
 }
+
 .ui-table-skeleton__cell:nth-child(2) { width: 88%; }
 .ui-table-skeleton__cell:nth-child(3) { width: 62%; }
 .ui-table-skeleton__cell:nth-child(4) { width: 78%; }
@@ -51,15 +96,4 @@
     animation: none;
     background: #2b4352;
   }
-}
-
-/* Una tabla dentro del panel compartido calcula su altura por flex; no por reservas fijas. */
-.inv-core-page .ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] {
-  max-height: none !important;
-  min-height: 0;
-  overflow: auto;
-}
-.inv-core-page .ui-table-panel {
-  flex: 1 1 auto;
-  min-height: 0;
 }
