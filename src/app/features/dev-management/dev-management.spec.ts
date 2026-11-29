@@ -199,3 +199,38 @@ describe('Gestión Dev: reactivación segura', () => {
     expect(inactive.isActive).toBe(false);
   });
 });
+
+describe('Gestión Dev: estabilidad de opciones de licencia', () => {
+  it('mantiene referencias estables entre detecciones y las actualiza solo cuando cambia la empresa o el plan', () => {
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([]),
+      { provide: CompanyPublicService, useValue: { publicLogoUrl: () => null } },
+      { provide: DevManagementService, useValue: {} }
+    ] });
+
+    const page = TestBed.createComponent(DevManagementComponent).componentInstance;
+    const initialOptions = page.licensePlanOptions;
+
+    expect(page.licensePlanOptions).toBe(initialOptions);
+    expect(page.licensePlanOptions).toBe(initialOptions);
+
+    page.select({
+      ...row,
+      license: { ...row.license!, plan: 'Plus' }
+    });
+    const editingOptions = page.licensePlanOptions;
+
+    expect(editingOptions).not.toBe(initialOptions);
+    expect(editingOptions.map(option => option.value)).toEqual(['Básico', 'Pro', 'Plus', 'Max']);
+    expect(page.licensePlanOptions).toBe(editingOptions);
+
+    page.onPlanChanged('Max');
+    const changedOptions = page.licensePlanOptions;
+    expect(changedOptions).not.toBe(editingOptions);
+    expect(page.licensePlanOptions).toBe(changedOptions);
+
+    page.newCompany();
+    expect(page.licensePlanOptions).not.toBe(changedOptions);
+    expect(page.licensePlanOptions.map(option => option.value)).toEqual(['Básico', 'Pro', 'Plus', 'Max']);
+  });
+});
