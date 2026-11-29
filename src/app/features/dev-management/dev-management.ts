@@ -80,14 +80,28 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   get rucNeedsConfiguration(): boolean { return this.rucLookupError.toLocaleLowerCase('es').includes('token decolecta'); }
   logoFile: File | null = null;
   logoInputError = '';
+  logoDragging = false;
   private temporaryLogoUrl: string | null = null;
   private lookupGeneration = 0;
   companySearch = '';
-  readonly presetColors = ['#A2D149','#FFFFFF','#1F2937','#0EA5E9','#2563EB','#14B8A6','#16A34A','#EAB308','#F97316','#EF4444','#EC4899','#8B5CF6'];
   readonly presetColorOptions: UiSelectOption[] = [
     { value: '', label: 'Color personalizado' },
-    ...this.presetColors.map(color => ({ value: color, label: color }))
+    { value: '#A2D149', label: 'Verde lima' },
+    { value: '#FFFFFF', label: 'Blanco' },
+    { value: '#1F2937', label: 'Gris oscuro' },
+    { value: '#0EA5E9', label: 'Celeste' },
+    { value: '#2563EB', label: 'Azul' },
+    { value: '#14B8A6', label: 'Turquesa' },
+    { value: '#16A34A', label: 'Verde' },
+    { value: '#EAB308', label: 'Amarillo' },
+    { value: '#F97316', label: 'Naranja' },
+    { value: '#EF4444', label: 'Rojo' },
+    { value: '#EC4899', label: 'Rosa' },
+    { value: '#8B5CF6', label: 'Morado' }
   ];
+  readonly presetColors = this.presetColorOptions
+    .map(option => String(option.value))
+    .filter(Boolean);
   selectedPresetColor = '#A2D149';
   workingRecoveryId: number | null = null;
   form: CompanyEdit = this.empty();
@@ -240,9 +254,33 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     });
   }
 
+  onLogoDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (this.saving) return;
+    this.logoDragging = true;
+  }
+
+  onLogoDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.logoDragging = false;
+  }
+
+  onLogoDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.logoDragging = false;
+    if (this.saving) return;
+    const file = event.dataTransfer?.files?.[0] ?? null;
+    this.applyLogoFile(file);
+  }
+
   onLogoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
+    input.value = '';
+    this.applyLogoFile(file);
+  }
+
+  private applyLogoFile(file: File | null): void {
     this.clearPendingLogo();
     this.logoFailed = false;
     if (!file) return;
@@ -250,12 +288,10 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     if (!validTypes.includes(file.type) || file.size <= 0 || file.size > 2 * 1024 * 1024) {
       this.logoInputError = 'Usa PNG, JPG o WebP de hasta 2 MB.';
       this.toasts.warning(this.logoInputError, 'Archivo no admitido');
-      input.value = '';
       this.cdr.markForCheck();
       return;
     }
     this.logoFile = file;
-    input.value = ''; // Permite volver a seleccionar el mismo archivo sin recargar el formulario.
     if (isPlatformBrowser(this.platform)) this.temporaryLogoUrl = URL.createObjectURL(file);
     this.cdr.markForCheck();
   }

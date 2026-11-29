@@ -35,16 +35,16 @@
           <strong>{{sunat.businessName}}</strong>
           <small>RUC {{sunat.ruc}}</small>
         </div>
-        <dl class="ui-v2-definition-list">
+        <dl class="ui-v2-definition-list ruc-definition-grid">
           <div class="is-wide">
             <dt>Actividad económica</dt>
             <dd>{{sunat.actividadEconomica || '—'}}</dd>
           </div>
-          <div>
+          <div class="is-half">
             <dt>Tipo de contribuyente</dt>
             <dd>{{sunat.tipoContribuyente || '—'}}</dd>
           </div>
-          <div *ngIf="sunat.estado">
+          <div class="is-half" *ngIf="sunat.estado">
             <dt>Estado SUNAT</dt>
             <dd>{{sunat.estado}}</dd>
           </div>
@@ -52,7 +52,7 @@
             <dt>Condición</dt>
             <dd>{{sunat.condicion || '—'}}</dd>
           </div>
-          <div class="is-wide">
+          <div class="is-two-thirds">
             <dt>Dirección fiscal</dt>
             <dd>{{sunat.address || '—'}}</dd>
           </div>
@@ -72,21 +72,9 @@
             <dt>Ubigeo</dt>
             <dd>{{sunat.ubigeo}}</dd>
           </div>
-          <div *ngIf="sunat.numeroTrabajadores">
-            <dt>Número de trabajadores</dt>
-            <dd>{{sunat.numeroTrabajadores}}</dd>
-          </div>
           <div *ngIf="sunat.tipoFacturacion">
             <dt>Tipo de facturación</dt>
             <dd>{{sunat.tipoFacturacion}}</dd>
-          </div>
-          <div *ngIf="sunat.tipoContabilidad">
-            <dt>Tipo de contabilidad</dt>
-            <dd>{{sunat.tipoContabilidad}}</dd>
-          </div>
-          <div *ngIf="sunat.comercioExterior">
-            <dt>Comercio exterior</dt>
-            <dd>{{sunat.comercioExterior}}</dd>
           </div>
           <div *ngIf="sunat.esAgenteRetencion !== null && sunat.esAgenteRetencion !== undefined">
             <dt>Agente de retención</dt>

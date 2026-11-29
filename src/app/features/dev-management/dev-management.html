@@ -185,37 +185,47 @@
 
                 <div class="field logo-upload-field">
                   <span class="field-label">Logo de la empresa (PNG, JPG o WebP, máximo 2 MB)</span>
-                  <div class="logo-upload-control">
-                    <div class="logo-preview-column">
-                      <div class="logo-preview" [style.borderColor]="form.primaryColorHex || '#526779'">
-                        <img *ngIf="logoPreview as preview" [src]="preview" alt="Logo de la empresa"
+                  <div class="logo-upload-stack">
+                    <div class="logo-dropzone"
+                      [class.logo-dropzone--dragging]="logoDragging"
+                      [class.logo-dropzone--has-preview]="!!logoPreview"
+                      [style.borderColor]="logoDragging ? '' : (logoPreview ? (form.primaryColorHex || '#526779') : '')"
+                      role="button"
+                      tabindex="0"
+                      (click)="!saving && companyLogoInput.click()"
+                      (keydown.enter)="!saving && companyLogoInput.click()"
+                      (keydown.space)="$event.preventDefault(); !saving && companyLogoInput.click()"
+                      (dragover)="onLogoDragOver($event)"
+                      (dragleave)="onLogoDragLeave($event)"
+                      (drop)="onLogoDrop($event)"
+                      aria-label="Arrastra y suelta o haz clic para cargar el logo de la empresa">
+                      <ng-container *ngIf="logoPreview as preview; else emptyLogoDropzone">
+                        <img class="logo-dropzone__img" [src]="preview" alt="Logo de la empresa"
                           (error)="logoFailed = true" />
-                        <mat-icon *ngIf="!logoPreview">business</mat-icon>
-                        <button *ngIf="logoPreview" type="button" class="logo-preview-expand ui-v2-input-action" appUiButton="ghost"
-                          (click)="openCompanyLogoPreview(companyLogoViewer)"
+                        <span *ngIf="logoFile" class="logo-dropzone__filename" [title]="logoFile.name">{{logoFile.name}}</span>
+                        <button type="button" class="logo-preview-expand ui-v2-input-action" appUiButton="ghost"
+                          (click)="$event.stopPropagation(); openCompanyLogoPreview(companyLogoViewer)"
                           aria-label="Ampliar logo de la empresa" title="Ver imagen ampliada">
                           <mat-icon aria-hidden="true">open_in_full</mat-icon>
                         </button>
-                      </div>
-                      <span *ngIf="logoFile" class="logo-upload-name" [title]="logoFile.name">{{logoFile.name}}</span>
-                    </div>
-                    <div class="logo-upload-actions">
-                      <button *ngIf="!logoFile" type="button" appUiButton="secondary" class="logo-upload-button"
-                        (click)="companyLogoInput.click()" [disabled]="saving">
-                        <mat-icon aria-hidden="true">upload_file</mat-icon>{{logoPreview ? 'Cambiar imagen' : 'Cargar imagen'}}
-                      </button>
-                      <ng-container *ngIf="logoFile">
-                        <div class="logo-upload-buttons">
-                          <button type="button" appUiButton="danger" class="logo-remove-button"
-                            (click)="removeSelectedLogo()" [disabled]="saving">
-                            <mat-icon aria-hidden="true">delete_outline</mat-icon>Eliminar
-                          </button>
-                          <button type="button" appUiButton="secondary" class="logo-upload-button"
-                            (click)="companyLogoInput.click()" [disabled]="saving">
-                            <mat-icon aria-hidden="true">sync</mat-icon>Cambiar imagen
-                          </button>
-                        </div>
                       </ng-container>
+                      <ng-template #emptyLogoDropzone>
+                        <mat-icon class="logo-dropzone__icon" aria-hidden="true">add_photo_alternate</mat-icon>
+                        <span class="logo-dropzone__hint">Arrastra y suelta o haz clic aquí<br>(PNG, JPG o WebP, máximo 2 MB)</span>
+                      </ng-template>
+                    </div>
+
+                    <div class="logo-upload-actions-row" [class.logo-upload-actions-row--single]="!logoFile">
+                      <button type="button" appUiButton="secondary" class="logo-upload-button"
+                        (click)="companyLogoInput.click()" [disabled]="saving">
+                        <mat-icon aria-hidden="true">{{logoPreview ? 'sync' : 'upload_file'}}</mat-icon>
+                        <span>{{logoPreview ? 'Cambiar imagen' : 'Cargar imagen'}}</span>
+                      </button>
+                      <button *ngIf="logoFile" type="button" appUiButton="danger" class="logo-remove-button"
+                        (click)="removeSelectedLogo()" [disabled]="saving">
+                        <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                        <span>Eliminar</span>
+                      </button>
                     </div>
                   </div>
                   <input #companyLogoInput class="company-logo-input" type="file"
