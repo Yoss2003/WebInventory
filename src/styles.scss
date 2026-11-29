@@ -2,6 +2,10 @@
 @use './app/shared/ui/styles/index.scss';
 @use './app/features/articles/brand-dialog/brand-dialog-overlay';
 
+/* Reserved cascade order for the incremental CSS migration.
+   Existing styles remain unlayered until each group is migrated and visually verified. */
+@layer tokens, material, base, components, pages;
+
 html {
   height: 100%;
   color-scheme: dark;

@@ -70,3 +70,16 @@ Excepciones de controles documentadas: `inv-info-button` (acción informativa co
 El script `npm run check:ui-standardization` revisa todas las plantillas HTML de `src/app` para detectar botones sin directiva o excepción documentada, controles de texto sin `appUiControl`, selectores nativos sin la directiva compartida y aperturas de modales fuera de `ModalStandardService`. La CI ejecuta esta comprobación antes de las pruebas y la compilación.
 
 La comprobación estática complementa, pero no sustituye, la revisión visual de responsive, scroll, foco, teclado, carga, error, vacío y movimiento reducido. Antes de cerrar una tarea de UI, revisar todos esos estados en las vistas modificadas.
+
+
+## 10. Baseline de deuda CSS
+
+La CI ejecuta `npm run check:css-baseline` en los pull requests. La comprobación compara el número total de apariciones de `!important` y `::ng-deep` en archivos CSS/SCSS del HEAD contra la rama base del PR. Falla únicamente si cualquiera de los dos totales aumenta.
+
+Este control es un baseline de no-regresión, no una aprobación automática de cada excepción: los PRs deben seguir justificando los usos nuevos o conservados y procurar reducir los conflictos estructurales. La comprobación requiere el historial completo del repositorio en Actions.
+
+## 11. Migración progresiva a capas CSS
+
+Se reserva el orden de cascada `tokens, material, base, components, pages` en `src/styles.scss`. La declaración de orden no implica que todas las reglas existentes ya estén dentro de capas. Los estilos actuales permanecen sin capa mientras se migra cada grupo de forma controlada, porque los estilos normales no encapsulados tienen prioridad sobre las reglas normales dentro de capas y los estilos encapsulados de Angular/Material requieren validación específica.
+
+Los overrides globales de Angular Material que se migren deben ubicarse en `shared/ui/styles/_material-overrides.scss`, preservando el orden de emisión y comprobando los overlays reales antes de eliminar las reglas originales.
