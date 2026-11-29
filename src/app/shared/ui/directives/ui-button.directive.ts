@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 export type UiButtonTone = 'primary' | 'secondary' | 'danger' | 'ghost' | 'close';
+export type UiButtonSize = 'default' | 'compact' | 'large';
 
 /** Clase, tono y estado de carga consistentes sin modificar eventos ni formularios. */
 @Directive({
@@ -21,6 +22,9 @@ export type UiButtonTone = 'primary' | 'secondary' | 'danger' | 'ghost' | 'close
     '[class.ui-v2-button--danger]': 'effectiveTone() === "danger"',
     '[class.ui-v2-button--ghost]': 'effectiveTone() === "ghost"',
     '[class.ui-v2-button--close]': 'effectiveTone() === "close"',
+    '[class.ui-v2-button--size-compact]': 'size() === "compact"',
+    '[class.ui-v2-button--size-large]': 'size() === "large"',
+    '[class.ui-v2-button--block]': 'block()',
     '[class.ui-v2-button--loading]': 'loading()',
     '[attr.aria-busy]': 'loading() ? "true" : null',
     '[attr.aria-live]': 'loading() ? "polite" : null'
@@ -28,6 +32,8 @@ export type UiButtonTone = 'primary' | 'secondary' | 'danger' | 'ghost' | 'close
 })
 export class UiButtonDirective implements OnInit, OnChanges {
   readonly tone = input<UiButtonTone | '' | undefined>('secondary', { alias: 'appUiButton' });
+  readonly size = input<UiButtonSize>('default', { alias: 'uiButtonSize' });
+  readonly block = input(false, { alias: 'uiButtonBlock' });
   readonly loading = input(false, { alias: 'uiButtonLoading' });
   readonly loadingText = input('Cargando', { alias: 'uiButtonLoadingText' });
 
