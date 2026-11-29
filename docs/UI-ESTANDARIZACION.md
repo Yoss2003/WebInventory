@@ -67,6 +67,6 @@ Excepciones de controles documentadas: `inv-info-button` (acción informativa co
 
 ## 9. Puerta de cumplimiento
 
-El script `npm run check:ui-standardization` revisa las plantillas de módulos y el selector de series para detectar botones sin directiva o excepción documentada, controles de texto sin `appUiControl`, selectores nativos sin la directiva compartida y aperturas de modales fuera de `ModalStandardService`. La CI ejecuta esta comprobación antes de las pruebas y la compilación.
+El script `npm run check:ui-standardization` revisa todas las plantillas HTML de `src/app` para detectar botones sin directiva o excepción documentada, controles de texto sin `appUiControl`, selectores nativos sin la directiva compartida y aperturas de modales fuera de `ModalStandardService`. La CI ejecuta esta comprobación antes de las pruebas y la compilación.
 
 La comprobación estática complementa, pero no sustituye, la revisión visual de responsive, scroll, foco, teclado, carga, error, vacío y movimiento reducido. Antes de cerrar una tarea de UI, revisar todos esos estados en las vistas modificadas.
