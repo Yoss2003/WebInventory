@@ -77,8 +77,8 @@ for (const path of [...await filesUnder(featureRoot), ...await filesUnder(dialog
 for (const path of await filesUnder(appRoot)) {
   const source = await readFile(path, 'utf8');
   if (extname(path) === '.html') {
-    if (/\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/.test(source)) {
-      addError(path, source, source.search(/\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/), 'native browser dialogs are prohibited; use ToastService/ConfirmationDialogService.');
+    if (/(?:\bwindow\s*\.\s*(?:alert|confirm|prompt)|(?<![\w.$])(?:alert|confirm|prompt))\s*\(/.test(source)) {
+      addError(path, source, source.search(/(?:\bwindow\s*\.\s*(?:alert|confirm|prompt)|(?<![\w.$])(?:alert|confirm|prompt))\s*\(/), 'native browser dialogs are prohibited; use ToastService/ConfirmationDialogService.');
     }
   }
 }
@@ -98,7 +98,7 @@ const tsFiles = (await (async function walkTs(directory) {
 
 for (const path of tsFiles) {
   const source = await readFile(path, 'utf8');
-  const nativeDialog = /\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/.exec(source);
+  const nativeDialog = /(?:\bwindow\s*\.\s*(?:alert|confirm|prompt)|(?<![\w.$])(?:alert|confirm|prompt))\s*\(/.exec(source);
   if (nativeDialog) {
     addError(path, source, nativeDialog.index, 'native browser dialogs are prohibited; use ToastService/ConfirmationDialogService.');
   }
