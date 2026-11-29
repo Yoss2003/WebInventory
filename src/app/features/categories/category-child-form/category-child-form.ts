@@ -238,8 +238,6 @@ export class CategoryChildFormComponent implements OnInit {
         this.modalStandards.open(CategoryUnitPickerDialogComponent, 'selector', {
             panelClass: 'inv-seven-modal',
             backdropClass: 'inv-submodal-backdrop',
-            enterAnimationDuration: 260,
-            exitAnimationDuration: 220,
             width: 'min(590px, calc(100vw - 24px))',
             maxWidth: 'calc(100vw - 24px)',
             maxHeight: 'calc(100dvh - 24px)',

@@ -71,8 +71,6 @@ export class ArticleListComponent implements OnInit {
 
     const ref = this.modalStandards.open(ArticleDetailDialogComponent, 'detail', {
       panelClass: ['inv-seven-modal', 'article-detail-wide-modal'],
-      enterAnimationDuration: 260,
-      exitAnimationDuration: 220,
       data: {
         id: row.id,
         articleName: row.name,

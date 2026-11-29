@@ -117,7 +117,7 @@ export class EntradasComponent implements OnInit {
   articleCode(id:number):string{return this.articleMap.get(id)?.code||'—';}
   newArticle():void{this.editArticle(null);}
   editArticle(id:number|null):void{
-    const ref=this.modalStandards.open(ArticleFormComponent,'mainForm',{enterAnimationDuration:260,exitAnimationDuration:220,width:'1080px',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100dvh - 24px)',disableClose:true,data:{id}});
+    const ref=this.modalStandards.open(ArticleFormComponent,'mainForm',{width:'1080px',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100dvh - 24px)',disableClose:true,data:{id}});
     ref.afterClosed().subscribe((result: boolean | { created: boolean; tracking: number } | undefined)=>{
       if (!result) return;
       if (typeof result === 'object' && result.created)
@@ -137,8 +137,6 @@ export class EntradasComponent implements OnInit {
 
     const ref = this.modalStandards.open(ArticleDetailDialogComponent, 'detail', {
       panelClass: ['inv-seven-modal', 'article-detail-wide-modal'],
-      enterAnimationDuration: 260,
-      exitAnimationDuration: 220,
       data: {
         id,
         articleName: article ? cleanArticleDisplayName(article.name) : undefined,
@@ -158,7 +156,7 @@ export class EntradasComponent implements OnInit {
     });
   }
   showMovement(m:Movement):void{
-    this.modalStandards.open(MovementDetailDialogComponent,'detail',{panelClass:'inv-seven-modal',enterAnimationDuration:260,exitAnimationDuration:220,data:{movement:m,articleName:this.articleName(m.articleId),articleCode:this.articleCode(m.articleId)},width:'min(650px,calc(100vw - 24px))'});
+    this.modalStandards.open(MovementDetailDialogComponent,'detail',{panelClass:'inv-seven-modal',data:{movement:m,articleName:this.articleName(m.articleId),articleCode:this.articleCode(m.articleId)},width:'min(650px,calc(100vw - 24px))'});
   }
   deleteArticle(a:Article,event:Event):void{
     event.stopPropagation();

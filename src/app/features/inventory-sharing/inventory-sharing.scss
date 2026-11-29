@@ -11,16 +11,12 @@
 }
 
 :host .inv-secondary-page.sharing-page .sharing-setup {
-  display: grid;
-  grid-template-columns: minmax(260px, .82fr) minmax(0, 1.18fr);
-  gap: 14px;
+  display: block;
   min-width: 0;
-  align-items: stretch;
 }
 
 :host .inv-secondary-page.sharing-page .sharing-card {
   min-width: 0;
-  padding: 17px;
   align-content: start;
 }
 
@@ -34,26 +30,9 @@
 
 :host .inv-secondary-page.sharing-page .sharing-card-heading p {
   margin: 4px 0 0;
-  color: #9fb5c6;
+  color: var(--secondary-text-muted, var(--inv-muted));
   font-size: 11px;
   line-height: 1.4;
-}
-
-:host .inv-secondary-page.sharing-page .sharing-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(160px, .42fr) auto;
-  align-items: end;
-  gap: 12px;
-}
-
-:host .inv-secondary-page.sharing-page .sharing-form > div {
-  min-width: 0;
-}
-
-:host .inv-secondary-page.sharing-page .sharing-form > button.primary {
-  align-self: end;
-  min-width: 104px;
-  white-space: nowrap;
 }
 
 :host .recipient-input-group {
@@ -83,13 +62,22 @@
   padding-bottom: 2px;
 }
 
+:host .sharing-members-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
 :host .sharing-members-count {
   flex: none;
   padding: 6px 10px;
-  border: 1px solid #536c7e;
+  border: 1px solid var(--inv-border);
   border-radius: 20px;
-  background: #223846;
-  color: #d8e8f2;
+  background: var(--inv-panel-head);
+  color: var(--inv-text);
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -98,27 +86,60 @@
 :host .sharing-table-wrap > table { min-width: 560px; }
 
 @media (max-width: 1050px) {
-  :host .inv-secondary-page.sharing-page .sharing-setup {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  :host .inv-secondary-page.sharing-page .sharing-form {
-    grid-template-columns: minmax(0, 1fr) minmax(170px, .4fr);
-  }
-  :host .inv-secondary-page.sharing-page .sharing-form > button.primary {
-    grid-column: 1 / -1;
-    justify-self: end;
-  }
 }
 
 @media (max-width: 650px) {
-  :host .inv-secondary-page.sharing-page .sharing-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  :host .inv-secondary-page.sharing-page .sharing-form > button.primary {
-    grid-column: auto;
-    width: 100%;
-  }
-  :host .sharing-card { padding: 13px; }
+  :host .sharing-card { padding: 16px; }
   :host .sharing-members-error { align-items: flex-start; flex-wrap: wrap; }
 }
 
+
+
+/* Projected body of the standard "Otorgar acceso" subtask modal. */
+.sharing-grant-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px;
+  color: var(--inv-text);
+}
+.sharing-grant-dialog .sharing-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.sharing-grant-dialog .recipient-cell,
+.sharing-grant-dialog .permission-cell {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.sharing-grant-dialog label {
+  color: var(--inv-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sharing-grant-dialog .recipient-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sharing-grant-dialog .recipient-input-group input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sharing-grant-dialog .picker-launch-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .sharing-grant-dialog .recipient-input-group {
+    flex-wrap: wrap;
+  }
+  .sharing-grant-dialog .picker-launch-btn {
+    width: 100%;
+  }
+}

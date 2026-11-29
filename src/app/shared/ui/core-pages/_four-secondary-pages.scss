@@ -1,8 +1,8 @@
 .inv-secondary-page {
-  --secondary-panel: #182936;
-  --secondary-panel-border: #455d6f;
-  --secondary-text-muted: #abc0d1;
-  --secondary-input: #101c26;
+  --secondary-panel: var(--inv-surface, #182936);
+  --secondary-panel-border: var(--inv-border, #455d6f);
+  --secondary-text-muted: var(--inv-muted, #abc0d1);
+  --secondary-input: var(--inv-input-bg, #101c26);
   min-width: 0;
   gap: 12px;
 }

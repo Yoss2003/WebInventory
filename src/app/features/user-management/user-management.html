@@ -37,8 +37,8 @@
             <td>{{roleName(item.roleId)}}</td>
             <td><span *ngIf="item.personalInventoryId as inventory; else missingInventory">Personal #{{inventory}}</span>
               <ng-template #missingInventory><span class="users-warning">Sin inventario activo</span></ng-template></td>
-            <td><span class="users-status" [class.users-status--inactive]="!item.isActive">
-              {{item.isActive ? 'Activo' : 'Inactivo'}}</span></td>
+            <td><app-ui-status [label]="item.isActive ? 'Activo' : 'Inactivo'"
+              [tone]="item.isActive ? 'success' : 'danger'" /></td>
             <td class="inv-core-action-cell">
               <button *ngIf="canEditUsers" type="button" appUiTableAction="normal" (click)="edit(item)"
                 [disabled]="item.roleId === 1 || (item.roleId === 2 && !isDeveloper)"

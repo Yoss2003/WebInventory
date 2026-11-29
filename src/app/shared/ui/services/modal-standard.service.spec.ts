@@ -86,13 +86,13 @@ describe('ModalStandardService', () => {
     expect(config.maxHeight).toBe('calc(100dvh - 24px)');
   });
 
-  it('respeta las duraciones de animación definidas por una vista', () => {
+  it('mantiene las duraciones centrales aunque una vista intente sobrescribirlas', () => {
     const config = service.createDialogConfig('mainForm', {
       enterAnimationDuration: 260,
       exitAnimationDuration: 220
     });
-    expect(config.enterAnimationDuration).toBe(260);
-    expect(config.exitAnimationDuration).toBe(220);
+    expect(config.enterAnimationDuration).toBe(service.get('mainForm').motion.entry.duration);
+    expect(config.exitAnimationDuration).toBe(service.get('mainForm').motion.exit.duration);
   });
 
   it('permite que cada vista sobrescriba los límites del viewport', () => {
