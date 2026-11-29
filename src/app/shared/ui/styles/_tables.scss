@@ -68,18 +68,18 @@
 }
 
 .category-table .mat-mdc-header-cell {
-  background: var(--inv-panel-head) !important;
-  padding-block: 7px !important;
-  color: #bbcbdb !important;
-  font-size: 11px !important;
+  background: var(--inv-panel-head);
+  padding-block: 7px;
+  color: #bbcbdb;
+  font-size: 11px;
 }
 
 .category-table .mat-mdc-row.parent-row .mat-mdc-cell {
-  padding-block: 9px !important;
+  padding-block: 9px;
 }
 
 .category-table .detail-row .mat-mdc-cell {
-  padding: 0 !important;
+  padding: 0;
 }
 
 button[appUiTableAction],
@@ -89,45 +89,45 @@ button.ui-v2-table-action,
 .subcategories-table button.row-icon,
 .supplier-list button.supplier-icon-button,
 .companies-table .table-actions > button {
-  box-sizing: border-box !important;
-  width: var(--inv-action-size) !important;
-  height: var(--inv-action-size) !important;
-  min-width: var(--inv-action-size) !important;
-  min-height: var(--inv-action-size) !important;
-  max-width: var(--inv-action-size) !important;
-  max-height: var(--inv-action-size) !important;
-  padding: 0 !important;
-  margin: 0 2px !important;
-  border: 0 !important;
-  border-radius: 7px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--inv-brand) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  box-sizing: border-box;
+  width: var(--inv-action-size);
+  height: var(--inv-action-size);
+  min-width: var(--inv-action-size);
+  min-height: var(--inv-action-size);
+  max-width: var(--inv-action-size);
+  max-height: var(--inv-action-size);
+  padding: 0;
+  margin: 0 2px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--inv-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   vertical-align: middle;
-  font-size: 0 !important;
+  font-size: 0;
   overflow: hidden;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
 
   mat-icon {
     display: block;
-    width: 19px !important;
-    height: 19px !important;
-    font-size: 19px !important;
-    line-height: 19px !important;
-    margin: 0 !important;
+    width: 19px;
+    height: 19px;
+    font-size: 19px;
+    line-height: 19px;
+    margin: 0;
   }
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--inv-brand) 14%, transparent) !important;
+    background: color-mix(in srgb, var(--inv-brand) 14%, transparent);
   }
 
   &:disabled {
-    opacity: 0.38 !important;
-    cursor: not-allowed !important;
+    opacity: 0.38;
+    cursor: not-allowed;
   }
 
   &:focus-visible {
@@ -143,24 +143,24 @@ button.ui-v2-table-action--danger,
 .subcategories-table button.row-icon.danger,
 .supplier-list button.supplier-disable,
 .companies-table .table-actions > button.danger-button {
-  color: var(--inv-danger) !important;
+  color: var(--inv-danger);
 
   &:hover:not(:disabled) {
-    background: rgba(251, 133, 133, 0.14) !important;
+    background: rgba(251, 133, 133, 0.14);
   }
 }
 
 button[appUiTableAction="success"],
 button.ui-v2-table-action--success {
-  color: var(--inv-company-accent) !important;
+  color: var(--inv-company-accent);
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--inv-company-accent) 14%, transparent) !important;
+    background: color-mix(in srgb, var(--inv-company-accent) 14%, transparent);
   }
 }
 
 :is(td.actions, td.entry-actions, td.actions-col, td.supplier-actions-col, td.action-cell, td.actions-cell, th.actions-col, th.actions-head, .inv-core-action-cell) {
-  text-align: center !important;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -189,7 +189,7 @@ button.ui-v2-table-action--loading {
   pointer-events: none;
   cursor: progress;
 
-  > * { opacity: 0 !important; }
+  > * { opacity: 0; }
 
   &::after {
     content: '';
@@ -221,6 +221,6 @@ button.ui-v2-table-action--loading {
   position: sticky;
   top: 0;
   z-index: 4;
-  background: var(--inv-panel-head, #203342) !important;
+  background: var(--inv-panel-head, #203342);
   box-shadow: 0 1px 0 var(--inv-border, #51697c);
 }
