@@ -148,16 +148,16 @@ export class SalidasComponent implements OnInit {
   }
   isCancelled(m:Movement):boolean{return this.cancelledIds.has(Number(m.id))||(this.saleId(m)!==null&&this.cancelledSaleIds.has(this.saleId(m)!));}
   newTransfer():void{
-    const ref=this.modalStandards.open(TraspasoFormComponent,'wizard',{panelClass:'inv-seven-modal',enterAnimationDuration:260,exitAnimationDuration:220,width:'min(710px,calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100dvh - 28px)',disableClose:true});
+    const ref=this.modalStandards.open(TraspasoFormComponent,'wizard',{panelClass:'inv-seven-modal',width:'min(710px,calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100dvh - 28px)',disableClose:true});
     ref.afterClosed().subscribe(ok=>{if(ok)this.loadRealData();});
   }
   newSale():void{
-    const ref=this.modalStandards.open(QuickSaleFormComponent,'wizard',{panelClass:'inv-seven-modal',enterAnimationDuration:260,exitAnimationDuration:220,width:'min(640px,calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100dvh - 28px)',disableClose:true});
+    const ref=this.modalStandards.open(QuickSaleFormComponent,'wizard',{panelClass:'inv-seven-modal',width:'min(640px,calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100dvh - 28px)',disableClose:true});
     ref.afterClosed().subscribe(ok=>{if(ok)this.loadRealData();});
   }
   showDetail(m:Movement):void{
     const creditSale = String(m.paymentMethod ?? '').trim().toLowerCase() === 'cuotas' && /^VENTA-\d+$/.test(String(m.documentNumber ?? ''));
-    this.modalStandards.open(MovementDetailDialogComponent,'detail',{panelClass:'inv-seven-modal',enterAnimationDuration:260,exitAnimationDuration:220,data:{movement:m,articleName:this.articleName(m.articleId),articleCode:this.articleCode(m.articleId)},width:creditSale?'min(1460px,calc(100vw - 24px))':'min(760px,calc(100vw - 24px))'});
+    this.modalStandards.open(MovementDetailDialogComponent,'detail',{panelClass:'inv-seven-modal',data:{movement:m,articleName:this.articleName(m.articleId),articleCode:this.articleCode(m.articleId)},width:creditSale?'min(1460px,calc(100vw - 24px))':'min(760px,calc(100vw - 24px))'});
   }
   openAssignments(event:Event):void{event.stopPropagation();void this.router.navigate(['/dashboard/asignaciones']);}
   cancelMovement(m:Movement,event:Event):void{
