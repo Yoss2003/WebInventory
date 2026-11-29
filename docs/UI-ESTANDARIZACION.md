@@ -1,0 +1,65 @@
+# Estándar de interfaz OmniStock
+
+Este documento es el contrato de referencia para toda vista nueva o modificación visual de WebInventory. Los componentes compartidos son la implementación ejecutable; una vista no debe volver a definir por su cuenta el comportamiento que ya ofrece uno de ellos.
+
+## 1. Estructura de página
+
+- Las vistas del dashboard parten de `inv-core-page` o del tipo de página compartido que corresponda.
+- El encabezado utiliza `app-ui-page-heading`; las acciones quedan en la vista que las ejecuta.
+- Los paneles de trabajo reutilizan `inv-page-workspace`. El modificador `inv-page-workspace--flush` se reserva para diseños que necesitan llegar hasta el borde del panel.
+- La navegación principal anima solo el contenido del Router. El menú lateral, la barra superior y las notificaciones permanecen estables.
+- La vista completa no debe introducir scroll de página por tablas o listas. El scroll vertical pertenece al viewport de tabla o al cuerpo del modal que contiene el contenido.
+
+## 2. Botones y acciones
+
+- Botones de acción: `appUiButton` con tono `primary`, `secondary`, `danger`, `ghost` o `close`.
+- Acciones compactas de filas: `appUiTableAction`; no reproducir tamaños, iconos ni estados manualmente.
+- Los botones que ejecutan una petición muestran el indicador compartido con spinner y texto mediante `uiButtonLoading` y `uiButtonLoadingText`.
+- El estado de carga conserva la geometría del botón y el texto accesible. El botón debe quedar deshabilitado mientras se ejecuta la operación.
+- Los botones informativos usan `inv-info-button` con tooltip y etiqueta accesible.
+- Las pestañas son controles de selección, no botones de acción. Deben utilizar el patrón visual de pestañas compartido.
+
+## 3. Formularios y controles
+
+- Los controles de texto nativos usan `appUiControl`; los selectores usan `app-ui-select`.
+- No añadir un ComboBox nativo o Material directamente si el flujo puede resolverse con `app-ui-select`.
+- Las etiquetas, errores, asteriscos de obligatoriedad y ayudas deben conservar su asociación y ubicación.
+- Los controles de un mismo formulario respetan las alturas definidas en tokens y estilos compartidos.
+- Los formularios de creación, edición y detalle se abren en modales; los filtros y las búsquedas permanecen en la vista cuando forman parte de su flujo natural.
+
+## 4. Modales
+
+- Apertura mediante `ModalStandardService.open` u `openTemplate`.
+- El contenido utiliza `app-modal-shell`, salvo excepciones de plataforma que estén documentadas.
+- El tipo de modal se elige del catálogo: `mainForm`, `wizard`, `detail`, `selector`, `confirmation`, `informative`, `subInfo`, `subTask` o `filters`.
+- Las duraciones proceden exclusivamente de `MODAL_STANDARDS`; cada vista puede personalizar ancho, alto, foco, datos y comportamiento, pero no la duración de entrada o salida.
+- El encabezado, navegación de secciones, footer, orden de acciones y estado ocupado son responsabilidad de `app-modal-shell`.
+- El scroll se mantiene dentro del cuerpo del modal. No debe aparecer scroll horizontal del panel.
+
+## 5. Tablas y paginación
+
+- Las tablas de listados se presentan dentro de `app-ui-table-panel`.
+- La paginación visible utiliza `app-ui-pagination`; no crear paginadores locales por vista.
+- Listados jerárquicos pueden paginar cada nivel con instancias del mismo componente.
+- El viewport de tabla gestiona el scroll; los encabezados permanecen visibles cuando el panel lo permite.
+- Los estilos de encabezados, filas, acciones, bordes y estados se heredan de `_tables.scss` y del panel compartido. La vista solo define requisitos específicos como ancho mínimo de columnas o contenido particular.
+
+## 6. Estados, avisos y feedback
+
+- Los mensajes temporales utilizan `ToastService`; no usar `alert()`, `confirm()` ni `prompt()` nativos.
+- Las confirmaciones destructivas utilizan `ConfirmationDialogService`.
+- Estados vacíos utilizan `app-ui-empty-state`; estados de registro utilizan `app-ui-status`.
+- Las cargas iniciales de tablas utilizan el skeleton del panel cuando corresponda; las recargas conservan el contenido y muestran el indicador dentro de la acción de actualización.
+
+## 7. Colores y movimiento
+
+- Los colores de interfaz derivan de los tokens `--inv-*` y del tema de empresa.
+- Los estados de éxito usan el acento empresarial compartido; no introducir verdes fijos en una vista si el mismo estado puede mostrarse con `app-ui-status`.
+- Las animaciones respetan `prefers-reduced-motion`.
+- Las transiciones de página, pestaña, modal y selector usan sus mecanismos compartidos. Una vista no declara una segunda animación para un componente que ya está animado globalmente.
+
+## 8. Excepciones
+
+Se permiten excepciones cuando responden a una necesidad funcional concreta (por ejemplo, una tabla con columnas muy anchas o un panel de consulta especializado). La excepción debe conservar los tokens, accesibilidad, scroll y comportamiento comunes y no duplicar un componente compartido.
+
+Antes de cerrar una tarea de UI, revisar: estructura de página, componentes compartidos, comportamiento responsive, scroll, estados de carga/error/vacío, foco y teclado, movimiento reducido y pruebas.

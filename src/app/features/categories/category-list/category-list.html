@@ -19,11 +19,11 @@
       *ngIf="loading || (hasLoaded && (!error || rawDataCount))"
       mode="fill" [loading]="loading && !hasLoaded" label="categorías">
       <div uiTablePanelContent class="inv-core-table-wrap category-overview__table-wrap">
-    <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="category-table">
+    <table mat-table [dataSource]="paginatedParents" multiTemplateDataRows class="category-table">
       <ng-container matColumnDef="expand"><th mat-header-cell *matHeaderCellDef class="expand-col"></th>
         <td mat-cell *matCellDef="let element" class="expand-col">
-          <button type="button" class="row-icon" [disabled]="!element.subcategorias?.length" [attr.aria-label]="expandedElement === element ? 'Ocultar subcategorías' : 'Mostrar subcategorías'"
-                  (click)="expandedElement = expandedElement === element ? null : element; $event.stopPropagation()" appUiTableAction="normal">
+          <button type="button" class="row-icon" appUiTableAction="normal" [disabled]="!element.subcategorias?.length" [attr.aria-label]="expandedElement === element ? 'Ocultar subcategorías' : 'Mostrar subcategorías'"
+                  (click)="expandedElement = expandedElement === element ? null : element; $event.stopPropagation()">
             <mat-icon>{{expandedElement === element ? 'expand_less' : 'chevron_right'}}</mat-icon></button>
         </td></ng-container>
       <ng-container matColumnDef="name"><th mat-header-cell *matHeaderCellDef>Grupo / padre</th>
@@ -43,7 +43,7 @@
           <div uiTablePanelContent class="subcategories-table-viewport inv-core-table-wrap">
               <table class="subcategories-table">
                 <thead><tr><th>Subcategoría</th><th>Descripción</th><th>Tracking</th><th>Nombramiento</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
-                <tbody><tr *ngFor="let sub of element.subcategorias" [class.inactive]="!sub.isActive">
+                <tbody><tr *ngFor="let sub of getPaginatedSubcategories(element)" [class.inactive]="!sub.isActive">
                   <td><strong>{{sub.name}}</strong></td><td class="cell-muted">{{sub.description || '—'}}</td>
                   <td><span class="chip tracking">{{sub.trackingMode || '—'}}</span></td><td><span class="chip naming">{{sub.namingMethod || '—'}}</span></td>
                   <td><app-ui-status [tone]="sub.isActive ? 'success' : 'danger'" [label]="sub.isActive ? 'Activa' : 'Inactiva'"></app-ui-status></td>
@@ -52,6 +52,15 @@
                 </tr></tbody>
               </table>
             </div>
+            <app-ui-pagination
+              *ngIf="element.subcategorias.length"
+              [totalItems]="element.subcategorias.length"
+              [page]="getSubcategoryPage(element.id)"
+              [pageSize]="subcategoryPageSize"
+              [pageSizeOptions]="[5, 10, 20]"
+              (pageChange)="setSubcategoryPage(element.id, $event)"
+              (pageSizeChange)="setSubcategoryPageSize($event)"
+              label="subcategorías" />
             </app-ui-table-panel>
 
           </div>
@@ -62,6 +71,14 @@
       <tr mat-row *matRowDef="let row;columns:['expandedDetail']" class="detail-row"></tr>
     </table>
       </div>
+      <app-ui-pagination
+        *ngIf="dataSource.filteredData.length"
+        [totalItems]="dataSource.filteredData.length"
+        [page]="page"
+        [pageSize]="pageSize"
+        (pageChange)="page=$event"
+        (pageSizeChange)="pageSize=$event;page=1"
+        label="categorías" />
     </app-ui-table-panel>
     <app-ui-empty-state *ngIf="hasLoaded && dataSource.filteredData.length===0" message="No hay categorías que coincidan con la búsqueda."></app-ui-empty-state>
   </section>

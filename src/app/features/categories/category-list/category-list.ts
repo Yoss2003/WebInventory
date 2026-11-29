@@ -3,8 +3,7 @@ import { UiStatusComponent } from '../../../shared/ui/components/ui-status.compo
 import { UiTableActionDirective } from '../../../shared/ui/directives/ui-table-action.directive';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
-import { Component, OnInit, inject, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
@@ -25,10 +24,11 @@ import { AuthService } from '../../../core/services/auth.service';
 
 import { UiSearchComponent } from '../../../shared/ui/components/ui-search.component';
 import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 
 @Component({
   selector:'app-category-list',standalone:true,
-  imports:[UiEmptyStateComponent, UiStatusComponent, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, MatTableModule,MatCardModule,MatButtonModule,MatIconModule,MatInputModule,MatCheckboxModule,FormsModule,CommonModule,UiSearchComponent,UiTablePanelComponent],
+  imports:[UiEmptyStateComponent, UiStatusComponent, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, MatTableModule,MatCardModule,MatButtonModule,MatIconModule,MatInputModule,MatCheckboxModule,FormsModule,CommonModule,UiSearchComponent,UiTablePanelComponent,UiPaginationComponent],
   templateUrl:'./category-list.html',styleUrl:'./category-list.scss',
   animations:[trigger('detailExpand',[
     state('collapsed,void',style({height:'0px',minHeight:'0'})),
@@ -50,6 +50,34 @@ export class CategoryListComponent implements OnInit {
   dataSource=new MatTableDataSource<Category>();
   expandedElement:Category|null=null;
   mostrarInactivos=false;
+  page = 1;
+  pageSize = 10;
+  subcategoryPageSize = 5;
+  private readonly subcategoryPages = new Map<number, number>();
+
+  get paginatedParents(): Category[] {
+    const start = (this.page - 1) * this.pageSize;
+    return this.dataSource.filteredData.slice(start, start + this.pageSize);
+  }
+
+  getSubcategoryPage(parentId: number): number {
+    return this.subcategoryPages.get(parentId) ?? 1;
+  }
+
+  getPaginatedSubcategories(parent: Category): Category[] {
+    const rows = parent.subcategorias ?? [];
+    const start = (this.getSubcategoryPage(parent.id) - 1) * this.subcategoryPageSize;
+    return rows.slice(start, start + this.subcategoryPageSize);
+  }
+
+  setSubcategoryPage(parentId: number, page: number): void {
+    this.subcategoryPages.set(parentId, page);
+  }
+
+  setSubcategoryPageSize(pageSize: number): void {
+    this.subcategoryPageSize = pageSize;
+    this.subcategoryPages.clear();
+  }
   loading=false;hasLoaded=false;error='';
   private rawData:Category[]=[];
   get rawDataCount():number{return this.rawData.length;}
@@ -75,17 +103,26 @@ export class CategoryListComponent implements OnInit {
         .sort((a,b)=>a.isActive===b.isActive?0:a.isActive?-1:1);
     });
     this.dataSource.data=parents.sort((a,b)=>a.isActive===b.isActive?0:a.isActive?-1:1);
+    const lastPage = Math.max(1, Math.ceil(this.dataSource.filteredData.length / this.pageSize));
+    this.page = Math.min(this.page, lastPage);
     this.cdr.markForCheck();
   }
-  toggleInactivos():void{this.processData();}
-  applyFilterText(text:string):void{this.dataSource.filter=text.trim().toLocaleLowerCase('es');}
+  toggleInactivos():void{
+    this.page = 1;
+    this.subcategoryPages.clear();
+    this.processData();
+  }
+  applyFilterText(text:string):void{
+    this.dataSource.filter=text.trim().toLocaleLowerCase('es');
+    this.page = 1;
+  }
   nuevaCategoriaPadre(categoriaEdit?:Category):void{
-    const ref=this.modalStandards.open(CategoryParentFormComponent,'mainForm',{panelClass:'inv-seven-modal',enterAnimationDuration:260,exitAnimationDuration:220,width:'min(540px,calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',data:categoriaEdit||null});
+    const ref=this.modalStandards.open(CategoryParentFormComponent,'mainForm',{panelClass:'inv-seven-modal',width:'min(540px,calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',data:categoriaEdit||null});
     ref.afterClosed().subscribe(ok=>{if(ok)this.loadData();});
   }
   nuevaCategoriaHija(categoriaEdit?:Category):void{
     const parents=this.rawData.filter(p=>!p.parentCategoryId&&(p.isActive||p.id===categoriaEdit?.parentCategoryId));
-    const ref=this.modalStandards.open(CategoryChildFormComponent,'wizard',{enterAnimationDuration:260,exitAnimationDuration:220,
+    const ref=this.modalStandards.open(CategoryChildFormComponent,'wizard',{
       width:'min(700px,calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100dvh - 28px)',data:{categoriaEdit:categoriaEdit||null,padres:parents}
     });
     ref.afterClosed().subscribe(ok=>{if(ok)this.loadData();});

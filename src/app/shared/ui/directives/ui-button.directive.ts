@@ -1,8 +1,16 @@
-import { Directive, computed, input } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  OnChanges,
+  OnInit,
+  Renderer2,
+  computed,
+  input
+} from '@angular/core';
 
 export type UiButtonTone = 'primary' | 'secondary' | 'danger' | 'ghost' | 'close';
 
-/** Clase y rol visual consistentes sin modificar el (click) ni el formulario. */
+/** Clase, tono y estado de carga consistentes sin modificar eventos ni formularios. */
 @Directive({
   selector: 'button[appUiButton]',
   standalone: true,
@@ -18,15 +26,47 @@ export type UiButtonTone = 'primary' | 'secondary' | 'danger' | 'ghost' | 'close
     '[attr.aria-live]': 'loading() ? "polite" : null'
   }
 })
-export class UiButtonDirective {
+export class UiButtonDirective implements OnInit, OnChanges {
   readonly tone = input<UiButtonTone | '' | undefined>('secondary', { alias: 'appUiButton' });
-
   readonly loading = input(false, { alias: 'uiButtonLoading' });
-  /** Compatibility input for existing templates; loading state now renders only the spinner. */
   readonly loadingText = input('Cargando', { alias: 'uiButtonLoadingText' });
 
   readonly effectiveTone = computed<UiButtonTone>(() => {
-    const t = this.tone();
-    return t && t.length > 0 ? (t as UiButtonTone) : 'secondary';
+    const value = this.tone();
+    return value && value.length > 0 ? value as UiButtonTone : 'secondary';
   });
+
+  private loadingLabel?: HTMLSpanElement;
+
+  constructor(
+    private readonly host: ElementRef<HTMLButtonElement>,
+    private readonly renderer: Renderer2
+  ) {}
+
+  ngOnInit(): void {
+    const container = this.renderer.createElement('span') as HTMLSpanElement;
+    const spinner = this.renderer.createElement('span') as HTMLSpanElement;
+    const label = this.renderer.createElement('span') as HTMLSpanElement;
+
+    this.renderer.addClass(container, 'ui-v2-button__loading');
+    this.renderer.addClass(spinner, 'ui-v2-button__loading-spinner');
+    this.renderer.addClass(label, 'ui-v2-button__loading-text');
+    this.renderer.setAttribute(container, 'aria-hidden', 'true');
+    this.renderer.appendChild(container, spinner);
+    this.renderer.appendChild(container, label);
+    this.renderer.appendChild(this.host.nativeElement, container);
+
+    this.loadingLabel = label;
+    this.updateLoadingLabel();
+  }
+
+  ngOnChanges(): void {
+    this.updateLoadingLabel();
+  }
+
+  private updateLoadingLabel(): void {
+    if (!this.loadingLabel) return;
+    const text = String(this.loadingText() ?? '').trim() || 'Cargando';
+    this.renderer.setProperty(this.loadingLabel, 'textContent', text);
+  }
 }
