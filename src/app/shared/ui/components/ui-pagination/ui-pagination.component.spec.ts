@@ -45,7 +45,10 @@ describe('UiPaginationComponent', () => {
     const component = new UiPaginationComponent();
     const emitted: number[] = [];
     component.totalItems = 15;
-    component.pageChange.subscribe(page => emitted.push(page));
+    component.pageChange.subscribe(page => {
+      emitted.push(page);
+      component.page = page;
+    });
 
     component.goTo(99);
     component.goTo(0);
