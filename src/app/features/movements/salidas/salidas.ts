@@ -43,7 +43,7 @@ export class SalidasComponent implements OnInit {
   private readonly salesApi=inject(SalesService);
   private readonly articlesApi=inject(ArticleService);
   private readonly inventoryContext=inject(InventoryContextService);
-  
+
   private readonly modalStandards = inject(ModalStandardService);
   private readonly confirms=inject(ConfirmationDialogService);
   private readonly cdr=inject(ChangeDetectorRef);
@@ -94,7 +94,7 @@ export class SalidasComponent implements OnInit {
       maxHeight: 'calc(100dvh - 24px)',
       autoFocus: false,
       restoreFocus: true
-    }));
+    });
     this.advancedFiltersRef = ref;
     ref.afterClosed().subscribe(() => { if (this.advancedFiltersRef === ref) this.advancedFiltersRef = undefined; });
   }
