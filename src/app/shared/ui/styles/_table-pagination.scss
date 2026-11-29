@@ -1,6 +1,6 @@
 /* El componente proyectado ocupa un viewport flexible; el scroll pertenece
    exclusivamente a este contenedor y no a la página completa. */
-.inv-core-page .ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] {
+.ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] {
   display: block;
   box-sizing: border-box;
   flex: 1 1 auto;
@@ -10,7 +10,7 @@
   overflow: auto;
 }
 
-.inv-core-page .ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] > :is(
+.ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] > :is(
   .inv-core-table-wrap,
   .overflow,
   .table-wrapper,
@@ -22,19 +22,19 @@
   min-width: 0;
 }
 
-.inv-core-page .ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] table {
+.ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] table {
   box-sizing: border-box;
   width: 100%;
 }
 
 /* Los paneles de contenido no reservan una altura flexible: crecen según
    su contenido y dejan que la vista controle el espacio disponible. */
-.inv-core-page .ui-table-panel--content .ui-table-panel__viewport {
+.ui-table-panel--content .ui-table-panel__viewport {
   flex: 0 0 auto;
   min-height: auto;
 }
 
-.inv-core-page .ui-table-panel--content .ui-table-panel__viewport > [uiTablePanelContent] {
+.ui-table-panel--content .ui-table-panel__viewport > [uiTablePanelContent] {
   flex: 0 0 auto;
   min-height: auto;
 }
