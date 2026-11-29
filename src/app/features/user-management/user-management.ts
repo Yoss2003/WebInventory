@@ -10,6 +10,7 @@ import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state.component';
+import { UiStatusComponent } from '../../shared/ui/components/ui-status.component';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-action.directive';
 import { ToastService } from '../../shared/toast/toast.service';
@@ -24,7 +25,7 @@ import { ResendCredentialsDialogComponent } from './resend-credentials-dialog/re
   selector: 'app-user-management',
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule,
-    UiPageHeadingComponent, UiSearchComponent, UiEmptyStateComponent, UiButtonDirective, UiTableActionDirective, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+    UiPageHeadingComponent, UiSearchComponent, UiEmptyStateComponent, UiButtonDirective, UiTableActionDirective, UiStatusComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
   templateUrl: './user-management.html',
   styleUrl: './user-management.scss'
 })
@@ -124,8 +125,7 @@ export class UserManagementComponent implements OnInit {
         width: 'min(800px, calc(100vw - 24px))',
         maxWidth: 'calc(100vw - 24px)',
         maxHeight: 'calc(100dvh - 28px)',
-        enterAnimationDuration: 260,
-        exitAnimationDuration: 220,
+        
         autoFocus: 'first-tabbable',
         restoreFocus: true,
         disableClose: true
@@ -154,8 +154,7 @@ export class UserManagementComponent implements OnInit {
       width: 'min(1160px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
       maxHeight: 'calc(100dvh - 24px)',
-      enterAnimationDuration: 260,
-      exitAnimationDuration: 220,
+      
       restoreFocus: true,
       autoFocus: 'first-tabbable'
     }).afterClosed().subscribe(saved => {
@@ -172,8 +171,7 @@ export class UserManagementComponent implements OnInit {
       width: 'min(500px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
       maxHeight: 'calc(100dvh - 24px)',
-      enterAnimationDuration: 260,
-      exitAnimationDuration: 220,
+      
       restoreFocus: true,
       autoFocus: 'first-tabbable',
       disableClose: true
@@ -201,8 +199,7 @@ export class UserManagementComponent implements OnInit {
         width: 'min(800px, calc(100vw - 24px))',
         maxWidth: 'calc(100vw - 24px)',
         maxHeight: 'calc(100dvh - 24px)',
-        enterAnimationDuration: 260,
-        exitAnimationDuration: 220,
+        
         autoFocus: 'first-tabbable',
         restoreFocus: true,
         disableClose: true

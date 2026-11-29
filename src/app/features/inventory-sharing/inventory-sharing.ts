@@ -9,7 +9,10 @@ import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-pagi
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-action.directive';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { MatDialogRef } from '@angular/material/dialog';
+import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
+import type { ModalActionId, ModalFooterAction } from '../../shared/ui/models/modal-standard.model';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -25,7 +28,7 @@ import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel
 
 @Component({
   selector: 'app-inventory-sharing', standalone: true,
-  imports: [UiSelectComponent, UiEmptyStateComponent, UiControlDirective, UiPageHeadingComponent, UiButtonDirective, UiTableActionDirective, CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, LoadingIndicatorComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+  imports: [UiSelectComponent, UiEmptyStateComponent, UiControlDirective, UiPageHeadingComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, LoadingIndicatorComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
   templateUrl: './inventory-sharing.html', styleUrl: './inventory-sharing.scss'
 })
 export class InventorySharingComponent implements OnInit {
@@ -35,6 +38,8 @@ export class InventorySharingComponent implements OnInit {
   private readonly confirms = inject(ConfirmationDialogService);
   private readonly modalStandards = inject(ModalStandardService);
   private readonly cdr = inject(ChangeDetectorRef);
+  @ViewChild('grantAccessDialog') private grantAccessTemplate?: TemplateRef<unknown>;
+  private grantAccessRef: MatDialogRef<unknown> | null = null;
   myUserId = 0;
   canManageAccess = false;
   inventories: InventorySummary[] = [];
@@ -56,6 +61,16 @@ export class InventorySharingComponent implements OnInit {
   sharesError = '';
   private requestId = 0;
   private loadedSharesInventoryId: number | null = null;
+
+  get grantAccessModalActions(): ModalFooterAction[] {
+    return [
+      { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving },
+      {
+        id: 'primary', label: 'Compartir', tone: 'primary', order: 1, icon: 'share',
+        disabled: this.saving || (!this.recipientUserId && !this.identifier.trim())
+      }
+    ];
+  }
 
   get ownedInventories(): InventorySummary[] {
     return this.inventories.filter(x => x.userId === this.myUserId && x.isActive && !x.isMaster);
@@ -173,6 +188,40 @@ export class InventorySharingComponent implements OnInit {
     });
   }
 
+  openGrantAccessDialog(): void {
+    if (!this.canManageAccess || !this.currentInventoryId || !this.grantAccessTemplate || this.grantAccessRef) return;
+
+    this.identifier = '';
+    this.recipientUserId = null;
+    this.accessLevel = 1;
+
+    const ref = this.modalStandards.openTemplate(this.grantAccessTemplate, 'subTask', {
+      panelClass: 'sharing-access-dialog-pane',
+      width: 'min(560px, calc(100vw - 24px))',
+      maxWidth: 'calc(100vw - 24px)',
+      maxHeight: 'calc(100dvh - 24px)',
+      autoFocus: 'first-tabbable',
+      restoreFocus: true,
+      disableClose: true
+    });
+    this.grantAccessRef = ref;
+    ref.afterClosed().subscribe(() => {
+      if (this.grantAccessRef === ref) this.grantAccessRef = null;
+      this.saving = false;
+      this.cdr.markForCheck();
+    });
+  }
+
+  handleGrantAccessAction(action: ModalActionId): void {
+    if (action === 'cancel' || action === 'close') this.closeGrantAccessDialog();
+    else if (action === 'primary') this.share();
+  }
+
+  closeGrantAccessDialog(): void {
+    if (this.saving) return;
+    this.grantAccessRef?.close();
+  }
+
   openWorkerPicker(): void {
     const dialogRef = this.modalStandards.open(WorkerPickerDialogComponent, 'selector', {
       width: '780px',
@@ -207,6 +256,8 @@ export class InventorySharingComponent implements OnInit {
         this.identifier = '';
         this.recipientUserId = null;
         this.toast.success('Acceso otorgado al inventario.');
+        this.grantAccessRef?.close();
+        this.grantAccessRef = null;
         this.loadShares();
         this.cdr.markForCheck();
       },
