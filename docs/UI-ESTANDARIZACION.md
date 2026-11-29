@@ -12,7 +12,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 
 ## 2. Botones y acciones
 
-- Botones de acción: `appUiButton` con tono `primary`, `secondary`, `danger`, `ghost` o `close`.
+- Botones de acción: `appUiButton` con tono `primary`, `secondary`, `danger`, `ghost` o `close`. El tamaño se define con `uiButtonSize` (`default`, `compact` o `large`) y el ancho completo con `uiButtonBlock`; no añadir clases locales para esas variantes.
 - Acciones compactas de filas: `appUiTableAction`; no reproducir tamaños, iconos ni estados manualmente.
 - Los botones que ejecutan una petición muestran el indicador compartido con spinner y texto mediante `uiButtonLoading` y `uiButtonLoadingText`.
 - El estado de carga conserva la geometría del botón y el texto accesible. El botón debe quedar deshabilitado mientras se ejecuta la operación.
