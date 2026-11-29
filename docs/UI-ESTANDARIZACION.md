@@ -21,7 +21,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 
 ## 3. Formularios y controles
 
-- Los controles de texto nativos usan `appUiControl`; los selectores usan `app-ui-select`.
+- Los controles de texto nativos usan `appUiControl`; los selectores de formularios usan `app-ui-select`. Los controles internos de componentes compartidos (por ejemplo, `app-ui-search`) mantienen su plantilla y estilos propios, pero deben seguir siendo accesibles y utilizar tokens compartidos.\n- Los controles nativos de paginación (tamaño de página y navegación) también aplican las directivas compartidas; no se consideran una excepción visual.
 - No añadir un ComboBox nativo o Material directamente si el flujo puede resolverse con `app-ui-select`.
 - Las etiquetas, errores, asteriscos de obligatoriedad y ayudas deben conservar su asociación y ubicación.
 - Los controles de un mismo formulario respetan las alturas definidas en tokens y estilos compartidos.
@@ -29,7 +29,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 
 ## 4. Modales
 
-- Apertura mediante `ModalStandardService.open` u `openTemplate`.
+- Apertura mediante `ModalStandardService.open` u `openTemplate`. No llamar `MatDialog.open` directamente desde una vista, ni siquiera pasando manualmente `createDialogConfig`.
 - El contenido utiliza `app-modal-shell`, salvo excepciones de plataforma que estén documentadas.
 - El tipo de modal se elige del catálogo: `mainForm`, `wizard`, `detail`, `selector`, `confirmation`, `informative`, `subInfo`, `subTask` o `filters`.
 - Las duraciones proceden exclusivamente de `MODAL_STANDARDS`; cada vista puede personalizar ancho, alto, foco, datos y comportamiento, pero no la duración de entrada o salida.
