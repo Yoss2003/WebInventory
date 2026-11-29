@@ -70,7 +70,7 @@ function checkTemplate(path, source) {
   }
 }
 
-for (const path of [...await filesUnder(featureRoot), ...await filesUnder(dialogRoot)]) {
+for (const path of await filesUnder(appRoot)) {
   checkTemplate(path, await readFile(path, 'utf8'));
 }
 
