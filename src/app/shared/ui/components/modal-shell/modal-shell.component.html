@@ -67,7 +67,7 @@
   <footer class="modal-shell__footer" *ngIf="showFooter">
     <div class="modal-shell__footer-left" *ngIf="leftActions.length">
       <button
-        *ngFor="let action of leftActions"
+        *ngFor="let action of leftActions; trackBy: trackAction"
         type="button"
         [appUiButton]="action.tone"
         [disabled]="isDisabled(action)"
@@ -83,7 +83,7 @@
 
     <div class="modal-shell__footer-right" *ngIf="rightActions.length">
       <button
-        *ngFor="let action of rightActions"
+        *ngFor="let action of rightActions; trackBy: trackAction"
         type="button"
         [appUiButton]="action.tone"
         [disabled]="isDisabled(action)"
