@@ -1,8 +1,44 @@
 /*
  * Estándar global de transición entre vistas del dashboard OmniStock.
- * Solo se anima el área nombrada del router; el menú y la barra superior
- * permanecen estáticos. Los pseudo-elementos deben declararse globalmente.
+ * El contenedor de la ruta se nombra una sola vez y solo se anima al navegar.
+ * Las transiciones internas de pestañas mantienen su propio comportamiento.
  */
+
+app-main-layout .route-transition-host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  view-transition-name: inv-route-content;
+}
+
+app-main-layout .route-transition-host > :not(router-outlet) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/*
+ * El contenedor de ruta también está presente durante las transiciones
+ * internas (pestañas). En esos casos se muestra el estado nuevo sin
+ * animar toda la página; el Router activa la animación mediante la clase.
+ */
+::view-transition-old(inv-route-content) {
+  display: none;
+}
+
+::view-transition-new(inv-route-content) {
+  animation: none;
+}
 
 @keyframes inv-route-content-exit {
   from {
@@ -33,17 +69,18 @@ html.inv-route-transition::view-transition-new(root) {
   animation: none;
 }
 
-::view-transition-old(inv-route-content) {
+html.inv-route-transition::view-transition-old(inv-route-content) {
+  display: block;
   animation: inv-route-content-exit 110ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-::view-transition-new(inv-route-content) {
+html.inv-route-transition::view-transition-new(inv-route-content) {
   animation: inv-route-content-enter 190ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(inv-route-content),
-  ::view-transition-new(inv-route-content) {
+  html.inv-route-transition::view-transition-old(inv-route-content),
+  html.inv-route-transition::view-transition-new(inv-route-content) {
     animation: none;
   }
 }
