@@ -88,17 +88,11 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     { value: '', label: 'Color personalizado' },
     ...this.presetColors.map(color => ({ value: color, label: color }))
   ];
-  get licensePlanOptions(): UiSelectOption[] {
-    const currentPlan = String(this.form.plan ?? '').trim();
-    const options: UiSelectOption[] = this.plans.map(plan => ({ value: plan, label: plan }));
-    if (currentPlan && !this.isKnownPlan(currentPlan)) {
-      options.unshift({ value: currentPlan, label: currentPlan + ' (histórico)' });
-    }
-    return options;
-  }
   selectedPresetColor = '#A2D149';
   workingRecoveryId: number | null = null;
   form: CompanyEdit = this.empty();
+  // Referencia estable: el ComboBox no debe reconstruir sus mat-option en cada detección.
+  licensePlanOptions: UiSelectOption[] = this.buildLicensePlanOptions();
   private remainingDaysById = new Map<number, number | null>();
 
   get companyFooterActions(): ModalFooterAction[] {
@@ -152,6 +146,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     this.form.plan = plan;
     const limit = this.planLimit(plan);
     if (limit >= 0) this.form.maxUsers = limit;
+    this.refreshLicensePlanOptions();
     this.cdr.markForCheck();
   }
   chooseColor(value: UiSelectValue): void {
@@ -307,6 +302,19 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   isKnownPlan(value: string | null | undefined): value is LicensePlan {
     return value === 'Básico' || value === 'Pro' || value === 'Plus' || value === 'Max';
   }
+
+  private buildLicensePlanOptions(): UiSelectOption[] {
+    const currentPlan = String(this.form.plan ?? '').trim();
+    const options = this.plans.map(plan => ({ value: plan, label: plan }));
+    if (currentPlan && !this.isKnownPlan(currentPlan)) {
+      options.unshift({ value: currentPlan, label: currentPlan + ' (histórico)' });
+    }
+    return options;
+  }
+
+  private refreshLicensePlanOptions(): void {
+    this.licensePlanOptions = this.buildLicensePlanOptions();
+  }
   isProtectedCompany(row: DevCompany): boolean {
     // Refuerzo visual. La API es la que realmente bloquea operaciones sobre empresas con desarrolladores.
     return row.id === this.developerCompanyId;
@@ -368,6 +376,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       primaryColorHex: row.primaryColorHex || '#A2D149',
       logoUrl: row.logoUrl
     };
+    this.refreshLicensePlanOptions();
     this.syncPresetColor(this.form.primaryColorHex || '');
     const currentPlan = row.license?.plan;
     this.logoFailed = false;
@@ -426,6 +435,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
     this.onRucChanged();
     this.selectedId = null;
     this.form = this.empty();
+    this.refreshLicensePlanOptions();
     this.selectedPresetColor = this.form.primaryColorHex || '#A2D149';
     this.logoFailed = false;
     this.cdr.markForCheck();
