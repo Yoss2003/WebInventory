@@ -305,7 +305,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
 
   private buildLicensePlanOptions(): UiSelectOption[] {
     const currentPlan = String(this.form.plan ?? '').trim();
-    const options = this.plans.map(plan => ({ value: plan, label: plan }));
+    const options: UiSelectOption[] = this.plans.map(plan => ({ value: plan, label: plan }));
     if (currentPlan && !this.isKnownPlan(currentPlan)) {
       options.unshift({ value: currentPlan, label: currentPlan + ' (histórico)' });
     }
