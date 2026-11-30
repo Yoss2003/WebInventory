@@ -55,7 +55,6 @@
 .modal-shell__title { flex: 0 1 auto; min-width: 0; }
 .modal-shell__title-row > .inv-info-button {
   flex: 0 0 24px;
-  margin: 0 !important;
   align-self: center;
 }
 
@@ -274,25 +273,41 @@
 }
 
 :host(.inv-modal-adaptive-height.inv-dialog-height-transitioning) .modal-shell__content {
-  overflow: hidden !important;
+  overflow: hidden;
   scrollbar-width: none;
 }
 
 
-/* Las pestañas del modal usan el botón compartido sin perder el patrón compacto. */
-.modal-shell__section-tab[appUiButton="ghost"] {
-  display:inline-flex!important; align-items:center!important; justify-content:center!important;
-  gap:8px!important; flex:0 0 auto!important; min-height:36px!important; height:auto!important;
-  padding:6px 12px!important; border:1px solid #34495c!important; border-radius:10px!important;
-  background:rgba(13,25,37,.58)!important; color:#b9c7d5!important;
-  font:inherit!important; font-size:11px!important; font-weight:700!important;
-  white-space:nowrap!important; text-align:center!important;
+/* Las pestañas usan la directiva compartida y un selector de variante explícito.
+   La especificidad del componente reemplaza los overrides forzados del botón ghost. */
+button.ui-v2-button.modal-shell__section-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 36px;
+  height: auto;
+  padding: 6px 12px;
+  border: 1px solid #34495c;
+  border-radius: 10px;
+  background: rgba(13, 25, 37, .58);
+  color: #b9c7d5;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: center;
 }
-.modal-shell__section-tab[appUiButton="ghost"]:hover:not(:disabled) {
-  border-color:var(--inv-company-accent,#a2d149)!important;
-  background:rgba(34,52,67,.9)!important; color:#edf5fc!important;
+
+button.ui-v2-button.modal-shell__section-tab:hover:not(:disabled) {
+  border-color: var(--inv-company-accent, #a2d149);
+  background: rgba(34, 52, 67, .9);
+  color: #edf5fc;
 }
-.modal-shell__section-tab[appUiButton="ghost"].is-active {
-  border-color:var(--inv-brand-border)!important; background:var(--inv-brand-soft)!important;
-  color:var(--inv-brand)!important;
+
+button.ui-v2-button.modal-shell__section-tab.is-active {
+  border-color: var(--inv-brand-border);
+  background: var(--inv-brand-soft);
+  color: var(--inv-brand);
 }
