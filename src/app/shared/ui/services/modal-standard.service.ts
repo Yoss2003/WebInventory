@@ -30,8 +30,16 @@ export class ModalStandardService {
     const standard = this.get(type);
     const source = requestedActions ?? standard.footer.defaultActions;
 
+    const seenActions = new Set<ModalActionId>();
+
     return source
-      .filter(action => standard.footer.allowedActions.includes(action.id))
+      .filter(action => {
+        if (!standard.footer.allowedActions.includes(action.id) || seenActions.has(action.id)) {
+          return false;
+        }
+        seenActions.add(action.id);
+        return true;
+      })
       .map((action, index) => ({
         ...action,
         position: action.id === 'previous' ? 'left' as const : 'right' as const,
