@@ -34,3 +34,66 @@
     color: inherit !important;
   }
 }
+
+
+/* Angular Material navigation styles live at application scope. The app root
+   limits these selectors to the inventory sidebar and prevents side effects
+   in other lists. */
+app-main-layout .sidenav { overflow: hidden; }
+app-main-layout .sidenav .mat-drawer-inner-container { overflow: hidden; }
+app-main-layout .sidenav :is(mat-nav-list, .sidebar-group-items) { overflow-x: hidden; }
+app-main-layout .sidenav .mat-mdc-list-item {
+  box-sizing: border-box;
+  width: calc(100% - 14px);
+  height: 49px;
+  margin: 5px 7px;
+  overflow: hidden;
+  border-radius: 9px;
+  color: #aebfd0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+app-main-layout .sidenav .mat-mdc-list-item .mdc-list-item__content { white-space: nowrap; }
+app-main-layout .sidenav .mat-mdc-list-item .mdc-list-item__primary-text { color: inherit; }
+app-main-layout .sidenav .mat-mdc-list-item mat-icon { color: #b1c4d5; }
+app-main-layout .sidenav .mat-mdc-list-item.active-link {
+  background: var(--inv-brand-soft);
+  color: var(--inv-brand);
+}
+app-main-layout .sidenav .mat-mdc-list-item.active-link mat-icon { color: var(--inv-brand); }
+app-main-layout .sidenav.collapsed .mat-mdc-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  margin: 5px auto;
+  padding: 0;
+}
+app-main-layout .sidenav.collapsed .mat-mdc-list-item .mdc-list-item__start {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  margin: 0;
+}
+app-main-layout .sidenav.collapsed .mat-mdc-list-item :is(.mdc-list-item__content, .mdc-list-item__primary-text) {
+  display: none;
+}
+app-main-layout .sidenav.collapsed .mat-mdc-list-item mat-icon[matlistitemicon] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex: none;
+  text-align: center;
+}
+app-main-layout .sidebar-group-items .mat-mdc-list-item {
+  height: 42px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+@media (max-width: 700px) {
+  app-main-layout .sidenav.collapsed .mat-mdc-list-item {
+    width: 44px;
+    min-width: 44px;
+  }
+}

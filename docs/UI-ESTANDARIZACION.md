@@ -9,6 +9,8 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - Los paneles de trabajo reutilizan `inv-page-workspace`. El modificador `inv-page-workspace--flush` se reserva para diseños que necesitan llegar hasta el borde del panel.
 - La navegación principal anima solo el contenido del Router. El menú lateral, la barra superior y las notificaciones permanecen estables.
 - La vista completa no debe introducir scroll de página por tablas o listas. El scroll vertical pertenece al viewport de tabla o al cuerpo del modal que contiene el contenido.
+- El shell principal usa una composición flex con altura limitada: barra superior fija y contenido de ruta ocupando el espacio restante. El contenedor de ruta no debe generar un segundo scroll de página.
+- El ancho del menú lateral se administra desde Angular Material; al cambiarlo dinámicamente, el contenedor debe recalcular los márgenes del contenido. No fijar esos márgenes con selectores CSS forzados.
 
 ## 2. Botones y acciones
 
@@ -26,6 +28,8 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - No añadir un ComboBox nativo o Material directamente si el flujo puede resolverse con `app-ui-select`.
 - Las etiquetas, errores, asteriscos de obligatoriedad y ayudas deben conservar su asociación y ubicación.
 - Los controles de un mismo formulario respetan las alturas definidas en tokens y estilos compartidos.
+- Las acciones integradas en campos reutilizan `ui-v2-input-action` junto con `appUiButton`; el selector especializado debe tener especificidad suficiente para convivir con las variantes del botón, sin `!important`.
+- Los estados inválidos de `app-ui-select` se expresan mediante las variables de tema de Angular Material, no mediante overrides directos de los bordes internos del componente.
 - Los formularios de creación, edición y detalle se abren en modales; los filtros y las búsquedas permanecen en la vista cuando forman parte de su flujo natural.
 
 ## 4. Modales
@@ -56,6 +60,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 ## 7. Colores y movimiento
 
 - Los colores de interfaz derivan de los tokens `--inv-*` y del tema de empresa.
+- Los overrides de Angular Material que deban atravesar encapsulación viven en `_material-overrides.scss` y deben estar limitados por un selector raíz de componente. No duplicar esos overrides en SCSS de componentes.
 - Los estados de éxito usan el acento empresarial compartido; no introducir verdes fijos en una vista si el mismo estado puede mostrarse con `app-ui-status`.
 - Las animaciones respetan `prefers-reduced-motion`.
 - Las transiciones de página, pestaña, modal y selector usan sus mecanismos compartidos. Una vista no declara una segunda animación para un componente que ya está animado globalmente.
@@ -64,7 +69,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 
 Se permiten excepciones cuando responden a una necesidad funcional concreta. La excepción debe conservar tokens, accesibilidad, scroll y comportamiento comunes y no duplicar un componente compartido.
 
-Excepciones de controles documentadas: `inv-info-button` (acción informativa con tooltip), `modal-shell__section-tab` (navegación interna del modal), `menu-item` (navegación segmentada del editor de artículos), `media-card` (superficie accesible para abrir un visor multimedia), botones con `role=tab` dentro de `inv-secondary-tabs`, acciones `mat-menu-item` y el selector nativo de color del editor de tema. Los controles internos de componentes compartidos también pueden conservar una plantilla propia. Estas excepciones no autorizan a crear nuevos controles visuales aislados.
+Excepciones de controles documentadas: entradas de archivo y selector de color visualmente ocultas cuando un botón accesible controla su apertura, `inv-info-button` (acción informativa con tooltip), `modal-shell__section-tab` (navegación interna del modal), `menu-item` (navegación segmentada del editor de artículos), `media-card` (superficie accesible para abrir un visor multimedia), botones con `role=tab` dentro de `inv-secondary-tabs`, acciones `mat-menu-item` y el selector nativo de color del editor de tema. Los controles internos de componentes compartidos también pueden conservar una plantilla propia. Estas excepciones no autorizan a crear nuevos controles visuales aislados.
 
 ## 9. Puerta de cumplimiento
 
