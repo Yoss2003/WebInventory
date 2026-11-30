@@ -72,13 +72,15 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 
 Se permiten excepciones cuando responden a una necesidad funcional concreta. La excepción debe conservar tokens, accesibilidad, scroll y comportamiento comunes y no duplicar un componente compartido.
 
+Excepciones de cascada documentadas: `_dialogs.scss` mantiene un único `!important` para limitar el ancho de `.ui-v2-dialog--simple`, porque debe prevalecer sobre el `maxWidth` inline que Material aplica al panel; no se usa en los diálogos marcados como `inv-modal--wide`. No replicar esta excepción en estilos de vistas.
+
 Excepciones de controles documentadas: entradas de archivo y selector de color visualmente ocultas cuando un botón accesible controla su apertura, `inv-info-button` (acción informativa con tooltip), `modal-shell__section-tab` (navegación interna del modal), `menu-item` (navegación segmentada del editor de artículos), `media-card` (superficie accesible para abrir un visor multimedia), botones con `role=tab` dentro de `inv-secondary-tabs`, acciones `mat-menu-item` y el selector nativo de color del editor de tema. Los controles internos de componentes compartidos también pueden conservar una plantilla propia. Estas excepciones no autorizan a crear nuevos controles visuales aislados.
 
 ## 9. Puerta de cumplimiento
 
 El script `npm run check:ui-standardization` revisa todas las plantillas HTML de `src/app` para detectar botones sin directiva o excepción documentada, controles de texto sin `appUiControl`, selectores nativos sin la directiva compartida y aperturas de modales fuera de `ModalStandardService`. La CI ejecuta esta comprobación antes de las pruebas y la compilación.
 
-La comprobación estática complementa, pero no sustituye, la revisión visual de responsive, scroll, foco, teclado, carga, error, vacío y movimiento reducido. Antes de cerrar una tarea de UI, revisar todos esos estados en las vistas modificadas.
+La comprobación estática revisa las plantillas de toda la aplicación y los archivos TypeScript de `src/app`; la única llamada directa permitida a `MatDialog.open` es el adaptador interno de `ModalStandardService`. Complementa, pero no sustituye, la revisión visual de responsive, scroll, foco, teclado, carga, error, vacío y movimiento reducido. Antes de cerrar una tarea de UI, revisar todos esos estados en las vistas modificadas.
 
 
 ## 10. Baseline de deuda CSS
