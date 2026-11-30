@@ -11,7 +11,7 @@ describe('ToastService', () => {
   });
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
+    vi.runAllTimers();
     vi.useRealTimers();
   });
 
