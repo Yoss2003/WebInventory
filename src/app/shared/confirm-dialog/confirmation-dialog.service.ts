@@ -6,7 +6,7 @@ import {
   DevConfirmDialogData
 } from './dev-confirm-dialog';
 
-/** Confirmaciones de la aplicación con diseño común, nunca confirm()/prompt() nativos. */
+/** Confirmaciones de la aplicación mediante el servicio modal estándar. */
 @Injectable({ providedIn: 'root' })
 export class ConfirmationDialogService {
   private readonly modals = inject(ModalStandardService);
