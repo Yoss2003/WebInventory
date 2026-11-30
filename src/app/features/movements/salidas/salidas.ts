@@ -155,9 +155,23 @@ export class SalidasComponent implements OnInit {
     const ref=this.modalStandards.open(QuickSaleFormComponent,'wizard',{panelClass:'inv-seven-modal',width:'min(640px,calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',maxHeight:'calc(100dvh - 28px)',disableClose:true});
     ref.afterClosed().subscribe(ok=>{if(ok)this.loadRealData();});
   }
-  showDetail(m:Movement):void{
-    const creditSale = String(m.paymentMethod ?? '').trim().toLowerCase() === 'cuotas' && /^VENTA-\d+$/.test(String(m.documentNumber ?? ''));
-    this.modalStandards.open(MovementDetailDialogComponent,'detail',{panelClass:'inv-seven-modal',data:{movement:m,articleName:this.articleName(m.articleId),articleCode:this.articleCode(m.articleId)},width:creditSale?'min(1460px,calc(100vw - 24px))':'min(760px,calc(100vw - 24px))'});
+  showDetail(m: Movement): void {
+    const creditSale =
+      String(m.paymentMethod ?? '').trim().toLowerCase() === 'cuotas' &&
+      /^VENTA-\d+$/.test(String(m.documentNumber ?? ''));
+
+    this.modalStandards.open(MovementDetailDialogComponent, 'detail', {
+      panelClass: creditSale
+        ? ['inv-seven-modal', 'inv-modal--wide', 'movement-detail-credit-modal']
+        : 'inv-seven-modal',
+      data: {
+        movement: m,
+        articleName: this.articleName(m.articleId),
+        articleCode: this.articleCode(m.articleId)
+      },
+      width: creditSale ? 'min(1240px, calc(100vw - 24px))' : 'min(760px, calc(100vw - 24px))',
+      maxWidth: creditSale ? 'calc(100vw - 24px)' : 'min(760px, calc(100vw - 24px))'
+    });
   }
   openAssignments(event:Event):void{event.stopPropagation();void this.router.navigate(['/dashboard/asignaciones']);}
   cancelMovement(m:Movement,event:Event):void{

@@ -27,17 +27,11 @@
   white-space: nowrap;
 }
 
-.ui-pagination__size select {
-  height: 30px;
-  min-width: 58px;
-  padding: 0 7px;
-  border: 1px solid #536b7d;
-  border-radius: 7px;
-  background: var(--inv-input-bg, #101b25);
-  color: var(--inv-text, #edf5fa);
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
+.ui-pagination__select {
+  display: block;
+  flex: 0 0 auto;
+  width: 72px;
+  min-width: 72px;
 }
 
 .ui-pagination__controls {

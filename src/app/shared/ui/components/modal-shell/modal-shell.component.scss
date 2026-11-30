@@ -52,7 +52,21 @@
   max-width: 100%;
   vertical-align: middle;
 }
-.modal-shell__title { flex: 0 1 auto; min-width: 0; }
+.modal-shell__header .modal-shell__title.mat-mdc-dialog-title,
+.modal-shell__header .modal-shell__title {
+  margin: 0;
+  padding: 0;
+  color: var(--inv-text);
+  font-size: var(--inv-title-size);
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+
+  &::before {
+    display: none;
+    content: none;
+  }
+}
 .modal-shell__title-row > .inv-info-button {
   flex: 0 0 24px;
   align-self: center;

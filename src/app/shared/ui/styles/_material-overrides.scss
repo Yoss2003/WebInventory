@@ -1,13 +1,13 @@
 /* Overrides globales del panel de opciones Angular Material.
    Se conserva el orden de emisión previo para no alterar la cascada existente.
    La migración a @layer se hará solo después de validar los estilos de Material/CDK. */
-.mat-mdc-select-panel {
-  background: var(--inv-panel, #172531) !important;
+.cdk-overlay-pane .mat-mdc-select-panel {
+  background: var(--inv-panel, #172531);
   border: 1px solid var(--inv-border, #51697c);
-  border-radius: 9px !important;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62) !important;
-  padding: 6px !important;
-  max-height: 310px !important;
+  border-radius: 9px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62);
+  padding: 6px;
+  max-height: 310px;
   color-scheme: dark;
   --mat-option-label-text-color: var(--inv-text, #edf5fc);
   --mat-option-selected-state-label-text-color: var(--inv-brand);
@@ -15,8 +15,8 @@
   --mat-option-focus-state-layer-color: color-mix(in srgb, var(--inv-brand) 14%, transparent);
   --mat-option-selected-state-layer-color: color-mix(in srgb, var(--inv-brand) 20%, transparent);
 
-  .mat-mdc-option {
-    color: var(--inv-text, #edf5fc) !important;
+  .mat-mdc-option.mdc-list-item {
+    color: var(--inv-text, #edf5fc);
     min-height: 45px;
     border-radius: 6px;
     margin: 2px 0;
@@ -25,16 +25,37 @@
     &:hover:not(.mdc-list-item--disabled),
     &.mdc-list-item--selected:not(.mdc-list-item--disabled),
     &.mdc-list-item--activated:not(.mdc-list-item--disabled) {
-      background: var(--inv-brand-soft) !important;
-      color: var(--inv-brand) !important;
+      background: var(--inv-brand-soft);
+      color: var(--inv-brand);
     }
   }
 
-  .mdc-list-item__primary-text {
-    color: inherit !important;
+  .mat-mdc-option .mdc-list-item__primary-text {
+    color: inherit;
   }
 }
 
+.cdk-overlay-pane .mat-mdc-select-panel.ui-pagination-select-options {
+  min-width: 96px;
+
+  .mat-mdc-option.mdc-list-item {
+    min-height: 36px;
+    padding: 0 10px;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mat-mdc-option .mdc-list-item__primary-text {
+    flex: 0 0 auto;
+    overflow: visible;
+    margin-right: 0;
+  }
+
+  .mat-mdc-option .mat-pseudo-checkbox {
+    flex: 0 0 auto;
+    margin-left: 6px;
+  }
+}
 
 /* Angular Material navigation styles live at application scope. The app root
    limits these selectors to the inventory sidebar and prevents side effects

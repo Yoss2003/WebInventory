@@ -1,6 +1,19 @@
 <mat-sidenav-container autosize class="sidenav-container" [class.sidebar-expanded]="isSidebarOpen()" [class.sidebar-collapsed]="!isSidebarOpen()">
   <mat-sidenav mode="side" [opened]="true" class="sidenav" [class.expanded]="isSidebarOpen()" [class.collapsed]="!isSidebarOpen()">
-    <div class="logo-container"><span class="logo-mark"><mat-icon>inventory_2</mat-icon></span><span class="logo-label" [attr.aria-hidden]="!isSidebarOpen()">OmniStock</span></div>
+    <div class="logo-container">
+      <span class="logo-mark" [class.has-company-logo]="!!companyLogoUrl()">
+        <img
+          *ngIf="companyLogoUrl(); else defaultLogoIcon"
+          [src]="companyLogoUrl()"
+          [alt]="companyName()"
+          class="company-logo-img"
+          (error)="companyLogoUrl.set(null)" />
+        <ng-template #defaultLogoIcon>
+          <mat-icon>inventory_2</mat-icon>
+        </ng-template>
+      </span>
+      <span class="logo-label" [attr.aria-hidden]="!isSidebarOpen()">OmniStock</span>
+    </div>
     
     <nav class="sidebar-groups" aria-label="Navegación de inventario">
 

@@ -85,14 +85,22 @@
 }
 
 .worker-dialog-content {
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   padding: 14px 20px;
   overflow: hidden;
   flex: 1 1 auto;
-  min-height: clamp(168px, 25vh, 190px);
+  min-height: 0;
 }
 
-.worker-table-wrap { min-width: 0; }
+.worker-table-wrap {
+  min-width: 0;
+  height: 196px;
+  max-height: 196px;
+  overflow: auto;
+}
+
 .worker-table {
   width: 100%;
   border-collapse: collapse;

@@ -39,6 +39,13 @@ export const apiCacheInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   return next(req).pipe(tap(event => {
-    if (event instanceof HttpResponse && event.status >= 200 && event.status < 300) cache.clearAll();
+    if (
+      event instanceof HttpResponse &&
+      event.status >= 200 &&
+      event.status < 300 &&
+      !path.includes('/refreshsession')
+    ) {
+      cache.clearAll();
+    }
   }));
 };

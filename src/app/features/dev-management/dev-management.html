@@ -300,7 +300,8 @@
           </div>
           <p *ngIf="pendingError" class="inline-alert inline-alert--error" role="alert"><mat-icon>error_outline</mat-icon>{{pendingError}}</p>
           <app-ui-table-panel class="inv-page-table-panel dev-recovery-table-panel"
-            *ngIf="pending.length || loadingPending" mode="fill" [loading]="loadingPending && !pendingLoaded" label="solicitudes de recuperación">
+            *ngIf="pending.length || (loadingPending && !pendingLoaded)" mode="fill"
+            [loading]="loadingPending && !pendingLoaded" label="solicitudes de recuperación">
             <div uiTablePanelContent class="overflow recovery-table inv-core-table-wrap" appUiTablePaging="dev-pending">
               <table>
                 <thead><tr><th>Usuario</th><th>Empresa</th><th>Fecha de solicitud</th><th>Estado</th><th>Acciones</th></tr></thead>
@@ -317,7 +318,7 @@
             </div>
             <app-ui-pagination *ngIf="pending.length" [totalItems]="pending.length" [page]="pendingPage" [pageSize]="pendingPageSize" (pageChange)="pendingPage=$event" (pageSizeChange)="pendingPageSize=$event;pendingPage=1" label="solicitudes" loadingId="dev-pending" />
           </app-ui-table-panel>
-          <app-ui-empty-state *ngIf="!pending.length && !loadingPending" icon="task_alt"
+          <app-ui-empty-state *ngIf="!pending.length && (!loadingPending || pendingLoaded)" icon="task_alt"
             [message]="pendingError ? 'No se pudieron consultar las solicitudes' : 'Todo al día'"
             [hint]="pendingError ? '' : 'No hay solicitudes de recuperación pendientes.'" />
         </section>

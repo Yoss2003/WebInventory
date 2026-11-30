@@ -1,10 +1,22 @@
 /* Detalle del proveedor: mismo lenguaje visual que los diálogos del inventario. */
-:host { display:block; width:100%; color:#edf4fc; }
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 24px);
+  min-height: 0;
+  overflow: hidden;
+  color: #edf4fc;
+}
 :host * { box-sizing:border-box; }
 .supplier-detail-modal {
-  display:flex; flex-direction:column; width:100%;
-  max-height:calc(100dvh - 28px); min-height:0; overflow:hidden;
-  border:0; border-radius:17px; background:#11161d; color:#edf4fc;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #11161d;
+  color: #edf4fc;
 }
 .detail-head {
   display:flex; flex:none; align-items:center; justify-content:space-between;
@@ -22,9 +34,9 @@
 .detail-head h2 { font-size:18px; margin:0; font-weight:760; line-height:1.3; }
 .detail-head p { margin:4px 0 0; color:#adc1cf; font-size:11px; line-height:1.4; }
 .detail-content {
-  flex:1 1 auto; min-height:0; padding:17px 21px;
-  overflow-x:hidden; overflow-y:auto;
-  scrollbar-width:thin; scrollbar-color:var(--inv-company-accent,#a2d149) transparent;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 17px 21px;
 }
 .detail-section {
   padding:14px 15px; margin:0 0 12px;

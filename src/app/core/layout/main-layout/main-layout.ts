@@ -44,8 +44,10 @@ export class MainLayoutComponent {
   private readonly inventoryApi=inject(InventoryService);
   private readonly inventoryContext=inject(InventoryContextService);
   private readonly accessApi=inject(AccessService);
-  permissionCodes:string[]=[];
+  readonly companyLogoUrl = signal<string | null>(null);
+  readonly companyName = signal('OmniStock');
   private readonly toast=inject(ToastService);
+  permissionCodes:string[]=[];
   inventories: InventorySummary[]=[];
   selectedInventoryId: number | null = null;
   loadingInventories = true;
@@ -163,8 +165,13 @@ export class MainLayoutComponent {
       next: companies => {
         const company = companies.find(c => Number(c.id) === Number(session?.companyId));
         this.companyTheme.apply(company?.primaryColorHex);
+        this.companyLogoUrl.set(company?.logoUrl || null);
+        this.companyName.set(company?.businessName || 'OmniStock');
       },
-      error: () => this.companyTheme.reset()
+      error: () => {
+        this.companyTheme.reset();
+        this.companyLogoUrl.set(null);
+      }
     });
     this.inventoryApi.getInventories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: rows => {
@@ -195,5 +202,10 @@ export class MainLayoutComponent {
     return titles[segment] ?? 'Panel de gestión';
   }
   toggleSidebar():void {this.isSidebarOpen.update(open=>!open);}
-  logout():void {this.companyTheme.reset();this.authService.logout();void this.router.navigate(['/login']);}
+  logout():void {
+    this.companyLogoUrl.set(null);
+    this.companyTheme.reset();
+    this.authService.logout();
+    void this.router.navigate(['/login']);
+  }
 }

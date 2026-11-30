@@ -2,13 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { UiButtonDirective } from '../../directives/ui-button.directive';
-import { UiControlDirective } from '../../directives/ui-control.directive';
+import { MatSelectModule } from '@angular/material/select';
+import { UiSelectComponent } from '../ui-select/ui-select.component';
 
 @Component({
   selector: 'app-ui-pagination',
   standalone: true,
   host: { class: 'ui-pagination-host' },
-  imports: [CommonModule, MatIconModule, UiButtonDirective, UiControlDirective],
+  imports: [CommonModule, MatIconModule, UiButtonDirective, MatSelectModule, UiSelectComponent],
   templateUrl: './ui-pagination.component.html',
   styleUrl: './ui-pagination.component.scss'
 })
@@ -66,5 +67,11 @@ export class UiPaginationComponent implements OnChanges {
 
     this.pageSizeChange.emit(value);
     this.pageChange.emit(1);
+  }
+
+  changePageSizeValue(value: number | string): void {
+    const nextSize = Number(value);
+    if (!Number.isFinite(nextSize) || nextSize <= 0 || nextSize === this.pageSize) return;
+    this.pageSizeChange.emit(nextSize);
   }
 }

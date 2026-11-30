@@ -32,11 +32,11 @@ $muted: #a8b5c2;
   color: #e8eef5;
 
   &.ui-v2-dialog--special {
-    border: 0 !important;
-    box-shadow: none !important;
-    animation: none !important;
-    transform: none !important;
-    opacity: 1 !important;
+    border: 0;
+    box-shadow: none;
+    animation: none;
+    transform: none;
+    opacity: 1;
   }
 }
 
@@ -186,7 +186,7 @@ $muted: #a8b5c2;
   scrollbar-color: $accent transparent;
 
   &.is-transitioning {
-    overflow: hidden !important;
+    overflow: hidden;
   }
 
   &::-webkit-scrollbar {
@@ -208,8 +208,8 @@ $muted: #a8b5c2;
   color: #e8eef5;
 }
 
-:host ::ng-deep .category-stepper .mat-horizontal-stepper-header-container {
-  display: none !important;
+:host ::ng-deep .category-modal .category-stepper .mat-horizontal-stepper-header-container {
+  display: none;
 }
 
 :host ::ng-deep .category-stepper .mat-horizontal-content-container {
@@ -227,7 +227,7 @@ $muted: #a8b5c2;
 }
 
 :host ::ng-deep .category-modal .category-stepper .mat-horizontal-stepper-content-current .step-form {
-  animation: inv-cat-fade-only 180ms ease-out 80ms both !important;
+  animation: inv-cat-fade-only 180ms ease-out 80ms both;
 }
 
 .step-form {
@@ -467,9 +467,9 @@ $muted: #a8b5c2;
 }
 
 /* Switches y Checkboxes con color de empresa */
-:host ::ng-deep .category-modal .mat-mdc-checkbox-checked .mdc-checkbox__background {
-  background-color: var(--inv-company-accent, #a2d149) !important;
-  border-color: var(--inv-company-accent, #a2d149) !important;
+:host ::ng-deep .category-modal .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox__background {
+  background-color: var(--inv-company-accent, #a2d149);
+  border-color: var(--inv-company-accent, #a2d149);
 }
 
 .category-modal .mat-mdc-slide-toggle {
@@ -906,13 +906,6 @@ $muted: #a8b5c2;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :host ::ng-deep .category-modal .category-stepper .mat-horizontal-stepper-content-current .step-form,
-  .name-preview-modal {
-    animation: none !important;
-  }
-}
-
 /* Tamaño natural por etapa: el shell no hereda una altura fija de otro formulario. */
 :host {
   display: flex;
@@ -933,10 +926,17 @@ $muted: #a8b5c2;
   max-height: none;
   overflow: visible;
 }
-.category-content.mat-mdc-dialog-content {
+.category-modal .category-content.mat-mdc-dialog-content {
   flex: 0 0 auto;
   height: auto;
   min-height: 0;
-  max-height: none !important;
-  overflow: visible !important;
+  max-height: none;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host ::ng-deep .category-modal .category-stepper .mat-horizontal-stepper-content-current .step-form,
+  .name-preview-modal {
+    animation: none;
+  }
 }

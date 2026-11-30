@@ -7,15 +7,41 @@
   </header>
 
   <div class="assignment-stats">
-    <div class="assignment-stat"><div class="assignment-stat__heading"><span>Asignaciones vigentes</span><button type="button" class="inv-info-button" matTooltip="Entregas con cantidad pendiente." matTooltipPosition="above" aria-label="Información sobre asignaciones vigentes"><mat-icon>info_outline</mat-icon></button></div><strong>{{!hasLoaded?'…':activeAssignments}}</strong></div>
-    <div class="assignment-stat"><div class="assignment-stat__heading"><span>Artículos asignados</span><button type="button" class="inv-info-button" matTooltip="Cantidad de artículos diferentes que tienen asignaciones." matTooltipPosition="above" aria-label="Información sobre artículos asignados"><mat-icon>info_outline</mat-icon></button></div><strong>{{!hasLoaded?'…':distinctArticles}}</strong></div>
-    <div class="assignment-stat"><div class="assignment-stat__heading"><span>Cantidad fuera de stock</span><button type="button" class="inv-info-button" matTooltip="Saldo de artículos que todavía está pendiente de devolución." matTooltipPosition="above" aria-label="Información sobre cantidad fuera de stock"><mat-icon>info_outline</mat-icon></button></div><strong>{{!hasLoaded?'…':(pendingQuantity|number:'1.0-2')}}</strong></div>
+    <div class="assignment-stat">
+      <div class="assignment-stat__metric">
+        <span>Asignaciones vigentes:</span>
+        <strong>{{!hasLoaded?'…':activeAssignments}}</strong>
+      </div>
+      <button type="button" class="inv-info-button assignment-stat__info" matTooltip="Entregas con cantidad pendiente." matTooltipPosition="above" aria-label="Información sobre asignaciones vigentes">
+        <mat-icon>info_outline</mat-icon>
+      </button>
+    </div>
+
+    <div class="assignment-stat">
+      <div class="assignment-stat__metric">
+        <span>Artículos asignados:</span>
+        <strong>{{!hasLoaded?'…':distinctArticles}}</strong>
+      </div>
+      <button type="button" class="inv-info-button assignment-stat__info" matTooltip="Cantidad de artículos diferentes que tienen asignaciones." matTooltipPosition="above" aria-label="Información sobre artículos asignados">
+        <mat-icon>info_outline</mat-icon>
+      </button>
+    </div>
+
+    <div class="assignment-stat">
+      <div class="assignment-stat__metric">
+        <span>Cantidad fuera de stock:</span>
+        <strong>{{!hasLoaded?'…':(pendingQuantity|number:'1.0-2')}}</strong>
+      </div>
+      <button type="button" class="inv-info-button assignment-stat__info" matTooltip="Saldo de artículos que todavía está pendiente de devolución." matTooltipPosition="above" aria-label="Información sobre cantidad fuera de stock">
+        <mat-icon>info_outline</mat-icon>
+      </button>
+    </div>
   </div>
 
-      <nav class="assignment-tabs inv-secondary-tabs" role="tablist" aria-label="Vistas de asignaciones">
-      <button type="button" role="tab" [attr.aria-selected]="currentTab==='history'" [class.active]="currentTab==='history'" (click)="switchAssignmentTab('history');search='';page=1"><mat-icon>outbox</mat-icon>Entregados</button>
-      <button type="button" role="tab" [attr.aria-selected]="currentTab==='received'" [class.active]="currentTab==='received'" (click)="switchAssignmentTab('received');search='';page=1"><mat-icon>inventory_2</mat-icon>Asignados a mí</button>
-    </nav>
+  <nav class="assignment-tabs inv-secondary-tabs" role="tablist" aria-label="Vistas de asignaciones">
+    <button type="button" role="tab" [attr.aria-selected]="currentTab==='history'" [class.active]="currentTab==='history'" (click)="switchAssignmentTab('history');search='';page=1"><mat-icon>outbox</mat-icon>Entregados</button>
+    <button type="button" role="tab" [attr.aria-selected]="currentTab==='received'" [class.active]="currentTab==='received'" (click)="switchAssignmentTab('received');search='';page=1"><mat-icon>inventory_2</mat-icon>Asignados a mí</button>
+  </nav>
   <section class="assignment-section inv-page-workspace inv-page-workspace--flush">
     <div class="inv-core-toolbar assignment-search-row"><app-ui-search [value]="search" (valueChange)="search=$event;page=1" placeholder="Buscar artículo o destinatario" label="Buscar asignaciones" /></div>
     <div class="assignment-tab-content">

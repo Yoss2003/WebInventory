@@ -24,7 +24,8 @@
 }
 .inv-core-page .subcategories-table-viewport {
   min-width: 0;
-  max-height: min(360px, 42dvh);
+  height: 196px;
+  max-height: 196px;
   overflow: auto;
   border: 1px solid var(--inv-border);
   border-radius: 10px;

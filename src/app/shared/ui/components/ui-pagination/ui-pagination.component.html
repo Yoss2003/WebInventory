@@ -2,13 +2,18 @@
   <div class="ui-pagination__summary">
     Mostrando <strong>{{ startItem }}–{{ endItem }}</strong> de <strong>{{ totalItems }}</strong> {{ label }}
   </div>
-  <label class="ui-pagination__size">
+  <div class="ui-pagination__size">
     <span>Mostrar</span>
-    <select appUiControl [value]="pageSize" (change)="changePageSize($event)" aria-label="Cantidad de registros por página">
-      <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
-    </select>
+    <app-ui-select
+      class="ui-pagination__select"
+      [value]="pageSize"
+      (selectionChange)="changePageSizeValue($event.value)"
+      panelClass="inventory-select-options ui-pagination-select-options"
+      ariaLabel="Cantidad de registros por página">
+      <mat-option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</mat-option>
+    </app-ui-select>
     <span>por página</span>
-  </label>
+  </div>
   <div class="ui-pagination__controls">
     <button type="button" appUiButton="ghost" (click)="goTo(page - 1)" [disabled]="page <= 1" aria-label="Página anterior" title="Página anterior">
       <mat-icon aria-hidden="true">chevron_left</mat-icon>

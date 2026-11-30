@@ -16,7 +16,14 @@
 .supplier-modal__lookup mat-icon { width:17px; height:17px; font-size:17px; }
 .supplier-modal__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 14px; min-width:0; }
 .supplier-modal__wide { margin-top:0; }
-.supplier-modal__wide textarea { min-height:82px; }
+.supplier-modal__wide textarea {
+  height: auto;
+  min-height: 84px;
+  padding-block: 10px;
+  line-height: 1.45;
+  overflow-y: auto;
+  resize: vertical;
+}
 .supplier-modal__fiscal { display:flex; align-items:center; flex-wrap:wrap; gap:8px; color:var(--inv-muted); font-size:11px; }
 .supplier-modal__fiscal span { padding:5px 9px; border:1px solid var(--inv-line); border-radius:999px; background:var(--inv-panel-head); }
 .supplier-modal__fiscal strong { color:var(--inv-text); font-weight:700; }
