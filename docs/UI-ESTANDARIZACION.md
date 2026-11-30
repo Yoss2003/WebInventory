@@ -38,7 +38,8 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - El contenido utiliza `app-modal-shell`, salvo excepciones de plataforma que estén documentadas.
 - El tipo de modal se elige del catálogo: `mainForm`, `wizard`, `detail`, `selector`, `confirmation`, `informative`, `subInfo`, `subTask` o `filters`.
 - Las duraciones proceden exclusivamente de `MODAL_STANDARDS`; cada vista puede personalizar ancho, alto, foco, datos y comportamiento, pero no la duración de entrada o salida.
-- El encabezado, navegación de secciones, footer, orden de acciones y estado ocupado son responsabilidad de `app-modal-shell`.
+- El encabezado, navegación de secciones, footer, orden de acciones y estado ocupado son responsabilidad de `app-modal-shell`. El título se registra con `mat-dialog-title`; las secciones usan `tablist`/`tab` y el cuerpo se asocia al tab activo como `tabpanel`.
+- Los identificadores de las acciones estructurales del footer son únicos; la política compartida descarta duplicados para evitar botones con la misma identidad.
 - El scroll se mantiene dentro del cuerpo del modal. No debe aparecer scroll horizontal del panel.
 
 ## 5. Tablas y paginación
@@ -53,6 +54,8 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 ## 6. Estados, avisos y feedback
 
 - Los mensajes temporales utilizan `ToastService`; no usar `alert()`, `confirm()` ni `prompt()` nativos.
+- La capa de notificaciones mantiene como máximo cuatro avisos, identifica cada elemento por un ID estable y limpia los temporizadores tanto de expiración como de salida cuando se retira.
+- Los errores se anuncian como `alert`; los demás mensajes como `status`. Con `prefers-reduced-motion: reduce`, la salida es inmediata y no deja una demora invisible.
 - Las confirmaciones destructivas utilizan `ConfirmationDialogService`.
 - Estados vacíos utilizan `app-ui-empty-state`; estados de registro utilizan `app-ui-status`.
 - Las cargas iniciales de tablas utilizan el skeleton del panel cuando corresponda; las recargas conservan el contenido y muestran el indicador dentro de la acción de actualización.
@@ -62,7 +65,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - Los colores de interfaz derivan de los tokens `--inv-*` y del tema de empresa.
 - Los overrides de Angular Material que deban atravesar encapsulación viven en `_material-overrides.scss` y deben estar limitados por un selector raíz de componente. No duplicar esos overrides en SCSS de componentes.
 - Los estados de éxito usan el acento empresarial compartido; no introducir verdes fijos en una vista si el mismo estado puede mostrarse con `app-ui-status`.
-- Las animaciones respetan `prefers-reduced-motion`.
+- Las animaciones respetan `prefers-reduced-motion`; las notificaciones también ajustan su ciclo de vida, no solo el CSS.
 - Las transiciones de página, pestaña, modal y selector usan sus mecanismos compartidos. Una vista no declara una segunda animación para un componente que ya está animado globalmente.
 
 ## 8. Excepciones
