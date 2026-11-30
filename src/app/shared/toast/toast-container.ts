@@ -1,6 +1,6 @@
 import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, PLATFORM_ID, ViewChild, effect, inject } from '@angular/core';
-import { ToastService, ToastType } from './toast.service';
+import { AppToast, ToastService, ToastType } from './toast.service';
 import { UiButtonDirective } from '../ui/directives/ui-button.directive';
 
 @Component({
@@ -11,39 +11,71 @@ import { UiButtonDirective } from '../ui/directives/ui-button.directive';
   styleUrl: './toast-container.scss'
 })
 export class ToastContainerComponent implements AfterViewInit, OnDestroy {
-  /* FASE 4.1 */
   @ViewChild('toastStack', { static: true }) private stack?: ElementRef<HTMLElement>;
+
   private readonly document = inject(DOCUMENT);
   private readonly platform = inject(PLATFORM_ID);
-  ngAfterViewInit(): void {
-    if (!isPlatformBrowser(this.platform)) return;
-    const element = this.stack?.nativeElement;
-    if (!element) return;
-    this.document.body.appendChild(element); // Escapa del stacking context de app-root.
-    if (typeof element.showPopover === 'function') element.showPopover();
-  }
-  ngOnDestroy(): void {
-    const element = this.stack?.nativeElement;
-    if (element && isPlatformBrowser(this.platform)) {
-      if (typeof element.hidePopover === 'function' && element.matches(':popover-open')) element.hidePopover();
-      element.remove();
-    }
-  }
   readonly alerts = inject(ToastService);
   private latestRaisedToast = 0;
-  private readonly keepVisibleAboveDialogs = effect(() => {
-    const last = this.alerts.toasts().at(-1)?.id ?? 0;
-    if (!last || last <= this.latestRaisedToast) return;
-    this.latestRaisedToast = last;
+
+  readonly trackToast = (_index: number, toast: AppToast): number => toast.id;
+
+  ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platform)) return;
+
+    const element = this.stack?.nativeElement;
+    if (!element) return;
+
+    // El body evita que el contenedor quede atrapado en el stacking context de app-root.
+    this.document.body.appendChild(element);
+    if (this.alerts.toasts().length && typeof element.showPopover === 'function') {
+      element.showPopover();
+    }
+  }
+
+  ngOnDestroy(): void {
+    const element = this.stack?.nativeElement;
+    if (!element || !isPlatformBrowser(this.platform)) return;
+
+    this.hidePopover(element);
+    element.remove();
+  }
+
+  private readonly keepVisibleAboveDialogs = effect(() => {
+    this.alerts.toasts();
+
+    if (!isPlatformBrowser(this.platform)) return;
+
     queueMicrotask(() => {
       const element = this.stack?.nativeElement;
-      if (!element || typeof element.showPopover !== 'function') return;
-      // Nuevo mensaje: mover el popover al final del top-layer, sobre MatDialog.
-      if (element.matches(':popover-open')) element.hidePopover();
+      if (!element?.isConnected) return;
+
+      const activeToasts = this.alerts.toasts();
+      if (!activeToasts.length) {
+        this.hidePopover(element);
+        return;
+      }
+
+      const newestToastId = activeToasts[activeToasts.length - 1].id;
+      if (newestToastId <= this.latestRaisedToast) return;
+      this.latestRaisedToast = newestToastId;
+
+      if (typeof element.showPopover !== 'function') return;
+
+      // Un mensaje nuevo vuelve a colocar el popover encima de los diálogos abiertos.
+      this.hidePopover(element);
       element.showPopover();
     });
   });
+
+  private hidePopover(element: HTMLElement): void {
+    if (
+      typeof element.hidePopover === 'function' &&
+      element.matches(':popover-open')
+    ) {
+      element.hidePopover();
+    }
+  }
 
   icon(type: ToastType): string {
     return type === 'success' ? '✓' : type === 'error' ? '!' : type === 'warning' ? '!' : 'i';
