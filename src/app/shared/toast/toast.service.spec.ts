@@ -48,6 +48,25 @@ describe('ToastService', () => {
     expect(service.toasts()).toHaveLength(0);
   });
 
+  it('retira inmediatamente las notificaciones cuando el sistema solicita movimiento reducido', () => {
+    const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: () => ({ matches: true }) as MediaQueryList
+    });
+
+    const id = service.info('Notificación accesible');
+    service.dismiss(id);
+
+    expect(service.toasts()).toHaveLength(0);
+
+    if (originalMatchMedia) {
+      Object.defineProperty(window, 'matchMedia', originalMatchMedia);
+    } else {
+      delete (window as Window & { matchMedia?: typeof window.matchMedia }).matchMedia;
+    }
+  });
+
   it('limita las duraciones solicitadas a un rango seguro', () => {
     const tooShort = service.show('Mensaje breve', 'info', 'Prueba', 100);
     const tooLong = service.show('Mensaje largo', 'info', 'Prueba', 999999);
