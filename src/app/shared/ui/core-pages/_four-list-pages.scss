@@ -101,12 +101,12 @@
 .inv-core-page .category-table .parent-row:nth-child(4n + 3) .mat-mdc-cell {
   background: color-mix(in srgb, var(--inv-company-accent) 4%, var(--core-bg));
 }
-.inv-core-page .category-table .parent-row:hover .mat-mdc-cell {
-  background: var(--inv-brand-soft) !important;
+.inv-core-page .category-table tbody tr.parent-row:hover .mat-mdc-cell {
+  background: var(--inv-brand-soft);
   color: var(--inv-text);
 }
-.inv-core-page .category-table .detail-row .mat-mdc-cell {
-  background: var(--inv-panel) !important;
+.inv-core-page .category-table tbody tr.detail-row .mat-mdc-cell {
+  background: var(--inv-panel);
   border-bottom: 0;
 }
 .inv-core-page .category-table .parent-row.inactive { opacity: .55; }

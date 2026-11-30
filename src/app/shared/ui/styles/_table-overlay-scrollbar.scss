@@ -1,12 +1,12 @@
 /* WebInventory: indicadores flotantes compartidos para tablas.
    Una sola implementacion, sin alterar la estructura ni las columnas de Angular. */
-.inv-overlay-scroll-target {
-  scrollbar-width: none !important;
+.inv-overlay-scroll-target.inv-overlay-scroll-target {
+  scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.inv-overlay-scroll-target::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
+.inv-overlay-scroll-target.inv-overlay-scroll-target::-webkit-scrollbar {
+  width: 0;
+  height: 0;
   display: none;
 }
 

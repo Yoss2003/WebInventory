@@ -1,7 +1,7 @@
 /* Estilos de esta vista centralizados en shared/ui/core-pages/_four-secondary-pages.scss. */
 
-.assignment-table-wrap--scroll {
-  max-height: none !important;
+:host .assignment-table-wrap--scroll.inv-core-table-wrap {
+  max-height: none;
   flex: 1 1 auto;
   min-height: 0;
 }

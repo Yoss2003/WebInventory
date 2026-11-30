@@ -7,7 +7,6 @@
 @use 'dialogs';
 @use 'modal-standard';
 @use 'pages';
-@use 'table-overlay-scrollbar';
 @use '../core-pages/four-list-pages';
 @use '../core-pages/four-secondary-pages';
 @use '../core-pages/two-admin-pages';
@@ -16,4 +15,5 @@
 @use 'page-viewport';
 @use 'page-workspace';
 
+@use 'table-overlay-scrollbar';
 @use 'route-transitions';

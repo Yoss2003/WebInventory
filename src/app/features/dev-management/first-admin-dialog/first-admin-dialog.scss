@@ -38,10 +38,20 @@
 .first-admin-secret-note strong{font-size:11px;color:#e8f2f9}
 .first-admin-secret-note p{margin:4px 0 0;color:#b4c9d7;font-size:11px;line-height:1.45}
 .first-admin-error{margin:11px 0 0;color:#ffbac0;font-size:12px;line-height:1.4}
-.first-admin-actions{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;
-  gap:9px;flex-wrap:wrap;margin:0;padding:12px 19px!important;
-  background:#1d303e;border-top:1px solid #506879}
-@media(max-width:580px){
-  .first-admin-body{padding-inline:13px!important}
-  .first-admin-fields{grid-template-columns:1fr}
-  .first-admin-actions button{flex:1 1 auto}}
+:host .first-admin-actions.mat-mdc-dialog-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 12px 19px;
+  background: #1d303e;
+  border-top: 1px solid #506879;
+}
+@media (max-width: 580px) {
+  :host .first-admin-body.mat-mdc-dialog-content { padding-inline: 13px; }
+  .first-admin-fields { grid-template-columns: 1fr; }
+  .first-admin-actions button { flex: 1 1 auto; }
+}

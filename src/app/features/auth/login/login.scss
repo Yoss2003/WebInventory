@@ -110,7 +110,10 @@
 
 :host .login-page .app-mark {background:color-mix(in srgb,var(--company-accent) 16%,#172431);}
 :host .login-company-chooser .selected-company {background:color-mix(in srgb,var(--company-accent) 12%,#131e28);border-color:color-mix(in srgb,var(--company-accent) 40%,#526779);}
-:host .login-page .login-submit {background:var(--company-accent) !important;color:var(--company-on-accent,#0f190c) !important;}
+:host .login-page button.login-submit {
+  background: var(--company-accent);
+  color: var(--company-on-accent, #0f190c);
+}
 
 /* Configuración inicial de contraseña, sin exponer una sesión JWT prematura. */
 .initial-password-help {

@@ -208,9 +208,9 @@
   }
 }
 
-:host ::ng-deep .unit-picker__list .mat-mdc-checkbox-checked .mdc-checkbox__background {
-  background: var(--inv-brand) !important;
-  border-color: var(--inv-brand) !important;
+:host ::ng-deep .unit-picker__list .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox__background {
+  background: var(--inv-brand);
+  border-color: var(--inv-brand);
 }
 
 .unit-picker__name {

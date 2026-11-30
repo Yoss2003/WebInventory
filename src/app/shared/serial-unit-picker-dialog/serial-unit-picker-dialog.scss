@@ -165,9 +165,9 @@
 .serial-picker__name { color: #e8f0f7; font-size: 12px; }
 .serial-picker__id { flex: none; color: #9fb3c4; font-size: 10px; }
 
-:host ::ng-deep .serial-picker__list .mat-mdc-checkbox-checked .mdc-checkbox__background {
-  background: var(--inv-brand) !important;
-  border-color: var(--inv-brand) !important;
+:host ::ng-deep .serial-picker__list .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox__background {
+  background: var(--inv-brand);
+  border-color: var(--inv-brand);
 }
 
 .serial-picker__empty {

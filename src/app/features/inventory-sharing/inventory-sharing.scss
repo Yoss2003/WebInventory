@@ -82,10 +82,10 @@
   min-width: 0;
 }
 
-:host .recipient-input-group .picker-launch-btn {
+:host .recipient-input-group button.picker-launch-btn {
   flex: none;
   white-space: nowrap;
-  padding: 8px 12px !important;
+  padding: 8px 12px;
 }
 
 :host .sharing-members {
@@ -96,8 +96,8 @@
   min-height: 0;
 }
 
-:host .sharing-members-heading {
-  align-items: center !important;
+:host .sharing-members .sharing-members-heading {
+  align-items: center;
   padding-bottom: 2px;
 }
 

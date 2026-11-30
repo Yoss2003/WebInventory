@@ -10,7 +10,6 @@
   box-sizing: border-box;
 }
 
-/* Las esquinas y el borde externos se controlan en brand-dialog-overlay.scss. */
 .brand-modal {
   display: flex;
   flex-direction: column;
@@ -22,46 +21,6 @@
   color: #edf1f5;
 }
 
-.brand-header,
-.brand-footer {
-  flex: 0 0 auto;
-  background: #1e2d3b;
-}
-
-.brand-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 19px;
-  border-bottom: 1px solid #344b5c;
-}
-
-.brand-heading {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-
-.header-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  background: var(--inv-brand-soft);
-  color: var(--inv-company-accent, #A2D149);
-  border-radius: 11px;
-}
-
-h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 750;
-  line-height: 1.35;
-}
-
 h3 {
   margin: 0;
   font-size: 13px;
@@ -69,20 +28,13 @@ h3 {
 }
 
 h3 span {
-  color: var(--inv-company-accent, #A2D149);
+  color: var(--inv-company-accent, #a2d149);
 }
 
 p {
   margin: 0;
 }
 
-.brand-heading p {
-  color: #b0bdc9;
-  font-size: 11px;
-  margin-top: 3px;
-}
-
-/* SIN scroll exterior. Los dos bloques no se mueven al editar. */
 .brand-content {
   display: flex;
   flex-direction: column;
@@ -155,32 +107,7 @@ p {
 
 .brand-form-row input:focus,
 .search-field:focus-within {
-  border-color: var(--inv-company-accent, #A2D149);
-}
-
-.save-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  flex: 0 0 97px;
-  height: 42px;
-  padding: 8px;
-  border: none;
-  border-radius: 8px;
-  background: var(--inv-brand); 
-  color: var(--inv-company-on-accent);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 750;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.save-button mat-icon {
-  width: 17px;
-  height: 17px;
-  font-size: 17px;
+  border-color: var(--inv-company-accent, #a2d149);
 }
 
 .brand-feedback-slot {
@@ -208,13 +135,13 @@ p {
 }
 
 .success {
-  color: var(--inv-company-accent, #A2D149);
+  color: var(--inv-company-accent, #a2d149);
 }
 
 .feedback button {
   border: 0;
   background: transparent;
-  color: var(--inv-company-accent, #A2D149);
+  color: var(--inv-company-accent, #a2d149);
   cursor: pointer;
   text-decoration: underline;
 }
@@ -223,30 +150,6 @@ p {
   flex: 0 0 auto;
   border-top: 1px solid #364b5c;
   margin: 10px 0 12px;
-}
-
-.refresh-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: 0 0 auto;
-  padding: 3px 0;
-  border: 0;
-  background: transparent;
-  color: var(--inv-company-accent, #A2D149);
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.refresh-button mat-icon {
-  width: 16px;
-  height: 16px;
-  font-size: 16px;
-}
-
-.refresh-button mat-spinner {
-  flex: 0 0 auto;
 }
 
 .inactive-toggle {
@@ -266,7 +169,7 @@ p {
   width: 15px;
   height: 15px;
   margin: 0;
-  accent-color: var(--inv-company-accent, #A2D149);
+  accent-color: var(--inv-company-accent, #a2d149);
   cursor: pointer;
 }
 
@@ -311,9 +214,7 @@ p {
   font-size: 12px;
 }
 
-/* ÚNICO scroll visible del modal: listado de marcas */
 .table-scroll {
-  /* Cabecera (37px) + tres filas (3 × 45px) + bordes. */
   flex: 0 0 174px;
   height: 174px;
   min-height: 174px;
@@ -437,49 +338,10 @@ p {
   gap: 5px;
 }
 
-.brand-actions .edit-button,
-.brand-actions .delete-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-.edit-button {
-  border: 0; 
-  background: transparent;
-  color: var(--inv-brand);
-}
-
-.edit-button:hover:not(:disabled) {
-  background: #34516a;
-  border-color: var(--inv-company-accent, #A2D149);
-}
-
-.delete-button {
-  border: 0; 
-  background: transparent;
-  color: var(--inv-danger);
-}
-
-.delete-button:hover:not(:disabled) {
-  background: #563039;
-}
-
 .brand-actions mat-icon {
   width: 17px;
   height: 17px;
   font-size: 17px;
-}
-
-.delete-button:disabled {
-  opacity: .3;
-  cursor: not-allowed;
 }
 
 .list-hint {
@@ -488,63 +350,21 @@ p {
   padding-top: 8px;
 }
 
-.list-message {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 16px 10px;
-  color: #b3c0cf;
-  font-size: 12px;
-  text-align: center;
-}
-
 .list-error {
   padding: 16px;
 }
 
-.brand-loading {
-  height: 100%;
-  min-height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: #d4e0ed;
-  font-size: 12px;
-}
-
-
-.brand-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 11px 19px;
-  border-top: 1px solid #344b5c;
-}
-
 button:disabled {
-  opacity: .52;
+  opacity: 0.52;
   cursor: not-allowed;
 }
 
 button:focus-visible {
-  outline: 2px solid var(--inv-company-accent, #A2D149);
+  outline: 2px solid var(--inv-company-accent, #a2d149);
   outline-offset: 2px;
 }
 
 @media (max-width: 460px) {
-
-  .brand-header,
-  .brand-footer {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-
   .brand-content {
     padding-left: 14px;
     padding-right: 14px;
@@ -568,22 +388,7 @@ button:focus-visible {
     gap: 6px;
   }
 
-  .save-button {
-    flex-basis: 84px;
-    font-size: 11px;
-  }
-
   .brand-actions {
     gap: 3px;
   }
-
-  .brand-actions .edit-button,
-  .brand-actions .delete-button {
-    flex-basis: 28px;
-    width: 28px;
-    height: 28px;
-  }
-}
-@media (max-width: 520px) {
-  .table-scroll { flex-basis: 174px; height: 174px; min-height: 174px; max-height: 174px; }
 }

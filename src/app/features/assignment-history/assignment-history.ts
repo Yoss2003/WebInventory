@@ -56,13 +56,16 @@ export class AssignmentHistoryComponent implements OnInit {
       }
     });
   }
-  openDetail(row:AssignedArticle):void{
-    const ref=this.modalStandards.open(AssignmentHistoryDialogComponent,'detail',{
-      panelClass:['assignment-history-dialog-panel','inv-seven-modal'],
-      data:row,width:'min(710px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',
-      maxHeight:'calc(100dvh - 24px)',autoFocus:false
+  openDetail(row: AssignedArticle): void {
+    const ref = this.modalStandards.open(AssignmentHistoryDialogComponent, 'detail', {
+      panelClass: ['assignment-history-dialog-panel', 'inv-seven-modal', 'inv-modal--wide'],
+      data: row,
+      width: 'min(1080px, calc(100vw - 24px))',
+      maxWidth: 'calc(100vw - 24px)',
+      maxHeight: 'calc(100dvh - 24px)',
+      autoFocus: false
     });
-    ref.afterClosed().subscribe(changed=>{if(changed)this.loadHistory();});
+    ref.afterClosed().subscribe(changed => { if (changed) this.loadHistory(); });
   }
 
   switchAssignmentTab(tab: 'history' | 'received'): void {

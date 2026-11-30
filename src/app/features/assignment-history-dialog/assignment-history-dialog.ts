@@ -1,6 +1,6 @@
 import { CleanArticleNamePipe } from '../../shared/clean-article-name.pipe';
 import { InventoryContextService } from '../../core/services/inventory-context';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -16,8 +16,7 @@ import { UiControlDirective } from '../../shared/ui/directives/ui-control.direct
 @Component({
   selector: 'app-assignment-history-dialog', standalone: true,
   imports: [CleanArticleNamePipe, CommonModule, FormsModule, MatDialogModule, MatIconModule, UiButtonDirective, ModalShellComponent, LoadingIndicatorComponent, UiControlDirective],
-  templateUrl: './assignment-history-dialog.html', styleUrl: './assignment-history-dialog.scss',
-  encapsulation: ViewEncapsulation.None
+  templateUrl: './assignment-history-dialog.html', styleUrl: './assignment-history-dialog.scss'
 })
 export class AssignmentHistoryDialogComponent implements OnInit, OnDestroy {
   readonly data: AssignedArticle = inject(MAT_DIALOG_DATA);

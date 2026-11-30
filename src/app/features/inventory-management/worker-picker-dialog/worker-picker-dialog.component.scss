@@ -233,10 +233,10 @@
   text-align: center;
 }
 
-.select-btn {
-  padding: 6px 12px !important;
-  font-size: 11px !important;
-  min-height: 30px !important;
+:host .action-col button.select-btn {
+  padding: 6px 12px;
+  font-size: 11px;
+  min-height: 30px;
 }
 
 .empty-results {

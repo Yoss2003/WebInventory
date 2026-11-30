@@ -13,6 +13,7 @@ import { CompanyThemeService } from '../../../shared/ui/services/company-theme.s
 import { CompanyPublic } from '../../../core/models/company-public.model';
 import { LoginRequest } from '../../../core/models/auth.model';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
+import { MatDialog } from '@angular/material/dialog';
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -28,6 +29,7 @@ export class Login implements OnInit {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly dialog = inject(MatDialog);
 
   readonly loginForm: FormGroup = this.fb.group({
     companyId: [null, Validators.required],
@@ -92,6 +94,7 @@ export class Login implements OnInit {
   logoFailed = false;
 
   ngOnInit(): void {
+    this.dialog.closeAll();
     this.rememberMe = this.authService.getRememberMePreference();
     this.companyTheme.reset();
     this.loadCompanies();

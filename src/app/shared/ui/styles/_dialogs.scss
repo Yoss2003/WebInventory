@@ -122,7 +122,10 @@ dialog.inv-submodal-dialog {
 }
 
 .cdk-overlay-pane:has(.ui-v2-dialog--simple):not(.inv-modal--wide) {
-  max-width: min(var(--inv-modal-general-width), calc(100vw - 24px)) !important;
+  .mat-mdc-dialog-container {
+    max-width: min(var(--inv-modal-general-width), calc(100vw - 24px));
+    margin-inline: auto;
+  }
 }
 
 /* Shared compact summary for lookup results and entity detail dialogs. */

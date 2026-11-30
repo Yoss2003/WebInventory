@@ -1,300 +1,247 @@
 <app-modal-shell
-  [contentScrollable]="false" type="detail" title="Detalle de custodia" [subtitle]="'Asignación #' + data.id + ' · ' + data.status" icon="assignment" [infoVisible]="false" [closeVisible]="true" [footerVisible]="false" (closeRequested)="dialogRef.close()">
-  <div class="assignment-dialog ui-v2-dialog ui-v2-dialog--special">
-    <div class="assignment-dialog__body">
+  [contentScrollable]="true"
+  type="detail"
+  title="Detalle de custodia"
+  [subtitle]="'Asignación #' + data.id + ' · ' + data.status"
+  icon="assignment"
+  [infoVisible]="false"
+  [closeVisible]="true"
+  [footerVisible]="false"
+  (closeRequested)="dialogRef.close()">
+  <div class="assignment-dialog">
+    <div class="custody-layout">
 
-    <!-- ARTÍCULO -->
-    <section class="assignment-dialog__block custody-card">
-      <h3>
-        <mat-icon>inventory_2</mat-icon>
-        Información del artículo
-      </h3>
+      <!-- ARTÍCULO -->
+      <section class="custody-card">
+        <h3>
+          <mat-icon>inventory_2</mat-icon>
+          Información del artículo
+        </h3>
 
-      <div class="custody-info-grid">
-        <div class="custody-info-item">
-          <span>Nombre del artículo</span>
-          <strong>{{ data.articleName | cleanArticleName }}</strong>
+        <div class="custody-info-grid">
+          <div class="custody-info-item">
+            <span>Nombre del artículo</span>
+            <strong>{{ data.articleName | cleanArticleName }}</strong>
+          </div>
+
+          <div class="custody-info-item">
+            <span>Código</span>
+            <strong>{{ data.articleCode }}</strong>
+          </div>
+
+          <div class="custody-info-item">
+            <span>Almacén de origen</span>
+            <strong>{{ inventoryLabel }}</strong>
+          </div>
+
+          <div class="custody-info-item">
+            <span>Unidad de medida</span>
+            <strong>{{ data.measurementUnit }}</strong>
+          </div>
         </div>
 
-        <div class="custody-info-item">
-          <span>Código</span>
-          <strong>{{ data.articleCode }}</strong>
+        <div class="custody-stats">
+          <div class="custody-stat">
+            <span>Entregado</span>
+            <strong>{{ data.quantity | number:'1.0-2' }}</strong>
+          </div>
+
+          <div class="custody-stat">
+            <span>Devuelto</span>
+            <strong>{{ data.returnedQuantity | number:'1.0-2' }}</strong>
+          </div>
+
+          <div class="custody-stat custody-stat--pending">
+            <span>Pendiente</span>
+            <strong>{{ data.remainingQuantity | number:'1.0-2' }}</strong>
+          </div>
         </div>
 
-        <div class="custody-info-item">
-          <span>Almacén de origen</span>
-          <strong>{{ inventoryLabel }}</strong>
+        <div class="custody-status-row">
+          <span>Estado de la custodia</span>
+
+          <span class="custody-status" [class.is-complete]="data.remainingQuantity <= 0">
+            <mat-icon>{{ data.remainingQuantity > 0 ? 'schedule' : 'check_circle' }}</mat-icon>
+            {{ data.status }}
+          </span>
+        </div>
+      </section>
+
+      <!-- RESPONSABLE -->
+      <section class="custody-card">
+        <h3>
+          <mat-icon>person_pin</mat-icon>
+          Responsable de la custodia
+        </h3>
+
+        <div class="custody-info-grid">
+          <div class="custody-info-item">
+            <span>Destinatario</span>
+            <strong>{{ data.recipientName }}</strong>
+          </div>
+
+          <div class="custody-info-item">
+            <span>Fecha de asignación</span>
+            <strong>{{ data.assignedAt | date:'dd/MM/yyyy HH:mm' }}</strong>
+          </div>
         </div>
 
-        <div class="custody-info-item">
-          <span>Unidad de medida</span>
-          <strong>{{ data.measurementUnit }}</strong>
+        <div class="custody-observation">
+          <span>Motivo / observaciones</span>
+          <p>{{ data.observation || 'Sin observaciones registradas.' }}</p>
         </div>
-      </div>
+      </section>
 
-      <div class="custody-stats">
-        <div class="custody-stat">
-          <span>Entregado</span>
-          <strong>{{ data.quantity | number:'1.0-2' }}</strong>
-        </div>
+      <!-- EVIDENCIA -->
+      <section
+        *ngIf="evidenceUrl || evidenceStatus || canManageEvidence || data.hasEvidence || evidenceLoading"
+        class="custody-card">
+        <h3>
+          <mat-icon>photo_camera</mat-icon>
+          Evidencia fotográfica
+        </h3>
 
-        <div class="custody-stat">
-          <span>Devuelto</span>
-          <strong>{{ data.returnedQuantity | number:'1.0-2' }}</strong>
-        </div>
-
-        <div class="custody-stat custody-stat--pending">
-          <span>Pendiente</span>
-          <strong>{{ data.remainingQuantity | number:'1.0-2' }}</strong>
-        </div>
-      </div>
-
-      <div class="custody-status-row">
-        <span>Estado de la custodia</span>
-
-        <span
-          class="custody-status"
-          [class.is-complete]="data.remainingQuantity <= 0">
-          <mat-icon>
-            {{ data.remainingQuantity > 0 ? 'schedule' : 'check_circle' }}
-          </mat-icon>
-          {{ data.status }}
-        </span>
-      </div>
-    </section>
-
-    <!-- RESPONSABLE -->
-    <section class="assignment-dialog__block custody-card">
-      <h3>
-        <mat-icon>person_pin</mat-icon>
-        Responsable de la custodia
-      </h3>
-
-      <div class="custody-info-grid">
-        <div class="custody-info-item">
-          <span>Destinatario</span>
-          <strong>{{ data.recipientName }}</strong>
-        </div>
-
-        <div class="custody-info-item">
-          <span>Fecha de asignación</span>
-          <strong>
-            {{ data.assignedAt | date:'dd/MM/yyyy HH:mm' }}
-          </strong>
-        </div>
-      </div>
-
-      <div class="custody-observation">
-        <span>Motivo / observaciones</span>
-        <p>{{ data.observation || 'Sin observaciones registradas.' }}</p>
-      </div>
-    </section>
-
-    <!-- EVIDENCIA -->
-    <section
-      *ngIf="evidenceUrl || evidenceStatus || canManageEvidence || data.hasEvidence || evidenceLoading"
-      class="assignment-dialog__block custody-card">
-
-      <h3>
-        <mat-icon>photo_camera</mat-icon>
-        Evidencia fotográfica
-      </h3>
-
-      <div class="custody-evidence-layout">
-        <div class="custody-evidence-preview">
-          <div class="custody-evidence-image-loading" *ngIf="evidenceImageLoading || evidenceLoading" role="status"><app-loading-indicator [compact]="true" message="Cargando imagen..." /></div>
-          <img
-            *ngIf="evidenceUrl; else noEvidence"
-            class="custody-evidence-image"
-            [src]="evidenceUrl"
-            (load)="onEvidenceImageLoaded()"
-            (error)="onEvidenceImageError()"
-            alt="Evidencia fotográfica de la custodia" />
-
-          <ng-template #noEvidence>
-            <div class="custody-evidence-empty">
-              <mat-icon>image_not_supported</mat-icon>
-              <span>Sin fotografía disponible</span>
+        <div class="custody-evidence-layout">
+          <div class="custody-evidence-preview">
+            <div class="custody-evidence-image-loading" *ngIf="evidenceImageLoading || evidenceLoading" role="status">
+              <app-loading-indicator [compact]="true" message="Cargando imagen..." />
             </div>
-          </ng-template>
+            <img
+              *ngIf="evidenceUrl; else noEvidence"
+              class="custody-evidence-image"
+              [src]="evidenceUrl"
+              (load)="onEvidenceImageLoaded()"
+              (error)="onEvidenceImageError()"
+              alt="Evidencia fotográfica de la custodia" />
 
-        </div>
+            <ng-template #noEvidence>
+              <div class="custody-evidence-empty">
+                <mat-icon>image_not_supported</mat-icon>
+                <span>Sin fotografía disponible</span>
+              </div>
+            </ng-template>
+          </div>
 
-        <div class="custody-evidence-details">
-          <strong>Fotografía de entrega</strong>
-
-          <p>
-            {{
-              evidenceUrl
-                ? 'Evidencia registrada para esta asignación.'
-                : 'No hay una imagen disponible para mostrar.'
-            }}
-          </p>
-
-          <div *ngIf="canManageEvidence" class="custody-evidence-actions">
-            <input
-              #evidenceInput
-              type="file"
-              accept=".jpg,.jpeg,.png,.webp"
-              hidden
-              (change)="onEvidenceSelected($event)" />
-
-            <button
-              type="button"
-              appUiButton="secondary"
-              class="evidence-update-button"
-              [disabled]="evidenceUploading"
-              (click)="evidenceInput.click()">
-
-              <mat-icon>
-                {{ evidenceUrl ? 'sync' : 'add_photo_alternate' }}
-              </mat-icon>
-
+          <div class="custody-evidence-details">
+            <strong>Fotografía de entrega</strong>
+            <p>
               {{
-                evidenceUploading
-                  ? 'Guardando fotografía...'
-                  : (data.hasEvidence
-                    ? 'Cambiar fotografía'
-                    : 'Agregar fotografía')
+                evidenceUrl
+                  ? 'Evidencia registrada para esta asignación.'
+                  : 'No hay una imagen disponible para mostrar.'
               }}
-            </button>
+            </p>
+
+            <div *ngIf="canManageEvidence" class="custody-evidence-actions">
+              <input
+                #evidenceInput
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp"
+                hidden
+                (change)="onEvidenceSelected($event)" />
+
+              <button
+                type="button"
+                appUiButton="secondary"
+                class="evidence-update-button"
+                [disabled]="evidenceUploading"
+                (click)="evidenceInput.click()">
+                <mat-icon>{{ evidenceUrl ? 'sync' : 'add_photo_alternate' }}</mat-icon>
+                {{
+                  evidenceUploading
+                    ? 'Guardando fotografía...'
+                    : (data.hasEvidence ? 'Cambiar fotografía' : 'Agregar fotografía')
+                }}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <p
-        *ngIf="evidenceStatus"
-        class="evidence-status"
-        role="status">
-        {{ evidenceStatus }}
-      </p>
-    </section>
+        <p *ngIf="evidenceStatus" class="evidence-status" role="status">
+          {{ evidenceStatus }}
+        </p>
+      </section>
 
-    <!-- HISTORIAL -->
-    <section class="assignment-dialog__block custody-card">
-      <h3>
-        <mat-icon>history</mat-icon>
-        Historial de eventos
-      </h3>
+      <!-- HISTORIAL -->
+      <section class="custody-card">
+        <h3>
+          <mat-icon>history</mat-icon>
+          Historial de eventos
+        </h3>
 
-      <p *ngIf="loading" class="custody-empty-message">
-        Cargando movimientos...
-      </p>
+        <p *ngIf="loading" class="custody-empty-message">Cargando movimientos...</p>
+        <p *ngIf="!loading && events.length === 0" class="custody-empty-message">No hay eventos registrados.</p>
 
-      <p
-        *ngIf="!loading && events.length === 0"
-        class="custody-empty-message">
-        No hay eventos registrados.
-      </p>
-
-      <div class="custody-timeline">
-        <div
-          *ngFor="let e of events"
-          class="custody-timeline-item">
-
-          <div class="custody-timeline-icon">
-            <mat-icon>history</mat-icon>
-          </div>
-
-          <div class="custody-timeline-content">
-            <div class="custody-timeline-heading">
-              <strong>
-                {{ e.kind }} · {{ e.quantity | number:'1.0-2' }}
-              </strong>
-
-              <span>
-                {{ e.occurredAt | date:'dd/MM/yyyy HH:mm' }}
-              </span>
+        <div class="custody-timeline">
+          <div *ngFor="let e of events" class="custody-timeline-item">
+            <div class="custody-timeline-icon">
+              <mat-icon>history</mat-icon>
             </div>
 
-            <small>Movimiento #{{ e.movementId }}</small>
-
-            <p>{{ e.observation || 'Sin observaciones' }}</p>
+            <div class="custody-timeline-content">
+              <div class="custody-timeline-heading">
+                <strong>{{ e.kind }} · {{ e.quantity | number:'1.0-2' }}</strong>
+                <span>{{ e.occurredAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <small>Movimiento #{{ e.movementId }}</small>
+              <p>{{ e.observation || 'Sin observaciones' }}</p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- DEVOLUCIÓN -->
-    <section
-      *ngIf="data.remainingQuantity > 0"
-      class="assignment-dialog__block custody-card">
+      <!-- DEVOLUCIÓN -->
+      <section *ngIf="data.remainingQuantity > 0" class="custody-card custody-card--wide">
+        <h3>
+          <mat-icon>assignment_return</mat-icon>
+          Registrar devolución
+        </h3>
 
-      <h3>
-        <mat-icon>assignment_return</mat-icon>
-        Registrar devolución
-      </h3>
+        <div *ngIf="isSerialized" class="assigned-serials">
+          <strong>Selecciona las series que se devolverán</strong>
+          <label *ngFor="let unit of assignedSerials">
+            <input
+              type="checkbox"
+              [checked]="selectedSerialIds.includes(unit.id)"
+              (change)="toggleSerial(unit.id, $any($event.target).checked)" />
+            {{ unit.serialNumber }}
+          </label>
+        </div>
 
-      <div *ngIf="isSerialized" class="assigned-serials">
-        <strong>Selecciona las series que se devolverán</strong>
+        <div class="custody-return-grid">
+          <label>
+            Cantidad a devolver
+            <input [(ngModel)]="amount" type="number" min="0.01" [max]="data.remainingQuantity" step="0.01" appUiControl />
+          </label>
 
-        <label *ngFor="let unit of assignedSerials">
-          <input
-            type="checkbox"
-            [checked]="selectedSerialIds.includes(unit.id)"
-            (change)="toggleSerial(
-              unit.id,
-              $any($event.target).checked
-            )" />
+          <label>
+            Motivo / observación
+            <input [(ngModel)]="observation" maxlength="2000" placeholder="Observación opcional" appUiControl />
+          </label>
+        </div>
 
-          {{ unit.serialNumber }}
-        </label>
-      </div>
+        <div class="custody-return-actions">
+          <span class="custody-return-available">
+            Pendiente:
+            <strong>{{ data.remainingQuantity | number:'1.0-2' }} {{ data.measurementUnit }}</strong>
+          </span>
 
-      <div class="custody-return-grid">
-        <label>
-          Cantidad a devolver
-          <input
-            [(ngModel)]="amount"
-            type="number"
-            min="0.01"
-            [max]="data.remainingQuantity"
-            step="0.01" appUiControl />
-        </label>
+          <button
+            type="button"
+            class="assignment-return-submit"
+            appUiButton="primary"
+            [disabled]="!canReturn"
+            (click)="returnArticle()">
+            <mat-icon>check_circle</mat-icon>
+            {{ isSaving ? 'Registrando...' : 'Confirmar devolución' }}
+          </button>
+        </div>
+      </section>
 
-        <label>
-          Motivo / observación
-          <input
-            [(ngModel)]="observation"
-            maxlength="2000"
-            placeholder="Observación opcional" appUiControl />
-        </label>
-      </div>
+      <p *ngIf="errorMessage" role="alert" class="assignment-dialog__notice custody-card--wide">
+        {{ errorMessage }}
+      </p>
 
-      <div class="custody-return-actions">
-        <span class="custody-return-available">
-          Pendiente:
-          <strong>
-            {{ data.remainingQuantity | number:'1.0-2' }}
-            {{ data.measurementUnit }}
-          </strong>
-        </span>
-
-        <button
-          type="button"
-          class="assignment-return-submit"
-          appUiButton="primary"
-          [disabled]="!canReturn"
-          (click)="returnArticle()">
-
-          <mat-icon>check_circle</mat-icon>
-
-          {{
-            isSaving
-              ? 'Registrando...'
-              : 'Confirmar devolución'
-          }}
-        </button>
-      </div>
-    </section>
-
-    <p
-      *ngIf="errorMessage"
-      role="alert"
-      class="assignment-dialog__notice">
-      {{ errorMessage }}
-    </p>
-
-  </div>
+    </div>
   </div>
 </app-modal-shell>

@@ -16,10 +16,10 @@
   font-size: 12px;
 }
 
-.roles-modal__body {
+:host .roles-modal__body {
   min-width: 0;
   min-height: 0;
-  padding: 14px 19px !important;
+  padding: 14px 19px;
   overflow: visible;
 }
 
@@ -116,11 +116,11 @@
 
 @media (max-width: 560px) {
   .roles-modal__grid { grid-template-columns: 1fr; }
-  .roles-modal__body { padding: 12px !important; }
+  :host .roles-modal__body { padding: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .roles-modal__permission { transition: none !important; }
+  .roles-modal__permission { transition: none; }
 }
 
-:host ::ng-deep .modal-shell__content{background:#162736!important}
+:host ::ng-deep app-modal-shell .modal-shell__content { background: #162736; }

@@ -1,7 +1,7 @@
 <app-modal-shell
   class="inv-modal-adaptive-height ui-v2-dialog--special"
   type="wizard"
-  title="Registrar salida o asignación"
+  title="Salida o asignación"
   [subtitleVisible]="false"
   [infoVisible]="true"
   infoTooltip="Entrega, custodia y baja de artículos con registro de movimientos."
@@ -57,7 +57,7 @@
     <section class="form-card wizard-page" *ngIf="step===2">
       <div class="card-heading"><mat-icon>person_pin</mat-icon><div><strong>Destinatario y propósito</strong><small>La custodia identifica a quién se entrega el artículo.</small></div></div>
       <div class="form-grid">
-        <div class="recipient-mode-switch field wide ui-v2-segmented-control ui-v2-segmented-control--stretch" *ngIf="operationType==='Asignar'" role="group" aria-label="Tipo de destinatario">
+        <div class="recipient-mode-switch wide ui-v2-segmented-control ui-v2-segmented-control--stretch" *ngIf="operationType==='Asignar'" role="group" aria-label="Tipo de destinatario">
           <button type="button" appUiButton="ghost" [class.is-active]="recipientMode==='internal'"
             [attr.aria-pressed]="recipientMode==='internal'" (click)="setRecipientMode('internal')">
             <mat-icon aria-hidden="true">groups</mat-icon> Usuario de la empresa
@@ -81,16 +81,18 @@
             <label>Persona o entidad <span class="required">*</span></label>
             <input type="text" formControlName="recipientName" appUiControl maxlength="180" placeholder="Nombre del responsable o entidad" />
           </div>
-          <div class="recipient-identity-lookup field wide">
-            <div class="recipient-identity-lookup__heading">
-              <strong>Consultar nombre</strong>
-              <small>La consulta solo completa el nombre; no guarda el número de documento.</small>
-            </div>
-            <div class="recipient-identity-lookup__types ui-v2-segmented-control ui-v2-segmented-control--compact" role="group" aria-label="Tipo de documento">
-              <button type="button" appUiButton="ghost" [class.is-active]="recipientDocumentType==='DNI'"
-                [attr.aria-pressed]="recipientDocumentType==='DNI'" (click)="setRecipientDocumentType('DNI')">DNI · RENIEC</button>
-              <button type="button" appUiButton="ghost" [class.is-active]="recipientDocumentType==='RUC'"
-                [attr.aria-pressed]="recipientDocumentType==='RUC'" (click)="setRecipientDocumentType('RUC')">RUC · SUNAT</button>
+          <div class="recipient-identity-lookup wide">
+            <div class="recipient-identity-lookup__top">
+              <div class="recipient-identity-lookup__heading">
+                <strong>Consultar nombre</strong>
+                <small>La consulta solo completa el nombre; no guarda el número de documento.</small>
+              </div>
+              <div class="recipient-identity-lookup__types ui-v2-segmented-control ui-v2-segmented-control--compact" role="group" aria-label="Tipo de documento">
+                <button type="button" appUiButton="ghost" [class.is-active]="recipientDocumentType==='DNI'"
+                  [attr.aria-pressed]="recipientDocumentType==='DNI'" (click)="setRecipientDocumentType('DNI')">DNI · RENIEC</button>
+                <button type="button" appUiButton="ghost" [class.is-active]="recipientDocumentType==='RUC'"
+                  [attr.aria-pressed]="recipientDocumentType==='RUC'" (click)="setRecipientDocumentType('RUC')">RUC · SUNAT</button>
+              </div>
             </div>
             <div class="recipient-identity-lookup__row">
               <input type="text" appUiControl inputmode="numeric" autocomplete="off"

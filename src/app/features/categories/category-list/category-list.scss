@@ -32,15 +32,19 @@
   background: var(--inv-panel, #172531);
 }
 .inv-core-page .subcategories-table { min-width: 690px; background: var(--inv-panel, #172531); }
-.inv-core-page .subcategories-table thead th {
-  background: var(--inv-panel-head) !important;
-  color: var(--inv-muted) !important;
+.inv-core-page .inv-core-table-wrap .subcategories-table thead th {
+  background: var(--inv-panel-head);
+  color: var(--inv-muted);
 }
-.inv-core-page .subcategories-table tbody tr:nth-child(odd) td { background: var(--inv-panel) !important; }
-.inv-core-page .subcategories-table tbody tr:nth-child(even) td {
-  background: color-mix(in srgb, var(--inv-company-accent) 5%, var(--inv-panel)) !important;
+.inv-core-page .inv-core-table-wrap .subcategories-table tbody tr:nth-child(odd) td {
+  background: var(--inv-panel);
 }
-.inv-core-page .subcategories-table tbody tr:hover td { background: var(--inv-brand-soft) !important; }
+.inv-core-page .inv-core-table-wrap .subcategories-table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--inv-company-accent) 5%, var(--inv-panel));
+}
+.inv-core-page .inv-core-table-wrap .subcategories-table tbody tr:hover td {
+  background: var(--inv-brand-soft);
+}
 .inv-core-page .subcategories-table tr.inactive { opacity: .55; }
 .inv-core-page .subcategories-table strong { color: var(--inv-text); }
 .inv-core-page .chip {

@@ -498,8 +498,8 @@ export class MasterCatalogsComponent implements OnInit {
   showSupplierDetail(item: SupplierRecord): void {
     this.modalStandards.open(SupplierDetailDialogComponent, 'detail', {
       data: { ...item },
-      panelClass: 'inv-seven-modal',
-      width: 'min(760px, calc(100vw - 24px))',
+      panelClass: ['inv-seven-modal', 'inv-modal--wide'],
+      width: 'min(1080px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
       maxHeight: 'calc(100dvh - 24px)',
       autoFocus: false,

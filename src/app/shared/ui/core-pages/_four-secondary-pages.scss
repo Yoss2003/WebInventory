@@ -483,8 +483,11 @@
 .inv-secondary-page.inv-core-page.catalog-page .parameter-toolbar .parameter-type-filter app-ui-select {
   display:block; width:100%;
 }
-.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport {
-  flex:1 1 auto; max-height:none !important; min-height:0; overflow:auto;
+.inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport.inv-core-table-wrap {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+  overflow: auto;
 }
 .inv-secondary-page.inv-core-page.catalog-page .parameter-table-viewport td { overflow-wrap:anywhere; }
 @media(max-width:760px) {
