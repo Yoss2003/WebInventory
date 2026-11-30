@@ -3,7 +3,6 @@ import { extname, join, relative } from 'node:path';
 
 const root = process.cwd();
 const appRoot = join(root, 'src', 'app');
-const featureRoot = join(appRoot, 'features');
 const errors = [];
 
 async function filesUnder(directory) {
@@ -93,7 +92,7 @@ const tsFiles = (await (async function walkTs(directory) {
   }
   await walk(directory);
   return found;
-})(featureRoot));
+})(appRoot));
 
 for (const path of tsFiles) {
   const source = await readFile(path, 'utf8');
@@ -101,7 +100,10 @@ for (const path of tsFiles) {
   if (nativeDialog) {
     addError(path, source, nativeDialog.index, 'native browser dialogs are prohibited; use ToastService/ConfirmationDialogService.');
   }
-  const directDialog = /\b(?:matDialog|dialog)\s*\.\s*open\s*\(/.exec(source);
+  // ModalStandardService is the only adapter allowed to call MatDialog.open directly.
+  const isModalService = relative(root, path).replaceAll('\\', '/') ===
+    'src/app/shared/ui/services/modal-standard.service.ts';
+  const directDialog = isModalService ? null : /\b(?:matDialog|dialog)\s*\.\s*open\s*\(/.exec(source);
   if (directDialog) {
     addError(path, source, directDialog.index, 'open dialogs through ModalStandardService.open/openTemplate.');
   }
