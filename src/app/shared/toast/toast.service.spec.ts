@@ -49,7 +49,7 @@ describe('ToastService', () => {
   });
 
   it('retira inmediatamente las notificaciones cuando el sistema solicita movimiento reducido', () => {
-    const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    const originalMatchMedia = window.matchMedia;
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       value: () => ({ matches: true }) as MediaQueryList
@@ -60,11 +60,11 @@ describe('ToastService', () => {
 
     expect(service.toasts()).toHaveLength(0);
 
-    if (originalMatchMedia) {
-      Object.defineProperty(window, 'matchMedia', originalMatchMedia);
-    } else {
-      delete (window as Window & { matchMedia?: typeof window.matchMedia }).matchMedia;
-    }
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: originalMatchMedia
+    });
   });
 
   it('limita las duraciones solicitadas a un rango seguro', () => {
