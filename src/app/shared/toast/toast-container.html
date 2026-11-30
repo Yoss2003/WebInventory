@@ -1,12 +1,13 @@
-<div #toastStack popover="manual" class="toast-stack" aria-label="Notificaciones de OmniStock">
-  <section *ngFor="let toast of alerts.toasts()"
+<div #toastStack popover="manual" class="toast-stack" role="region" aria-label="Notificaciones de OmniStock">
+  <section *ngFor="let toast of alerts.toasts(); trackBy: trackToast"
            class="toast"
            [class.toast--success]="toast.type === 'success'"
            [class.toast--error]="toast.type === 'error'"
            [class.toast--warning]="toast.type === 'warning'"
            [class.toast--info]="toast.type === 'info'"
            [class.toast--closing]="toast.closing"
-           [attr.role]="toast.type === 'error' ? 'alert' : 'status'">
+           [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+           aria-atomic="true">
     <div class="toast-content">
       <span class="toast-symbol" aria-hidden="true">{{ icon(toast.type) }}</span>
       <div class="toast-text">
@@ -22,5 +23,3 @@
     </div>
   </section>
 </div>
-
-<!-- /* FASE 4.1 */ -->

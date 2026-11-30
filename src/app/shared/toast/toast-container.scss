@@ -1,70 +1,163 @@
-/* Fijo fuera del router-outlet: permanece al cambiar de página. */
-:host { display: contents; }
+/* El contenedor se mantiene independiente del Router y del stacking context de cada vista. */
+:host {
+  display: contents;
+}
+
 .toast-stack {
-  position: fixed; right: 22px; bottom: 22px; z-index: 5000;
+  position: fixed;
+  inset: auto 22px 22px auto;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-sizing: border-box;
   width: min(385px, calc(100vw - 32px));
-  display: flex; flex-direction: column; gap: 11px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
   pointer-events: none;
 }
+
 .toast {
   --tone: #91c5e7;
-  position: relative; overflow: hidden; pointer-events: auto;
-  background: #16232e; border: 1px solid #526b7a;
-  border-left: 4px solid var(--tone); border-radius: 12px;
-  color: #edf6fc; box-shadow: 0 12px 38px rgba(0, 0, 0, .42);
-  animation: toast-enter .32s cubic-bezier(.2,.8,.2,1) both;
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  border: 1px solid #526b7a;
+  border-left: 4px solid var(--tone);
+  border-radius: 12px;
+  background: #16232e;
+  color: #edf6fc;
+  box-shadow: 0 12px 38px rgba(0, 0, 0, .42);
+  animation: toast-enter .32s cubic-bezier(.2, .8, .2, 1) both;
 }
-.toast--success { --tone: var(--inv-company-accent, #A2D149); }
+
+.toast--success { --tone: var(--inv-company-accent, #a2d149); }
 .toast--error { --tone: #ff858d; }
 .toast--warning { --tone: #f4c16e; }
 .toast--info { --tone: #8ac7f4; }
 .toast--closing { animation: toast-leave .30s ease-in both; }
-.toast-content { display: flex; gap: 11px; align-items: flex-start; padding: 14px 12px 17px 14px; }
+
+.toast-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px 12px 17px 14px;
+}
+
 .toast-symbol {
-  width: 24px; height: 24px; flex: 0 0 24px;
-  display: grid; place-items: center; border-radius: 50%;
-  border: 1px solid var(--tone); color: var(--tone);
-  font-size: 14px; font-weight: 800;
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--tone);
+  border-radius: 50%;
+  color: var(--tone);
+  font-size: 14px;
+  font-weight: 800;
 }
-.toast-text { flex: 1; min-width: 0; }
-.toast-text strong { color: #f5f9fd; display: block; font-size: 13px; line-height: 1.4; }
-.toast-text p { color: #c9d6e1; margin: 4px 0 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-.toast-close {
-  flex: 0 0 24px; width: 24px; height: 24px;
-  display: grid; place-items: center; border: 0; background: transparent;
-  border-radius: 5px; color: #c6d6e1; font-size: 21px; padding: 0; cursor: pointer;
+
+.toast-text {
+  flex: 1 1 auto;
+  min-width: 0;
 }
-.toast-close:hover { color: white; background: #354b5b; }
-.toast-close:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
-.toast-timeline { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.075); }
-.toast-progress { width: 100%; height: 100%; background: var(--tone); transform-origin: left center; animation-name: toast-countdown; animation-timing-function: linear; animation-fill-mode: both; }
-@keyframes toast-enter { from { opacity: 0; transform: translateX(105%); } to { opacity: 1; transform: translateX(0); } }
-@keyframes toast-leave { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(110%); } }
-@keyframes toast-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@media (max-width: 600px) { .toast-stack { right: 12px; left: 12px; bottom: 12px; width: auto; } }
+
+.toast-text strong {
+  display: block;
+  color: #f5f9fd;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.toast-text p {
+  margin: 4px 0 0;
+  color: #c9d6e1;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+button.toast-close.ui-v2-button {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #c6d6e1;
+  font-size: 21px;
+  line-height: 1;
+}
+
+button.toast-close.ui-v2-button:hover:not(:disabled) {
+  background: #354b5b;
+  color: #fff;
+}
+
+button.toast-close.ui-v2-button:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: 2px;
+}
+
+.toast-timeline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, .075);
+}
+
+.toast-progress {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(1);
+  transform-origin: left center;
+  background: var(--tone);
+  animation-name: toast-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateX(105%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toast-leave {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(110%); }
+}
+
+@keyframes toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 600px) {
+  .toast-stack {
+    inset: auto 12px 12px 12px;
+    width: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .toast, .toast--closing { animation-duration: .01ms; }
-  .toast-progress { animation-name: none; }
-}
+  .toast,
+  .toast--closing {
+    animation-duration: .01ms;
+  }
 
-/* FASE 4.1 */
-/* Popover manual: top-layer (delante de mat-dialog y sus overlays). */
-.toast-stack, .toast-stack:popover-open {
-  inset: auto 22px 22px auto;
-  margin: 0; border: 0; padding: 0; background: transparent;
-  overflow: visible; z-index: 2147483647;
-}
-@media (max-width: 600px) { .toast-stack, .toast-stack:popover-open { inset: auto 12px 12px 12px; } }
-
-
-/* El cierre es una acción compacta: conserva el tamaño del toast con el botón compartido. */
-button.toast-close[appUiButton="ghost"] {
-  display:grid!important; place-items:center!important; flex:0 0 24px!important;
-  width:24px!important; min-width:24px!important; height:24px!important; min-height:24px!important;
-  padding:0!important; border:0!important; border-radius:5px!important;
-  background:transparent!important; color:#c6d6e1!important;
-  font-size:21px!important; line-height:1!important;
-}
-button.toast-close[appUiButton="ghost"]:hover:not(:disabled) {
-  color:#fff!important; background:#354b5b!important;
+  .toast-progress {
+    animation-name: none;
+  }
 }

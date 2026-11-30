@@ -3,7 +3,6 @@ import { extname, join, relative } from 'node:path';
 
 const root = process.cwd();
 const appRoot = join(root, 'src', 'app');
-const featureRoot = join(appRoot, 'features');
 const errors = [];
 
 async function filesUnder(directory) {
@@ -26,6 +25,23 @@ function addError(path, source, index, message) {
 
 function classAttribute(tag) {
   return tag.match(/\bclass\s*=\s*["']([^"']*)["']/i)?.[1]?.split(/\s+/) ?? [];
+}
+
+
+function findNativeDialogInvocation(source) {
+  const pattern = /(?:\bwindow\s*\.\s*(?:alert|confirm|prompt)|(?<![\w.$])(?:alert|confirm|prompt))\s*\(/g;
+
+  for (const match of source.matchAll(pattern)) {
+    const lineStart = source.lastIndexOf('\n', match.index) + 1;
+    const lineEnd = source.indexOf('\n', match.index);
+    const line = source.slice(lineStart, lineEnd === -1 ? source.length : lineEnd);
+
+    // A class method declaration is not a call to the browser's native dialog.
+    const methodDeclaration = /^\s*(?:(?:public|private|protected|static|override|async|readonly)\s+)*(?:get\s+|set\s+)?(?:alert|confirm|prompt)\s*\([^;]*\)\s*(?::\s*[^={]+)?\s*\{/.test(line);
+    if (!methodDeclaration) return match;
+  }
+
+  return null;
 }
 
 function checkTemplate(path, source) {
@@ -76,8 +92,9 @@ for (const path of await filesUnder(appRoot)) {
 for (const path of await filesUnder(appRoot)) {
   const source = await readFile(path, 'utf8');
   if (extname(path) === '.html') {
-    if (/(?:\bwindow\s*\.\s*(?:alert|confirm|prompt)|(?<![\w.$])(?:alert|confirm|prompt))\s*\(/.test(source)) {
-      addError(path, source, source.search(/(?:\bwindow\s*\.\s*(?:alert|confirm|prompt)|(?<![\w.$])(?:alert|confirm|prompt))\s*\(/), 'native browser dialogs are prohibited; use ToastService/ConfirmationDialogService.');
+    const nativeDialog = findNativeDialogInvocation(source);
+    if (nativeDialog) {
+      addError(path, source, nativeDialog.index, 'native browser dialogs are prohibited; use ToastService/ConfirmationDialogService.');
     }
   }
 }
@@ -93,15 +110,18 @@ const tsFiles = (await (async function walkTs(directory) {
   }
   await walk(directory);
   return found;
-})(featureRoot));
+})(appRoot));
 
 for (const path of tsFiles) {
   const source = await readFile(path, 'utf8');
-  const nativeDialog = /(?:\bwindow\s*\.\s*(?:alert|confirm|prompt)|(?<![\w.$])(?:alert|confirm|prompt))\s*\(/.exec(source);
+  const nativeDialog = findNativeDialogInvocation(source);
   if (nativeDialog) {
     addError(path, source, nativeDialog.index, 'native browser dialogs are prohibited; use ToastService/ConfirmationDialogService.');
   }
-  const directDialog = /\b(?:matDialog|dialog)\s*\.\s*open\s*\(/.exec(source);
+  // ModalStandardService is the only adapter allowed to call MatDialog.open directly.
+  const isModalService = relative(root, path).replaceAll('\\', '/') ===
+    'src/app/shared/ui/services/modal-standard.service.ts';
+  const directDialog = isModalService ? null : /\b(?:matDialog|dialog)\s*\.\s*open\s*\(/.exec(source);
   if (directDialog) {
     addError(path, source, directDialog.index, 'open dialogs through ModalStandardService.open/openTemplate.');
   }

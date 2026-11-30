@@ -38,7 +38,8 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - El contenido utiliza `app-modal-shell`, salvo excepciones de plataforma que estén documentadas.
 - El tipo de modal se elige del catálogo: `mainForm`, `wizard`, `detail`, `selector`, `confirmation`, `informative`, `subInfo`, `subTask` o `filters`.
 - Las duraciones proceden exclusivamente de `MODAL_STANDARDS`; cada vista puede personalizar ancho, alto, foco, datos y comportamiento, pero no la duración de entrada o salida.
-- El encabezado, navegación de secciones, footer, orden de acciones y estado ocupado son responsabilidad de `app-modal-shell`.
+- El encabezado, navegación de secciones, footer, orden de acciones y estado ocupado son responsabilidad de `app-modal-shell`. El título se registra con `mat-dialog-title`; las secciones usan `tablist`/`tab` y el cuerpo se asocia al tab activo como `tabpanel`.
+- Los identificadores de las acciones estructurales del footer son únicos; la política compartida descarta duplicados para evitar botones con la misma identidad.
 - El scroll se mantiene dentro del cuerpo del modal. No debe aparecer scroll horizontal del panel.
 
 ## 5. Tablas y paginación
@@ -53,6 +54,8 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 ## 6. Estados, avisos y feedback
 
 - Los mensajes temporales utilizan `ToastService`; no usar `alert()`, `confirm()` ni `prompt()` nativos.
+- La capa de notificaciones mantiene como máximo cuatro avisos, identifica cada elemento por un ID estable y limpia los temporizadores tanto de expiración como de salida cuando se retira.
+- Los errores se anuncian como `alert`; los demás mensajes como `status`. Con `prefers-reduced-motion: reduce`, la salida es inmediata y no deja una demora invisible.
 - Las confirmaciones destructivas utilizan `ConfirmationDialogService`.
 - Estados vacíos utilizan `app-ui-empty-state`; estados de registro utilizan `app-ui-status`.
 - Las cargas iniciales de tablas utilizan el skeleton del panel cuando corresponda; las recargas conservan el contenido y muestran el indicador dentro de la acción de actualización.
@@ -62,12 +65,14 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - Los colores de interfaz derivan de los tokens `--inv-*` y del tema de empresa.
 - Los overrides de Angular Material que deban atravesar encapsulación viven en `_material-overrides.scss` y deben estar limitados por un selector raíz de componente. No duplicar esos overrides en SCSS de componentes.
 - Los estados de éxito usan el acento empresarial compartido; no introducir verdes fijos en una vista si el mismo estado puede mostrarse con `app-ui-status`.
-- Las animaciones respetan `prefers-reduced-motion`.
+- Las animaciones respetan `prefers-reduced-motion`; las notificaciones también ajustan su ciclo de vida, no solo el CSS.
 - Las transiciones de página, pestaña, modal y selector usan sus mecanismos compartidos. Una vista no declara una segunda animación para un componente que ya está animado globalmente.
 
 ## 8. Excepciones
 
 Se permiten excepciones cuando responden a una necesidad funcional concreta. La excepción debe conservar tokens, accesibilidad, scroll y comportamiento comunes y no duplicar un componente compartido.
+
+Excepciones de cascada documentadas: `_dialogs.scss` mantiene un único `!important` para limitar el ancho de `.ui-v2-dialog--simple`, porque debe prevalecer sobre el `maxWidth` inline que Material aplica al panel; no se usa en los diálogos marcados como `inv-modal--wide`. No replicar esta excepción en estilos de vistas.
 
 Excepciones de controles documentadas: entradas de archivo y selector de color visualmente ocultas cuando un botón accesible controla su apertura, `inv-info-button` (acción informativa con tooltip), `modal-shell__section-tab` (navegación interna del modal), `menu-item` (navegación segmentada del editor de artículos), `media-card` (superficie accesible para abrir un visor multimedia), botones con `role=tab` dentro de `inv-secondary-tabs`, acciones `mat-menu-item` y el selector nativo de color del editor de tema. Los controles internos de componentes compartidos también pueden conservar una plantilla propia. Estas excepciones no autorizan a crear nuevos controles visuales aislados.
 
@@ -75,7 +80,7 @@ Excepciones de controles documentadas: entradas de archivo y selector de color v
 
 El script `npm run check:ui-standardization` revisa todas las plantillas HTML de `src/app` para detectar botones sin directiva o excepción documentada, controles de texto sin `appUiControl`, selectores nativos sin la directiva compartida y aperturas de modales fuera de `ModalStandardService`. La CI ejecuta esta comprobación antes de las pruebas y la compilación.
 
-La comprobación estática complementa, pero no sustituye, la revisión visual de responsive, scroll, foco, teclado, carga, error, vacío y movimiento reducido. Antes de cerrar una tarea de UI, revisar todos esos estados en las vistas modificadas.
+La comprobación estática revisa las plantillas de toda la aplicación y los archivos TypeScript de `src/app`; la única llamada directa permitida a `MatDialog.open` es el adaptador interno de `ModalStandardService`. Complementa, pero no sustituye, la revisión visual de responsive, scroll, foco, teclado, carga, error, vacío y movimiento reducido. Antes de cerrar una tarea de UI, revisar todos esos estados en las vistas modificadas.
 
 
 ## 10. Baseline de deuda CSS

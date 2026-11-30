@@ -46,11 +46,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cdk-overlay-pane.inv-standard-modal,
-  .inv-standard-select-panel,
-  .inv-standard-autocomplete-panel {
+  .cdk-overlay-pane.inv-standard-modal {
     --mat-dialog-transition-duration: 0ms;
-    animation: none !important;
-    transition: none !important;
+    animation: none;
+    transition: none;
+  }
+
+  .inv-standard-select-panel.mdc-menu-surface--open,
+  .inv-standard-select-panel.mdc-menu-surface--animating-closed,
+  .inv-standard-autocomplete-panel.mat-mdc-autocomplete-visible,
+  .inv-standard-autocomplete-panel.mat-mdc-autocomplete-hidden {
+    animation: none;
+    transition: none;
   }
 }

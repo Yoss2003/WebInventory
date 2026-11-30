@@ -39,20 +39,26 @@ export class ToastService {
 
   show(message: string, type: ToastType = 'info', title = 'Información', durationMs = 5000): number {
     const id = ++this.serial;
-    const duration = Math.max(2500, Math.min(durationMs, 15000));
+    const requestedDuration = Number.isFinite(durationMs) ? Math.floor(durationMs) : 5000;
+    const duration = Math.max(2500, Math.min(requestedDuration, 15000));
     const toast: AppToast = {
-      id, type, title,
+      id,
+      type,
+      title,
       message: String(message || '').trim() || 'La operación ha finalizado.',
-      durationMs: duration, closing: false
+      durationMs: duration,
+      closing: false
     };
+
     // Como máximo 4 avisos: evita tapar la interfaz durante varias respuestas HTTP.
     const existing = this.current();
     for (const old of existing.slice(0, Math.max(0, existing.length - 3))) {
       this.clearTimer(old.id);
     }
     this.current.set([...existing.slice(-3), toast]);
+
     if (isPlatformBrowser(this.platformId)) {
-      this.timers.set(id, setTimeout(() => this.dismiss(id), duration));
+      this.schedule(id, () => this.dismiss(id), duration);
     }
     return id;
   }
@@ -60,14 +66,35 @@ export class ToastService {
   dismiss(id: number): void {
     const found = this.current().find(item => item.id === id);
     if (!found || found.closing) return;
+
     this.clearTimer(id);
-    this.current.update(items => items.map(item => item.id === id ? { ...item, closing: true } : item));
-    if (isPlatformBrowser(this.platformId)) {
-      // Permite reproducir la animación de salida antes de quitar el nodo.
-      setTimeout(() => this.remove(id), 320);
-    } else {
+    this.current.update(items => items.map(item =>
+      item.id === id ? { ...item, closing: true } : item
+    ));
+
+    // Con movimiento reducido no se espera una animación que el usuario no verá.
+    if (!isPlatformBrowser(this.platformId) || this.prefersReducedMotion()) {
       this.remove(id);
+      return;
     }
+
+    // El temporizador de salida se registra en el mismo mapa que el de expiración.
+    this.schedule(id, () => this.remove(id), 320);
+  }
+
+  private prefersReducedMotion(): boolean {
+    return isPlatformBrowser(this.platformId) &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  private schedule(id: number, callback: () => void, delayMs: number): void {
+    this.clearTimer(id);
+    const timer = setTimeout(() => {
+      this.timers.delete(id);
+      callback();
+    }, delayMs);
+    this.timers.set(id, timer);
   }
 
   private clearTimer(id: number): void {

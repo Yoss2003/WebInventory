@@ -49,6 +49,17 @@ describe('ModalStandardService', () => {
       .toEqual(['cancel', 'primary']);
   });
 
+  it('descarta acciones estructurales duplicadas para mantener identificadores estables', () => {
+    const actions: ModalFooterAction[] = [
+      { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0 },
+      { id: 'cancel', label: 'Cerrar también', tone: 'secondary', order: 1 },
+      { id: 'primary', label: 'Guardar', tone: 'primary', order: 2 }
+    ];
+
+    expect(service.resolveFooterActions('mainForm', actions).map(action => action.id))
+      .toEqual(['cancel', 'primary']);
+  });
+
   it('conserva la configuración particular de selectores del tipo detalle', () => {
     const detail = service.get('detail');
     expect(detail.selectors.presentByDefault).toBe(false);

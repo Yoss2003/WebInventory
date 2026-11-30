@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialogTitle } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { UiButtonDirective } from '../../directives/ui-button.directive';
 import { LoadingIndicatorComponent } from '../../../loading/loading-indicator';
@@ -29,7 +30,7 @@ import type {
 @Component({
   selector: 'app-modal-shell',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatTooltipModule, UiButtonDirective, LoadingIndicatorComponent],
+  imports: [CommonModule, MatIconModule, MatTooltipModule, MatDialogTitle, UiButtonDirective, LoadingIndicatorComponent],
   templateUrl: './modal-shell.component.html',
   styleUrl: './modal-shell.component.scss'
 })
