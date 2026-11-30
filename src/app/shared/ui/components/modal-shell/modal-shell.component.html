@@ -7,7 +7,7 @@
 
       <div class="modal-shell__titles">
         <div class="modal-shell__title-row">
-          <h2 class="modal-shell__title">{{ title ?? standard.name }}</h2>
+          <h2 mat-dialog-title class="modal-shell__title">{{ title ?? standard.name }}</h2>
           <button
             *ngIf="showInfo"
             type="button"
@@ -59,6 +59,8 @@
     #content
     [id]="contentId"
     class="modal-shell__content"
+    role="tabpanel"
+    [attr.aria-labelledby]="contentId + '-tab-' + activeSection"
     [class.modal-shell__content--contained]="!contentScrollable"
     [attr.data-active-section]="activeSection">
     <ng-content></ng-content>
