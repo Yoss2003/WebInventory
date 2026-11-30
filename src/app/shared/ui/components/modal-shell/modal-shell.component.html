@@ -59,8 +59,9 @@
     #content
     [id]="contentId"
     class="modal-shell__content"
-    role="tabpanel"
-    [attr.aria-labelledby]="contentId + '-tab-' + activeSection"
+    [attr.role]="showSections ? 'tabpanel' : null"
+    [attr.aria-labelledby]="showSections ? contentId + '-tab-' + activeSection : null"
+    [attr.tabindex]="showSections ? 0 : null"
     [class.modal-shell__content--contained]="!contentScrollable"
     [attr.data-active-section]="activeSection">
     <ng-content></ng-content>
