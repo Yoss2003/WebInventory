@@ -13,7 +13,7 @@ import {
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ArticleService } from '../../../core/services/articles';
-import {
+import type {
   ArticleImportPreviewPage,
   ArticleImportPreviewRow,
   ArticleImportReferencePreview,
@@ -23,11 +23,13 @@ import { ToastService } from '../../../shared/toast/toast.service';
 import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
-import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
+import { UiSelectComponent } from '../../../shared/ui/components/ui-select/ui-select.component';
+import type { UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiStatusComponent } from '../../../shared/ui/components/ui-status.component';
 import { UiEmptyStateComponent } from '../../../shared/ui/components/ui-empty-state.component';
 import type { ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
+import { ConfirmationDialogService } from '../../../shared/confirm-dialog/confirmation-dialog.service';
 
 interface ArticleImportDialogData {
   inventoryId: number;
@@ -57,6 +59,7 @@ export class ArticleImportDialogComponent {
 
   private readonly api = inject(ArticleService);
   private readonly toast = inject(ToastService);
+  private readonly confirmations = inject(ConfirmationDialogService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
@@ -91,7 +94,7 @@ export class ArticleImportDialogComponent {
       order: 2,
       disabled: this.activeSection === 0
         ? !this.selectedFile || this.loading
-        : !this.canSaveResolutions || this.saving
+        : !this.canSaveResolutions || this.saving || this.loading
     });
     return actions;
   }
@@ -439,18 +442,27 @@ export class ArticleImportDialogComponent {
 
   cancelBatch(): void {
     if (!this.preview || this.cancelling) return;
-    this.cancelling = true;
-    this.api.cancelImportBatch(this.preview.batchId).subscribe({
-      next: () => {
-        this.cancelling = false;
-        this.toast.info('El lote temporal se canceló. No se modificó el inventario.');
-        this.dialogRef.close(false);
-      },
-      error: error => {
-        this.cancelling = false;
-        this.toast.error(this.readError(error, 'No se pudo cancelar el lote.'));
-        this.cdr.markForCheck();
-      }
+    this.confirmations.confirm({
+      title: 'Cancelar lote de importación',
+      message: 'Se descartará esta vista previa temporal. No se crearán artículos ni se modificarán existencias.',
+      confirmLabel: 'Cancelar lote',
+      tone: 'danger',
+      icon: 'delete_outline'
+    }).subscribe(confirmed => {
+      if (!confirmed || !this.preview || this.cancelling) return;
+      this.cancelling = true;
+      this.api.cancelImportBatch(this.preview.batchId).subscribe({
+        next: () => {
+          this.cancelling = false;
+          this.toast.info('El lote temporal se canceló. No se modificó el inventario.');
+          this.dialogRef.close(false);
+        },
+        error: error => {
+          this.cancelling = false;
+          this.toast.error(this.readError(error, 'No se pudo cancelar el lote.'));
+          this.cdr.markForCheck();
+        }
+      });
     });
   }
 
