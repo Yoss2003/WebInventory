@@ -66,6 +66,10 @@ export class ArticleImportDialogComponent {
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
 
   readonly pageSize = 50;
+  readonly returnableOptions: UiSelectOption[] = [
+    { value: '0', label: 'No (0)' },
+    { value: '1', label: 'Sí (1)' }
+  ];
   activeSection = 0;
   selectedFile: File | null = null;
   preview: ArticleImportPreviewPage | null = null;
@@ -135,12 +139,25 @@ export class ArticleImportDialogComponent {
 
   get canSaveResolutions(): boolean {
     if (this.resolutionDrafts.size === 0) return false;
-    return [...this.resolutionDrafts.values()].every(selection =>
-      selection.action === 'select_existing'
-        ? Number.isInteger(selection.selectedId) && Number(selection.selectedId) > 0
-        : selection.referenceType !== 'category' ||
-          (Number.isInteger(selection.templateId) && Number(selection.templateId) > 0)
-    );
+    return [...this.resolutionDrafts.values()].every(selection => {
+      if (selection.action === 'select_existing') {
+        return Number.isInteger(selection.selectedId) && Number(selection.selectedId) > 0;
+      }
+      if (selection.referenceType !== 'category') return true;
+
+      if (selection.categoryCreationMode === 'template') {
+        return Number.isInteger(selection.templateId) && Number(selection.templateId) > 0;
+      }
+
+      const previewRow = this.preview?.articles.find(row => row.rowNumber === selection.rowNumber);
+      const category = previewRow?.references.find(reference =>
+        reference.referenceType === 'category' &&
+        reference.submittedValue === selection.submittedValue
+      );
+      return selection.categoryCreationMode === 'scratch' &&
+        Boolean(category?.trackingMode) &&
+        typeof selection.isReturnable === 'boolean';
+    });
   }
 
   get hasPendingResolutions(): boolean {
@@ -338,6 +355,78 @@ export class ArticleImportDialogComponent {
     ];
   }
 
+  categoryCreationOptions(reference: ArticleImportReferencePreview): UiSelectOption[] {
+    const options: UiSelectOption[] = [
+      { value: 'scratch', label: 'Crear desde cero' }
+    ];
+    if (this.hasTemplateOptions(reference)) {
+      options.push({ value: 'template', label: 'Copiar configuración de otra categoría' });
+    }
+    return options;
+  }
+
+  categoryCreationModeValue(
+    row: ArticleImportPreviewRow,
+    reference: ArticleImportReferencePreview
+  ): 'scratch' | 'template' {
+    const draft = this.resolutionDrafts.get(this.resolutionKey(row, reference));
+    return draft?.categoryCreationMode ?? reference.categoryCreationMode ?? 'scratch';
+  }
+
+  trackingModeLabel(value: string | null | undefined): string {
+    const mode = String(value ?? '').trim().toLocaleLowerCase('es');
+    if (mode === '1' || mode === 'serialized' || mode === 'serializado') return 'Serializado';
+    if (mode === '2' || mode === 'bulk' || mode === 'a granel' || mode === 'agranel') return 'A granel';
+    if (mode === '0' || mode === 'standard' || mode === 'estándar' || mode === 'estandar') return 'Estándar';
+    return 'No determinado';
+  }
+
+  isReturnableValue(row: ArticleImportPreviewRow, reference: ArticleImportReferencePreview): string {
+    const draft = this.resolutionDrafts.get(this.resolutionKey(row, reference));
+    const value = draft?.isReturnable ?? reference.isReturnable ?? false;
+    return value ? '1' : '0';
+  }
+
+  onCategoryCreationModeChoice(
+    row: ArticleImportPreviewRow,
+    reference: ArticleImportReferencePreview,
+    value: UiSelectValue
+  ): void {
+    if (value !== 'scratch' && value !== 'template') return;
+    const key = this.resolutionKey(row, reference);
+    const current = this.resolutionDrafts.get(key);
+    if (!current || current.action !== 'create_new') return;
+
+    const next: ArticleImportResolutionSelection = {
+      ...current,
+      categoryCreationMode: value
+    };
+    delete next.templateId;
+    if (value === 'scratch') {
+      next.isReturnable = current.isReturnable ?? reference.isReturnable ?? false;
+    } else {
+      delete next.isReturnable;
+    }
+
+    this.resolutionDrafts.set(key, next);
+    this.cdr.markForCheck();
+  }
+
+  onReturnableChoice(
+    row: ArticleImportPreviewRow,
+    reference: ArticleImportReferencePreview,
+    value: UiSelectValue
+  ): void {
+    const normalized = String(value);
+    if (normalized !== '0' && normalized !== '1') return;
+    const key = this.resolutionKey(row, reference);
+    const current = this.resolutionDrafts.get(key);
+    if (!current || current.action !== 'create_new' || current.categoryCreationMode !== 'scratch') return;
+
+    this.resolutionDrafts.set(key, { ...current, isReturnable: normalized === '1' });
+    this.cdr.markForCheck();
+  }
+
   resolutionValue(row: ArticleImportPreviewRow, reference: ArticleImportReferencePreview): string | null {
     const draft = this.resolutionDrafts.get(this.resolutionKey(row, reference));
     if (draft) {
@@ -369,12 +458,15 @@ export class ArticleImportDialogComponent {
     }
 
     if (value === 'create_new') {
+      const creationMode = reference.categoryCreationMode ?? 'scratch';
       this.resolutionDrafts.set(this.resolutionKey(row, reference), {
         rowNumber: row.rowNumber,
         referenceType: reference.referenceType,
         submittedValue: reference.submittedValue,
         action: 'create_new',
-        ...(reference.templateId ? { templateId: reference.templateId } : {})
+        categoryCreationMode: creationMode,
+        ...(creationMode === 'template' && reference.templateId ? { templateId: reference.templateId } : {}),
+        ...(creationMode === 'scratch' ? { isReturnable: reference.isReturnable ?? false } : {})
       });
       this.cdr.markForCheck();
       return;
@@ -405,7 +497,11 @@ export class ArticleImportDialogComponent {
     const current = this.resolutionDrafts.get(key);
     if (!current || current.action !== 'create_new') return;
 
-    this.resolutionDrafts.set(key, { ...current, templateId });
+    this.resolutionDrafts.set(key, {
+      ...current,
+      categoryCreationMode: 'template',
+      templateId
+    });
     this.cdr.markForCheck();
   }
 
