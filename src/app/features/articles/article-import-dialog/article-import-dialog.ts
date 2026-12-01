@@ -248,7 +248,8 @@ export class ArticleImportDialogComponent {
         reference.status === 'approved_new' ||
         reference.status === 'inactive' ||
         reference.status === 'requires_registration' ||
-        reference.status === 'not_found') {
+        reference.status === 'not_found' ||
+        reference.status === 'waiting_for_category') {
       return false;
     }
 
