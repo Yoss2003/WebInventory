@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { HttpResponse } from '@angular/common/http';
 import { Article } from '../models/article.model';
 import { API_URL } from '../config/api.config';
 import type {
