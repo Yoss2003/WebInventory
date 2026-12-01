@@ -116,6 +116,30 @@ describe('ArticleService import/export', () => {
     expect(received).toEqual(preview);
   });
 
+  it('confirms an analyzed article batch and returns its committed result', () => {
+    const result = {
+      batchId: 'batch-1',
+      committedAtUtc: '2026-12-01T17:00:00Z',
+      createdArticles: 3,
+      createdSeries: 5,
+      createdCategories: 1,
+      createdBrands: 1,
+      createdParameters: 2,
+      articles: [{ id: 10, code: 'ART-001', name: 'Portátil' }],
+      wasAlreadyCommitted: false
+    };
+    let received: unknown;
+
+    service.commitImportBatch('batch-1').subscribe(value => received = value);
+
+    const request = httpMock.expectOne(baseUrl + '/import-batches/batch-1/commit');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush(result);
+
+    expect(received).toEqual(result);
+  });
+
   it('cancels a pending import batch', () => {
     service.cancelImportBatch('batch-1').subscribe();
 

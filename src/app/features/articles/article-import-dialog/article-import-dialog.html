@@ -7,11 +7,11 @@
   [sections]="modalSections"
   [activeSection]="activeSection"
   [footerActions]="footerActions"
-  [busyActionId]="loading || saving ? 'primary' : null"
+  [busyActionId]="loading || saving || committing ? 'primary' : null"
   [contentScrollable]="true"
   (sectionChange)="setActiveSection($event)"
   (actionClicked)="handleModalAction($event)"
-  (closeRequested)="dialogRef.close(false)">
+  (closeRequested)="requestClose()">
 
   <div class="article-import-dialog">
     <section class="upload-step" *ngIf="activeSection === 0" aria-label="Seleccionar archivo">
@@ -88,7 +88,7 @@
           <span>{{ result.summary.totalSeries }} números de serie · Vence {{ result.expiresAtUtc | date:'dd/MM/yyyy HH:mm' }}</span>
         </div>
         <button type="button" appUiButton="danger" uiButtonSize="compact"
-          [disabled]="cancelling" [uiButtonLoading]="cancelling"
+          [disabled]="cancelling || committing" [uiButtonLoading]="cancelling"
           [uiButtonLoadingText]="'Cancelando...'" (click)="cancelBatch()">
           <mat-icon>delete_outline</mat-icon> Cancelar lote
         </button>
@@ -104,6 +104,10 @@
       <div class="preview-error" *ngIf="error" role="alert">{{ error }}</div>
       <div class="preview-loading" *ngIf="loading" role="status">
         <app-loading-indicator [compact]="true" message="Actualizando vista previa..." />
+      </div>
+
+      <div class="preview-loading" *ngIf="committing" role="status">
+        <app-loading-indicator [compact]="true" message="Confirmando artículos, movimientos e historial..." />
       </div>
 
       <section class="article-preview-list" aria-label="Artículos analizados">
@@ -188,8 +192,15 @@
         label="artículos" />
 
       <p class="confirmation-note">
-        <mat-icon aria-hidden="true">shield</mat-icon>
-        Guardar decisiones no crea artículos ni modifica existencias. La confirmación definitiva se habilitará en la siguiente etapa.
+        <mat-icon aria-hidden="true">{{ canCommitBatch ? 'verified_user' : 'shield' }}</mat-icon>
+        <ng-container *ngIf="canCommitBatch">
+          Todas las filas están listas. Al confirmar se registrarán los artículos, las unidades serializadas,
+          los movimientos iniciales y el historial en una única operación.
+        </ng-container>
+        <ng-container *ngIf="!canCommitBatch">
+          Guardar decisiones no crea artículos ni modifica existencias. Resuelve los pendientes y corrige los errores
+          para habilitar la confirmación definitiva.
+        </ng-container>
       </p>
     </ng-container>
   </div>

@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { Article } from '../models/article.model';
 import { API_URL } from '../config/api.config';
 import type {
+  ArticleImportCommitResult,
   ArticleImportPreviewPage,
   ArticleImportResolutionSelection
 } from '../models/article-import.model';
@@ -66,6 +67,13 @@ export class ArticleService {
   cancelImportBatch(batchId: string): Observable<void> {
     return this.http.delete<void>(
       this.apiUrl + '/import-batches/' + encodeURIComponent(batchId)
+    );
+  }
+
+  commitImportBatch(batchId: string): Observable<ArticleImportCommitResult> {
+    return this.http.post<ArticleImportCommitResult>(
+      this.apiUrl + '/import-batches/' + encodeURIComponent(batchId) + '/commit',
+      null
     );
   }
 

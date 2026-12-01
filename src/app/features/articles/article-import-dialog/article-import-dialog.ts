@@ -14,6 +14,7 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { ArticleService } from '../../../core/services/articles';
 import type {
+  ArticleImportCommitResult,
   ArticleImportPreviewPage,
   ArticleImportPreviewRow,
   ArticleImportReferencePreview,
@@ -70,6 +71,7 @@ export class ArticleImportDialogComponent {
   preview: ArticleImportPreviewPage | null = null;
   loading = false;
   saving = false;
+  committing = false;
   cancelling = false;
   error = '';
   private readonly resolutionDrafts = new Map<string, ArticleImportResolutionSelection>();
@@ -84,19 +86,51 @@ export class ArticleImportDialogComponent {
   get footerActions(): ModalFooterAction[] {
     const actions: ModalFooterAction[] = [];
     if (this.activeSection > 0) {
-      actions.push({ id: 'previous', label: 'Volver', tone: 'secondary', order: 0 });
+      actions.push({
+        id: 'previous',
+        label: 'Volver',
+        tone: 'secondary',
+        order: 0,
+        disabled: this.loading || this.saving || this.committing
+      });
     }
-    actions.push({ id: 'cancel', label: 'Cerrar', tone: 'secondary', order: 1 });
+    actions.push({
+      id: 'cancel',
+      label: 'Cerrar',
+      tone: 'secondary',
+      order: 1,
+      disabled: this.committing
+    });
     actions.push({
       id: 'primary',
-      label: this.activeSection === 0 ? 'Analizar archivo' : 'Guardar decisiones',
+      label: this.activeSection === 0
+        ? 'Analizar archivo'
+        : this.canCommitBatch ? 'Confirmar importación' : 'Guardar decisiones',
       tone: 'primary',
       order: 2,
       disabled: this.activeSection === 0
         ? !this.selectedFile || this.loading
-        : !this.canSaveResolutions || this.saving || this.loading
+        : this.canCommitBatch
+          ? this.saving || this.committing || this.loading
+          : !this.canSaveResolutions || this.saving || this.committing || this.loading
     });
     return actions;
+  }
+
+  get canCommitBatch(): boolean {
+    const summary = this.preview?.summary;
+    if (!this.preview || this.preview.status !== 'pending_review' ||
+        !summary || summary.totalArticles <= 0) {
+      return false;
+    }
+
+    return summary.readyRows === summary.totalArticles &&
+      summary.reviewRows === 0 &&
+      summary.blockedRows === 0 &&
+      summary.invalidRows === 0 &&
+      !this.preview.globalDiagnostics.some(issue =>
+        issue.severity === 'error' || issue.severity === 'blocking'
+      );
   }
 
   get canSaveResolutions(): boolean {
@@ -154,16 +188,22 @@ export class ArticleImportDialogComponent {
   handleModalAction(action: string): void {
     switch (action) {
       case 'previous':
-        this.activeSection = 0;
+        if (!this.loading && !this.saving && !this.committing) this.activeSection = 0;
         break;
       case 'cancel':
-        this.dialogRef.close(false);
+        this.requestClose();
         break;
       case 'primary':
         if (this.activeSection === 0) this.uploadAndAnalyze();
+        else if (this.canCommitBatch) this.confirmImport();
         else this.saveResolutions();
         break;
     }
+  }
+
+  requestClose(): void {
+    if (this.committing) return;
+    this.dialogRef.close(false);
   }
 
   setActiveSection(index: number): void {
@@ -442,7 +482,7 @@ export class ArticleImportDialogComponent {
   }
 
   cancelBatch(): void {
-    if (!this.preview || this.cancelling) return;
+    if (!this.preview || this.cancelling || this.committing) return;
     this.confirmations.confirm({
       title: 'Cancelar lote de importación',
       message: 'Se descartará esta vista previa temporal. No se crearán artículos ni se modificarán existencias.',
@@ -450,7 +490,7 @@ export class ArticleImportDialogComponent {
       tone: 'danger',
       icon: 'delete_outline'
     }).subscribe(confirmed => {
-      if (!confirmed || !this.preview || this.cancelling) return;
+      if (!confirmed || !this.preview || this.cancelling || this.committing) return;
       this.cancelling = true;
       this.api.cancelImportBatch(this.preview.batchId).subscribe({
         next: () => {
@@ -465,6 +505,66 @@ export class ArticleImportDialogComponent {
         }
       });
     });
+  }
+
+  private confirmImport(): void {
+    if (!this.preview || !this.canCommitBatch || this.committing || this.saving || this.loading) return;
+
+    const batchId = this.preview.batchId;
+    const summary = this.preview.summary;
+    const message =
+      `Se registrarán ${summary.totalArticles} artículo(s) y ${summary.totalSeries} unidad(es) serializada(s). ` +
+      'La operación también generará los movimientos iniciales y las entradas del historial. ' +
+      'Las categorías, marcas y parámetros nuevos que aprobaste se crearán con la configuración revisada. ' +
+      'Confirma que el inventario de destino y los datos sean correctos.';
+
+    this.confirmations.confirm({
+      title: 'Confirmar importación',
+      message,
+      confirmLabel: 'Confirmar importación',
+      tone: 'primary',
+      icon: 'task_alt'
+    }).subscribe(confirmed => {
+      if (!confirmed || !this.preview || this.preview.batchId !== batchId ||
+          !this.canCommitBatch || this.committing) return;
+
+      this.committing = true;
+      this.error = '';
+      this.cdr.markForCheck();
+
+      this.api.commitImportBatch(batchId).subscribe({
+        next: result => {
+          this.committing = false;
+          if (result.wasAlreadyCommitted) {
+            this.toast.info('Este lote ya había sido confirmado. No se duplicaron artículos ni movimientos.');
+          } else {
+            this.toast.success(this.commitSuccessMessage(result));
+          }
+          this.dialogRef.close(true);
+          this.cdr.markForCheck();
+        },
+        error: error => {
+          this.committing = false;
+          this.error = this.readError(error, 'No se pudo confirmar la importación.');
+          this.toast.error(this.error);
+          this.cdr.markForCheck();
+        }
+      });
+    });
+  }
+
+  private commitSuccessMessage(result: ArticleImportCommitResult): string {
+    const createdCatalogItems = [
+      result.createdCategories ? `${result.createdCategories} categoría(s)` : '',
+      result.createdBrands ? `${result.createdBrands} marca(s)` : '',
+      result.createdParameters ? `${result.createdParameters} parámetro(s)` : ''
+    ].filter(Boolean);
+
+    const catalogMessage = createdCatalogItems.length
+      ? ` También se crearon ${createdCatalogItems.join(', ')}.`
+      : '';
+
+    return `Importación completada: ${result.createdArticles} artículo(s) y ${result.createdSeries} unidad(es) serializada(s).${catalogMessage}`;
   }
 
   private saveResolutions(): void {

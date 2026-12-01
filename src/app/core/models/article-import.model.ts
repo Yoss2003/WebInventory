@@ -73,3 +73,21 @@ export interface ArticleImportResolutionSelection {
 export interface SaveArticleImportResolutionsRequest {
   resolutions: ArticleImportResolutionSelection[];
 }
+
+export interface ArticleImportCommittedArticle {
+  id: number;
+  code: string;
+  name: string;
+}
+
+export interface ArticleImportCommitResult {
+  batchId: string;
+  committedAtUtc: string;
+  createdArticles: number;
+  createdSeries: number;
+  createdCategories: number;
+  createdBrands: number;
+  createdParameters: number;
+  articles: ArticleImportCommittedArticle[];
+  wasAlreadyCommitted: boolean;
+}
