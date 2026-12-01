@@ -1,0 +1,196 @@
+<app-modal-shell
+  class="article-import-modal ui-v2-dialog"
+  type="wizard"
+  title="Importar artículos desde Excel"
+  subtitle="Analiza el archivo y resuelve las referencias antes de preparar su confirmación."
+  icon="upload_file"
+  [sections]="modalSections"
+  [activeSection]="activeSection"
+  [footerActions]="footerActions"
+  [busyActionId]="loading || saving ? 'primary' : null"
+  [contentScrollable]="true"
+  (sectionChange)="setActiveSection($event)"
+  (actionClicked)="handleModalAction($event)"
+  (closeRequested)="dialogRef.close(false)">
+
+  <div class="article-import-dialog">
+    <section class="upload-step" *ngIf="activeSection === 0" aria-label="Seleccionar archivo">
+      <div class="upload-dropzone">
+        <mat-icon aria-hidden="true">upload_file</mat-icon>
+        <h3>Selecciona tu archivo de artículos</h3>
+        <p>Utiliza una plantilla XLSX descargada desde OmniStock para el inventario operativo activo.</p>
+        <button type="button" appUiButton="primary" (click)="selectFile()" [disabled]="loading">
+          <mat-icon>folder_open</mat-icon> Elegir archivo Excel
+        </button>
+        <input
+          #fileInput
+          class="file-input-hidden"
+          type="file"
+          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          aria-label="Seleccionar archivo Excel de artículos"
+          (change)="onFileSelected($event)" />
+      </div>
+
+      <div class="selected-file" *ngIf="selectedFile as file">
+        <div class="selected-file__icon"><mat-icon>description</mat-icon></div>
+        <div class="selected-file__details">
+          <strong>{{ file.name }}</strong>
+          <span>{{ formatSize(file.size) }}</span>
+        </div>
+        <button type="button" appUiButton="ghost" uiButtonSize="compact"
+          aria-label="Quitar archivo seleccionado" title="Quitar archivo"
+          (click)="removeSelectedFile()" [disabled]="loading">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="upload-guidance">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <div>
+          <strong>Antes de continuar</strong>
+          <p>El límite es de 15 MB. No cambies los encabezados ni el nombre de las hojas. Los códigos, RUC y números de serie deben mantenerse como texto.</p>
+        </div>
+      </div>
+
+      <div class="upload-error" *ngIf="error" role="alert">{{ error }}</div>
+      <div class="upload-processing" *ngIf="loading" role="status">
+        <app-loading-indicator message="Leyendo el libro y contrastando los catálogos actuales..." />
+      </div>
+    </section>
+
+    <ng-container *ngIf="activeSection === 1 && preview as result">
+      <section class="preview-summary" aria-label="Resumen del análisis">
+        <div class="summary-item">
+          <span>Artículos</span>
+          <strong>{{ result.summary.totalArticles }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Listos</span>
+          <strong>{{ result.summary.readyRows }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Revisión</span>
+          <strong>{{ result.summary.reviewRows }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Bloqueados</span>
+          <strong>{{ result.summary.blockedRows }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Inválidos</span>
+          <strong>{{ result.summary.invalidRows }}</strong>
+        </div>
+      </section>
+
+      <div class="preview-meta">
+        <div>
+          <strong>{{ result.originalFileName }}</strong>
+          <span>{{ result.summary.totalSeries }} números de serie · Vence {{ result.expiresAtUtc | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <button type="button" appUiButton="danger" uiButtonSize="compact"
+          [disabled]="cancelling" [uiButtonLoading]="cancelling"
+          [uiButtonLoadingText]="'Cancelando...'" (click)="cancelBatch()">
+          <mat-icon>delete_outline</mat-icon> Cancelar lote
+        </button>
+      </div>
+
+      <div class="global-diagnostics" *ngIf="result.globalDiagnostics.length">
+        <div *ngFor="let issue of result.globalDiagnostics" [class.is-danger]="issue.severity === 'error'">
+          <mat-icon aria-hidden="true">{{ issue.severity === 'error' ? 'error_outline' : 'info_outline' }}</mat-icon>
+          <span>{{ issue.message }}</span>
+        </div>
+      </div>
+
+      <div class="preview-error" *ngIf="error" role="alert">{{ error }}</div>
+      <div class="preview-loading" *ngIf="loading" role="status">
+        <app-loading-indicator compact message="Actualizando vista previa..." />
+      </div>
+
+      <section class="article-preview-list" aria-label="Artículos analizados">
+        <article class="article-preview-row" *ngFor="let row of result.articles">
+          <header class="article-preview-row__header">
+            <div class="article-preview-row__identity">
+              <span>Fila {{ row.rowNumber }} · {{ row.code }}</span>
+              <strong>{{ row.name }}</strong>
+            </div>
+            <app-ui-status [tone]="rowStatusTone(row.status)" [label]="rowStatusLabel(row.status)" />
+          </header>
+
+          <div class="article-preview-issues" *ngIf="row.issues.length">
+            <div *ngFor="let issue of row.issues" [class.is-danger]="issue.severity === 'error' || issue.severity === 'blocking'">
+              <mat-icon aria-hidden="true">{{ issueTone(issue.severity) === 'danger' ? 'error_outline' : 'info_outline' }}</mat-icon>
+              <span>{{ issue.message }}</span>
+            </div>
+          </div>
+
+          <div class="reference-list" *ngIf="row.references.length">
+            <div class="reference-item" *ngFor="let reference of row.references">
+              <div class="reference-item__heading">
+                <div>
+                  <strong>{{ referenceLabel(reference.referenceType) }}</strong>
+                  <span>Valor del Excel: {{ reference.submittedValue }}</span>
+                </div>
+                <app-ui-status [tone]="referenceTone(reference)" [label]="referenceStateLabel(reference)" />
+              </div>
+
+              <div class="reference-item__resolution" *ngIf="canResolveReference(reference)">
+                <app-ui-select
+                  class="reference-select"
+                  [value]="resolutionValue(row, reference)"
+                  [options]="resolutionOptions(reference)"
+                  placeholder="Selecciona una opción"
+                  ariaLabel="Resolver referencia"
+                  (valueChange)="onResolutionChoice(row, reference, $event)" />
+
+                <app-ui-select
+                  *ngIf="reference.referenceType === 'category' && resolutionValue(row, reference) === 'create_new'"
+                  class="reference-select"
+                  [value]="templateValue(row, reference)"
+                  [options]="templateOptions(reference)"
+                  placeholder="Categoría para copiar configuración"
+                  ariaLabel="Categoría de referencia para nueva categoría"
+                  (valueChange)="onTemplateChoice(row, reference, $event)" />
+              </div>
+
+              <p class="reference-item__note" *ngIf="reference.status === 'requires_registration'">
+                Registra o consulta este proveedor por su RUC en el módulo de proveedores antes de continuar
+              </p>
+              <p class="reference-item__note" *ngIf="reference.status === 'not_found'">
+                Las unidades de medida se administran en el catálogo global y no se crean desde esta importación
+              </p>
+              <p class="reference-item__note" *ngIf="reference.status === 'inactive'">
+                Reactiva el registro desde su módulo o selecciona una alternativa activa
+              </p>
+              <p class="reference-item__note" *ngIf="reference.status === 'waiting_for_category'">
+                Resuelve primero la categoría para poder contrastar las opciones de marca
+              </p>
+              <p class="reference-item__note" *ngIf="reference.status === 'approved_new' && reference.referenceType === 'category'">
+                La nueva categoría se configurará copiando los parámetros de la categoría de referencia seleccionada
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <app-ui-empty-state
+        *ngIf="result.articles.length === 0"
+        icon="table_rows"
+        message="No hay artículos en esta página."
+        hint="Comprueba el contenido del archivo y vuelve a cargarlo." />
+
+      <app-ui-pagination
+        [totalItems]="result.summary.totalArticles"
+        [page]="result.page"
+        [pageSize]="result.pageSize"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        (pageChange)="loadPage($event)"
+        (pageSizeChange)="changePageSize($event)"
+        label="artículos" />
+
+      <p class="confirmation-note">
+        <mat-icon aria-hidden="true">shield</mat-icon>
+        Guardar decisiones no crea artículos ni modifica existencias. La confirmación definitiva se habilitará en la siguiente etapa.
+      </p>
+    </ng-container>
+  </div>
+</app-modal-shell>
