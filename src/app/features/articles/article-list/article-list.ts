@@ -3,7 +3,8 @@ import { UiStatusComponent } from '../../../shared/ui/components/ui-status.compo
 import { UiTableActionDirective } from '../../../shared/ui/directives/ui-table-action.directive';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { MoneyPipe } from '../../../shared/money.pipe';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +18,7 @@ import { BrandService } from '../../../core/services/brands';
 import { Article } from '../../../core/models/article.model';
 import { ArticleDetailDialogComponent } from '../article-detail-dialog/article-detail-dialog';
 import { ArticleFormComponent } from '../article-form/article-form';
+import { ArticleImportDialogComponent } from '../article-import-dialog/article-import-dialog';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalStandardService } from '../../../shared/ui/services/modal-standard.service';
 
@@ -31,6 +33,8 @@ import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-p
   templateUrl:'./article-list.html',styleUrl:'./article-list.scss'})
 export class ArticleListComponent implements OnInit {
   private readonly articles=inject(ArticleService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly inventoryContext=inject(InventoryContextService);
   private readonly categories=inject(CategoryService);
   private readonly brands=inject(BrandService);
@@ -42,6 +46,8 @@ export class ArticleListComponent implements OnInit {
   search='';showInactive=false;loading=false;hasLoaded=false;error='';
   page = 1;
   pageSize = 10;
+  downloadingTemplate = false;
+  exportingArticles = false;
   get hasOperationalInventory(): boolean { return this.inventoryContext.activeInventoryId !== null; }
   get filtered():ArticleRow[]{
     const q=this.search.trim().toLocaleLowerCase('es');
@@ -64,6 +70,98 @@ export class ArticleListComponent implements OnInit {
       },error:err=>{this.loading=false;this.hasLoaded=true;this.error=String(err?.error?.error??'No se pudo cargar el catálogo. Los datos anteriores pueden estar desactualizados.');this.cdr.markForCheck();}
     });
   }
+  downloadTemplate(): void {
+    const inventoryId = this.inventoryContext.activeInventoryId;
+    if (!inventoryId || this.downloadingTemplate) return;
+
+    this.downloadingTemplate = true;
+    this.articles.downloadImportTemplate(inventoryId).subscribe({
+      next: response => {
+        this.downloadingTemplate = false;
+        this.downloadResponseFile(
+          response,
+          'omnistock_plantilla_articulos_inv' + inventoryId + '.xlsx'
+        );
+        this.toast.success('La plantilla de artículos se descargó correctamente.');
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.downloadingTemplate = false;
+        this.toast.error(String(error?.error?.error || 'No se pudo descargar la plantilla de artículos.'));
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  importExcel(): void {
+    const inventoryId = this.inventoryContext.activeInventoryId;
+    if (!inventoryId) {
+      this.toast.warning('Selecciona un inventario operativo antes de importar artículos.');
+      return;
+    }
+
+    const ref = this.modalStandards.open(
+      ArticleImportDialogComponent,
+      'wizard',
+      {
+        data: { inventoryId },
+        width: 'min(1180px, calc(100vw - 24px))',
+        maxWidth: 'calc(100vw - 24px)',
+        maxHeight: 'calc(100dvh - 24px)',
+        disableClose: true
+      }
+    );
+    ref.afterClosed().subscribe(changed => {
+      if (changed) this.load();
+    });
+  }
+
+  exportExcel(): void {
+    const inventoryId = this.inventoryContext.activeInventoryId;
+    if (!inventoryId || this.exportingArticles) return;
+
+    this.exportingArticles = true;
+    this.articles.exportArticles(inventoryId).subscribe({
+      next: response => {
+        this.exportingArticles = false;
+        this.downloadResponseFile(
+          response,
+          'omnistock_exportacion_articulos_inv' + inventoryId + '.xlsx'
+        );
+        this.toast.success('La exportación de artículos se descargó correctamente.');
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.exportingArticles = false;
+        this.toast.error(String(error?.error?.error || 'No se pudo exportar el inventario.'));
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private downloadResponseFile(
+    response: { body: Blob | null; headers: { get(name: string): string | null } },
+    fallbackName: string
+  ): void {
+    if (!this.isBrowser || !response.body) return;
+
+    const disposition = response.headers.get('content-disposition') ?? '';
+    const encodedName = disposition.match(/filename\\*=UTF-8''([^;]+)/i)?.[1];
+    const plainName = disposition.match(/filename="?([^";]+)"?/i)?.[1];
+    const fileName = encodedName
+      ? decodeURIComponent(encodedName)
+      : plainName || fallbackName;
+    const url = URL.createObjectURL(response.body);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   showDetail(row: ArticleRow): void {
     const inv = this.inventoryContext.options.find(i => Number(i.id) === Number(row.inventoryId)) as
       { name?: string; inventoryName?: string } | undefined;
