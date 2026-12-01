@@ -23,6 +23,9 @@ export interface ArticleImportReferencePreview {
   templateCandidates?: ArticleImportReferenceCandidate[] | null;
   resolutionAction?: string | null;
   templateId?: number | null;
+  trackingMode?: string | null;
+  categoryCreationMode?: 'scratch' | 'template' | null;
+  isReturnable?: boolean | null;
 }
 
 export interface ArticleImportPreviewRow {
@@ -69,6 +72,8 @@ export interface ArticleImportResolutionSelection {
   action: 'select_existing' | 'create_new';
   selectedId?: number;
   templateId?: number;
+  categoryCreationMode?: 'scratch' | 'template';
+  isReturnable?: boolean;
 }
 
 export interface SaveArticleImportResolutionsRequest {
