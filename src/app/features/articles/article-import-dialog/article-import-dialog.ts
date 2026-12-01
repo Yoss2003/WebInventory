@@ -26,6 +26,7 @@ import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.direc
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiStatusComponent } from '../../../shared/ui/components/ui-status.component';
+import { UiEmptyStateComponent } from '../../../shared/ui/components/ui-empty-state.component';
 import type { ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
 interface ArticleImportDialogData {
@@ -44,6 +45,7 @@ interface ArticleImportDialogData {
     UiSelectComponent,
     UiPaginationComponent,
     UiStatusComponent,
+    UiEmptyStateComponent,
     LoadingIndicatorComponent
   ],
   templateUrl: './article-import-dialog.html',
