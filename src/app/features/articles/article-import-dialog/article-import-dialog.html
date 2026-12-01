@@ -158,17 +158,42 @@
                   (valueChange)="onResolutionChoice(row, reference, $event)" />
 
                 <ng-container *ngIf="reference.referenceType === 'category' && resolutionValue(row, reference) === 'create_new'">
-                  <app-ui-select
-                    *ngIf="hasTemplateOptions(reference); else noCategoryTemplates"
-                    class="reference-select"
-                    [value]="templateValue(row, reference)"
-                    [options]="templateOptions(reference)"
-                    placeholder="Categoría para copiar configuración"
-                    ariaLabel="Categoría de referencia para nueva categoría"
-                    (valueChange)="onTemplateChoice(row, reference, $event)" />
-                  <ng-template #noCategoryTemplates>
+                  <ng-container *ngIf="reference.trackingMode; else trackingCouldNotBeInferred">
+                    <app-ui-select
+                      class="reference-select"
+                      [value]="categoryCreationModeValue(row, reference)"
+                      [options]="categoryCreationOptions(reference)"
+                      placeholder="Cómo configurar la categoría"
+                      ariaLabel="Modo de creación de la categoría"
+                      (valueChange)="onCategoryCreationModeChoice(row, reference, $event)" />
+
+                    <ng-container *ngIf="categoryCreationModeValue(row, reference) === 'template'">
+                      <app-ui-select
+                        class="reference-select"
+                        [value]="templateValue(row, reference)"
+                        [options]="templateOptions(reference)"
+                        placeholder="Categoría para copiar configuración"
+                        ariaLabel="Categoría modelo para copiar configuración"
+                        (valueChange)="onTemplateChoice(row, reference, $event)" />
+                    </ng-container>
+
+                    <ng-container *ngIf="categoryCreationModeValue(row, reference) === 'scratch'">
+                      <p class="reference-item__note">
+                        Seguimiento detectado automáticamente: <strong>{{ trackingModeLabel(reference.trackingMode) }}</strong>.
+                        Se utilizará el nombre manual del artículo y las unidades de medida de esta importación.
+                      </p>
+                      <app-ui-select
+                        class="reference-select"
+                        [value]="isReturnableValue(row, reference)"
+                        [options]="returnableOptions"
+                        placeholder="¿La categoría será retornable?"
+                        ariaLabel="Configurar si la categoría es retornable"
+                        (valueChange)="onReturnableChoice(row, reference, $event)" />
+                    </ng-container>
+                  </ng-container>
+                  <ng-template #trackingCouldNotBeInferred>
                     <p class="reference-item__note">
-                      No hay categorías hijas activas en el catálogo maestro para copiar su configuración. Crea primero una categoría base en el catálogo maestro.
+                      No se pudo deducir el seguimiento. Revisa que los artículos de esta categoría utilicen un formato de stock compatible y que las series coincidan con el stock.
                     </p>
                   </ng-template>
                 </ng-container>
@@ -187,7 +212,9 @@
                 Resuelve primero la categoría para poder contrastar las opciones de marca
               </p>
               <p class="reference-item__note" *ngIf="reference.status === 'approved_new' && reference.referenceType === 'category'">
-                La nueva categoría se configurará copiando los parámetros de la categoría de referencia seleccionada
+                {{ reference.categoryCreationMode === 'template'
+                  ? 'La nueva categoría copiará la configuración de la categoría modelo seleccionada.'
+                  : 'La nueva categoría se creará con el seguimiento detectado, nombre manual y las unidades utilizadas en el archivo.' }}
               </p>
             </div>
           </div>
