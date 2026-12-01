@@ -103,7 +103,7 @@
 
       <div class="preview-error" *ngIf="error" role="alert">{{ error }}</div>
       <div class="preview-loading" *ngIf="loading" role="status">
-        <app-loading-indicator compact message="Actualizando vista previa..." />
+        <app-loading-indicator [compact]="true" message="Actualizando vista previa..." />
       </div>
 
       <section class="article-preview-list" aria-label="Artículos analizados">
