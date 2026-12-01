@@ -179,14 +179,14 @@
 
                     <ng-container *ngIf="categoryCreationModeValue(row, reference) === 'scratch'">
                       <p class="reference-item__note">
-                        Seguimiento detectado automáticamente: <strong>{{ trackingModeLabel(reference.trackingMode) }}</strong>.
-                        Se utilizará el nombre manual del artículo y las unidades de medida de esta importación.
+                        Control de stock: <strong>{{ trackingModeLabel(reference.trackingMode) }}</strong> ·
+                        Se habilitarán las unidades usadas en este Excel.
                       </p>
                       <app-ui-select
                         class="reference-select"
                         [value]="isReturnableValue(row, reference)"
                         [options]="returnableOptions"
-                        placeholder="¿La categoría será retornable?"
+                        placeholder="Tipo de artículo"
                         ariaLabel="Configurar si la categoría es retornable"
                         (valueChange)="onReturnableChoice(row, reference, $event)" />
                     </ng-container>

@@ -67,8 +67,8 @@ export class ArticleImportDialogComponent {
 
   readonly pageSize = 50;
   readonly returnableOptions: UiSelectOption[] = [
-    { value: '0', label: 'No (0)' },
-    { value: '1', label: 'Sí (1)' }
+    { value: '0', label: 'No retornable (consumible o venta)' },
+    { value: '1', label: 'Retornable (se devuelve al almacén)' }
   ];
   activeSection = 0;
   selectedFile: File | null = null;
@@ -320,22 +320,23 @@ export class ArticleImportDialogComponent {
   }
 
   resolutionOptions(reference: ArticleImportReferencePreview): UiSelectOption[] {
+    const label = this.referenceLabel(reference.referenceType).toLowerCase();
     const options: UiSelectOption[] = [
-      { value: null, label: 'Selecciona cómo resolver' }
+      { value: null, label: `Elige qué hacer con este ${label}...` }
     ];
 
     for (const candidate of reference.candidates ?? []) {
-      const context = candidate.contextValue ? ' · ' + candidate.contextValue : '';
+      const context = candidate.contextValue ? ` (${candidate.contextValue})` : '';
       options.push({
         value: 'existing:' + candidate.id,
-        label: candidate.displayValue + context
+        label: `Usar existente: ${candidate.displayValue}${context}`
       });
     }
 
     if (this.canCreateNew(reference)) {
       options.push({
         value: 'create_new',
-        label: 'Proponer creación: ' + reference.submittedValue
+        label: `Crear nuevo en catálogo: «${reference.submittedValue}»`
       });
     }
     return options;
@@ -347,7 +348,7 @@ export class ArticleImportDialogComponent {
 
   templateOptions(reference: ArticleImportReferencePreview): UiSelectOption[] {
     return [
-      { value: null, label: 'Selecciona la categoría de referencia' },
+      { value: null, label: 'Elige de qué categoría copiar las reglas...' },
       ...(reference.templateCandidates ?? []).map(candidate => ({
         value: candidate.id,
         label: candidate.displayValue
@@ -357,10 +358,10 @@ export class ArticleImportDialogComponent {
 
   categoryCreationOptions(reference: ArticleImportReferencePreview): UiSelectOption[] {
     const options: UiSelectOption[] = [
-      { value: 'scratch', label: 'Crear desde cero' }
+      { value: 'scratch', label: 'Crear categoría nueva (configuración básica)' }
     ];
     if (this.hasTemplateOptions(reference)) {
-      options.push({ value: 'template', label: 'Copiar configuración de otra categoría' });
+      options.push({ value: 'template', label: 'Copiar reglas de una categoría existente' });
     }
     return options;
   }
@@ -375,9 +376,9 @@ export class ArticleImportDialogComponent {
 
   trackingModeLabel(value: string | null | undefined): string {
     const mode = String(value ?? '').trim().toLocaleLowerCase('es');
-    if (mode === '1' || mode === 'serialized' || mode === 'serializado') return 'Serializado';
-    if (mode === '2' || mode === 'bulk' || mode === 'a granel' || mode === 'agranel') return 'A granel';
-    if (mode === '0' || mode === 'standard' || mode === 'estándar' || mode === 'estandar') return 'Estándar';
+    if (mode === '1' || mode === 'serialized' || mode === 'serializado') return 'Serializado (por número de serie)';
+    if (mode === '2' || mode === 'bulk' || mode === 'a granel' || mode === 'agranel') return 'A granel (por peso o medida)';
+    if (mode === '0' || mode === 'standard' || mode === 'estándar' || mode === 'estandar') return 'Estándar (por cantidad)';
     return 'No determinado';
   }
 
@@ -522,18 +523,18 @@ export class ArticleImportDialogComponent {
 
   referenceStateLabel(reference: ArticleImportReferencePreview): string {
     switch (reference.status) {
-      case 'existing': return 'Coincidencia exacta';
-      case 'resolved_existing': return 'Vinculado';
-      case 'approved_new': return 'Creación propuesta';
-      case 'similar': return 'Coincidencia similar';
-      case 'ambiguous': return 'Coincidencia ambigua';
-      case 'requires_configuration': return 'Requiere configuración';
-      case 'permission_required': return 'Requiere permiso';
-      case 'waiting_for_category': return 'Pendiente de categoría';
-      case 'requires_registration': return 'Registro requerido';
-      case 'inactive': return 'Registro inactivo';
-      case 'not_found': return 'No encontrado';
-      default: return 'Pendiente de revisión';
+      case 'existing': return 'Ya existe';
+      case 'resolved_existing': return 'Usar existente';
+      case 'approved_new': return 'Se creará al confirmar';
+      case 'similar': return 'Nombre parecido';
+      case 'ambiguous': return 'Varias coincidencias';
+      case 'requires_configuration': return 'Falta configurar';
+      case 'permission_required': return 'Sin permiso';
+      case 'waiting_for_category': return 'Esperando categoría';
+      case 'requires_registration': return 'Falta registrar';
+      case 'inactive': return 'Inactivo';
+      case 'not_found': return 'No existe';
+      default: return 'Por revisar';
     }
   }
 

@@ -264,6 +264,7 @@
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  transform: translateZ(0);
 }
 
 .article-preview-row {
@@ -275,6 +276,7 @@
   border: 1px solid var(--inv-line);
   border-radius: var(--inv-radius-card);
   background: var(--inv-surface);
+  contain: layout style;
 }
 
 .article-preview-row__header {
