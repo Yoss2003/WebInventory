@@ -1,7 +1,7 @@
 <mat-sidenav-container autosize class="sidenav-container" [class.sidebar-expanded]="isSidebarOpen()" [class.sidebar-collapsed]="!isSidebarOpen()">
   <mat-sidenav mode="side" [opened]="true" class="sidenav" [class.expanded]="isSidebarOpen()" [class.collapsed]="!isSidebarOpen()">
     <div class="logo-container">
-      <span class="logo-mark" [class.has-company-logo]="!!companyLogoUrl()">
+      <span class="logo-mark" [class.has-company-logo]="!!companyLogoUrl()" [class.ui-company-logo]="!!companyLogoUrl()">
         <img
           *ngIf="companyLogoUrl(); else defaultLogoIcon"
           [src]="companyLogoUrl()"
@@ -12,7 +12,9 @@
           <mat-icon>inventory_2</mat-icon>
         </ng-template>
       </span>
-      <span class="logo-label" [attr.aria-hidden]="!isSidebarOpen()">OmniStock</span>
+      <div class="logo-text" *ngIf="isSidebarOpen()">
+        <span class="logo-label">OmniStock</span>
+      </div>
     </div>
     
     <nav class="sidebar-groups" aria-label="Navegación de inventario">
@@ -72,12 +74,18 @@
       <button type="button" appUiButton="ghost" class="menu-trigger" (click)="toggleSidebar()" [attr.aria-expanded]="isSidebarOpen()" [attr.aria-label]="isSidebarOpen()?'Contraer menú':'Expandir menú'">
         <span class="hamburger" [class.open]="isSidebarOpen()" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
-      <span class="current-title">{{ currentTitle() }}</span>
+      <div class="toolbar-heading">
+        <span class="current-title">{{ currentTitle() }}</span>
+        <ng-container *ngIf="companyName()">
+          <span class="current-title" aria-hidden="true">·</span>
+          <span class="toolbar-company" [title]="companyName()">{{ companyName() }}</span>
+        </ng-container>
+      </div>
       <span class="spacer"></span>
       <label class="active-inventory-label" for="active-inventory-select">Inventario</label>
       <app-ui-select class="active-inventory-select" [class.is-disabled]="loadingInventories || !inventories.length" id="active-inventory-select" ariaLabel="Inventario de trabajo" [value]="selectedInventoryId" (selectionChange)="selectInventoryById($event.value)" [disabled]="loadingInventories || !inventories.length" panelClass="inventory-select-options">
           <mat-option *ngIf="!inventories.length" [value]="null" disabled>{{loadingInventories ? 'Cargando...' : 'Sin inventario operativo'}}</mat-option>
-          <mat-option *ngFor="let item of inventories" [value]="item.id">{{item.alias || item.inventoryName}} ({{item.id}})</mat-option>
+          <mat-option *ngFor="let item of inventories" [value]="item.id">{{item.alias || item.inventoryName}}</mat-option>
         </app-ui-select>
       <button type="button" appUiButton="ghost" class="logout-button" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión"><mat-icon>logout</mat-icon></button>
     </mat-toolbar>

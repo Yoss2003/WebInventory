@@ -50,6 +50,11 @@ export class Login implements OnInit {
     return !!this.initialPasswordToken && !this.changingInitialPassword &&
       form.valid && form.get('newPassword')?.value === form.get('confirmPassword')?.value;
   }
+  get initialPasswordsMismatch(): boolean {
+    const next = String(this.initialPasswordForm.get('newPassword')?.value || '');
+    const confirm = String(this.initialPasswordForm.get('confirmPassword')?.value || '');
+    return confirm.length > 0 && next !== confirm;
+  }
   completeInitialPassword(): void {
     if (!this.canCompleteInitialPassword) return;
     this.changingInitialPassword = true;

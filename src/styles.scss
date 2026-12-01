@@ -29,3 +29,19 @@ body {
   color: var(--inv-text);
   font: var(--mat-sys-body-medium);
 }
+
+.ui-company-logo {
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 2px solid var(--inv-company-accent, var(--company-accent, #a2d149));
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0;
+    display: block;
+  }
+}

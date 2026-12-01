@@ -45,7 +45,7 @@ export class MainLayoutComponent {
   private readonly inventoryContext=inject(InventoryContextService);
   private readonly accessApi=inject(AccessService);
   readonly companyLogoUrl = signal<string | null>(null);
-  readonly companyName = signal('OmniStock');
+  readonly companyName = signal('');
   private readonly toast=inject(ToastService);
   permissionCodes:string[]=[];
   inventories: InventorySummary[]=[];
@@ -165,12 +165,13 @@ export class MainLayoutComponent {
       next: companies => {
         const company = companies.find(c => Number(c.id) === Number(session?.companyId));
         this.companyTheme.apply(company?.primaryColorHex);
-        this.companyLogoUrl.set(company?.logoUrl || null);
-        this.companyName.set(company?.businessName || 'OmniStock');
+        this.companyLogoUrl.set(this.publicCompanies.publicLogoUrl(company?.logoUrl));
+        this.companyName.set(company?.businessName?.trim() || '');
       },
       error: () => {
         this.companyTheme.reset();
         this.companyLogoUrl.set(null);
+        this.companyName.set('');
       }
     });
     this.inventoryApi.getInventories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
