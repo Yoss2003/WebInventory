@@ -15,34 +15,45 @@
 
   <div class="article-import-dialog">
     <section class="upload-step" *ngIf="activeSection === 0" aria-label="Seleccionar archivo">
-      <div class="upload-dropzone">
+      <div class="upload-dropzone" *ngIf="!selectedFile; else selectedFileState">
         <mat-icon aria-hidden="true">upload_file</mat-icon>
         <h3>Selecciona tu archivo de artículos</h3>
         <p>Utiliza una plantilla XLSX descargada desde OmniStock para el inventario operativo activo.</p>
         <button type="button" appUiButton="primary" (click)="selectFile()" [disabled]="loading">
           <mat-icon>folder_open</mat-icon> Elegir archivo Excel
         </button>
-        <input
-          #fileInput
-          class="file-input-hidden"
-          type="file"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          aria-label="Seleccionar archivo Excel de artículos"
-          (change)="onFileSelected($event)" />
       </div>
 
-      <div class="selected-file" *ngIf="selectedFile as file">
-        <div class="selected-file__icon"><mat-icon>description</mat-icon></div>
-        <div class="selected-file__details">
-          <strong>{{ file.name }}</strong>
-          <span>{{ formatSize(file.size) }}</span>
+      <ng-template #selectedFileState>
+        <div class="upload-dropzone upload-dropzone--selected" *ngIf="selectedFile as file">
+          <div class="selected-file__icon"><mat-icon>description</mat-icon></div>
+          <h3>{{ file.name }}</h3>
+          <p>{{ formatSize(file.size) }}</p>
+
+          <div class="upload-processing" *ngIf="loading; else selectedFileActions" role="status">
+            <app-loading-indicator [compact]="true" message="Leyendo el libro y contrastando los catálogos actuales..." />
+          </div>
+
+          <ng-template #selectedFileActions>
+            <div class="selected-file__actions">
+              <button type="button" appUiButton="secondary" uiButtonSize="compact" (click)="selectFile()">
+                <mat-icon>swap_horiz</mat-icon> Cambiar archivo
+              </button>
+              <button type="button" appUiButton="ghost" uiButtonSize="compact" (click)="removeSelectedFile()">
+                <mat-icon>close</mat-icon> Quitar
+              </button>
+            </div>
+          </ng-template>
         </div>
-        <button type="button" appUiButton="ghost" uiButtonSize="compact"
-          aria-label="Quitar archivo seleccionado" title="Quitar archivo"
-          (click)="removeSelectedFile()" [disabled]="loading">
-          <mat-icon>close</mat-icon>
-        </button>
-      </div>
+      </ng-template>
+
+      <input
+        #fileInput
+        class="file-input-hidden"
+        type="file"
+        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        aria-label="Seleccionar archivo Excel de artículos"
+        (change)="onFileSelected($event)" />
 
       <div class="upload-guidance">
         <mat-icon aria-hidden="true">info_outline</mat-icon>
@@ -53,9 +64,6 @@
       </div>
 
       <div class="upload-error" *ngIf="error" role="alert">{{ error }}</div>
-      <div class="upload-processing" *ngIf="loading" role="status">
-        <app-loading-indicator message="Leyendo el libro y contrastando los catálogos actuales..." />
-      </div>
     </section>
 
     <ng-container *ngIf="activeSection === 1 && preview as result">
@@ -123,7 +131,10 @@
           <div class="article-preview-issues" *ngIf="row.issues.length">
             <div *ngFor="let issue of row.issues" [class.is-danger]="issue.severity === 'error' || issue.severity === 'blocking'">
               <mat-icon aria-hidden="true">{{ issueTone(issue.severity) === 'danger' ? 'error_outline' : 'info_outline' }}</mat-icon>
-              <span>{{ issue.message }}</span>
+              <span>
+                <strong *ngIf="issue.field">{{ referenceLabel(issue.field) }}:</strong>
+                {{ issue.message }}
+              </span>
             </div>
           </div>
 
@@ -146,14 +157,21 @@
                   ariaLabel="Resolver referencia"
                   (valueChange)="onResolutionChoice(row, reference, $event)" />
 
-                <app-ui-select
-                  *ngIf="reference.referenceType === 'category' && resolutionValue(row, reference) === 'create_new'"
-                  class="reference-select"
-                  [value]="templateValue(row, reference)"
-                  [options]="templateOptions(reference)"
-                  placeholder="Categoría para copiar configuración"
-                  ariaLabel="Categoría de referencia para nueva categoría"
-                  (valueChange)="onTemplateChoice(row, reference, $event)" />
+                <ng-container *ngIf="reference.referenceType === 'category' && resolutionValue(row, reference) === 'create_new'">
+                  <app-ui-select
+                    *ngIf="hasTemplateOptions(reference); else noCategoryTemplates"
+                    class="reference-select"
+                    [value]="templateValue(row, reference)"
+                    [options]="templateOptions(reference)"
+                    placeholder="Categoría para copiar configuración"
+                    ariaLabel="Categoría de referencia para nueva categoría"
+                    (valueChange)="onTemplateChoice(row, reference, $event)" />
+                  <ng-template #noCategoryTemplates>
+                    <p class="reference-item__note">
+                      No hay categorías hijas activas en el catálogo maestro para copiar su configuración. Crea primero una categoría base en el catálogo maestro.
+                    </p>
+                  </ng-template>
+                </ng-container>
               </div>
 
               <p class="reference-item__note" *ngIf="reference.status === 'requires_registration'">
@@ -183,6 +201,7 @@
         hint="Comprueba el contenido del archivo y vuelve a cargarlo." />
 
       <app-ui-pagination
+        *ngIf="result.summary.totalArticles > 10"
         [totalItems]="result.summary.totalArticles"
         [page]="result.page"
         [pageSize]="result.pageSize"

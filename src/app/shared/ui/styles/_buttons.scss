@@ -173,13 +173,13 @@ button.ui-v2-button--loading {
   position: relative;
   pointer-events: none;
   cursor: progress;
+  color: transparent;
 
   > :not(.ui-v2-button__loading) {
     visibility: hidden;
   }
 
   > .ui-v2-button__loading {
-    display: inline-flex;
     position: absolute;
     inset: 0;
     display: inline-flex;
@@ -189,7 +189,7 @@ button.ui-v2-button--loading {
     box-sizing: border-box;
     min-width: 0;
     padding-inline: 6px;
-    color: var(--ui-button-loading-color, currentColor);
+    color: var(--ui-button-loading-color, #edf5fb);
     font-size: 11px;
     font-weight: 700;
     line-height: 1.2;
@@ -225,8 +225,12 @@ button.ui-v2-button--danger.ui-v2-button--loading {
   --ui-button-loading-color: var(--inv-danger, #ffb5ba);
 }
 
+button.ui-v2-button--ghost.ui-v2-button--loading {
+  --ui-button-loading-color: #b1bbca;
+}
+
 @keyframes inv-button-spin {
-  to { transform: translate(-50%, -50%) rotate(360deg); }
+  to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

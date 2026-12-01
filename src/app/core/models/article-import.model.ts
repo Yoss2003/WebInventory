@@ -20,6 +20,7 @@ export interface ArticleImportReferencePreview {
   matchedValue?: string | null;
   suggestions: string[];
   candidates?: ArticleImportReferenceCandidate[] | null;
+  templateCandidates?: ArticleImportReferenceCandidate[] | null;
   resolutionAction?: string | null;
   templateId?: number | null;
 }

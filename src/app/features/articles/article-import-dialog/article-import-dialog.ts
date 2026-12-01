@@ -324,10 +324,14 @@ export class ArticleImportDialogComponent {
     return options;
   }
 
+  hasTemplateOptions(reference: ArticleImportReferencePreview): boolean {
+    return Boolean(reference.templateCandidates?.length);
+  }
+
   templateOptions(reference: ArticleImportReferencePreview): UiSelectOption[] {
     return [
       { value: null, label: 'Selecciona la categoría de referencia' },
-      ...(reference.candidates ?? []).map(candidate => ({
+      ...(reference.templateCandidates ?? []).map(candidate => ({
         value: candidate.id,
         label: candidate.displayValue
       }))

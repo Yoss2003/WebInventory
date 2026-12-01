@@ -1,7 +1,19 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
+  max-height: calc(100dvh - 24px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.article-import-modal {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
 }
 
 .article-import-dialog {
@@ -9,6 +21,7 @@
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  padding: 16px 20px;
   color: var(--inv-text);
 }
 
@@ -30,6 +43,20 @@
   border-radius: var(--inv-radius-card);
   background: var(--inv-surface);
   text-align: center;
+}
+
+.upload-dropzone--selected {
+  border-style: solid;
+  border-color: var(--inv-line);
+  background: var(--inv-panel);
+}
+
+.selected-file__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .upload-dropzone > mat-icon {
