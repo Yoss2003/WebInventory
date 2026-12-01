@@ -1,13 +1,74 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { HttpResponse } from '@angular/common/http';
 import { Article } from '../models/article.model';
 import { API_URL } from '../config/api.config';
+import type {
+  ArticleImportPreviewPage,
+  ArticleImportResolutionSelection
+} from '../models/article-import.model';
 
 @Injectable({ providedIn: 'root' })
 export class ArticleService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${ API_URL }/Articles`;
+
+  downloadImportTemplate(inventoryId: number): Observable<HttpResponse<Blob>> {
+    return this.http.get(this.apiUrl + '/import-template/' + inventoryId, {
+      observe: 'response',
+      responseType: 'blob'
+    });
+  }
+
+  exportArticles(inventoryId: number): Observable<HttpResponse<Blob>> {
+    return this.http.get(this.apiUrl + '/export/' + inventoryId, {
+      observe: 'response',
+      responseType: 'blob'
+    });
+  }
+
+  uploadImportBatch(
+    inventoryId: number,
+    file: File,
+    page = 1,
+    pageSize = 50
+  ): Observable<ArticleImportPreviewPage> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<ArticleImportPreviewPage>(
+      this.apiUrl + '/import-batches/' + inventoryId + '?page=' + page + '&pageSize=' + pageSize,
+      form
+    );
+  }
+
+  getImportBatchPreview(
+    batchId: string,
+    page = 1,
+    pageSize = 50
+  ): Observable<ArticleImportPreviewPage> {
+    return this.http.get<ArticleImportPreviewPage>(
+      this.apiUrl + '/import-batches/' + encodeURIComponent(batchId) + '?page=' + page + '&pageSize=' + pageSize
+    );
+  }
+
+  saveImportBatchResolutions(
+    batchId: string,
+    resolutions: ArticleImportResolutionSelection[],
+    page = 1,
+    pageSize = 50
+  ): Observable<ArticleImportPreviewPage> {
+    return this.http.post<ArticleImportPreviewPage>(
+      this.apiUrl + '/import-batches/' + encodeURIComponent(batchId) + '/resolutions?page=' + page + '&pageSize=' + pageSize,
+      { resolutions }
+    );
+  }
+
+  cancelImportBatch(batchId: string): Observable<void> {
+    return this.http.delete<void>(
+      this.apiUrl + '/import-batches/' + encodeURIComponent(batchId)
+    );
+  }
 
   getArticles(): Observable<Article[]> {
     return this.http.get<Article[]>(this.apiUrl);
