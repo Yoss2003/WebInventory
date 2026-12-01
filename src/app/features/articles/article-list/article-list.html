@@ -2,6 +2,20 @@
   <header class="inv-core-header">
     <app-ui-page-heading icon="inventory_2" title="Maestro de artículos" subtitle="Información relevante de productos e inventarios. Pulsa una fila para abrir su ficha completa."></app-ui-page-heading>
     <div class="inv-core-header-actions">
+      <button type="button" (click)="downloadTemplate()" [disabled]="!hasOperationalInventory || downloadingTemplate"
+        [uiButtonLoading]="downloadingTemplate" [uiButtonLoadingText]="'Descargando...'"
+        appUiButton="secondary" uiButtonSize="compact" title="Descargar plantilla Excel">
+        <mat-icon>download</mat-icon>Plantilla
+      </button>
+      <button type="button" (click)="importExcel()" [disabled]="!hasOperationalInventory"
+        appUiButton="secondary" uiButtonSize="compact" title="Importar artículos desde Excel">
+        <mat-icon>upload_file</mat-icon>Importar Excel
+      </button>
+      <button type="button" (click)="exportExcel()" [disabled]="!hasOperationalInventory || exportingArticles"
+        [uiButtonLoading]="exportingArticles" [uiButtonLoadingText]="'Exportando...'"
+        appUiButton="secondary" uiButtonSize="compact" title="Exportar artículos a Excel">
+        <mat-icon>file_download</mat-icon>Exportar
+      </button>
       <button type="button" class="create-item" (click)="create()" [disabled]="!hasOperationalInventory" [title]="hasOperationalInventory ? 'Registrar artículo' : 'Primero debe existir un inventario personal'" appUiButton="primary"><mat-icon>add</mat-icon>Nuevo artículo</button>
       <button type="button" class="reload" (click)="load()" [disabled]="loading || !hasOperationalInventory" [uiButtonLoading]="loading" [uiButtonLoadingText]="'Cargando...'" appUiButton="secondary">
         <mat-icon>refresh</mat-icon>Actualizar
