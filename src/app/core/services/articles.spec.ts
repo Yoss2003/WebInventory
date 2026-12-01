@@ -66,7 +66,10 @@ describe('ArticleService import/export', () => {
     );
     expect(request.request.method).toBe('POST');
     expect(request.request.body instanceof FormData).toBe(true);
-    expect((request.request.body as FormData).get('file')).toBe(file);
+    const uploadedFile = (request.request.body as FormData).get('file');
+    expect(uploadedFile).toBeInstanceOf(File);
+    expect((uploadedFile as File).name).toBe(file.name);
+    expect((uploadedFile as File).type).toBe(file.type);
     request.flush(preview);
 
     expect(received).toEqual(preview);
