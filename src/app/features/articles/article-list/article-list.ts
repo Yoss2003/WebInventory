@@ -146,11 +146,16 @@ export class ArticleListComponent implements OnInit {
     if (!this.isBrowser || !response.body) return;
 
     const disposition = response.headers.get('content-disposition') ?? '';
-    const encodedName = disposition.match(/filename\\*=UTF-8''([^;]+)/i)?.[1];
+    const encodedName = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
     const plainName = disposition.match(/filename="?([^";]+)"?/i)?.[1];
-    const fileName = encodedName
-      ? decodeURIComponent(encodedName)
-      : plainName || fallbackName;
+    let fileName = plainName || fallbackName;
+    if (encodedName) {
+      try {
+        fileName = decodeURIComponent(encodedName);
+      } catch {
+        fileName = plainName || fallbackName;
+      }
+    }
     const url = URL.createObjectURL(response.body);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -159,7 +164,7 @@ export class ArticleListComponent implements OnInit {
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   showDetail(row: ArticleRow): void {
