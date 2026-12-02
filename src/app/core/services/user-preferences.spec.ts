@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -9,7 +10,8 @@ describe('UserPreferencesService', () => {
   let service: UserPreferencesService;
   let http: HttpTestingController;
   const themeSpy = {
-    setAppearance: jasmine.createSpy('setAppearance')
+    setAppearance: vi.fn(),
+    setDisplayPreferences: vi.fn()
   };
 
   beforeEach(() => {
@@ -23,7 +25,8 @@ describe('UserPreferencesService', () => {
     });
     service = TestBed.inject(UserPreferencesService);
     http = TestBed.inject(HttpTestingController);
-    themeSpy.setAppearance.calls.reset();
+    themeSpy.setAppearance.mockClear();
+    themeSpy.setDisplayPreferences.mockClear();
   });
 
   afterEach(() => http.verify());
@@ -52,6 +55,7 @@ describe('UserPreferencesService', () => {
     expect(request.request.body).toEqual(preferences);
     request.flush(null);
     expect(themeSpy.setAppearance).toHaveBeenCalledWith('light');
+    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(true, false);
   });
 
   it('uses the dark default for an unset or unknown theme id', () => {
@@ -59,5 +63,10 @@ describe('UserPreferencesService', () => {
     service.applyTheme(99);
     expect(themeSpy.setAppearance).toHaveBeenCalledWith('dark');
     expect(themeSpy.setAppearance).toHaveBeenCalledTimes(2);
+  });
+
+  it('applies compact and thumbnail preferences as shared document attributes', () => {
+    service.applyPreferences({ ...preferences, showThumbnails: false, compactView: true });
+    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(false, true);
   });
 });
