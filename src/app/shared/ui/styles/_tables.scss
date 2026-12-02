@@ -36,9 +36,9 @@
   > thead > tr > th {
     box-sizing: border-box;
     height: var(--inv-table-heading-height);
-    padding: 7px 12px;
+    padding: var(--inv-table-heading-padding-y, 7px) 12px;
     background: var(--inv-panel-head);
-    color: #bbcbdb;
+    color: var(--inv-muted);
     font-size: 11px;
     font-weight: 700;
     line-height: 1.4;
@@ -47,11 +47,11 @@
 
   > tbody > tr > td {
     box-sizing: border-box;
-    padding: 9px 12px;
+    padding: var(--inv-table-cell-padding-y, 9px) 12px;
     font-size: 12px;
     line-height: 1.4;
     vertical-align: middle;
-    border-bottom: 1px solid #3a5163;
+    border-bottom: 1px solid var(--inv-line);
   }
 
   > tbody > tr:nth-child(even) > td {
@@ -69,13 +69,13 @@
 
 .category-table .mat-mdc-header-cell {
   background: var(--inv-panel-head);
-  padding-block: 7px;
+  padding-block: var(--inv-table-heading-padding-y, 7px);
   color: #bbcbdb;
   font-size: 11px;
 }
 
 .category-table .mat-mdc-row.parent-row .mat-mdc-cell {
-  padding-block: 9px;
+  padding-block: var(--inv-table-cell-padding-y, 9px);
 }
 
 .category-table .detail-row .mat-mdc-cell {
