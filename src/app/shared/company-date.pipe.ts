@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { CompanyRegionalSettingsService } from '../core/services/company-regional-settings';
 
-type CompanyDateMode = 'date' | 'datetime';
+type CompanyDateMode = 'date' | 'datetime' | 'calendar';
 
 interface DateParts {
   year: string;
@@ -40,13 +40,15 @@ export class CompanyDatePipe implements PipeTransform {
       : null;
     const date = dateOnly
       ? new Date(Date.UTC(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 12))
-      : value instanceof Date
-        ? value
-        : new Date(value);
+      : mode === 'calendar' && value instanceof Date
+        ? new Date(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate(), 12))
+        : value instanceof Date
+          ? value
+          : new Date(value);
 
     if (Number.isNaN(date.getTime())) return '—';
 
-    const timeZone = dateOnly ? 'UTC' : configuration.timeZone;
+    const timeZone = dateOnly || mode === 'calendar' ? 'UTC' : configuration.timeZone;
     const pattern = mode === 'datetime'
       ? `${configuration.dateFormat} HH:mm`
       : configuration.dateFormat;
