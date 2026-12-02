@@ -52,9 +52,9 @@ No existe todavía una operación específica y segura para que cualquier usuari
 Otros acoplamientos que requieren tratamiento:
 
 1. `AccountReceivableService` busca un perfil mediante `GetByIdAsync(companyId)`, aunque el identificador de perfil no representa el identificador de empresa. Cambiarlo a un `FirstOrDefault` por empresa tampoco sería suficiente si existen perfiles diferentes con valores financieros distintos.
-2. El envío de credenciales, la recuperación de contraseña y las notificaciones de activación deben utilizar un único servicio global de correo. Ninguna ruta debe seleccionar credenciales SMTP desde un perfil o desde `CompanySettings`.
+2. El envío de credenciales, la recuperación de contraseña y las notificaciones de activación deben utilizar un único servicio global de correo. Ninguna ruta selecciona credenciales de correo desde un perfil o desde `CompanySettings`.
 3. `ProfileWriteDto` y `UpdateProfileAsync` actualizan campos personales y empresariales juntos. Un cliente parcial podría sobrescribir configuraciones no incluidas.
-4. La lectura actual no devuelve la contraseña SMTP (solo `HasSmtpPassword`); esa protección debe mantenerse.
+4. La lectura de perfiles no debe exponer información privada ni datos de autenticación.
 
 ## Modelo destino
 
@@ -107,7 +107,7 @@ La configuración financiera debe ser la fuente única para mora y otros cálcul
 
 ## Política de transición de datos
 
-No se moverán automáticamente valores empresariales desde un perfil seleccionado al azar. Como el diseño actual permite varios perfiles por empresa y no garantiza que todos tengan valores consistentes, una migración automática podría escoger SMTP, mora o QR incorrectos.
+No se moverán automáticamente valores empresariales desde un perfil seleccionado al azar. Como el diseño actual permite varios perfiles por empresa y no garantiza que todos tengan valores consistentes, una migración automática podría escoger reglas de mora o QR incorrectos.
 
 Antes de retirar la lectura legacy:
 1. Identificar perfiles por empresa y comparar los valores empresariales almacenados.
@@ -120,8 +120,8 @@ Antes de retirar la lectura legacy:
 ## Fases de implementación
 
 1. **Contratos y preferencias personales:** DTO dedicados, lectura/actualización propia, validación de catálogos, persistencia de miniaturas/densidad y pruebas de aislamiento.
-2. **Configuración empresarial:** entidad única por empresa, migración de base de datos, DTO/servicio/controlador, protección SMTP y permisos.
-3. **Migración de consumidores API:** correo de credenciales, prueba SMTP, cálculo de mora y opciones operativas consumen la configuración empresarial nueva; añadir pruebas de tenant e integración.
+2. **Configuración empresarial:** entidad única por empresa, migración de base de datos, DTO/servicio/controlador y permisos. El correo saliente se administra por separado a nivel de plataforma.
+3. **Migración de consumidores API:** correo de credenciales, notificaciones y recuperación consumen el servicio global; cálculo de mora y opciones operativas consumen la configuración empresarial nueva; añadir pruebas de tenant e integración.
 4. **Experiencia Angular:** una página de Configuración con secciones por ámbito; preferencias personales disponibles al usuario y bloques empresariales condicionados por permisos.
 5. **Temas y preferencias de interfaz:** introducir tema claro/oscuro mediante tokens y overrides compartidos, sin redefinir estilos por vista; integrar miniaturas/densidad.
 6. **Verificación y retiro legacy:** comparar datos, probar recarga/sesión/cambio de empresa, CI completa, estados responsive y accesibilidad; retirar campos y rutas obsoletas cuando corresponda.
@@ -130,7 +130,7 @@ Antes de retirar la lectura legacy:
 
 - Cada preferencia tiene ámbito y propietario definido.
 - Un usuario no puede escribir preferencias de otro usuario ni de otra empresa.
-- Un cambio personal no modifica SMTP, mora, QR ni defaults empresariales.
+- Un cambio personal no modifica las reglas de mora, el QR ni otros defaults empresariales; el correo global no depende de preferencias personales.
 - Un cambio empresarial no modifica preferencias personales.
 - El frontend reutiliza los componentes estándar y pasa `check:ui-standardization`.
 - Ningún PR aumenta la baseline de deuda CSS.
@@ -177,14 +177,14 @@ Por ahora **no se migran como controles empresariales**. Antes se debe confirmar
 
 ### Siguiente etapa: retirar residuos legacy con seguridad
 
-No retirar aún columnas ni campos legacy de `Profile`. La lectura de transición de `CompanySettingsService` todavía puede resolver mora, SMTP y QR desde un único perfil heredado cuando no existe configuración empresarial.
+No retirar aún columnas ni campos legacy de `Profile` salvo las columnas SMTP, que dejan de ser parte del producto y se eliminan con una migración dedicada. La lectura de transición de `CompanySettingsService` resuelve mora y QR desde un único perfil heredado cuando no existe configuración empresarial.
 
 La retirada física de columnas debe ser un PR separado y verificable que:
 1. Confirme que no quedan consumidores legacy.
-2. Asegure la consolidación de mora, SMTP y QR en `CompanySettings`, con revisión manual cuando haya perfiles divergentes.
+2. Asegure la consolidación de mora y QR en `CompanySettings`, con revisión manual cuando haya perfiles divergentes. Las credenciales SMTP quedan exclusivamente en la configuración de entorno del backend.
 3. Revise los valores almacenados en las columnas legacy de cada base de datos y obtenga respaldo antes de eliminarlas.
 4. Añada una migración EF explícita para las columnas retiradas, alineada con el snapshot; no se debe asumir que `Down` recupera valores eliminados.
-5. Incluya pruebas de lectura legacy, empresa con múltiples perfiles, secretos SMTP y ausencia de regresiones.
+5. Incluya pruebas de lectura legacy, empresa con múltiples perfiles y ausencia de regresiones.
 
 ApiInventory PR #63 retira `CurrencyId`, `MeasurementUnitId` y `SalesModeId` de los DTO y deja de mapearlos en `ProfileService`. Los ocho campos obsoletos quedan temporalmente en la entidad y en la base de datos; el PR no elimina columnas ni modifica datos. La migración de configuración regional mueve `DateFormatId` y `TimeZoneId` desde el agregado personal a `CompanySettings`, conserva lectura de transición desde `Profiles` y retira ambos campos de `UserPreferences`.
 
