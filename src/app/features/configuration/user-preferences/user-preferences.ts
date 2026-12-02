@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { finalize, timeout } from 'rxjs';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
+import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
@@ -37,6 +38,7 @@ interface CompanySettingsForm {
     CommonModule,
     MatIconModule,
     UiButtonDirective,
+    UiControlDirective,
     UiPageHeadingComponent,
     UiSelectComponent,
     LoadingIndicatorComponent
