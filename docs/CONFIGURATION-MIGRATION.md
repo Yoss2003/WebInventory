@@ -14,9 +14,9 @@ La configuración no será una réplica de la pantalla MAUI. Se separa por ámbi
 
 | Área MAUI | Campos / comportamiento de referencia | Ámbito destino | Decisión |
 | --- | --- | --- | --- |
-| Personalización | `LanguageId`, `ThemeId`, `DateFormatId`, `TimeZoneId`, `NotificationId` | Usuario | Migrar a preferencias personales gestionadas por la API. |
+| Personalización | `LanguageId`, `ThemeId`, `NotificationId` | Usuario | Preferencias personales gestionadas por la API. |
 | Preferencias de interfaz | `UI_ShowThumbnails`, `UI_CompactView` (actualmente `Preferences` local MAUI) | Usuario | Migrar a preferencias persistentes por usuario; no copiar `Preferences` ni usar almacenamiento global compartido. |
-| Auditoría / finanzas | `ApplyLateFee`, `GraceDays`, `LateFeePercentage` | Empresa | Migrar a configuración empresarial. Mantener validación de valores y autorización administrativa. |
+| Regional y operación | `DateFormatId`, `TimeZoneId` | Empresa | Criterios compartidos para presentación e interpretación de fechas y horas. No definen el formato de los archivos de intercambio. |\n| Auditoría / finanzas | `ApplyLateFee`, `GraceDays`, `LateFeePercentage` | Empresa | Migrar a configuración empresarial. Mantener validación de valores y autorización administrativa. |
 | Correo | `SmtpEmail`, `SmtpPassword`, `SmtpApproverEmail`, prueba de conexión | Empresa | Migrar a configuración SMTP empresarial. La contraseña nunca se devuelve en lecturas; se almacena protegida y se permite reemplazarla o eliminarla de forma explícita. |
 | Pagos | `QrBilletera` | Empresa | Migrar como dato privado de la empresa; verificar permisos de lectura y edición. |
 | Operación de inventario | `UseBarcodes`, `GenerateCodes`, `CalculateDevaluation`, `SharedActivity` | Sin ámbito activo confirmado | No migrar como configuración empresarial: no se encontraron consumidores activos. Los campos se retiraron del contrato API en ApiInventory PR #62; las columnas legacy se conservan temporalmente. |
@@ -67,8 +67,6 @@ Primera versión del contrato personal:
 - `LanguageId`
 - `ThemeId`
 - `NotificationId`
-- `DateFormatId`
-- `TimeZoneId`
 - `ShowThumbnails`
 - `CompactView`
 
@@ -76,7 +74,7 @@ La operación debe actualizar solo esos campos, validar las referencias de catá
 
 ### Configuración empresarial
 
-Debe residir en un agregado empresarial único por `CompanyId`, no en el perfil arbitrario de un usuario. Su alcance inicial comprende SMTP, reglas financieras, QR de pagos y preferencias operativas/defaults que se confirmen como empresariales.
+Debe residir en un agregado empresarial único por `CompanyId`, no en el perfil arbitrario de un usuario. Su alcance inicial comprende formato de fecha, zona horaria, SMTP, reglas financieras, QR de pagos y parámetros operativos/defaults que se confirmen como empresariales.
 
 La configuración SMTP debe:
 - Mantener secreto cifrado en reposo.
@@ -130,7 +128,7 @@ Antes de retirar la lectura legacy:
 
 ---
 
-## Estado de implementación y auditoría posterior (2 de diciembre de 2026)
+## Estado de implementación y auditoría posterior (1 de diciembre de 2026)
 
 ### Fases completadas
 
@@ -174,6 +172,6 @@ La retirada física de columnas debe ser un PR separado y verificable que:
 4. Añada una migración EF explícita para las columnas retiradas, alineada con el snapshot; no se debe asumir que `Down` recupera valores eliminados.
 5. Incluya pruebas de lectura legacy, empresa con múltiples perfiles, secretos SMTP y ausencia de regresiones.
 
-ApiInventory PR #63 retira `CurrencyId`, `MeasurementUnitId` y `SalesModeId` de los DTO y deja de mapearlos en `ProfileService`. Los ocho campos obsoletos quedan temporalmente en la entidad y en la base de datos; el PR no elimina columnas ni modifica datos.
+ApiInventory PR #63 retira `CurrencyId`, `MeasurementUnitId` y `SalesModeId` de los DTO y deja de mapearlos en `ProfileService`. Los ocho campos obsoletos quedan temporalmente en la entidad y en la base de datos; el PR no elimina columnas ni modifica datos. La migración de configuración regional mueve `DateFormatId` y `TimeZoneId` desde el agregado personal a `CompanySettings`, conserva lectura de transición desde `Profiles` y retira ambos campos de `UserPreferences`.
 
 No se eliminarán datos de configuración empresarial ni se seleccionará arbitrariamente un perfil para resolver conflictos.
