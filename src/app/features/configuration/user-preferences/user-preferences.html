@@ -185,13 +185,13 @@
                 <label for="company-late-fee">Porcentaje diario de mora (%)</label>
                 <input appUiControl id="company-late-fee" class="company-settings-input" type="number" min="0" step="0.01"
                   [value]="companyForm.lateFeePercentage ?? ''"
-                  (input)="companyForm.lateFeePercentage = $any($event.target).value === '' ? null : Number($any($event.target).value)" />
+                  (input)="onLateFeePercentageChange($any($event.target).value)" />
               </div>
               <div class="preferences-field">
                 <label for="company-grace-days">Días de gracia</label>
                 <input appUiControl id="company-grace-days" class="company-settings-input" type="number" min="0" step="1"
                   [value]="companyForm.graceDays ?? 0"
-                  (input)="companyForm.graceDays = $any($event.target).value === '' ? null : Number($any($event.target).value)" />
+                  (input)="onGraceDaysChange($any($event.target).value)" />
               </div>
             </div>
           </section>
