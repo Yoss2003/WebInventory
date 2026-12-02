@@ -20,5 +20,13 @@ export class CompanyThemeService {
     style.setProperty('--inv-company-on-accent', brightness > .179 ? '#12202B' : '#FFFFFF');
   }
 
-  reset(): void { this.apply(null); }
+  setAppearance(appearance: 'light' | 'dark' | null): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.document.documentElement.setAttribute('data-inv-theme', appearance ?? 'dark');
+  }
+
+  reset(): void {
+    this.apply(null);
+    this.setAppearance('dark');
+  }
 }
