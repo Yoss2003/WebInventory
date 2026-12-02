@@ -17,6 +17,7 @@ import { InventoryService, InventorySummary } from '../../services/inventories';
 import { InventoryContextService } from '../../services/inventory-context';
 import { AccessService } from '../../services/access';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { ApiCacheService } from '../../services/api-cache.service';
 
 interface SidebarGroup {
   id: string;
@@ -44,6 +45,7 @@ export class MainLayoutComponent {
   private readonly inventoryApi=inject(InventoryService);
   private readonly inventoryContext=inject(InventoryContextService);
   private readonly accessApi=inject(AccessService);
+  private readonly cacheService = inject(ApiCacheService);
   readonly companyLogoUrl = signal<string | null>(null);
   readonly companyName = signal('');
   private readonly toast=inject(ToastService);
@@ -190,12 +192,20 @@ export class MainLayoutComponent {
       }
     });
   }
-  selectInventoryById(value: number | string | null):void {
+  selectInventoryById(value: number | string | null): void {
     const id = Number(value);
     if (!Number.isInteger(id) || id <= 0) return;
     if (id === this.selectedInventoryId || !this.inventoryContext.select(id)) return;
-    // Evita presentar datos en caché del inventario anterior al cambiar de contexto.
-    if (isPlatformBrowser(this.platform)) window.location.reload();
+
+    this.selectedInventoryId = id;
+    this.cacheService.clearAll();
+
+    if (isPlatformBrowser(this.platform)) {
+      const currentUrl = this.router.url;
+      void this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+        void this.router.navigateByUrl(currentUrl);
+      });
+    }
   }
   private resolveTitle(url:string):string {
     const segment=url.split('?')[0].split('/').filter(Boolean).pop() ?? '';
@@ -206,6 +216,7 @@ export class MainLayoutComponent {
   logout():void {
     this.companyLogoUrl.set(null);
     this.companyTheme.reset();
+    this.accessApi.clearCache();
     this.authService.logout();
     void this.router.navigate(['/login']);
   }
