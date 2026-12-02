@@ -68,6 +68,18 @@
 
     </nav>
 
+    <div class="sidebar-footer">
+      <a
+        class="sidebar-footer-link"
+        routerLink="/dashboard/configuracion"
+        routerLinkActive="active-link"
+        title="Configuración"
+        aria-label="Configuración">
+        <mat-icon>settings</mat-icon>
+        <span class="sidebar-label" *ngIf="isSidebarOpen()">Configuración</span>
+      </a>
+    </div>
+
   </mat-sidenav>
   <mat-sidenav-content>
     <mat-toolbar class="top-toolbar">

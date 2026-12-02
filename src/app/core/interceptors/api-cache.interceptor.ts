@@ -9,7 +9,8 @@ export const apiCacheInterceptor: HttpInterceptorFn = (req, next) => {
   const cache = inject(ApiCacheService);
   const auth = inject(AuthService);
   const inventory = inject(InventoryContextService);
-  const bypass = req.headers.has('X-Bypass-Api-Cache') || req.headers.get('Cache-Control') === 'no-cache';
+  const cacheControl = req.headers.get('Cache-Control')?.toLowerCase() ?? '';
+  const bypass = req.headers.has('X-Bypass-Api-Cache') || req.headers.get('Cache-Control') === 'no-cache' || cacheControl.includes('no-store');
   const path = req.url.toLowerCase();
   const inventoryIndependent = path.includes('/access/me') || path.includes('/inventories');
   const inventoryId = inventoryIndependent ? 0 : (inventory.activeInventoryId ?? 0);

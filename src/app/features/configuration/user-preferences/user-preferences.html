@@ -25,7 +25,7 @@
 
     <div *ngIf="error && !loading" class="preferences-error" role="alert">
       <span>{{error}}</span>
-      <button type="button" appUiButton="secondary" (click)="load()">Reintentar</button>
+      <button type="button" appUiButton="secondary" (click)="refreshAll()">Reintentar</button>
     </div>
 
     <ng-container *ngIf="!loading && !error">
@@ -206,8 +206,8 @@
           <section class="company-settings-subsection" aria-labelledby="company-smtp-title">
             <h3 id="company-smtp-title">Correo SMTP</h3>
             <div class="company-smtp-status">
-              <span class="company-status-dot" [class.is-configured]="companySettings?.hasSmtpPassword"></span>
-              {{companySettings?.hasSmtpPassword ? 'Contraseña SMTP guardada' : 'Contraseña SMTP no configurada'}}
+              <span class="company-status-dot" [class.is-configured]="companyHasSmtpPassword"></span>
+              {{companyHasSmtpPassword ? 'Contraseña SMTP guardada' : 'Contraseña SMTP no configurada'}}
             </div>
             <div class="preferences-grid company-fields-grid">
               <div class="preferences-field">

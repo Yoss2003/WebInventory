@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { finalize, forkJoin, timeout } from 'rxjs';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
@@ -50,6 +50,7 @@ interface CompanySettingsForm {
   styleUrl: './user-preferences.scss'
 })
 export class UserPreferencesComponent implements OnInit, OnDestroy {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(UserPreferencesService);
   private readonly companyApi = inject(CompanySettingsService);
   private readonly regionalSettings = inject(CompanyRegionalSettingsService);
@@ -119,21 +120,35 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     if (this.hasChanges) this.api.applyTheme(this.originalThemeId);
   }
 
+  refreshAll(): void {
+    this.load();
+    if (this.companyVisible) {
+      this.loadCompanySettings();
+    }
+  }
+
   load(): void {
-    if (this.loading && this.originalSnapshot) return;
     this.loading = true;
     this.error = '';
+    this.cdr.markForCheck();
 
     this.api.load().pipe(
       timeout(20000),
-      finalize(() => { this.loading = false; })
+      finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      })
     ).subscribe({
-      next: data => this.applyLoadedData(data),
+      next: data => {
+        this.applyLoadedData(data);
+        this.cdr.markForCheck();
+      },
       error: error => {
         this.error = error?.name === 'TimeoutError'
           ? 'La consulta de preferencias tardó demasiado. Intenta nuevamente.'
           : String(error?.error?.error || error?.error?.message ||
             'No se pudieron cargar las preferencias de tu cuenta.');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -143,11 +158,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       next: access => {
         this.companyVisible = access.isAdministrator ||
           (access.permissions || []).includes('MANAGE_MASTER_CATALOG');
+        this.cdr.markForCheck();
         if (this.companyVisible) this.loadCompanySettings();
       },
       error: () => {
         this.companyVisible = false;
         this.companyLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -156,13 +173,17 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     if (!this.companyVisible) return;
     this.companyLoading = true;
     this.companyError = '';
+    this.cdr.markForCheck();
 
     forkJoin({
       settings: this.companyApi.get(),
       catalogs: this.companyApi.loadCatalogs()
     }).pipe(
       timeout(20000),
-      finalize(() => { this.companyLoading = false; })
+      finalize(() => {
+        this.companyLoading = false;
+        this.cdr.markForCheck();
+      })
     ).subscribe({
       next: result => {
         this.dateFormatOptions = result.catalogs.dateFormats.map(item => ({
@@ -174,15 +195,18 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
           label: item.timeZoneName?.trim() || `Zona horaria ${item.id}`
         }));
         this.applyCompanySettings(result.settings);
+        this.cdr.markForCheck();
       },
       error: error => {
         if (error?.status === 403) {
           this.companyVisible = false;
+          this.cdr.markForCheck();
           return;
         }
         this.companyError = error?.name === 'TimeoutError'
           ? 'La consulta de configuración empresarial tardó demasiado.'
           : 'No se pudo cargar la configuración de la empresa. Intenta nuevamente.';
+        this.cdr.markForCheck();
       }
     });
   }
