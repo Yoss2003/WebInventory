@@ -251,6 +251,9 @@
             </div>
           </section>
 
+          <p class="company-validation-error" *ngIf="!companyFormValid" role="alert">
+            El porcentaje de mora debe ser positivo o cero y los días de gracia deben ser un entero igual o mayor que cero.
+          </p>
           <footer class="company-settings-footer">
             <span class="preferences-change-hint" *ngIf="companyHasChanges">Tienes cambios empresariales sin guardar.</span>
             <button type="button" appUiButton="primary" (click)="saveCompanySettings()"
