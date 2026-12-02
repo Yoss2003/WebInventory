@@ -1,17 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { finalize, forkJoin, timeout } from 'rxjs';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { catchError, finalize, forkJoin, map, of, switchMap, timeout } from 'rxjs';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
-import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { AccessService } from '../../../core/services/access';
 import { CompanyRegionalSettingsService } from '../../../core/services/company-regional-settings';
 import {
   CompanySettings,
+  CompanySettingsCatalogs,
   CompanySettingsService,
   CompanySettingsWrite
 } from '../../../core/services/company-settings';
@@ -34,6 +34,13 @@ interface CompanySettingsForm {
   clearSmtpPassword: boolean;
 }
 
+interface CompanyLoadOutcome {
+  visible: boolean;
+  settings?: CompanySettings;
+  catalogs?: CompanySettingsCatalogs;
+  error?: unknown;
+}
+
 @Component({
   selector: 'app-user-preferences',
   standalone: true,
@@ -43,8 +50,7 @@ interface CompanySettingsForm {
     UiButtonDirective,
     UiControlDirective,
     UiPageHeadingComponent,
-    UiSelectComponent,
-    LoadingIndicatorComponent
+    UiSelectComponent
   ],
   templateUrl: './user-preferences.html',
   styleUrl: './user-preferences.scss'
@@ -55,9 +61,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly regionalSettings = inject(CompanyRegionalSettingsService);
   private readonly accessApi = inject(AccessService);
   private readonly toast = inject(ToastService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  readonly loading = signal(true);
-  readonly saving = signal(false);
+  readonly pageLoading = signal(true);
+  saving = false;
   error = '';
   preferences: UserPreferences = this.defaultPreferences();
   private originalSnapshot = '';
@@ -70,21 +77,20 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   timeZoneOptions: UiSelectOption[] = [];
 
   companyVisible = false;
-  readonly companyLoading = signal(false);
-  readonly companySaving = signal(false);
-  readonly companyTestingSmtp = signal(false);
+  companySaving = false;
+  companyTestingSmtp = false;
   companyError = '';
   companySettings: CompanySettings | null = null;
   companyForm: CompanySettingsForm = this.defaultCompanyForm();
+  companyHasSmtpPassword = false;
   private companyOriginalSnapshot = '';
-  private companyHasSmtpPassword = false;
 
   get hasChanges(): boolean {
     return JSON.stringify(this.preferences) !== this.originalSnapshot;
   }
 
   get canSave(): boolean {
-    return !this.loading() && !this.saving() && !this.error && this.hasChanges;
+    return !this.pageLoading() && !this.saving && !this.error && this.hasChanges;
   }
 
   get companyHasChanges(): boolean {
@@ -101,97 +107,99 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   get canSaveCompany(): boolean {
-    return this.companyVisible && !this.companyLoading() && !this.companySaving() &&
+    return this.companyVisible && !this.pageLoading() && !this.companySaving &&
       !this.companyError && this.companyHasChanges && this.companyFormValid;
   }
 
   get canTestSmtp(): boolean {
-    return this.companyVisible && !this.companyLoading() && !this.companyTestingSmtp() &&
+    return this.companyVisible && !this.pageLoading() && !this.companyTestingSmtp &&
       !!this.companyForm.smtpEmail.trim() && !!this.companyForm.smtpPassword;
   }
 
   ngOnInit(): void {
-    this.load();
-    this.loadCompanyAccess();
+    this.loadAll();
   }
 
   ngOnDestroy(): void {
     if (this.hasChanges) this.api.applyTheme(this.originalThemeId);
   }
 
-  refreshAll(): void {
-    this.load();
-    if (this.companyVisible) {
-      this.loadCompanySettings();
-    }
-  }
-
-  load(): void {
-    if (this.loading() && this.originalSnapshot) return;
-    this.loading.set(true);
+  loadAll(): void {
+    this.pageLoading.set(true);
     this.error = '';
+    this.companyError = '';
+    this.cdr.markForCheck();
 
-    this.api.load().pipe(
-      timeout(20000),
-      finalize(() => this.loading.set(false))
-    ).subscribe({
-      next: data => {
-        this.applyLoadedData(data);
-      },
-      error: error => {
-        this.error = error?.name === 'TimeoutError'
+    const personal$ = this.api.load().pipe(
+      timeout(15000),
+      map(data => ({ data, error: null as unknown })),
+      catchError(error => of({ data: null as UserPreferencesLoadResult | null, error }))
+    );
+
+    const company$ = this.accessApi.me().pipe(
+      timeout(15000),
+      switchMap(access => {
+        const visible = access.isAdministrator ||
+          (access.permissions || []).includes('MANAGE_MASTER_CATALOG');
+        if (!visible) {
+          return of<CompanyLoadOutcome>({ visible: false });
+        }
+        return forkJoin({
+          settings: this.companyApi.get(),
+          catalogs: this.companyApi.loadCatalogs()
+        }).pipe(
+          timeout(15000),
+          map((result): CompanyLoadOutcome => ({
+            visible: true,
+            settings: result.settings,
+            catalogs: result.catalogs
+          })),
+          catchError(error => {
+            if (error?.status === 403) {
+              return of<CompanyLoadOutcome>({ visible: false });
+            }
+            return of<CompanyLoadOutcome>({ visible: true, error });
+          })
+        );
+      }),
+      catchError(() => of<CompanyLoadOutcome>({ visible: false }))
+    );
+
+    forkJoin({ personal: personal$, company: company$ }).pipe(
+      finalize(() => {
+        this.pageLoading.set(false);
+        this.cdr.markForCheck();
+      })
+    ).subscribe(({ personal, company }) => {
+      if (personal.data) {
+        this.applyLoadedData(personal.data);
+      } else {
+        const err = personal.error as { name?: string; error?: { error?: string; message?: string } };
+        this.error = err?.name === 'TimeoutError'
           ? 'La consulta de preferencias tardó demasiado. Intenta nuevamente.'
-          : String(error?.error?.error || error?.error?.message ||
+          : String(err?.error?.error || err?.error?.message ||
             'No se pudieron cargar las preferencias de tu cuenta.');
       }
-    });
-  }
 
-  private loadCompanyAccess(): void {
-    this.accessApi.me().pipe(timeout(15000)).subscribe({
-      next: access => {
-        this.companyVisible = access.isAdministrator ||
-          (access.permissions || []).includes('MANAGE_MASTER_CATALOG');
-        if (this.companyVisible) this.loadCompanySettings();
-      },
-      error: () => {
-        this.companyVisible = false;
-        this.companyLoading.set(false);
-      }
-    });
-  }
-
-  loadCompanySettings(): void {
-    if (!this.companyVisible) return;
-    this.companyLoading.set(true);
-    this.companyError = '';
-    forkJoin({
-      settings: this.companyApi.get(),
-      catalogs: this.companyApi.loadCatalogs()
-    }).pipe(
-      timeout(20000),
-      finalize(() => this.companyLoading.set(false))
-    ).subscribe({
-      next: result => {
-        this.dateFormatOptions = result.catalogs.dateFormats.map(item => ({
+      this.companyVisible = company.visible;
+      if (company.visible && company.settings && company.catalogs) {
+        this.dateFormatOptions = company.catalogs.dateFormats.map(item => ({
           value: item.id,
           label: item.formatName?.trim() || `Formato ${item.id}`
         }));
-        this.timeZoneOptions = result.catalogs.timeZones.map(item => ({
+        this.timeZoneOptions = company.catalogs.timeZones.map(item => ({
           value: item.id,
           label: item.timeZoneName?.trim() || `Zona horaria ${item.id}`
         }));
-        this.applyCompanySettings(result.settings);
-      },
-      error: error => {
-        if (error?.status === 403) {
-          this.companyVisible = false;
-          return;
-        }
-        this.companyError = error?.name === 'TimeoutError'
+        this.applyCompanySettings(company.settings);
+      } else if (company.visible && company.error) {
+        const err = company.error as { name?: string };
+        this.companyError = err?.name === 'TimeoutError'
           ? 'La consulta de configuración empresarial tardó demasiado.'
           : 'No se pudo cargar la configuración de la empresa. Intenta nuevamente.';
       }
+
+      this.cdr.markForCheck();
     });
   }
 
@@ -242,10 +250,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       clearSmtpPassword: this.companyForm.clearSmtpPassword
     };
 
-    this.companySaving.set(true);
+    this.companySaving = true;
     this.companyApi.save(payload).pipe(
       timeout(20000),
-      finalize(() => this.companySaving.set(false))
+      finalize(() => {
+        this.companySaving = false;
+        this.cdr.markForCheck();
+      })
     ).subscribe({
       next: () => {
         this.companyHasSmtpPassword = this.companyForm.clearSmtpPassword
@@ -256,7 +267,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.companyOriginalSnapshot = JSON.stringify(this.companySnapshot());
         this.toast.success('La configuración empresarial se guardó correctamente.');
         this.regionalSettings.load().subscribe();
-        this.loadCompanySettings();
+        this.loadAll();
       },
       error: error => this.toast.error(String(error?.error?.error ||
         error?.error?.message || 'No se pudo guardar la configuración empresarial.'))
@@ -269,13 +280,16 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.companyTestingSmtp.set(true);
+    this.companyTestingSmtp = true;
     this.companyApi.testSmtp({
       email: this.companyForm.smtpEmail.trim(),
       password: this.companyForm.smtpPassword
     }).pipe(
       timeout(30000),
-      finalize(() => this.companyTestingSmtp.set(false))
+      finalize(() => {
+        this.companyTestingSmtp = false;
+        this.cdr.markForCheck();
+      })
     ).subscribe({
       next: response => this.toast.success(response?.message || 'La conexión SMTP fue verificada.'),
       error: error => this.toast.error(String(error?.error?.error ||
@@ -347,10 +361,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     if (!this.canSave) return;
 
     const payload: UserPreferences = { ...this.preferences };
-    this.saving.set(true);
+    this.saving = true;
     this.api.save(payload).pipe(
       timeout(20000),
-      finalize(() => this.saving.set(false))
+      finalize(() => {
+        this.saving = false;
+        this.cdr.markForCheck();
+      })
     ).subscribe({
       next: () => {
         this.preferences = payload;

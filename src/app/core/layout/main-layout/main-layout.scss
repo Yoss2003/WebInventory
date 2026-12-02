@@ -472,33 +472,10 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
 }
 
 .sidebar-footer-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   width: 100%;
-  min-height: 42px;
-  padding: 0 12px;
   box-sizing: border-box;
-  border-radius: 10px;
-  color: var(--inv-muted);
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 500;
-  transition: background-color 160ms ease, color 160ms ease;
-
-  &:hover {
-    background: var(--inv-panel);
-    color: var(--inv-text);
-  }
-
-  &.active-link {
-    background: var(--inv-brand-soft);
-    color: var(--inv-company-accent);
-  }
-
-  mat-icon {
-    flex: 0 0 auto;
-  }
+  border: none;
 }
 
 .sidenav.collapsed .sidebar-footer-link {

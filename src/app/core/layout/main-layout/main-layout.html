@@ -71,14 +71,14 @@
 
       <div class="sidebar-footer">
         <a
-          mat-list-item
-          class="sidebar-settings-link"
+          appUiButton="ghost"
+          class="sidebar-group-trigger sidebar-footer-link"
           routerLink="/dashboard/configuracion"
-          routerLinkActive="active-link"
+          routerLinkActive="group-active"
           title="Configuración"
           aria-label="Configuración">
-          <mat-icon matListItemIcon>settings</mat-icon>
-          <span matListItemTitle class="sidebar-label" *ngIf="isSidebarOpen()">Configuración</span>
+          <mat-icon>settings</mat-icon>
+          <span class="group-label" *ngIf="isSidebarOpen()">Configuración</span>
         </a>
       </div>
     </div>  
