@@ -5,7 +5,7 @@
       title="Configuración"
       subtitle="Administra tus preferencias personales y, si tienes permisos, la configuración de tu empresa." />
     <div class="inv-core-header-actions">
-      <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading || saving">
+      <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading() || saving()">
         <span>Actualizar</span>
       </button>
       <button
@@ -13,7 +13,7 @@
         appUiButton="primary"
         (click)="save()"
         [disabled]="!canSave"
-        [uiButtonLoading]="saving"
+        [uiButtonLoading]="saving()"
         [uiButtonLoadingText]="'Guardando...'">
         Guardar preferencias
       </button>
@@ -21,14 +21,14 @@
   </header>
 
   <section class="inv-page-workspace preferences-workspace">
-    <app-loading-indicator *ngIf="loading" message="Cargando tus preferencias y catálogos..." />
+    <app-loading-indicator *ngIf="loading()" message="Cargando tus preferencias y catálogos..." />
 
-    <div *ngIf="error && !loading" class="preferences-error" role="alert">
+    <div *ngIf="error && !loading()" class="preferences-error" role="alert">
       <span>{{error}}</span>
       <button type="button" appUiButton="secondary" (click)="refreshAll()">Reintentar</button>
     </div>
 
-    <ng-container *ngIf="!loading && !error">
+    <ng-container *ngIf="!loading() && !error">
       <section class="preferences-section" aria-labelledby="preferences-personal-title">
         <header class="preferences-section__heading">
           <div class="preferences-section__icon" aria-hidden="true">
@@ -130,14 +130,14 @@
           </div>
         </header>
 
-        <app-loading-indicator *ngIf="companyLoading" message="Cargando configuración empresarial..." />
+        <app-loading-indicator *ngIf="companyLoading()" message="Cargando configuración empresarial..." />
 
-        <div *ngIf="companyError && !companyLoading" class="preferences-error" role="alert">
+        <div *ngIf="companyError && !companyLoading()" class="preferences-error" role="alert">
           <span>{{companyError}}</span>
           <button type="button" appUiButton="secondary" (click)="loadCompanySettings()">Reintentar</button>
         </div>
 
-        <ng-container *ngIf="!companyLoading && !companyError">
+        <ng-container *ngIf="!companyLoading() && !companyError">
           <div *ngIf="companySettings?.requiresLegacyReview" class="company-legacy-warning" role="status">
             <mat-icon aria-hidden="true">warning</mat-icon>
             <div>
@@ -241,7 +241,7 @@
             </label>
             <div class="company-smtp-actions">
               <button type="button" appUiButton="secondary" (click)="testSmtpConnection()"
-                [disabled]="!canTestSmtp" [uiButtonLoading]="companyTestingSmtp">
+                [disabled]="!canTestSmtp" [uiButtonLoading]="companyTestingSmtp()">
                 Probar conexión SMTP
               </button>
               <span class="company-smtp-hint">La prueba usa los datos ingresados y envía un correo al remitente; no guarda la configuración.</span>
@@ -264,7 +264,7 @@
           <footer class="company-settings-footer">
             <span class="preferences-change-hint" *ngIf="companyHasChanges">Tienes cambios empresariales sin guardar.</span>
             <button type="button" appUiButton="primary" (click)="saveCompanySettings()"
-              [disabled]="!canSaveCompany" [uiButtonLoading]="companySaving">
+              [disabled]="!canSaveCompany" [uiButtonLoading]="companySaving()">
               Guardar configuración empresarial
             </button>
           </footer>

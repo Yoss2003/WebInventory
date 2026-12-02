@@ -1,85 +1,87 @@
 <mat-sidenav-container autosize class="sidenav-container" [class.sidebar-expanded]="isSidebarOpen()" [class.sidebar-collapsed]="!isSidebarOpen()">
   <mat-sidenav mode="side" [opened]="true" class="sidenav" [class.expanded]="isSidebarOpen()" [class.collapsed]="!isSidebarOpen()">
-    <div class="logo-container">
-      <span class="logo-mark" [class.has-company-logo]="!!companyLogoUrl()" [class.ui-company-logo]="!!companyLogoUrl()">
-        <img
-          *ngIf="companyLogoUrl(); else defaultLogoIcon"
-          [src]="companyLogoUrl()"
-          [alt]="companyName()"
-          class="company-logo-img"
-          (error)="companyLogoUrl.set(null)" />
-        <ng-template #defaultLogoIcon>
-          <mat-icon>inventory_2</mat-icon>
-        </ng-template>
-      </span>
-      <div class="logo-text" *ngIf="isSidebarOpen()">
-        <span class="logo-label">OmniStock</span>
+    <div class="sidebar-shell">
+      <div class="logo-container">
+        <span class="logo-mark" [class.has-company-logo]="!!companyLogoUrl()" [class.ui-company-logo]="!!companyLogoUrl()">
+          <img
+            *ngIf="companyLogoUrl(); else defaultLogoIcon"
+            [src]="companyLogoUrl()"
+            [alt]="companyName()"
+            class="company-logo-img"
+            (error)="companyLogoUrl.set(null)" />
+          <ng-template #defaultLogoIcon>
+            <mat-icon>inventory_2</mat-icon>
+          </ng-template>
+        </span>
+        <div class="logo-text" *ngIf="isSidebarOpen()">
+          <span class="logo-label">OmniStock</span>
+        </div>
       </div>
-    </div>
-    
-    <nav class="sidebar-groups" aria-label="Navegación de inventario">
+      
+      <nav class="sidebar-groups" aria-label="Navegación de inventario">
 
-      <ng-container *ngFor="let group of menuGroups">
+        <ng-container *ngFor="let group of menuGroups">
 
-        <section class="sidebar-group" *ngIf="groupVisible(group)">
+          <section class="sidebar-group" *ngIf="groupVisible(group)">
 
-          <button
-            type="button"
-            appUiButton="ghost" class="sidebar-group-trigger"
-            [class.group-active]="activeGroup() === group.id"
-            [attr.aria-expanded]="isSidebarOpen() && expandedGroup() === group.id"
-            [attr.aria-label]="group.title"
-            [title]="group.title"
-            (click)="toggleGroup(group.id)">
+            <button
+              type="button"
+              appUiButton="ghost" class="sidebar-group-trigger"
+              [class.group-active]="activeGroup() === group.id"
+              [attr.aria-expanded]="isSidebarOpen() && expandedGroup() === group.id"
+              [attr.aria-label]="group.title"
+              [title]="group.title"
+              (click)="toggleGroup(group.id)">
 
-            <mat-icon>{{ group.icon }}</mat-icon>
+              <mat-icon>{{ group.icon }}</mat-icon>
 
-            <span class="group-label" *ngIf="isSidebarOpen()">
-              {{ group.title }}
-            </span>
+              <span class="group-label" *ngIf="isSidebarOpen()">
+                {{ group.title }}
+              </span>
 
-            <mat-icon class="group-chevron" *ngIf="isSidebarOpen()">
-              {{ expandedGroup() === group.id ? 'expand_more' : 'chevron_right' }}
-            </mat-icon>
+              <mat-icon class="group-chevron" *ngIf="isSidebarOpen()">
+                {{ expandedGroup() === group.id ? 'expand_more' : 'chevron_right' }}
+              </mat-icon>
 
-          </button>
+            </button>
 
-          <mat-nav-list class="sidebar-group-items" [class.is-open]="isSidebarOpen() && expandedGroup() === group.id">
+            <mat-nav-list class="sidebar-group-items" [class.is-open]="isSidebarOpen() && expandedGroup() === group.id">
 
-            <ng-container *ngFor="let item of group.items">
-              <a
-                *ngIf="canAccessItem(item)"
-                mat-list-item
-                [routerLink]="item.route"
-                routerLinkActive="active-link"
-                [title]="item.label">
+              <ng-container *ngFor="let item of group.items">
+                <a
+                  *ngIf="canAccessItem(item)"
+                  mat-list-item
+                  [routerLink]="item.route"
+                  routerLinkActive="active-link"
+                  [title]="item.label">
 
-                <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-                <span matListItemTitle class="sidebar-label">{{ item.label }}</span>
+                  <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+                  <span matListItemTitle class="sidebar-label">{{ item.label }}</span>
 
-              </a>
-            </ng-container>
+                </a>
+              </ng-container>
 
-          </mat-nav-list>
+            </mat-nav-list>
 
-        </section>
+          </section>
 
-      </ng-container>
+        </ng-container>
 
-    </nav>
+      </nav>
 
-    <div class="sidebar-footer">
-      <a
-        class="sidebar-footer-link"
-        routerLink="/dashboard/configuracion"
-        routerLinkActive="active-link"
-        title="Configuración"
-        aria-label="Configuración">
-        <mat-icon>settings</mat-icon>
-        <span class="sidebar-label" *ngIf="isSidebarOpen()">Configuración</span>
-      </a>
-    </div>
-
+      <div class="sidebar-footer">
+        <a
+          mat-list-item
+          class="sidebar-settings-link"
+          routerLink="/dashboard/configuracion"
+          routerLinkActive="active-link"
+          title="Configuración"
+          aria-label="Configuración">
+          <mat-icon matListItemIcon>settings</mat-icon>
+          <span matListItemTitle class="sidebar-label" *ngIf="isSidebarOpen()">Configuración</span>
+        </a>
+      </div>
+    </div>  
   </mat-sidenav>
   <mat-sidenav-content>
     <mat-toolbar class="top-toolbar">

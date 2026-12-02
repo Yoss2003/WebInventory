@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { finalize, forkJoin, timeout } from 'rxjs';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
@@ -50,15 +50,14 @@ interface CompanySettingsForm {
   styleUrl: './user-preferences.scss'
 })
 export class UserPreferencesComponent implements OnInit, OnDestroy {
-  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(UserPreferencesService);
   private readonly companyApi = inject(CompanySettingsService);
   private readonly regionalSettings = inject(CompanyRegionalSettingsService);
   private readonly accessApi = inject(AccessService);
   private readonly toast = inject(ToastService);
 
-  loading = true;
-  saving = false;
+  readonly loading = signal(true);
+  readonly saving = signal(false);
   error = '';
   preferences: UserPreferences = this.defaultPreferences();
   private originalSnapshot = '';
@@ -71,9 +70,9 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   timeZoneOptions: UiSelectOption[] = [];
 
   companyVisible = false;
-  companyLoading = false;
-  companySaving = false;
-  companyTestingSmtp = false;
+  readonly companyLoading = signal(false);
+  readonly companySaving = signal(false);
+  readonly companyTestingSmtp = signal(false);
   companyError = '';
   companySettings: CompanySettings | null = null;
   companyForm: CompanySettingsForm = this.defaultCompanyForm();
@@ -85,7 +84,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   get canSave(): boolean {
-    return !this.loading && !this.saving && !this.error && this.hasChanges;
+    return !this.loading() && !this.saving() && !this.error && this.hasChanges;
   }
 
   get companyHasChanges(): boolean {
@@ -102,12 +101,12 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   get canSaveCompany(): boolean {
-    return this.companyVisible && !this.companyLoading && !this.companySaving &&
+    return this.companyVisible && !this.companyLoading() && !this.companySaving() &&
       !this.companyError && this.companyHasChanges && this.companyFormValid;
   }
 
   get canTestSmtp(): boolean {
-    return this.companyVisible && !this.companyLoading && !this.companyTestingSmtp &&
+    return this.companyVisible && !this.companyLoading() && !this.companyTestingSmtp() &&
       !!this.companyForm.smtpEmail.trim() && !!this.companyForm.smtpPassword;
   }
 
@@ -128,27 +127,22 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   load(): void {
-    this.loading = true;
+    if (this.loading() && this.originalSnapshot) return;
+    this.loading.set(true);
     this.error = '';
-    this.cdr.markForCheck();
 
     this.api.load().pipe(
       timeout(20000),
-      finalize(() => {
-        this.loading = false;
-        this.cdr.markForCheck();
-      })
+      finalize(() => this.loading.set(false))
     ).subscribe({
       next: data => {
         this.applyLoadedData(data);
-        this.cdr.markForCheck();
       },
       error: error => {
         this.error = error?.name === 'TimeoutError'
           ? 'La consulta de preferencias tardó demasiado. Intenta nuevamente.'
           : String(error?.error?.error || error?.error?.message ||
             'No se pudieron cargar las preferencias de tu cuenta.');
-        this.cdr.markForCheck();
       }
     });
   }
@@ -158,32 +152,25 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       next: access => {
         this.companyVisible = access.isAdministrator ||
           (access.permissions || []).includes('MANAGE_MASTER_CATALOG');
-        this.cdr.markForCheck();
         if (this.companyVisible) this.loadCompanySettings();
       },
       error: () => {
         this.companyVisible = false;
-        this.companyLoading = false;
-        this.cdr.markForCheck();
+        this.companyLoading.set(false);
       }
     });
   }
 
   loadCompanySettings(): void {
     if (!this.companyVisible) return;
-    this.companyLoading = true;
+    this.companyLoading.set(true);
     this.companyError = '';
-    this.cdr.markForCheck();
-
     forkJoin({
       settings: this.companyApi.get(),
       catalogs: this.companyApi.loadCatalogs()
     }).pipe(
       timeout(20000),
-      finalize(() => {
-        this.companyLoading = false;
-        this.cdr.markForCheck();
-      })
+      finalize(() => this.companyLoading.set(false))
     ).subscribe({
       next: result => {
         this.dateFormatOptions = result.catalogs.dateFormats.map(item => ({
@@ -195,18 +182,15 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
           label: item.timeZoneName?.trim() || `Zona horaria ${item.id}`
         }));
         this.applyCompanySettings(result.settings);
-        this.cdr.markForCheck();
       },
       error: error => {
         if (error?.status === 403) {
           this.companyVisible = false;
-          this.cdr.markForCheck();
           return;
         }
         this.companyError = error?.name === 'TimeoutError'
           ? 'La consulta de configuración empresarial tardó demasiado.'
           : 'No se pudo cargar la configuración de la empresa. Intenta nuevamente.';
-        this.cdr.markForCheck();
       }
     });
   }
@@ -258,10 +242,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       clearSmtpPassword: this.companyForm.clearSmtpPassword
     };
 
-    this.companySaving = true;
+    this.companySaving.set(true);
     this.companyApi.save(payload).pipe(
       timeout(20000),
-      finalize(() => { this.companySaving = false; })
+      finalize(() => this.companySaving.set(false))
     ).subscribe({
       next: () => {
         this.companyHasSmtpPassword = this.companyForm.clearSmtpPassword
@@ -285,13 +269,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.companyTestingSmtp = true;
+    this.companyTestingSmtp.set(true);
     this.companyApi.testSmtp({
       email: this.companyForm.smtpEmail.trim(),
       password: this.companyForm.smtpPassword
     }).pipe(
       timeout(30000),
-      finalize(() => { this.companyTestingSmtp = false; })
+      finalize(() => this.companyTestingSmtp.set(false))
     ).subscribe({
       next: response => this.toast.success(response?.message || 'La conexión SMTP fue verificada.'),
       error: error => this.toast.error(String(error?.error?.error ||
@@ -363,10 +347,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     if (!this.canSave) return;
 
     const payload: UserPreferences = { ...this.preferences };
-    this.saving = true;
+    this.saving.set(true);
     this.api.save(payload).pipe(
       timeout(20000),
-      finalize(() => { this.saving = false; })
+      finalize(() => this.saving.set(false))
     ).subscribe({
       next: () => {
         this.preferences = payload;
