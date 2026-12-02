@@ -73,12 +73,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   timeZoneOptions: UiSelectOption[] = [];
 
   companyVisible = false;
-  readonly companyLoading = signal(false);
   readonly companySaving = signal(false);
   companyError = '';
   companySettings: CompanySettings | null = null;
   companyForm: CompanySettingsForm = this.defaultCompanyForm();
-  companyHasSmtpPassword = false;
   private companyOriginalSnapshot = '';
 
   get hasChanges(): boolean {
