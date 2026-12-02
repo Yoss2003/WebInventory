@@ -18,6 +18,7 @@ import { InventoryContextService } from '../../services/inventory-context';
 import { AccessService } from '../../services/access';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ApiCacheService } from '../../services/api-cache.service';
+import { UserPreferencesService } from '../../services/user-preferences';
 
 interface SidebarGroup {
   id: string;
@@ -49,6 +50,7 @@ export class MainLayoutComponent {
   readonly companyLogoUrl = signal<string | null>(null);
   readonly companyName = signal('');
   private readonly toast=inject(ToastService);
+  private readonly userPreferences=inject(UserPreferencesService);
   permissionCodes:string[]=[];
   inventories: InventorySummary[]=[];
   selectedInventoryId: number | null = null;
@@ -111,6 +113,14 @@ export class MainLayoutComponent {
       ]
     },
     {
+      id: 'configuracion',
+      title: 'Configuración',
+      icon: 'settings',
+      items: [
+        { label: 'Configuración', icon: 'settings', route: '/dashboard/configuracion' }
+      ]
+    },
+    {
       id: 'administracion',
       title: 'Administración',
       icon: 'admin_panel_settings',
@@ -159,6 +169,10 @@ export class MainLayoutComponent {
   ngOnInit():void {
     const session = this.authService.getSession();
     this.companyTheme.reset();
+    this.userPreferences.getCurrent().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: preferences => this.userPreferences.applyPreferences(preferences),
+      error: () => this.userPreferences.applyTheme(null)
+    });
     this.accessApi.me().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: access => { this.permissionCodes = access.permissions || []; },
       error: () => { this.permissionCodes = []; }
@@ -171,7 +185,7 @@ export class MainLayoutComponent {
         this.companyName.set(company?.businessName?.trim() || '');
       },
       error: () => {
-        this.companyTheme.reset();
+        this.companyTheme.apply(null);
         this.companyLogoUrl.set(null);
         this.companyName.set('');
       }
@@ -209,7 +223,7 @@ export class MainLayoutComponent {
   }
   private resolveTitle(url:string):string {
     const segment=url.split('?')[0].split('/').filter(Boolean).pop() ?? '';
-    const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','catalogo-general':'Catálogo general'};
+    const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','catalogo-general':'Catálogo general','configuracion':'Configuración'};
     return titles[segment] ?? 'Panel de gestión';
   }
   toggleSidebar():void {this.isSidebarOpen.update(open=>!open);}

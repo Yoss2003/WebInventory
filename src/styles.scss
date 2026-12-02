@@ -20,6 +20,19 @@ html {
   ));
 }
 
+html[data-inv-theme='light'] {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette
+    ),
+    typography: Roboto,
+    density: 0
+  ));
+}
+
 html,
 body {
   height: 100%;
