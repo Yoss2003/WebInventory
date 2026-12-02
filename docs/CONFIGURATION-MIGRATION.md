@@ -19,8 +19,8 @@ La configuración no será una réplica de la pantalla MAUI. Se separa por ámbi
 | Auditoría / finanzas | `ApplyLateFee`, `GraceDays`, `LateFeePercentage` | Empresa | Migrar a configuración empresarial. Mantener validación de valores y autorización administrativa. |
 | Correo | `SmtpEmail`, `SmtpPassword`, `SmtpApproverEmail`, prueba de conexión | Empresa | Migrar a configuración SMTP empresarial. La contraseña nunca se devuelve en lecturas; se almacena protegida y se permite reemplazarla o eliminarla de forma explícita. |
 | Pagos | `QrBilletera` | Empresa | Migrar como dato privado de la empresa; verificar permisos de lectura y edición. |
-| Operación de inventario | `UseBarcodes`, `GenerateCodes`, `CalculateDevaluation`, `SharedActivity` | Empresa / operación compartida | Migrar tras verificar consumidores actuales y definir si cada indicador controla una función activa de OmniStock. |
-| Valores por defecto | `SalesModeId`, `CurrencyId`, `MeasurementUnitId` | Empresa | Tratar como valores por defecto empresariales; validar contra catálogos y confirmar cómo se aplican a inventarios y artículos. |
+| Operación de inventario | `UseBarcodes`, `GenerateCodes`, `CalculateDevaluation`, `SharedActivity` | Sin ámbito activo confirmado | No migrar como configuración empresarial: no se encontraron consumidores activos. Los campos se retiraron del contrato API en ApiInventory PR #62; las columnas legacy se conservan temporalmente. |
+| Valores por defecto | `SalesModeId`, `CurrencyId`, `MeasurementUnitId` | Fuentes funcionales existentes / sin default global | `CurrencyId` se reemplaza por el parámetro empresarial `MonedaBase`; las unidades se definen por categoría mediante `CategoryMeasurementUnit`; `SalesModeId` pertenece a cada venta y no tiene consumidor activo como default global. ApiInventory PR #63 retira estos campos del DTO, conservando por ahora sus columnas. |
 | Seguridad de cuenta | Activación / desactivación de 2FA y confirmación de código | Usuario | Reutilizar los endpoints de Users y la experiencia 2FA existente en el login; no duplicar autenticación dentro de Configuración. |
 | Permisos por rol | Selección de rol y permisos dinámicos | Administración global / desarrollador | Ya existe en Gestión de usuarios mediante `RolePermissionsDialogComponent`. No duplicar. |
 | Divisas / tipos de cambio | Consulta USD/EUR y valores informativos | Consulta pública / datos de referencia | Reutilizar Consultas y los servicios de tipos de cambio existentes. No crear otra sección con datos duplicados. |
@@ -147,7 +147,7 @@ Los PR #60, #61, #87, #88 y #89 están fusionados. La configuración empresarial
 
 ### Auditoría de los campos operativos heredados
 
-La búsqueda de referencias en los repositorios actuales muestra que estos campos siguen en `Profile`, `ProfileDtos` y el mapeo CRUD de `ProfileService`, pero no se encontraron consumidores activos en WebInventory/API que usen sus valores como configuración:
+La auditoría confirma que estos campos no tienen consumidores activos en WebInventory/API. Los cinco indicadores ya no se exponen en los DTO de Profile desde ApiInventory PR #62. Sus propiedades de persistencia y columnas se mantienen temporalmente para no perder valores históricos:
 
 - `SharedActivity`
 - `UseBarcodes`
@@ -155,7 +155,7 @@ La búsqueda de referencias en los repositorios actuales muestra que estos campo
 - `GenerateCodes`
 - `UseAuthentication` (en la pantalla MAUI estaba comentado; no equivale a 2FA)
 
-Por ahora **no se migran como controles empresariales**. Antes se debe confirmar si representan funcionalidad vigente o solo residuos de MAUI. No se debe guardar una preferencia sin un consumidor real.
+Por ahora **no se migran como controles empresariales**. Antes se debe confirmar si representan funcionalidad vigente o solo residuos heredados. No se debe guardar una preferencia sin un consumidor real.
 
 ### Defaults que ya tienen otra fuente en OmniStock Web
 
@@ -167,11 +167,13 @@ Por ahora **no se migran como controles empresariales**. Antes se debe confirmar
 
 No retirar aún columnas ni campos legacy de `Profile`. La lectura de transición de `CompanySettingsService` todavía puede resolver mora, SMTP y QR desde un único perfil heredado cuando no existe configuración empresarial.
 
-La retirada debe ser un PR separado y verificable que:
-1. Audite y cubra los consumidores legacy restantes.
+La retirada física de columnas debe ser un PR separado y verificable que:
+1. Confirme que no quedan consumidores legacy.
 2. Asegure la consolidación de mora, SMTP y QR en `CompanySettings`, con revisión manual cuando haya perfiles divergentes.
-3. Elimine del contrato/API solo los campos obsoletos que no tengan consumidores.
-4. Añada una migración EF explícita para columnas retiradas, alineada con el snapshot.
+3. Revise los valores almacenados en las columnas legacy de cada base de datos y obtenga respaldo antes de eliminarlas.
+4. Añada una migración EF explícita para las columnas retiradas, alineada con el snapshot; no se debe asumir que `Down` recupera valores eliminados.
 5. Incluya pruebas de lectura legacy, empresa con múltiples perfiles, secretos SMTP y ausencia de regresiones.
+
+ApiInventory PR #63 retira `CurrencyId`, `MeasurementUnitId` y `SalesModeId` de los DTO y deja de mapearlos en `ProfileService`. Los ocho campos obsoletos quedan temporalmente en la entidad y en la base de datos; el PR no elimina columnas ni modifica datos.
 
 No se eliminarán datos de configuración empresarial ni se seleccionará arbitrariamente un perfil para resolver conflictos.
