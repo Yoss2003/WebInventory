@@ -3,7 +3,7 @@ import { UiStatusComponent } from '../../../shared/ui/components/ui-status.compo
 import { UiTableActionDirective } from '../../../shared/ui/directives/ui-table-action.directive';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
-import { ChangeDetectorRef, Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, PLATFORM_ID, effect, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { MoneyPipe } from '../../../shared/money.pipe';
@@ -21,6 +21,8 @@ import { ArticleFormComponent } from '../article-form/article-form';
 import { ArticleImportDialogComponent } from '../article-import-dialog/article-import-dialog';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalStandardService } from '../../../shared/ui/services/modal-standard.service';
+import { UserPreferencesService } from '../../../core/services/user-preferences';
+import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 
 interface ArticleRow extends Article { categoryName: string; brandName: string; }
 import { UiSearchComponent } from '../../../shared/ui/components/ui-search.component';
@@ -29,9 +31,9 @@ import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-pa
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 
 @Component({selector:'app-article-list',standalone:true,
-  imports:[MoneyPipe, UiEmptyStateComponent, UiStatusComponent, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, CommonModule,FormsModule,MatIconModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+  imports:[MoneyPipe, UiEmptyStateComponent, UiStatusComponent, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, CommonModule,FormsModule,MatIconModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, LoadingIndicatorComponent],
   templateUrl:'./article-list.html',styleUrl:'./article-list.scss'})
-export class ArticleListComponent implements OnInit {
+export class ArticleListComponent implements OnInit, OnDestroy {
   private readonly articles=inject(ArticleService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
@@ -42,12 +44,26 @@ export class ArticleListComponent implements OnInit {
   private readonly confirms=inject(ConfirmationDialogService);
   private readonly cdr=inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
+  private readonly preferences = inject(UserPreferencesService);
+  private readonly preferenceEffect = effect(() => {
+    const show = this.preferences.currentPreferences()?.showThumbnails ?? true;
+    if (show !== this.showThumbnails) {
+      this.showThumbnails = show;
+      this.loadVisibleThumbnails();
+    }
+  });
   dataSource:ArticleRow[]=[];
   search='';showInactive=false;loading=false;hasLoaded=false;error='';
   page = 1;
   pageSize = 10;
   downloadingTemplate = false;
   exportingArticles = false;
+  showThumbnails = true;
+  readonly thumbnailUrls = new Map<number, string>();
+  readonly thumbnailKinds = new Map<number, 'image' | 'pdf'>();
+  readonly thumbnailLoading = new Set<number>();
+  readonly thumbnailFailed = new Set<number>();
+  private thumbnailGeneration = 0;
   get hasOperationalInventory(): boolean { return this.inventoryContext.activeInventoryId !== null; }
   get filtered():ArticleRow[]{
     const q=this.search.trim().toLocaleLowerCase('es');
@@ -56,8 +72,77 @@ export class ArticleListComponent implements OnInit {
   }
   get visible(): ArticleRow[] { const start = (this.page - 1) * this.pageSize; return this.filtered.slice(start, start + this.pageSize); }
   ngOnInit():void{this.inventoryContext.activeInventoryId$.pipe(filter(id=>id!==null),take(1)).subscribe(()=>this.load());}
+  ngOnDestroy(): void {
+    this.clearThumbnailResources();
+  }
+
+  onSearchChange(value: string): void {
+    this.search = value;
+    this.page = 1;
+    this.loadVisibleThumbnails();
+  }
+
+  onShowInactiveChange(checked: boolean): void {
+    this.showInactive = checked;
+    this.page = 1;
+    this.loadVisibleThumbnails();
+  }
+
+  changePage(page: number): void {
+    this.page = page;
+    this.loadVisibleThumbnails();
+  }
+
+  changePageSize(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.page = 1;
+    this.loadVisibleThumbnails();
+  }
+
+  private clearThumbnailResources(): void {
+    this.thumbnailGeneration++;
+    for (const url of this.thumbnailUrls.values()) URL.revokeObjectURL(url);
+    this.thumbnailUrls.clear();
+    this.thumbnailKinds.clear();
+    this.thumbnailLoading.clear();
+    this.thumbnailFailed.clear();
+  }
+
+  private loadVisibleThumbnails(): void {
+    this.clearThumbnailResources();
+    if (!this.showThumbnails || !this.isBrowser) return;
+
+    const generation = this.thumbnailGeneration;
+    for (const article of this.visible) {
+      if (!article.mainPhotoPath) continue;
+      this.thumbnailLoading.add(article.id);
+      this.articles.getMedia(article.id, 'photo').subscribe({
+        next: blob => {
+          if (generation !== this.thumbnailGeneration) return;
+          this.thumbnailLoading.delete(article.id);
+          if (blob.type === 'application/pdf') {
+            this.thumbnailKinds.set(article.id, 'pdf');
+          } else if (blob.type.startsWith('image/')) {
+            this.thumbnailKinds.set(article.id, 'image');
+            this.thumbnailUrls.set(article.id, URL.createObjectURL(blob));
+          } else {
+            this.thumbnailFailed.add(article.id);
+          }
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          if (generation !== this.thumbnailGeneration) return;
+          this.thumbnailLoading.delete(article.id);
+          this.thumbnailFailed.add(article.id);
+          this.cdr.markForCheck();
+        }
+      });
+    }
+  }
+
   load():void{
     if(this.loading)return;
+    this.clearThumbnailResources();
     this.loading=true;
     this.error='';
     this.cdr.markForCheck();
@@ -66,8 +151,8 @@ export class ArticleListComponent implements OnInit {
         const cm=new Map(categories.map(c=>[c.id,c.name]));
         const bm=new Map(brands.map(b=>[b.id,b.name]));
         this.dataSource=articles.filter(a=>a.inventoryId===this.inventoryContext.activeInventoryId).map(a=>({...a,categoryName:cm.get(a.categoryId)||`#${a.categoryId}`,brandName:bm.get(Number(a.brandId))||'—'}));
-        this.loading=false;this.hasLoaded=true;this.cdr.markForCheck();
-      },error:err=>{this.loading=false;this.hasLoaded=true;this.error=String(err?.error?.error??'No se pudo cargar el catálogo. Los datos anteriores pueden estar desactualizados.');this.cdr.markForCheck();}
+        this.loading=false;this.hasLoaded=true;this.loadVisibleThumbnails();this.cdr.markForCheck();
+      },error:err=>{this.loading=false;this.hasLoaded=true;this.clearThumbnailResources();this.error=String(err?.error?.error??'No se pudo cargar el catálogo. Los datos anteriores pueden estar desactualizados.');this.cdr.markForCheck();}
     });
   }
   downloadTemplate(): void {
