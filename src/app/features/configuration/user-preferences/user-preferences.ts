@@ -86,9 +86,17 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       !!this.companyForm.smtpPassword || this.companyForm.clearSmtpPassword;
   }
 
+  get companyFormValid(): boolean {
+    const percentage = this.companyForm.lateFeePercentage;
+    const graceDays = this.companyForm.graceDays;
+    return (percentage === null || (Number.isFinite(percentage) && percentage >= 0)) &&
+      graceDays !== null && Number.isInteger(graceDays) && graceDays >= 0 &&
+      this.companyForm.smtpPassword.length <= 1024;
+  }
+
   get canSaveCompany(): boolean {
     return this.companyVisible && !this.companyLoading && !this.companySaving &&
-      !this.companyError && this.companyHasChanges;
+      !this.companyError && this.companyHasChanges && this.companyFormValid;
   }
 
   get canTestSmtp(): boolean {
@@ -177,8 +185,14 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   private companySnapshot(): Omit<CompanySettingsForm, 'smtpPassword' | 'clearSmtpPassword'> {
-    const { smtpPassword: _password, clearSmtpPassword: _clear, ...snapshot } = this.companyForm;
-    return snapshot;
+    return {
+      applyLateFee: this.companyForm.applyLateFee,
+      lateFeePercentage: this.companyForm.lateFeePercentage,
+      graceDays: this.companyForm.graceDays,
+      smtpEmail: this.companyForm.smtpEmail,
+      smtpApproverEmail: this.companyForm.smtpApproverEmail,
+      qrBilletera: this.companyForm.qrBilletera
+    };
   }
 
   saveCompanySettings(): void {
