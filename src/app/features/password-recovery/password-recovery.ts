@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService, PasswordRecoveryBranding } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
 import { CompanyThemeService } from '../../shared/ui/services/company-theme.service';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,6 +11,7 @@ import { ToastService } from '../../shared/toast/toast.service';
 import { CompanySelectorComponent } from '../../shared/company-selector/company-selector';
 import { CompanyPublic } from '../../core/models/company-public.model';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
+
 @Component({
   selector: 'app-password-recovery',
   standalone: true,
@@ -35,8 +36,10 @@ export class PasswordRecoveryComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   loadingCompanies = false;
+  brandingLoading = false;
   companiesError = '';
   companies: CompanyPublic[] = [];
+  recoveryBranding: PasswordRecoveryBranding | null = null;
   companyId: number | null = null;
   username = '';
   token = '';
@@ -49,19 +52,30 @@ export class PasswordRecoveryComponent implements OnInit {
   get selectedCompany(): CompanyPublic | null {
     return this.companies.find(company => Number(company.id) === Number(this.companyId)) ?? null;
   }
+
   get selectedCompanyAccent(): string {
-    const value = this.selectedCompany?.primaryColorHex?.trim() ?? '';
-    return /^#[0-9a-f]{6}$/i.test(value) ? value : '#a2d149';
+    const value = this.token
+      ? this.recoveryBranding?.primaryColorHex?.trim() ?? ''
+      : this.selectedCompany?.primaryColorHex?.trim() ?? '';
+    if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+    return this.token ? '#64748b' : '#a2d149';
   }
+
   get selectedCompanyContrast(): string {
     const hex = this.selectedCompanyAccent.slice(1);
     const channels = [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255);
     const linear = channels.map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
     return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.38 ? '#101a23' : '#ffffff';
   }
+
   get selectedCompanyLogo(): string | null {
     return this.companiesApi.publicLogoUrl(this.selectedCompany?.logoUrl);
   }
+
+  get recoveryCompanyLogo(): string | null {
+    return this.companiesApi.publicLogoUrl(this.recoveryBranding?.logoUrl);
+  }
+
   get selectedCompanyInitials(): string {
     const words = (this.selectedCompany?.businessName || 'Empresa').trim().split(/\s+/);
     return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
@@ -69,7 +83,32 @@ export class PasswordRecoveryComponent implements OnInit {
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
-    if (!this.token) this.loadCompanies();
+    if (this.token) {
+      this.loadRecoveryBranding(this.token);
+    } else {
+      this.loadCompanies();
+    }
+  }
+
+  private loadRecoveryBranding(token: string): void {
+    this.brandingLoading = true;
+    this.error = '';
+    this.cdr.markForCheck();
+
+    this.authService.getPasswordRecoveryBranding(token).subscribe({
+      next: branding => {
+        this.recoveryBranding = branding;
+        this.companyTheme.apply(branding.primaryColorHex);
+        this.brandingLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.brandingLoading = false;
+        this.error = String(error?.error?.error ||
+          'El enlace de recuperación no es válido o ya expiró.');
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   loadCompanies(forceRefresh = false): void {
@@ -109,7 +148,14 @@ export class PasswordRecoveryComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.sending || this.loadingCompanies) return;
+    if (this.sending || this.loadingCompanies || this.brandingLoading) return;
+    this.error = '';
+    this.message = '';
+
+    if (this.token && !this.recoveryBranding) {
+      this.error = 'No se pudo validar el enlace de recuperación. Solicita uno nuevo.';
+      return;
+    }
 
     if (this.token && (this.password.length < 12 || this.password !== this.confirmPassword)) {
       this.toast.warning('Utiliza al menos 12 caracteres y confirma la contraseña.');
