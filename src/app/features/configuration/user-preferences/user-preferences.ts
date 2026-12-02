@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { finalize, timeout } from 'rxjs';
+import { finalize, forkJoin, timeout } from 'rxjs';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
@@ -28,6 +28,8 @@ interface CompanySettingsForm {
   smtpPassword: string;
   smtpApproverEmail: string;
   qrBilletera: string;
+  dateFormatId: number | null;
+  timeZoneId: number | null;
   clearSmtpPassword: boolean;
 }
 
@@ -153,11 +155,24 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     this.companyLoading = true;
     this.companyError = '';
 
-    this.companyApi.get().pipe(
+    forkJoin({
+      settings: this.companyApi.get(),
+      catalogs: this.companyApi.loadCatalogs()
+    }).pipe(
       timeout(20000),
       finalize(() => { this.companyLoading = false; })
     ).subscribe({
-      next: settings => this.applyCompanySettings(settings),
+      next: result => {
+        this.dateFormatOptions = result.catalogs.dateFormats.map(item => ({
+          value: item.id,
+          label: item.formatName?.trim() || `Formato ${item.id}`
+        }));
+        this.timeZoneOptions = result.catalogs.timeZones.map(item => ({
+          value: item.id,
+          label: item.timeZoneName?.trim() || `Zona horaria ${item.id}`
+        }));
+        this.applyCompanySettings(result.settings);
+      },
       error: error => {
         if (error?.status === 403) {
           this.companyVisible = false;
@@ -177,6 +192,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       applyLateFee: settings.applyLateFee,
       lateFeePercentage: settings.lateFeePercentage,
       graceDays: settings.graceDays ?? 0,
+      dateFormatId: settings.dateFormatId,
+      timeZoneId: settings.timeZoneId,
       smtpEmail: settings.smtpEmail ?? '',
       smtpPassword: '',
       smtpApproverEmail: settings.smtpApproverEmail ?? '',
@@ -191,6 +208,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       applyLateFee: this.companyForm.applyLateFee,
       lateFeePercentage: this.companyForm.lateFeePercentage,
       graceDays: this.companyForm.graceDays,
+      dateFormatId: this.companyForm.dateFormatId,
+      timeZoneId: this.companyForm.timeZoneId,
       smtpEmail: this.companyForm.smtpEmail,
       smtpApproverEmail: this.companyForm.smtpApproverEmail,
       qrBilletera: this.companyForm.qrBilletera
@@ -204,6 +223,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       applyLateFee: this.companyForm.applyLateFee,
       lateFeePercentage: this.companyForm.lateFeePercentage,
       graceDays: this.companyForm.graceDays,
+      dateFormatId: this.companyForm.dateFormatId,
+      timeZoneId: this.companyForm.timeZoneId,
       smtpEmail: this.companyForm.smtpEmail.trim() || null,
       smtpPassword: this.companyForm.clearSmtpPassword ? '' : this.companyForm.smtpPassword,
       smtpApproverEmail: this.companyForm.smtpApproverEmail.trim() || null,
@@ -259,6 +280,14 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     this.companyForm.graceDays = value.trim() === '' ? null : Number(value);
   }
 
+  onCompanyDateFormatChange(value: UiSelectValue): void {
+    this.companyForm.dateFormatId = this.toNullableId(value);
+  }
+
+  onCompanyTimeZoneChange(value: UiSelectValue): void {
+    this.companyForm.timeZoneId = this.toNullableId(value);
+  }
+
   onClearSmtpPasswordChange(checked: boolean): void {
     this.companyForm.clearSmtpPassword = checked;
     if (checked) this.companyForm.smtpPassword = '';
@@ -280,14 +309,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       value: item.id,
       label: item.notificationName?.trim() || `Canal ${item.id}`
     }));
-    this.dateFormatOptions = data.dateFormats.map(item => ({
-      value: item.id,
-      label: item.formatName?.trim() || `Formato ${item.id}`
-    }));
-    this.timeZoneOptions = data.timeZones.map(item => ({
-      value: item.id,
-      label: item.timeZoneName?.trim() || `Zona horaria ${item.id}`
-    }));
   }
 
   onLanguageChange(value: UiSelectValue): void {
@@ -301,14 +322,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
 
   onNotificationChange(value: UiSelectValue): void {
     this.preferences.notificationId = this.toNullableId(value);
-  }
-
-  onDateFormatChange(value: UiSelectValue): void {
-    this.preferences.dateFormatId = this.toNullableId(value);
-  }
-
-  onTimeZoneChange(value: UiSelectValue): void {
-    this.preferences.timeZoneId = this.toNullableId(value);
   }
 
   onShowThumbnailsChange(checked: boolean): void {
@@ -357,6 +370,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       smtpPassword: '',
       smtpApproverEmail: '',
       qrBilletera: '',
+      dateFormatId: null,
+      timeZoneId: null,
       clearSmtpPassword: false
     };
   }
@@ -366,8 +381,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       languageId: null,
       themeId: null,
       notificationId: null,
-      dateFormatId: null,
-      timeZoneId: null,
       showThumbnails: true,
       compactView: false
     };
