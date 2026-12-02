@@ -251,6 +251,14 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     });
   }
 
+  onLateFeePercentageChange(value: string): void {
+    this.companyForm.lateFeePercentage = value.trim() === '' ? null : Number(value);
+  }
+
+  onGraceDaysChange(value: string): void {
+    this.companyForm.graceDays = value.trim() === '' ? null : Number(value);
+  }
+
   onClearSmtpPasswordChange(checked: boolean): void {
     this.companyForm.clearSmtpPassword = checked;
     if (checked) this.companyForm.smtpPassword = '';
