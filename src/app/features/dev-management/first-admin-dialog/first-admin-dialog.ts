@@ -163,7 +163,7 @@ export class FirstAdminDialogComponent {
         this.error = String(
           err?.error?.error ||
           err?.error?.message ||
-          'No se pudo registrar. Verifica SMTP, rol y los detalles de la API.'
+          'No se pudo registrar. Verifica el servicio de correo, el rol y los detalles de la API.'
         );
         this.cdr.markForCheck();
       }
