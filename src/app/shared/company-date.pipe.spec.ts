@@ -29,6 +29,11 @@ describe('CompanyDatePipe', () => {
     expect(pipe.transform('2026-12-02')).toBe('02/12/2026');
   });
 
+  it('preserves Date objects as calendar dates when the value is not an instant', () => {
+    regional.current.set({ dateFormat: 'yyyy-MM-dd', timeZone: 'America/Los_Angeles' });
+    expect(pipe.transform(new Date(2026, 11, 2), 'calendar')).toBe('2026-12-02');
+  });
+
   it('returns a dash for missing or invalid values', () => {
     expect(pipe.transform(null)).toBe('—');
     expect(pipe.transform('not-a-date')).toBe('—');
