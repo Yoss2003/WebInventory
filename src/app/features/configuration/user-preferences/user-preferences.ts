@@ -280,6 +280,14 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     this.companyForm.graceDays = value.trim() === '' ? null : Number(value);
   }
 
+  onCompanyDateFormatChange(value: UiSelectValue): void {
+    this.companyForm.dateFormatId = this.toNullableId(value);
+  }
+
+  onCompanyTimeZoneChange(value: UiSelectValue): void {
+    this.companyForm.timeZoneId = this.toNullableId(value);
+  }
+
   onClearSmtpPasswordChange(checked: boolean): void {
     this.companyForm.clearSmtpPassword = checked;
     if (checked) this.companyForm.smtpPassword = '';
