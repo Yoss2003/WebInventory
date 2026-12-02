@@ -13,6 +13,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'articulos', pathMatch: 'full' },
+      { path: 'configuracion', loadComponent: () => import('./features/configuration/user-preferences/user-preferences').then(m => m.UserPreferencesComponent) },
       { path: 'gestion-dev', canActivate: [permissionGuard], data: {developerOnly: true},
         loadComponent: () => import('./features/dev-management/dev-management').then(m => m.DevManagementComponent) },
       { path: 'usuarios', canActivate: [permissionGuard], data: {permission: 'VIEW_USERS', adminOnly: true},

@@ -1,0 +1,144 @@
+<section class="user-preferences-page inv-core-page">
+  <header class="inv-core-header">
+    <app-ui-page-heading
+      icon="settings"
+      title="Configuración"
+      subtitle="Administra tus preferencias personales de OmniStock." />
+    <div class="inv-core-header-actions">
+      <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading || saving">
+        <span>Actualizar</span>
+      </button>
+      <button
+        type="button"
+        appUiButton="primary"
+        (click)="save()"
+        [disabled]="!canSave"
+        [uiButtonLoading]="saving"
+        [uiButtonLoadingText]="'Guardando...'">
+        Guardar preferencias
+      </button>
+    </div>
+  </header>
+
+  <section class="inv-page-workspace preferences-workspace">
+    <app-loading-indicator *ngIf="loading" message="Cargando tus preferencias y catálogos..." />
+
+    <div *ngIf="error && !loading" class="preferences-error" role="alert">
+      <span>{{error}}</span>
+      <button type="button" appUiButton="secondary" (click)="load()">Reintentar</button>
+    </div>
+
+    <ng-container *ngIf="!loading && !error">
+      <section class="preferences-section" aria-labelledby="preferences-personal-title">
+        <header class="preferences-section__heading">
+          <div class="preferences-section__icon" aria-hidden="true">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div>
+            <h2 id="preferences-personal-title">Preferencias personales</h2>
+            <p>Estas opciones se guardan en tu cuenta y se aplican cuando vuelves a iniciar sesión.</p>
+          </div>
+        </header>
+
+        <div class="preferences-grid">
+          <div class="preferences-field">
+            <label for="preferences-language">Idioma</label>
+            <app-ui-select
+              id="preferences-language"
+              [value]="preferences.languageId"
+              [options]="languageOptions"
+              placeholder="Selecciona un idioma"
+              ariaLabel="Idioma de la cuenta"
+              (valueChange)="onLanguageChange($event)" />
+          </div>
+
+          <div class="preferences-field">
+            <label for="preferences-theme">Tema de la interfaz</label>
+            <app-ui-select
+              id="preferences-theme"
+              [value]="preferences.themeId"
+              [options]="themeOptions"
+              placeholder="Selecciona un tema"
+              ariaLabel="Tema de la interfaz"
+              (valueChange)="onThemeChange($event)" />
+          </div>
+
+          <div class="preferences-field">
+            <label for="preferences-date-format">Formato de fecha</label>
+            <app-ui-select
+              id="preferences-date-format"
+              [value]="preferences.dateFormatId"
+              [options]="dateFormatOptions"
+              placeholder="Selecciona un formato"
+              ariaLabel="Formato de fecha"
+              (valueChange)="onDateFormatChange($event)" />
+          </div>
+
+          <div class="preferences-field">
+            <label for="preferences-time-zone">Zona horaria</label>
+            <app-ui-select
+              id="preferences-time-zone"
+              [value]="preferences.timeZoneId"
+              [options]="timeZoneOptions"
+              placeholder="Selecciona una zona horaria"
+              ariaLabel="Zona horaria"
+              (valueChange)="onTimeZoneChange($event)" />
+          </div>
+
+          <div class="preferences-field">
+            <label for="preferences-notification">Canal de notificaciones</label>
+            <app-ui-select
+              id="preferences-notification"
+              [value]="preferences.notificationId"
+              [options]="notificationOptions"
+              [allowEmpty]="true"
+              emptyLabel="Sin canal seleccionado"
+              placeholder="Selecciona un canal"
+              ariaLabel="Canal de notificaciones"
+              (valueChange)="onNotificationChange($event)" />
+          </div>
+        </div>
+      </section>
+
+      <section class="preferences-section" aria-labelledby="preferences-display-title">
+        <header class="preferences-section__heading">
+          <div class="preferences-section__icon" aria-hidden="true">
+            <mat-icon>view_compact</mat-icon>
+          </div>
+          <div>
+            <h2 id="preferences-display-title">Visualización del inventario</h2>
+            <p>Personaliza la cantidad de información que se muestra en tus listados.</p>
+          </div>
+        </header>
+
+        <div class="preferences-toggles">
+          <label class="preferences-toggle">
+            <input
+              type="checkbox"
+              [checked]="preferences.showThumbnails"
+              (change)="onShowThumbnailsChange($any($event.target).checked)" />
+            <span class="preferences-toggle__copy">
+              <strong>Mostrar miniaturas</strong>
+              <small>Incluye la imagen del artículo en los listados que admiten vista previa.</small>
+            </span>
+          </label>
+
+          <label class="preferences-toggle">
+            <input
+              type="checkbox"
+              [checked]="preferences.compactView"
+              (change)="onCompactViewChange($any($event.target).checked)" />
+            <span class="preferences-toggle__copy">
+              <strong>Vista compacta</strong>
+              <small>Reduce el espacio entre los elementos de las vistas que admiten esta preferencia.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <p class="preferences-change-hint" *ngIf="hasChanges">
+        Tienes cambios sin guardar.
+      </p>
+    </ng-container>
+  </section>
+</section>

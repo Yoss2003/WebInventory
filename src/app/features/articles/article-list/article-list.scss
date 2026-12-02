@@ -1,3 +1,44 @@
-/* Los estilos de la lista de Articulos estan centralizados en
-   src/app/shared/ui/core-pages/_four-list-pages.scss.
-   Sin reglas locales duplicadas. */
+/* El layout y los componentes de tabla permanecen centralizados.
+   Esta vista solo define la celda opcional de miniaturas. */
+.article-thumbnail-column,
+.article-thumbnail-cell {
+  width: 76px;
+  min-width: 76px;
+  max-width: 76px;
+  text-align: center;
+}
+
+.article-thumbnail-cell {
+  height: 54px;
+  padding: 4px 8px;
+  vertical-align: middle;
+}
+
+.article-thumbnail-cell img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  object-fit: cover;
+  border: 1px solid var(--inv-line);
+  border-radius: 7px;
+  background: var(--inv-panel);
+}
+
+.article-thumbnail-cell > mat-icon,
+.article-thumbnail-empty {
+  color: var(--inv-muted);
+  font-size: 19px;
+}
+
+.article-thumbnail-empty {
+  font-size: 12px;
+}
+
+.article-thumbnail-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
