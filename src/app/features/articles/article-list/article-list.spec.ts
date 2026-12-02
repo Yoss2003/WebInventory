@@ -5,6 +5,7 @@ import { ArticleListComponent } from './article-list';
 import { ArticleService } from '../../../core/services/articles';
 import { CategoryService } from '../../../core/services/category';
 import { BrandService } from '../../../core/services/brands';
+import { UserPreferencesService } from '../../../core/services/user-preferences';
 
 describe('ArticleListComponent', () => {
   it('creates and loads an empty catalog', async () => {
@@ -15,6 +16,7 @@ describe('ArticleListComponent', () => {
         { provide: CategoryService, useValue: {getCategories: () => of([])} },
         { provide: BrandService, useValue: {getBrands: () => of([])} },
         { provide: MatDialog, useValue: {open: () => ({afterClosed: () => of(false)})} },
+        { provide: UserPreferencesService, useValue: { currentPreferences: () => null } },
       ]
     }).compileComponents();
     const fixture = TestBed.createComponent(ArticleListComponent);
