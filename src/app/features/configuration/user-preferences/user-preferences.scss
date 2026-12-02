@@ -302,3 +302,10 @@
     width: 100%;
   }
 }
+
+.company-validation-error {
+  margin: 0;
+  color: var(--inv-danger);
+  font-size: 11px;
+  line-height: 1.5;
+}
