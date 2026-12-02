@@ -1,25 +1,101 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 import { PasswordRecoveryComponent } from './password-recovery';
+import { AuthService } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
+import { CompanyThemeService } from '../../shared/ui/services/company-theme.service';
+import { ToastService } from '../../shared/toast/toast.service';
 
-describe('Password recovery companies',()=>{
-  it('can retry a failed company load and rejects an unavailable company',async()=>{
-    let fail=true;
-    await TestBed.configureTestingModule({imports:[PasswordRecoveryComponent],providers:[provideRouter([]),provideHttpClient(),provideHttpClientTesting(),
-      {provide:CompanyPublicService,useValue:{getActiveCompanies:()=>fail?throwError(()=>new Error('offline')):of([{id:7,businessName:'Central'}])}}
-    ]}).compileComponents();
-    const fixture=TestBed.createComponent(PasswordRecoveryComponent);
+describe('Password recovery companies', () => {
+  it('can retry a failed company load and rejects an unavailable company', async () => {
+    let fail = true;
+    await TestBed.configureTestingModule({
+      imports: [PasswordRecoveryComponent],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: CompanyPublicService,
+          useValue: {
+            getActiveCompanies: () => fail
+              ? throwError(() => new Error('offline'))
+              : of([{ id: 7, businessName: 'Central' }]),
+            publicLogoUrl: () => null
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PasswordRecoveryComponent);
     fixture.detectChanges();
-    const page=fixture.componentInstance;
+    const page = fixture.componentInstance;
     expect(page.companiesError).toBeTruthy();
-    fail=false;page.loadCompanies();
+
+    fail = false;
+    page.loadCompanies();
     expect(page.companyId).toBe(7);
-    page.companyId=99;page.username='user';page.submit();
+    page.companyId = 99;
+    page.username = 'user';
+    page.submit();
     expect(page.error).toContain('Selecciona');
     TestBed.inject(HttpTestingController).expectNone('https://localhost:7295/api/password-recovery/request');
+  });
+
+  it('loads the company color and logo from a valid recovery token', async () => {
+    const applyTheme = vi.fn();
+    const branding = {
+      businessName: 'Empresa Roja',
+      logoUrl: '/api/company-logos/7?v=123',
+      primaryColorHex: '#C62828'
+    };
+    const getBranding = vi.fn(() => of(branding));
+    const apiLogo = 'https://localhost:7295/api/company-logos/7?v=123';
+
+    await TestBed.configureTestingModule({
+      imports: [PasswordRecoveryComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: { get: (key: string) => key === 'token' ? 'valid-recovery-token' : null }
+            }
+          }
+        },
+        {
+          provide: AuthService,
+          useValue: { getPasswordRecoveryBranding: getBranding }
+        },
+        {
+          provide: CompanyPublicService,
+          useValue: { publicLogoUrl: (path: string | null | undefined) => path ? apiLogo : null }
+        },
+        {
+          provide: CompanyThemeService,
+          useValue: { reset: vi.fn(), apply: applyTheme }
+        },
+        {
+          provide: ToastService,
+          useValue: { success: vi.fn(), error: vi.fn(), warning: vi.fn() }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PasswordRecoveryComponent);
+    fixture.detectChanges();
+
+    const page = fixture.componentInstance;
+    expect(getBranding).toHaveBeenCalledWith('valid-recovery-token');
+    expect(page.selectedCompanyAccent).toBe('#C62828');
+    expect(page.recoveryCompanyLogo).toBe(apiLogo);
+    expect(applyTheme).toHaveBeenCalledWith('#C62828');
+    expect(fixture.nativeElement.textContent).toContain('Empresa Roja');
+    expect(fixture.nativeElement.querySelector('.recovery-brand-mark img')?.getAttribute('src')).toBe(apiLogo);
   });
 });
