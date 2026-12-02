@@ -32,6 +32,8 @@
   --inv-search-width: 360px;
   --inv-search-height: 42px;
   --inv-table-heading-height: 36px;
+  --inv-table-cell-padding-y: 9px;
+  --inv-table-heading-padding-y: 7px;
 
   --inv-card-padding: 16px;
   --inv-section-gap: 12px;
@@ -60,4 +62,13 @@
   --inv-warning: #86500b;
   --inv-info: #145f91;
   --inv-success: var(--inv-company-accent);
+}
+
+
+:root[data-inv-compact-view='true'] {
+  --inv-card-padding: 12px;
+  --inv-section-gap: 8px;
+  --inv-table-heading-height: 32px;
+  --inv-table-cell-padding-y: 6px;
+  --inv-table-heading-padding-y: 5px;
 }
