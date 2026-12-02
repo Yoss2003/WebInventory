@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { finalize, timeout } from 'rxjs';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
@@ -27,7 +27,7 @@ import {
   templateUrl: './user-preferences.html',
   styleUrl: './user-preferences.scss'
 })
-export class UserPreferencesComponent implements OnInit {
+export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly api = inject(UserPreferencesService);
   private readonly toast = inject(ToastService);
 
@@ -36,6 +36,7 @@ export class UserPreferencesComponent implements OnInit {
   error = '';
   preferences: UserPreferences = this.defaultPreferences();
   private originalSnapshot = '';
+  private originalThemeId: number | null = null;
 
   languageOptions: UiSelectOption[] = [];
   themeOptions: UiSelectOption[] = [];
@@ -53,6 +54,10 @@ export class UserPreferencesComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    if (this.hasChanges) this.api.applyTheme(this.originalThemeId);
   }
 
   load(): void {
@@ -76,6 +81,7 @@ export class UserPreferencesComponent implements OnInit {
 
   private applyLoadedData(data: UserPreferencesLoadResult): void {
     this.preferences = { ...data.preferences };
+    this.originalThemeId = data.preferences.themeId;
     this.originalSnapshot = JSON.stringify(this.preferences);
     this.languageOptions = data.languages.map(item => ({
       value: item.id,
@@ -139,6 +145,7 @@ export class UserPreferencesComponent implements OnInit {
     ).subscribe({
       next: () => {
         this.preferences = payload;
+        this.originalThemeId = payload.themeId;
         this.originalSnapshot = JSON.stringify(payload);
         this.toast.success('Tus preferencias se guardaron correctamente.');
       },
