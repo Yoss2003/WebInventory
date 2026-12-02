@@ -27,7 +27,6 @@ describe('CompanySettingsService', () => {
       expect(settings.companyId).toBe(12);
       expect(settings.dateFormatId).toBe(1);
       expect(settings.timeZoneId).toBe(2);
-      expect(settings.hasSmtpPassword).toBe(true);
     });
 
     const request = http.expectOne(`${API_URL}/CompanySettings`);
@@ -40,9 +39,6 @@ describe('CompanySettingsService', () => {
       graceDays: 0,
       dateFormatId: 1,
       timeZoneId: 2,
-      smtpEmail: 'sender@example.com',
-      hasSmtpPassword: true,
-      smtpApproverEmail: null,
       qrBilletera: null,
       configurationSource: 'company',
       legacyProfileCount: 1,
@@ -57,11 +53,7 @@ describe('CompanySettingsService', () => {
       graceDays: 3,
       dateFormatId: 1,
       timeZoneId: 2,
-      smtpEmail: 'sender@example.com',
-      smtpPassword: '',
-      smtpApproverEmail: null,
       qrBilletera: null,
-      clearSmtpPassword: true
     };
 
     service.save(payload).subscribe();
@@ -82,15 +74,5 @@ describe('CompanySettingsService', () => {
     zones.flush([{ id: 2, timeZoneName: 'America/Lima' }]);
   });
 
-  it('tests SMTP separately without saving company settings', () => {
-    const requestBody = { email: 'sender@example.com', password: 'app-password' };
-    service.testSmtp(requestBody).subscribe(result => {
-      expect(result.message).toBe('verified');
-    });
 
-    const request = http.expectOne(`${API_URL}/CompanySettings/test-smtp`);
-    expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual(requestBody);
-    request.flush({ message: 'verified' });
-  });
 });
