@@ -93,7 +93,7 @@
       <div class="preview-meta">
         <div>
           <strong>{{ result.originalFileName }}</strong>
-          <span>{{ result.summary.totalSeries }} números de serie · Vence {{ result.expiresAtUtc | date:'dd/MM/yyyy HH:mm' }}</span>
+          <span>{{ result.summary.totalSeries }} números de serie · Vence {{ result.expiresAtUtc | companyDate:'datetime' }}</span>
         </div>
         <button type="button" appUiButton="danger" uiButtonSize="compact"
           [disabled]="cancelling || committing" [uiButtonLoading]="cancelling"
