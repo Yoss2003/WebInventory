@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../../shared/company-date.pipe';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -28,7 +29,7 @@ export interface ShareInventoryDialogData {
 @Component({
   selector: 'app-share-inventory-dialog',
   standalone: true,
-  imports: [
+  imports: [CompanyDatePipe, 
     CommonModule, FormsModule, MatIconModule, InventoryDialogMotionDirective,
     UiButtonDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent
   ],
