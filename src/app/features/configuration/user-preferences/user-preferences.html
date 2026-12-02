@@ -186,7 +186,7 @@
                   emptyLabel="Formato predeterminado"
                   placeholder="Selecciona un formato"
                   ariaLabel="Formato de fecha empresarial"
-                  (valueChange)="companyForm.dateFormatId = toNullableId($event)" />
+                  (valueChange)="onCompanyDateFormatChange($event)" />
               </div>
               <div class="preferences-field">
                 <label for="company-time-zone">Zona horaria</label>
@@ -198,7 +198,7 @@
                   emptyLabel="Zona horaria predeterminada"
                   placeholder="Selecciona una zona horaria"
                   ariaLabel="Zona horaria empresarial"
-                  (valueChange)="companyForm.timeZoneId = toNullableId($event)" />
+                  (valueChange)="onCompanyTimeZoneChange($event)" />
               </div>
             </div>
           </section>
