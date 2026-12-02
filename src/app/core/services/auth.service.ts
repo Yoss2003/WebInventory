@@ -7,6 +7,12 @@ import { API_URL } from '../config/api.config';
 import { Router } from '@angular/router';
 import { ApiCacheService } from './api-cache.service';
 
+export interface PasswordRecoveryBranding {
+  businessName: string;
+  logoUrl?: string | null;
+  primaryColorHex?: string | null;
+}
+
 export type LoginApiResult = AuthResponse | {
   requirePasswordChange: true;
   passwordResetToken: string;
@@ -164,6 +170,11 @@ export class AuthService {
   requestPasswordRecovery(companyId: number, usernameOrEmail: string) {
     return this.http.post<{ message: string }>(
       `${API_URL}/password-recovery/request`, { companyId, usernameOrEmail });
+  }
+
+  getPasswordRecoveryBranding(token: string): Observable<PasswordRecoveryBranding> {
+    return this.http.post<PasswordRecoveryBranding>(
+      `${API_URL}/password-recovery/branding`, { token });
   }
 
   completeInitialPassword(token: string, newPassword: string) {
