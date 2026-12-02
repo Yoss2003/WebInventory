@@ -10,9 +10,6 @@ export interface CompanySettings {
   applyLateFee: boolean;
   lateFeePercentage: number | null;
   graceDays: number | null;
-  smtpEmail: string | null;
-  hasSmtpPassword: boolean;
-  smtpApproverEmail: string | null;
   qrBilletera: string | null;
   configurationSource: string;
   legacyProfileCount: number;
@@ -25,11 +22,7 @@ export interface CompanySettingsWrite {
   applyLateFee: boolean;
   lateFeePercentage: number | null;
   graceDays: number | null;
-  smtpEmail: string | null;
-  smtpPassword: string;
-  smtpApproverEmail: string | null;
   qrBilletera: string | null;
-  clearSmtpPassword: boolean;
 }
 
 export interface CompanyDateFormatOption {
@@ -45,11 +38,6 @@ export interface CompanyTimeZoneOption {
 export interface CompanySettingsCatalogs {
   dateFormats: CompanyDateFormatOption[];
   timeZones: CompanyTimeZoneOption[];
-}
-
-export interface CompanySmtpTestRequest {
-  email: string;
-  password: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -78,7 +66,4 @@ export class CompanySettingsService {
     });
   }
 
-  testSmtp(request: CompanySmtpTestRequest): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.url}/test-smtp`, request);
-  }
 }

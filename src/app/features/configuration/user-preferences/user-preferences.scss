@@ -312,14 +312,6 @@
   line-height: 1.5;
 }
 
-.company-smtp-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--inv-muted);
-  font-size: 11px;
-}
-
 .company-status-dot {
   width: 8px;
   height: 8px;
@@ -329,23 +321,6 @@
 
 .company-status-dot.is-configured {
   background: #58b982;
-}
-
-.company-clear-password {
-  max-width: 100%;
-}
-
-.company-smtp-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.company-smtp-hint {
-  color: var(--inv-muted);
-  font-size: 11px;
-  line-height: 1.5;
 }
 
 .company-settings-footer {
