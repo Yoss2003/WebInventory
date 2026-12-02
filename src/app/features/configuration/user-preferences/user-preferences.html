@@ -41,49 +41,54 @@
         </header>
 
         <div class="preferences-grid">
-          <label class="preferences-field">
-            <span>Idioma</span>
+          <div class="preferences-field">
+            <label for="preferences-language">Idioma</label>
             <app-ui-select
+              id="preferences-language"
               [value]="preferences.languageId"
               [options]="languageOptions"
               placeholder="Selecciona un idioma"
               ariaLabel="Idioma de la cuenta"
               (valueChange)="onLanguageChange($event)" />
-          </label>
+          </div>
 
-          <label class="preferences-field">
-            <span>Tema de la interfaz</span>
+          <div class="preferences-field">
+            <label for="preferences-theme">Tema de la interfaz</label>
             <app-ui-select
+              id="preferences-theme"
               [value]="preferences.themeId"
               [options]="themeOptions"
               placeholder="Selecciona un tema"
               ariaLabel="Tema de la interfaz"
               (valueChange)="onThemeChange($event)" />
-          </label>
+          </div>
 
-          <label class="preferences-field">
-            <span>Formato de fecha</span>
+          <div class="preferences-field">
+            <label for="preferences-date-format">Formato de fecha</label>
             <app-ui-select
+              id="preferences-date-format"
               [value]="preferences.dateFormatId"
               [options]="dateFormatOptions"
               placeholder="Selecciona un formato"
               ariaLabel="Formato de fecha"
               (valueChange)="onDateFormatChange($event)" />
-          </label>
+          </div>
 
-          <label class="preferences-field">
-            <span>Zona horaria</span>
+          <div class="preferences-field">
+            <label for="preferences-time-zone">Zona horaria</label>
             <app-ui-select
+              id="preferences-time-zone"
               [value]="preferences.timeZoneId"
               [options]="timeZoneOptions"
               placeholder="Selecciona una zona horaria"
               ariaLabel="Zona horaria"
               (valueChange)="onTimeZoneChange($event)" />
-          </label>
+          </div>
 
-          <label class="preferences-field">
-            <span>Canal de notificaciones</span>
+          <div class="preferences-field">
+            <label for="preferences-notification">Canal de notificaciones</label>
             <app-ui-select
+              id="preferences-notification"
               [value]="preferences.notificationId"
               [options]="notificationOptions"
               [allowEmpty]="true"
@@ -91,7 +96,7 @@
               placeholder="Selecciona un canal"
               ariaLabel="Canal de notificaciones"
               (valueChange)="onNotificationChange($event)" />
-          </label>
+          </div>
         </div>
       </section>
 
