@@ -7,11 +7,28 @@ import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-he
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { AccessService } from '../../../core/services/access';
+import {
+  CompanySettings,
+  CompanySettingsService,
+  CompanySettingsWrite
+} from '../../../core/services/company-settings';
 import {
   UserPreferences,
   UserPreferencesService,
   UserPreferencesLoadResult
 } from '../../../core/services/user-preferences';
+
+interface CompanySettingsForm {
+  applyLateFee: boolean;
+  lateFeePercentage: number | null;
+  graceDays: number | null;
+  smtpEmail: string;
+  smtpPassword: string;
+  smtpApproverEmail: string;
+  qrBilletera: string;
+  clearSmtpPassword: boolean;
+}
 
 @Component({
   selector: 'app-user-preferences',
@@ -29,6 +46,8 @@ import {
 })
 export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly api = inject(UserPreferencesService);
+  private readonly companyApi = inject(CompanySettingsService);
+  private readonly accessApi = inject(AccessService);
   private readonly toast = inject(ToastService);
 
   loading = true;
@@ -44,6 +63,16 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   dateFormatOptions: UiSelectOption[] = [];
   timeZoneOptions: UiSelectOption[] = [];
 
+  companyVisible = false;
+  companyLoading = false;
+  companySaving = false;
+  companyTestingSmtp = false;
+  companyError = '';
+  companySettings: CompanySettings | null = null;
+  companyForm: CompanySettingsForm = this.defaultCompanyForm();
+  private companyOriginalSnapshot = '';
+  private companyHasSmtpPassword = false;
+
   get hasChanges(): boolean {
     return JSON.stringify(this.preferences) !== this.originalSnapshot;
   }
@@ -52,8 +81,24 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     return !this.loading && !this.saving && !this.error && this.hasChanges;
   }
 
+  get companyHasChanges(): boolean {
+    return JSON.stringify(this.companySnapshot()) !== this.companyOriginalSnapshot ||
+      !!this.companyForm.smtpPassword || this.companyForm.clearSmtpPassword;
+  }
+
+  get canSaveCompany(): boolean {
+    return this.companyVisible && !this.companyLoading && !this.companySaving &&
+      !this.companyError && this.companyHasChanges;
+  }
+
+  get canTestSmtp(): boolean {
+    return this.companyVisible && !this.companyLoading && !this.companyTestingSmtp &&
+      !!this.companyForm.smtpEmail.trim() && !!this.companyForm.smtpPassword;
+  }
+
   ngOnInit(): void {
     this.load();
+    this.loadCompanyAccess();
   }
 
   ngOnDestroy(): void {
@@ -77,6 +122,122 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
             'No se pudieron cargar las preferencias de tu cuenta.');
       }
     });
+  }
+
+  private loadCompanyAccess(): void {
+    this.accessApi.me().pipe(timeout(15000)).subscribe({
+      next: access => {
+        this.companyVisible = access.isAdministrator ||
+          (access.permissions || []).includes('MANAGE_MASTER_CATALOG');
+        if (this.companyVisible) this.loadCompanySettings();
+      },
+      error: () => {
+        this.companyVisible = false;
+        this.companyLoading = false;
+      }
+    });
+  }
+
+  loadCompanySettings(): void {
+    if (!this.companyVisible) return;
+    this.companyLoading = true;
+    this.companyError = '';
+
+    this.companyApi.get().pipe(
+      timeout(20000),
+      finalize(() => { this.companyLoading = false; })
+    ).subscribe({
+      next: settings => this.applyCompanySettings(settings),
+      error: error => {
+        if (error?.status === 403) {
+          this.companyVisible = false;
+          return;
+        }
+        this.companyError = error?.name === 'TimeoutError'
+          ? 'La consulta de configuración empresarial tardó demasiado.'
+          : 'No se pudo cargar la configuración de la empresa. Intenta nuevamente.';
+      }
+    });
+  }
+
+  private applyCompanySettings(settings: CompanySettings): void {
+    this.companySettings = settings;
+    this.companyHasSmtpPassword = settings.hasSmtpPassword;
+    this.companyForm = {
+      applyLateFee: settings.applyLateFee,
+      lateFeePercentage: settings.lateFeePercentage,
+      graceDays: settings.graceDays ?? 0,
+      smtpEmail: settings.smtpEmail ?? '',
+      smtpPassword: '',
+      smtpApproverEmail: settings.smtpApproverEmail ?? '',
+      qrBilletera: settings.qrBilletera ?? '',
+      clearSmtpPassword: false
+    };
+    this.companyOriginalSnapshot = JSON.stringify(this.companySnapshot());
+  }
+
+  private companySnapshot(): Omit<CompanySettingsForm, 'smtpPassword' | 'clearSmtpPassword'> {
+    const { smtpPassword: _password, clearSmtpPassword: _clear, ...snapshot } = this.companyForm;
+    return snapshot;
+  }
+
+  saveCompanySettings(): void {
+    if (!this.canSaveCompany) return;
+
+    const payload: CompanySettingsWrite = {
+      applyLateFee: this.companyForm.applyLateFee,
+      lateFeePercentage: this.companyForm.lateFeePercentage,
+      graceDays: this.companyForm.graceDays,
+      smtpEmail: this.companyForm.smtpEmail.trim() || null,
+      smtpPassword: this.companyForm.clearSmtpPassword ? '' : this.companyForm.smtpPassword,
+      smtpApproverEmail: this.companyForm.smtpApproverEmail.trim() || null,
+      qrBilletera: this.companyForm.qrBilletera.trim() || null,
+      clearSmtpPassword: this.companyForm.clearSmtpPassword
+    };
+
+    this.companySaving = true;
+    this.companyApi.save(payload).pipe(
+      timeout(20000),
+      finalize(() => { this.companySaving = false; })
+    ).subscribe({
+      next: () => {
+        this.companyHasSmtpPassword = this.companyForm.clearSmtpPassword
+          ? false
+          : this.companyHasSmtpPassword || !!this.companyForm.smtpPassword;
+        this.companyForm.smtpPassword = '';
+        this.companyForm.clearSmtpPassword = false;
+        this.companyOriginalSnapshot = JSON.stringify(this.companySnapshot());
+        this.toast.success('La configuración empresarial se guardó correctamente.');
+        this.loadCompanySettings();
+      },
+      error: error => this.toast.error(String(error?.error?.error ||
+        error?.error?.message || 'No se pudo guardar la configuración empresarial.'))
+    });
+  }
+
+  testSmtpConnection(): void {
+    if (!this.canTestSmtp) {
+      this.toast.error('Ingresa el correo SMTP y la contraseña de aplicación para probar la conexión.');
+      return;
+    }
+
+    this.companyTestingSmtp = true;
+    this.companyApi.testSmtp({
+      email: this.companyForm.smtpEmail.trim(),
+      password: this.companyForm.smtpPassword
+    }).pipe(
+      timeout(30000),
+      finalize(() => { this.companyTestingSmtp = false; })
+    ).subscribe({
+      next: response => this.toast.success(response?.message || 'La conexión SMTP fue verificada.'),
+      error: error => this.toast.error(String(error?.error?.error ||
+        error?.error?.message || 'No se pudo verificar la conexión SMTP.'))
+    });
+  }
+
+  onClearSmtpPasswordChange(checked: boolean): void {
+    this.companyForm.clearSmtpPassword = checked;
+    if (checked) this.companyForm.smtpPassword = '';
   }
 
   private applyLoadedData(data: UserPreferencesLoadResult): void {
@@ -161,6 +322,19 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     if (Array.isArray(value) || value === null || value === '') return null;
     const id = Number(value);
     return Number.isInteger(id) && id > 0 ? id : null;
+  }
+
+  private defaultCompanyForm(): CompanySettingsForm {
+    return {
+      applyLateFee: false,
+      lateFeePercentage: null,
+      graceDays: 0,
+      smtpEmail: '',
+      smtpPassword: '',
+      smtpApproverEmail: '',
+      qrBilletera: '',
+      clearSmtpPassword: false
+    };
   }
 
   private defaultPreferences(): UserPreferences {
