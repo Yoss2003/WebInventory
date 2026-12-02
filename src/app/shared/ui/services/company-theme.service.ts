@@ -35,5 +35,6 @@ export class CompanyThemeService {
   reset(): void {
     this.apply(null);
     this.setAppearance('dark');
+    this.setDisplayPreferences(true, false);
   }
 }
