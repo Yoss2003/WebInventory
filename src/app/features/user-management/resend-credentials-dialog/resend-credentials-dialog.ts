@@ -49,10 +49,9 @@ export class ResendCredentialsDialogComponent {
         if (res.emailSent) {
           this.ref.close(true);
         } else {
-          // El alta y el correo corregido pueden haberse guardado aun si SMTP falló.
-          // Mantener el modal abierto para reintentar y mostrar el aviso como toast.
+          // La API solo devuelve este estado cuando el servidor confirma el envío.
           this.toast.warning(res.message ||
-            'No se confirmó el envío del correo. Revisa SMTP y vuelve a intentar.',
+            'No se confirmó el envío del correo. Revisa el servicio global de correo y vuelve a intentar.',
             'No se pudo enviar el correo');
         }
         this.cdr.markForCheck();
