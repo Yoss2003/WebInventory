@@ -10,7 +10,7 @@
       <div><label>Artículo</label><strong>{{data.articleName | cleanArticleName}}</strong></div>
       <div><label>Código</label><strong>{{data.articleCode}}</strong></div>
       <div><label>Acción</label><strong>{{data.movement.actionId===1?'Entrada':data.movement.actionId===2?'Salida':'Custodia / traspaso'}}</strong></div>
-      <div><label>Fecha</label><strong>{{data.movement.movementDate | date:'dd/MM/yyyy HH:mm'}}</strong></div>
+      <div><label>Fecha</label><strong>{{data.movement.movementDate | companyDate:'datetime'}}</strong></div>
       <div><label>Cantidad</label><strong>{{data.movement.amount | number:'1.0-2'}}</strong></div>
       <div><label>Destinatario</label><strong>{{data.movement.recipient || '—'}}</strong></div>
       <div><label>Precio unitario</label><strong>{{data.movement.salePrice | money:'PEN'}}</strong></div>
@@ -39,7 +39,7 @@
             <tbody>
               <tr *ngFor="let row of paginatedInstallments">
                 <td>#{{row.installmentNumber}}</td>
-                <td>{{row.dueDate | date:'dd/MM/yyyy'}}</td>
+                <td>{{row.dueDate | companyDate}}</td>
                 <td>{{row.installmentAmount | money:'PEN'}}</td>
                 <td>{{row.paidAmount | money:'PEN'}}</td>
                 <td>{{row.balance | money:'PEN'}}</td>
@@ -55,7 +55,7 @@
           <strong>Abonos registrados</strong>
           <ng-container *ngFor="let row of details.installments">
             <p *ngFor="let receipt of row.receipts">
-              Cuota #{{row.installmentNumber}} · {{receipt.paidAt | date:'dd/MM/yyyy HH:mm'}} ·
+              Cuota #{{row.installmentNumber}} · {{receipt.paidAt | companyDate:'datetime'}} ·
               S/ {{receipt.amount | number:'1.2-2'}} · {{receipt.paymentMethod}}
             </p>
           </ng-container>
