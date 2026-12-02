@@ -46,6 +46,8 @@ describe('UserPreferencesService', () => {
     const request = http.expectOne(`${API_URL}/Profiles/me/preferences`);
     expect(request.request.method).toBe('GET');
     request.flush(preferences);
+    expect(themeSpy.setAppearance).toHaveBeenCalledWith('light');
+    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(true, false);
   });
 
   it('persists the full personal preference contract and applies its appearance', () => {
