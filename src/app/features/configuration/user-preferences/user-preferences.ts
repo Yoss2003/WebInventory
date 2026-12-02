@@ -25,13 +25,9 @@ interface CompanySettingsForm {
   applyLateFee: boolean;
   lateFeePercentage: number | null;
   graceDays: number | null;
-  smtpEmail: string;
-  smtpPassword: string;
-  smtpApproverEmail: string;
   qrBilletera: string;
   dateFormatId: number | null;
   timeZoneId: number | null;
-  clearSmtpPassword: boolean;
 }
 
 @Component({
@@ -72,12 +68,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   companyVisible = false;
   readonly companyLoading = signal(false);
   readonly companySaving = signal(false);
-  readonly companyTestingSmtp = signal(false);
   companyError = '';
   companySettings: CompanySettings | null = null;
   companyForm: CompanySettingsForm = this.defaultCompanyForm();
   private companyOriginalSnapshot = '';
-  private companyHasSmtpPassword = false;
 
   get hasChanges(): boolean {
     return JSON.stringify(this.preferences) !== this.originalSnapshot;
@@ -88,26 +82,19 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   get companyHasChanges(): boolean {
-    return JSON.stringify(this.companySnapshot()) !== this.companyOriginalSnapshot ||
-      !!this.companyForm.smtpPassword || this.companyForm.clearSmtpPassword;
+    return JSON.stringify(this.companySnapshot()) !== this.companyOriginalSnapshot;
   }
 
   get companyFormValid(): boolean {
     const percentage = this.companyForm.lateFeePercentage;
     const graceDays = this.companyForm.graceDays;
     return (percentage === null || (Number.isFinite(percentage) && percentage >= 0)) &&
-      graceDays !== null && Number.isInteger(graceDays) && graceDays >= 0 &&
-      this.companyForm.smtpPassword.length <= 1024;
+      graceDays !== null && Number.isInteger(graceDays) && graceDays >= 0;
   }
 
   get canSaveCompany(): boolean {
     return this.companyVisible && !this.companyLoading() && !this.companySaving() &&
       !this.companyError && this.companyHasChanges && this.companyFormValid;
-  }
-
-  get canTestSmtp(): boolean {
-    return this.companyVisible && !this.companyLoading() && !this.companyTestingSmtp() &&
-      !!this.companyForm.smtpEmail.trim() && !!this.companyForm.smtpPassword;
   }
 
   ngOnInit(): void {
@@ -197,31 +184,24 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
 
   private applyCompanySettings(settings: CompanySettings): void {
     this.companySettings = settings;
-    this.companyHasSmtpPassword = settings.hasSmtpPassword;
     this.companyForm = {
       applyLateFee: settings.applyLateFee,
       lateFeePercentage: settings.lateFeePercentage,
       graceDays: settings.graceDays ?? 0,
       dateFormatId: settings.dateFormatId,
       timeZoneId: settings.timeZoneId,
-      smtpEmail: settings.smtpEmail ?? '',
-      smtpPassword: '',
-      smtpApproverEmail: settings.smtpApproverEmail ?? '',
       qrBilletera: settings.qrBilletera ?? '',
-      clearSmtpPassword: false
     };
     this.companyOriginalSnapshot = JSON.stringify(this.companySnapshot());
   }
 
-  private companySnapshot(): Omit<CompanySettingsForm, 'smtpPassword' | 'clearSmtpPassword'> {
+  private companySnapshot(): CompanySettingsForm {
     return {
       applyLateFee: this.companyForm.applyLateFee,
       lateFeePercentage: this.companyForm.lateFeePercentage,
       graceDays: this.companyForm.graceDays,
       dateFormatId: this.companyForm.dateFormatId,
       timeZoneId: this.companyForm.timeZoneId,
-      smtpEmail: this.companyForm.smtpEmail,
-      smtpApproverEmail: this.companyForm.smtpApproverEmail,
       qrBilletera: this.companyForm.qrBilletera
     };
   }
@@ -235,11 +215,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       graceDays: this.companyForm.graceDays,
       dateFormatId: this.companyForm.dateFormatId,
       timeZoneId: this.companyForm.timeZoneId,
-      smtpEmail: this.companyForm.smtpEmail.trim() || null,
-      smtpPassword: this.companyForm.clearSmtpPassword ? '' : this.companyForm.smtpPassword,
-      smtpApproverEmail: this.companyForm.smtpApproverEmail.trim() || null,
       qrBilletera: this.companyForm.qrBilletera.trim() || null,
-      clearSmtpPassword: this.companyForm.clearSmtpPassword
     };
 
     this.companySaving.set(true);
@@ -248,11 +224,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       finalize(() => this.companySaving.set(false))
     ).subscribe({
       next: () => {
-        this.companyHasSmtpPassword = this.companyForm.clearSmtpPassword
-          ? false
-          : this.companyHasSmtpPassword || !!this.companyForm.smtpPassword;
-        this.companyForm.smtpPassword = '';
-        this.companyForm.clearSmtpPassword = false;
         this.companyOriginalSnapshot = JSON.stringify(this.companySnapshot());
         this.toast.success('La configuración empresarial se guardó correctamente.');
         this.regionalSettings.load().subscribe();
@@ -260,26 +231,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       },
       error: error => this.toast.error(String(error?.error?.error ||
         error?.error?.message || 'No se pudo guardar la configuración empresarial.'))
-    });
-  }
-
-  testSmtpConnection(): void {
-    if (!this.canTestSmtp) {
-      this.toast.error('Ingresa el correo SMTP y la contraseña de aplicación para probar la conexión.');
-      return;
-    }
-
-    this.companyTestingSmtp.set(true);
-    this.companyApi.testSmtp({
-      email: this.companyForm.smtpEmail.trim(),
-      password: this.companyForm.smtpPassword
-    }).pipe(
-      timeout(30000),
-      finalize(() => this.companyTestingSmtp.set(false))
-    ).subscribe({
-      next: response => this.toast.success(response?.message || 'La conexión SMTP fue verificada.'),
-      error: error => this.toast.error(String(error?.error?.error ||
-        error?.error?.message || 'No se pudo verificar la conexión SMTP.'))
     });
   }
 
@@ -297,11 +248,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
 
   onCompanyTimeZoneChange(value: UiSelectValue): void {
     this.companyForm.timeZoneId = this.toNullableId(value);
-  }
-
-  onClearSmtpPasswordChange(checked: boolean): void {
-    this.companyForm.clearSmtpPassword = checked;
-    if (checked) this.companyForm.smtpPassword = '';
   }
 
   private applyLoadedData(data: UserPreferencesLoadResult): void {
@@ -377,13 +323,9 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       applyLateFee: false,
       lateFeePercentage: null,
       graceDays: 0,
-      smtpEmail: '',
-      smtpPassword: '',
-      smtpApproverEmail: '',
       qrBilletera: '',
       dateFormatId: null,
       timeZoneId: null,
-      clearSmtpPassword: false
     };
   }
 
