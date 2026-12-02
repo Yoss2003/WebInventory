@@ -29,65 +29,12 @@ export class Login implements OnInit {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(MatDialog); 
 
-  readonly loginForm: FormGroup = this.fb.group({
-    companyId: [null, Validators.required],
-    username: ['', [Validators.required, Validators.maxLength(150)]],
-    password: ['', Validators.required],
-    twoFactorCode: ['']
-  });
-  readonly initialPasswordForm: FormGroup = this.fb.group({
-    newPassword: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(128)]],
-    confirmPassword: ['', Validators.required]
-  });
   initialPasswordToken = '';
   changingInitialPassword = false;
   initialPasswordError = '';
-  initialPasswordDone = false;
-  get canCompleteInitialPassword(): boolean {
-    const form = this.initialPasswordForm;
-    return !!this.initialPasswordToken && !this.changingInitialPassword &&
-      form.valid && form.get('newPassword')?.value === form.get('confirmPassword')?.value;
-  }
-  get initialPasswordsMismatch(): boolean {
-    const next = String(this.initialPasswordForm.get('newPassword')?.value || '');
-    const confirm = String(this.initialPasswordForm.get('confirmPassword')?.value || '');
-    return confirm.length > 0 && next !== confirm;
-  }
-  completeInitialPassword(): void {
-    if (!this.canCompleteInitialPassword) return;
-    this.changingInitialPassword = true;
-    this.initialPasswordError = '';
-    const newPassword = String(this.initialPasswordForm.get('newPassword')?.value || '');
-    const token = this.initialPasswordToken;
-    this.authService.completeInitialPassword(token, newPassword).subscribe({
-      next: () => {
-        this.changingInitialPassword = false;
-        this.initialPasswordToken = '';
-        this.initialPasswordForm.reset();
-        this.loginForm.get('password')?.reset('');
-        this.initialPasswordDone = true;
-        this.loginError = '';
-        this.toast.success('Contraseña actualizada. Ingresa con tu nueva clave.');
-        this.cdr.markForCheck();
-      },
-      error: err => {
-        this.changingInitialPassword = false;
-        this.initialPasswordError = String(err?.error?.error ||
-          'No se pudo actualizar la contraseña. El enlace puede haber expirado; vuelve a iniciar sesión con la clave temporal.');
-        this.cdr.markForCheck();
-      }
-    });
-  }
-  cancelInitialPassword(): void {
-    if (this.changingInitialPassword) return;
-    this.initialPasswordToken = '';
-    this.initialPasswordForm.reset();
-    this.initialPasswordError = '';
-    this.cdr.markForCheck();
-  }
-
+  initialPasswordDone = false;  
   companies: CompanyPublic[] = [];
   loadingCompanies = false;
   submitting = false;
@@ -97,6 +44,60 @@ export class Login implements OnInit {
   showPassword = false;
   rememberMe = false;
   logoFailed = false;
+
+  readonly loginForm: FormGroup = this.fb.group({
+    companyId: [null, Validators.required],
+    username: ['', [Validators.required, Validators.maxLength(150)]],
+    password: ['', Validators.required],
+    twoFactorCode: ['']
+  });
+
+  readonly initialPasswordForm: FormGroup = this.fb.group({
+    newPassword: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(128)]],
+    confirmPassword: ['', Validators.required]
+  });
+
+  get canCompleteInitialPassword(): boolean {
+    const form = this.initialPasswordForm;
+    return !!this.initialPasswordToken && !this.changingInitialPassword &&
+      form.valid && form.get('newPassword')?.value === form.get('confirmPassword')?.value;
+  }
+
+  get initialPasswordsMismatch(): boolean {
+    const next = String(this.initialPasswordForm.get('newPassword')?.value || '');
+    const confirm = String(this.initialPasswordForm.get('confirmPassword')?.value || '');
+    return confirm.length > 0 && next !== confirm;
+  }
+
+  completeInitialPassword(): void {
+    if (!this.canCompleteInitialPassword) return;
+    this.changingInitialPassword = true;
+    const newPassword = String(this.initialPasswordForm.get('newPassword')?.value || '');
+    const token = this.initialPasswordToken;
+    this.authService.completeInitialPassword(token, newPassword).subscribe({
+      next: () => {
+        this.changingInitialPassword = false;
+        this.initialPasswordToken = '';
+        this.initialPasswordForm.reset();
+        this.loginForm.get('password')?.reset('');
+        this.toast.success('Contraseña actualizada. Ingresa con tu nueva clave.');
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        this.changingInitialPassword = false;
+        this.toast.error(String(err?.error?.error ||
+          'No se pudo actualizar la contraseña. El enlace puede haber expirado; vuelve a iniciar sesión con la clave temporal.'));
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  cancelInitialPassword(): void {
+    if (this.changingInitialPassword) return;
+    this.initialPasswordToken = '';
+    this.initialPasswordForm.reset();
+    this.cdr.markForCheck();
+  }
 
   ngOnInit(): void {
     this.dialog.closeAll();
@@ -130,6 +131,7 @@ export class Login implements OnInit {
     const linear=channels.map(c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4));
     return 0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2]>0.38?'#101a23':'#ffffff';
   }
+
   get selectedCompanyInitials(): string {
     const words = (this.selectedCompany?.businessName || 'Empresa').trim().split(/\s+/);
     return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
@@ -138,8 +140,6 @@ export class Login implements OnInit {
   loadCompanies(forceRefresh = false): void {
     if (this.loadingCompanies || this.submitting) return;
     this.loadingCompanies = true;
-    this.companiesError = '';
-    this.loginError = '';
     this.cdr.markForCheck();
     this.companiesService.getActiveCompanies(forceRefresh).subscribe({
       next: companies => {
@@ -173,7 +173,6 @@ export class Login implements OnInit {
   onCompanyChange(): void {
     this.companyTheme.apply(this.selectedCompany?.primaryColorHex);
     this.logoFailed = false;
-    this.loginError = '';
     this.requiresTwoFactor = false;
     this.loginForm.get('twoFactorCode')?.setValue('');
     this.loginForm.get('twoFactorCode')?.clearValidators();
@@ -182,11 +181,10 @@ export class Login implements OnInit {
 
   onSubmit(): void {
     if (this.submitting || this.loadingCompanies) return;
-    this.loginError = '';
     const id = Number(this.loginForm.get('companyId')?.value);
     if (this.loginForm.invalid || !this.companies.some(c => c.id === id)) {
       this.loginForm.markAllAsTouched();
-      this.loginError = 'Selecciona una empresa activa y completa los campos obligatorios.';
+      this.toast.warning('Selecciona una empresa activa y completa los campos obligatorios.');
       return;
     }
 
@@ -199,7 +197,7 @@ export class Login implements OnInit {
       rememberMe: this.rememberMe
     };
     if (!payload.username) {
-      this.loginError = 'Ingresa un nombre de usuario válido.';
+      this.toast.warning('Ingresa un nombre de usuario válido.');
       return;
     }
 
@@ -209,34 +207,32 @@ export class Login implements OnInit {
       next: result => {
         if ('requirePasswordChange' in result && result.requirePasswordChange) {
           this.submitting = false;
-          this.initialPasswordDone = false;
           this.initialPasswordToken = result.passwordResetToken || '';
-          this.initialPasswordError = this.initialPasswordToken
-            ? '' : 'El servidor no devolvió un desafío de seguridad válido. Reinicia sesión.';
+          if (!this.initialPasswordToken) {
+            this.toast.error('El servidor no devolvió un desafío de seguridad válido. Reinicia sesión.');
+          }
           this.loginForm.get('password')?.reset('');
           this.initialPasswordForm.reset();
-          this.loginError = '';
           this.cdr.markForCheck();
           return;
         }
         if ('token' in result && result.token) {
-          // Mantener el botón bloqueado mientras Angular cambia de página.
           void this.router.navigate(['/dashboard/articulos']).then(navigated => {
             if (!navigated) {
               this.submitting = false;
-              this.loginError = 'No fue posible abrir el panel. Vuelve a intentar.';
+              this.toast.error('No fue posible abrir el panel. Vuelve a intentar.');
               this.cdr.markForCheck();
             }
           }).catch(() => {
             this.submitting = false;
-            this.loginError = 'No fue posible abrir el panel. Vuelve a intentar.';
+            this.toast.error('No fue posible abrir el panel. Vuelve a intentar.');
             this.cdr.markForCheck();
           });
           this.cdr.markForCheck();
           return;
         }
         this.submitting = false;
-        this.loginError = 'No se recibió una sesión válida del servidor.';
+        this.toast.error('No se recibió una sesión válida del servidor.');
         this.cdr.markForCheck();
       },
       error: (error: HttpErrorResponse | Error) => {
@@ -247,24 +243,24 @@ export class Login implements OnInit {
             const control = this.loginForm.get('twoFactorCode');
             control?.setValidators([Validators.required, Validators.pattern(/^\d{6}$/)]);
             control?.updateValueAndValidity();
-            this.loginError = 'Introduce el código de 6 dígitos de tu autenticador.';
+            this.toast.info('Introduce el código de 6 dígitos de tu autenticador.', 'Verificación en dos pasos');
             this.cdr.markForCheck();
             return;
           }
           if (error.error?.accountPending) {
             this.authService.clearSession();
-            this.loginError = 'La cuenta está inactiva o pendiente de aprobación.';
+            this.toast.warning('La cuenta está inactiva o pendiente de aprobación.');
             this.cdr.markForCheck();
             return;
           }
-          this.loginError = error.status === 0
+          const message = error.status === 0
             ? 'No hay conexión con la API. Revisa que esté encendida y disponible.'
             : 'No fue posible iniciar sesión. Comprueba la empresa y tus credenciales.';
+          this.toast.error(message);
         } else {
-          this.loginError = error.message || 'No se pudo iniciar sesión.';
+          this.toast.error(error.message || 'No se pudo iniciar sesión.');
         }
         this.cdr.markForCheck();
-        this.toast.error(this.loginError);
       }
     });
   }

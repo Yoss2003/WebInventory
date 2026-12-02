@@ -409,9 +409,36 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: #ffc0c0; }
   border-bottom: 1px solid var(--admin-border);
 }
 .cdk-overlay-pane.dev-recovery-modal .dev-recovery-table-panel {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
-  min-height: 180px;
+}
+.cdk-overlay-pane.dev-recovery-modal .recovery-table {
+  --recovery-head-h: 42px;
+  --recovery-row-h: 56px;
+  height: calc(var(--recovery-head-h) + var(--recovery-row-h) * 4);
+  max-height: calc(var(--recovery-head-h) + var(--recovery-row-h) * 4);
+  overflow-y: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.cdk-overlay-pane.dev-recovery-modal .recovery-table > table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.cdk-overlay-pane.dev-recovery-modal .recovery-table > table > thead > tr {
+  height: var(--recovery-head-h);
+}
+
+.cdk-overlay-pane.dev-recovery-modal .recovery-table > table > thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--inv-panel, #131e28);
+}
+
+.cdk-overlay-pane.dev-recovery-modal .recovery-table > table > tbody > tr {
+  height: var(--recovery-row-h);
 }
 .cdk-overlay-pane.dev-recovery-modal .dev-recovery-table-panel .ui-table-panel__viewport { padding: 0 4px; }
 .cdk-overlay-pane.dev-recovery-modal .dev-recovery-table-panel .ui-table-panel__pagination { padding: 0 4px 8px; }

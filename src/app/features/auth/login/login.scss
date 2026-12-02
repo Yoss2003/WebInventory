@@ -84,8 +84,6 @@
 
 .two-factor-field small, .field-hint { font-size: 11px; color: #9bb1c0; margin: 0; }
 .field-error { font-size: 11px; color: #ffa9a9; margin: 0; }
-.login-error { background: #382024; border: 1px solid #a6565a; color: #f5bdc0; border-radius: 9px; padding: 10px 12px; display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 1.4; }
-.login-error mat-icon { flex: none; font-size: 19px; width: 19px; height: 19px; }
 .login-submit { margin-top: 6px; }
 .spinning { animation: rotate 1s linear infinite; }
 @keyframes rotate { to { transform: rotate(360deg); } }
@@ -138,11 +136,6 @@
   margin: 0; padding: 11px 13px; border: 1px solid #4d6c80;
   background: #1a303f; color: #c8dbe8; border-radius: 10px;
   font-size: 12px; line-height: 1.5;
-}
-
-.initial-password-success {
-  border: 1px solid #538469; border-radius: 10px; background: #203e31;
-  color: #b5f0c5; padding: 11px 13px; font-size: 12px; line-height: 1.5;
 }
 
 .remember-me {

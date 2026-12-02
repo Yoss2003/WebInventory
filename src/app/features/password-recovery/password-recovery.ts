@@ -68,7 +68,6 @@ export class PasswordRecoveryComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.companyTheme.reset();
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
     if (!this.token) this.loadCompanies();
   }
@@ -111,39 +110,44 @@ export class PasswordRecoveryComponent implements OnInit {
 
   submit(): void {
     if (this.sending || this.loadingCompanies) return;
-    this.error = '';
-    this.message = '';
 
     if (this.token && (this.password.length < 12 || this.password !== this.confirmPassword)) {
-      this.error = 'Utiliza al menos 12 caracteres y confirma la contraseña.';
+      this.toast.warning('Utiliza al menos 12 caracteres y confirma la contraseña.');
       return;
     }
 
     const selectedCompanyId = this.companyId;
     if (!this.token && (selectedCompanyId === null || !this.companies.some(c => c.id === selectedCompanyId) || !this.username.trim())) {
-      this.error = 'Selecciona tu empresa e indica tu usuario o correo.';
+      this.toast.warning('Selecciona tu empresa e indica tu usuario o correo.');
       return;
     }
 
+    const isReset = !!this.token;
     this.sending = true;
     this.cdr.markForCheck();
 
-    const request$ = this.token
+    const request$ = isReset
       ? this.authService.completeInitialPassword(this.token, this.password)
       : this.authService.requestPasswordRecovery(selectedCompanyId!, this.username.trim());
 
     request$.subscribe({
       next: r => {
         this.sending = false;
-        this.message = r.message;
         this.password = '';
         this.confirmPassword = '';
         this.token = '';
+        this.toast.success(
+          r.message,
+          isReset ? 'Contraseña actualizada' : 'Solicitud enviada'
+        );
         this.cdr.markForCheck();
       },
       error: e => {
         this.sending = false;
-        this.error = String(e?.error?.error || 'No fue posible procesar la solicitud.');
+        this.toast.error(
+          String(e?.error?.error || 'No fue posible procesar la solicitud.'),
+          'Error en la solicitud'
+        );
         this.cdr.markForCheck();
       }
     });
