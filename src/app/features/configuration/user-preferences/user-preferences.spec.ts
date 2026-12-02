@@ -19,6 +19,32 @@ describe('UserPreferencesComponent', () => {
   let companyCatalogs$: Subject<CompanySettingsCatalogs>;
   let accessMe: ReturnType<typeof vi.fn>;
 
+  const personalSettings: UserPreferencesLoadResult = {
+    preferences: {
+      languageId: 1,
+      themeId: 2,
+      notificationId: null,
+      showThumbnails: true,
+      compactView: false
+    },
+    languages: [],
+    themes: [],
+    notifications: []
+  };
+
+  const companySettings: CompanySettings = {
+    companyId: 7,
+    dateFormatId: null,
+    timeZoneId: null,
+    applyLateFee: false,
+    lateFeePercentage: null,
+    graceDays: 0,
+    qrBilletera: null,
+    configurationSource: 'CompanySettings',
+    legacyProfileCount: 0,
+    requiresLegacyReview: false
+  };
+
   beforeEach(async () => {
     loadResult$ = new Subject<UserPreferencesLoadResult>();
     companySettings$ = new Subject<CompanySettings>();
@@ -52,59 +78,44 @@ describe('UserPreferencesComponent', () => {
     fixture = TestBed.createComponent(UserPreferencesComponent);
   });
 
-  it('leaves the personal loading state when its request completes in zoneless mode', async () => {
+  it('keeps the shared loader visible until personal settings finish loading', async () => {
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.loading()).toBe(true);
-    expect(fixture.nativeElement.querySelector('.loading-state')).not.toBeNull();
+    expect(fixture.componentInstance.pageLoading()).toBe(true);
+    expect(fixture.nativeElement.querySelector('.preferences-loader')).not.toBeNull();
 
-    loadResult$.next({
-      preferences: {
-        languageId: 1,
-        themeId: 2,
-        notificationId: null,
-        showThumbnails: true,
-        compactView: false
-      },
-      languages: [],
-      themes: [],
-      notifications: []
-    });
+    loadResult$.next(personalSettings);
     loadResult$.complete();
 
     await fixture.whenStable();
 
-    expect(fixture.componentInstance.loading()).toBe(false);
-    expect(fixture.nativeElement.querySelector('.loading-state')).toBeNull();
+    expect(fixture.componentInstance.pageLoading()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.preferences-loader')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Preferencias personales');
   });
 
-  it('leaves the company loading state when settings and catalogs complete', async () => {
+  it('waits for both personal and company settings before hiding the shared loader', async () => {
     accessMe.mockReturnValue(of({ isAdministrator: true, permissions: [] }));
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.companyLoading()).toBe(true);
+    expect(fixture.componentInstance.pageLoading()).toBe(true);
 
-    companySettings$.next({
-      companyId: 7,
-      dateFormatId: null,
-      timeZoneId: null,
-      applyLateFee: false,
-      lateFeePercentage: null,
-      graceDays: 0,
-      qrBilletera: null,
-      configurationSource: 'CompanySettings',
-      legacyProfileCount: 0,
-      requiresLegacyReview: false
-    });
+    loadResult$.next(personalSettings);
+    loadResult$.complete();
+
+    // La carga personal terminó, pero la configuración empresarial continúa pendiente.
+    expect(fixture.componentInstance.pageLoading()).toBe(true);
+
+    companySettings$.next(companySettings);
     companySettings$.complete();
     companyCatalogs$.next({ dateFormats: [], timeZones: [] });
     companyCatalogs$.complete();
 
     await fixture.whenStable();
 
-    expect(fixture.componentInstance.companyLoading()).toBe(false);
+    expect(fixture.componentInstance.pageLoading()).toBe(false);
     expect(fixture.componentInstance.companySettings?.companyId).toBe(7);
+    expect(fixture.nativeElement.querySelector('.preferences-loader')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Configuración empresarial');
   });
 });
