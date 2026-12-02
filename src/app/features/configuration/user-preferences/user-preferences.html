@@ -61,31 +61,7 @@
               placeholder="Selecciona un tema"
               ariaLabel="Tema de la interfaz"
               (valueChange)="onThemeChange($event)" />
-          </div>
-
-          <div class="preferences-field">
-            <label for="preferences-date-format">Formato de fecha</label>
-            <app-ui-select
-              id="preferences-date-format"
-              [value]="preferences.dateFormatId"
-              [options]="dateFormatOptions"
-              placeholder="Selecciona un formato"
-              ariaLabel="Formato de fecha"
-              (valueChange)="onDateFormatChange($event)" />
-          </div>
-
-          <div class="preferences-field">
-            <label for="preferences-time-zone">Zona horaria</label>
-            <app-ui-select
-              id="preferences-time-zone"
-              [value]="preferences.timeZoneId"
-              [options]="timeZoneOptions"
-              placeholder="Selecciona una zona horaria"
-              ariaLabel="Zona horaria"
-              (valueChange)="onTimeZoneChange($event)" />
-          </div>
-
-          <div class="preferences-field">
+          </div>          <div class="preferences-field">
             <label for="preferences-notification">Canal de notificaciones</label>
             <app-ui-select
               id="preferences-notification"
@@ -192,6 +168,37 @@
                 <input appUiControl id="company-grace-days" class="company-settings-input" type="number" min="0" step="1"
                   [value]="companyForm.graceDays ?? 0"
                   (input)="onGraceDaysChange($any($event.target).value)" />
+              </div>
+            </div>
+          </section>
+
+          <section class="company-settings-subsection" aria-labelledby="company-regional-title">
+            <h3 id="company-regional-title">Formato regional</h3>
+            <p>Estos valores se comparten con todos los usuarios de la empresa.</p>
+            <div class="preferences-grid company-fields-grid">
+              <div class="preferences-field">
+                <label for="company-date-format">Formato de fecha</label>
+                <app-ui-select
+                  id="company-date-format"
+                  [value]="companyForm.dateFormatId"
+                  [options]="dateFormatOptions"
+                  [allowEmpty]="true"
+                  emptyLabel="Formato predeterminado"
+                  placeholder="Selecciona un formato"
+                  ariaLabel="Formato de fecha empresarial"
+                  (valueChange)="companyForm.dateFormatId = toNullableId($event)" />
+              </div>
+              <div class="preferences-field">
+                <label for="company-time-zone">Zona horaria</label>
+                <app-ui-select
+                  id="company-time-zone"
+                  [value]="companyForm.timeZoneId"
+                  [options]="timeZoneOptions"
+                  [allowEmpty]="true"
+                  emptyLabel="Zona horaria predeterminada"
+                  placeholder="Selecciona una zona horaria"
+                  ariaLabel="Zona horaria empresarial"
+                  (valueChange)="companyForm.timeZoneId = toNullableId($event)" />
               </div>
             </div>
           </section>
