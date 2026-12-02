@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { finalize, forkJoin, timeout } from 'rxjs';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
@@ -56,8 +56,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly accessApi = inject(AccessService);
   private readonly toast = inject(ToastService);
 
-  loading = true;
-  saving = false;
+  readonly loading = signal(true);
+  readonly saving = signal(false);
   error = '';
   preferences: UserPreferences = this.defaultPreferences();
   private originalSnapshot = '';
@@ -70,9 +70,9 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   timeZoneOptions: UiSelectOption[] = [];
 
   companyVisible = false;
-  companyLoading = false;
-  companySaving = false;
-  companyTestingSmtp = false;
+  readonly companyLoading = signal(false);
+  readonly companySaving = signal(false);
+  readonly companyTestingSmtp = signal(false);
   companyError = '';
   companySettings: CompanySettings | null = null;
   companyForm: CompanySettingsForm = this.defaultCompanyForm();
@@ -84,7 +84,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   get canSave(): boolean {
-    return !this.loading && !this.saving && !this.error && this.hasChanges;
+    return !this.loading() && !this.saving() && !this.error && this.hasChanges;
   }
 
   get companyHasChanges(): boolean {
@@ -101,12 +101,12 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   get canSaveCompany(): boolean {
-    return this.companyVisible && !this.companyLoading && !this.companySaving &&
+    return this.companyVisible && !this.companyLoading() && !this.companySaving() &&
       !this.companyError && this.companyHasChanges && this.companyFormValid;
   }
 
   get canTestSmtp(): boolean {
-    return this.companyVisible && !this.companyLoading && !this.companyTestingSmtp &&
+    return this.companyVisible && !this.companyLoading() && !this.companyTestingSmtp() &&
       !!this.companyForm.smtpEmail.trim() && !!this.companyForm.smtpPassword;
   }
 
@@ -120,13 +120,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   load(): void {
-    if (this.loading && this.originalSnapshot) return;
-    this.loading = true;
+    if (this.loading() && this.originalSnapshot) return;
+    this.loading.set(true);
     this.error = '';
 
     this.api.load().pipe(
       timeout(20000),
-      finalize(() => { this.loading = false; })
+      finalize(() => this.loading.set(false))
     ).subscribe({
       next: data => this.applyLoadedData(data),
       error: error => {
@@ -147,14 +147,14 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.companyVisible = false;
-        this.companyLoading = false;
+        this.companyLoading.set(false);
       }
     });
   }
 
   loadCompanySettings(): void {
     if (!this.companyVisible) return;
-    this.companyLoading = true;
+    this.companyLoading.set(true);
     this.companyError = '';
 
     forkJoin({
@@ -162,7 +162,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       catalogs: this.companyApi.loadCatalogs()
     }).pipe(
       timeout(20000),
-      finalize(() => { this.companyLoading = false; })
+      finalize(() => this.companyLoading.set(false))
     ).subscribe({
       next: result => {
         this.dateFormatOptions = result.catalogs.dateFormats.map(item => ({
@@ -234,10 +234,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       clearSmtpPassword: this.companyForm.clearSmtpPassword
     };
 
-    this.companySaving = true;
+    this.companySaving.set(true);
     this.companyApi.save(payload).pipe(
       timeout(20000),
-      finalize(() => { this.companySaving = false; })
+      finalize(() => this.companySaving.set(false))
     ).subscribe({
       next: () => {
         this.companyHasSmtpPassword = this.companyForm.clearSmtpPassword
@@ -261,13 +261,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.companyTestingSmtp = true;
+    this.companyTestingSmtp.set(true);
     this.companyApi.testSmtp({
       email: this.companyForm.smtpEmail.trim(),
       password: this.companyForm.smtpPassword
     }).pipe(
       timeout(30000),
-      finalize(() => { this.companyTestingSmtp = false; })
+      finalize(() => this.companyTestingSmtp.set(false))
     ).subscribe({
       next: response => this.toast.success(response?.message || 'La conexión SMTP fue verificada.'),
       error: error => this.toast.error(String(error?.error?.error ||
@@ -339,10 +339,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     if (!this.canSave) return;
 
     const payload: UserPreferences = { ...this.preferences };
-    this.saving = true;
+    this.saving.set(true);
     this.api.save(payload).pipe(
       timeout(20000),
-      finalize(() => { this.saving = false; })
+      finalize(() => this.saving.set(false))
     ).subscribe({
       next: () => {
         this.preferences = payload;
