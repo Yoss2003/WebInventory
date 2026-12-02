@@ -35,8 +35,6 @@ describe('UserPreferencesService', () => {
     languageId: 1,
     themeId: 1,
     notificationId: null,
-    dateFormatId: 1,
-    timeZoneId: 1,
     showThumbnails: true,
     compactView: false
   };
