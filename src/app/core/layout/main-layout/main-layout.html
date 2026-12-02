@@ -1,5 +1,6 @@
 <mat-sidenav-container autosize class="sidenav-container" [class.sidebar-expanded]="isSidebarOpen()" [class.sidebar-collapsed]="!isSidebarOpen()">
   <mat-sidenav mode="side" [opened]="true" class="sidenav" [class.expanded]="isSidebarOpen()" [class.collapsed]="!isSidebarOpen()">
+    <div class="sidebar-shell">
     <div class="logo-container">
       <span class="logo-mark" [class.has-company-logo]="!!companyLogoUrl()" [class.ui-company-logo]="!!companyLogoUrl()">
         <img
@@ -68,6 +69,19 @@
 
     </nav>
 
+    <div class="sidebar-footer">
+      <a
+        mat-list-item
+        class="sidebar-settings-link"
+        routerLink="/dashboard/configuracion"
+        routerLinkActive="active-link"
+        title="Configuración"
+        aria-label="Configuración">
+        <mat-icon matListItemIcon>settings</mat-icon>
+        <span matListItemTitle class="sidebar-label" *ngIf="isSidebarOpen()">Configuración</span>
+      </a>
+    </div>
+    </div>
   </mat-sidenav>
   <mat-sidenav-content>
     <mat-toolbar class="top-toolbar">
