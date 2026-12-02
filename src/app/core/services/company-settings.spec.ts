@@ -25,6 +25,8 @@ describe('CompanySettingsService', () => {
   it('loads company settings without caching the response', () => {
     service.get().subscribe(settings => {
       expect(settings.companyId).toBe(12);
+      expect(settings.dateFormatId).toBe(1);
+      expect(settings.timeZoneId).toBe(2);
       expect(settings.hasSmtpPassword).toBe(true);
     });
 
@@ -36,6 +38,8 @@ describe('CompanySettingsService', () => {
       applyLateFee: false,
       lateFeePercentage: null,
       graceDays: 0,
+      dateFormatId: 1,
+      timeZoneId: 2,
       smtpEmail: 'sender@example.com',
       hasSmtpPassword: true,
       smtpApproverEmail: null,
@@ -51,6 +55,8 @@ describe('CompanySettingsService', () => {
       applyLateFee: true,
       lateFeePercentage: 0.5,
       graceDays: 3,
+      dateFormatId: 1,
+      timeZoneId: 2,
       smtpEmail: 'sender@example.com',
       smtpPassword: '',
       smtpApproverEmail: null,
@@ -63,6 +69,17 @@ describe('CompanySettingsService', () => {
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual(payload);
     request.flush(null);
+  });
+
+  it('loads regional catalogs as company configuration data', () => {
+    service.loadCatalogs().subscribe(catalogs => {
+      expect(catalogs.dateFormats).toEqual([{ id: 1, formatName: 'dd/MM/yyyy' }]);
+      expect(catalogs.timeZones).toEqual([{ id: 2, timeZoneName: 'America/Lima' }]);
+    });
+    const dates = http.expectOne(`${API_URL}/DateFormats`);
+    const zones = http.expectOne(`${API_URL}/TimeZoneItems`);
+    dates.flush([{ id: 1, formatName: 'dd/MM/yyyy' }]);
+    zones.flush([{ id: 2, timeZoneName: 'America/Lima' }]);
   });
 
   it('tests SMTP separately without saving company settings', () => {
