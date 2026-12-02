@@ -82,7 +82,7 @@
 
           <div class="custody-info-item">
             <span>Fecha de asignación</span>
-            <strong>{{ data.assignedAt | date:'dd/MM/yyyy HH:mm' }}</strong>
+            <strong>{{ data.assignedAt | companyDate:'datetime' }}</strong>
           </div>
         </div>
 
@@ -181,7 +181,7 @@
             <div class="custody-timeline-content">
               <div class="custody-timeline-heading">
                 <strong>{{ e.kind }} · {{ e.quantity | number:'1.0-2' }}</strong>
-                <span>{{ e.occurredAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                <span>{{ e.occurredAt | companyDate:'datetime' }}</span>
               </div>
               <small>Movimiento #{{ e.movementId }}</small>
               <p>{{ e.observation || 'Sin observaciones' }}</p>

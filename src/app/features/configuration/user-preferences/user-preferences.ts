@@ -9,6 +9,7 @@ import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../share
 import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { AccessService } from '../../../core/services/access';
+import { CompanyRegionalSettingsService } from '../../../core/services/company-regional-settings';
 import {
   CompanySettings,
   CompanySettingsService,
@@ -51,6 +52,7 @@ interface CompanySettingsForm {
 export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly api = inject(UserPreferencesService);
   private readonly companyApi = inject(CompanySettingsService);
+  private readonly regionalSettings = inject(CompanyRegionalSettingsService);
   private readonly accessApi = inject(AccessService);
   private readonly toast = inject(ToastService);
 
@@ -245,6 +247,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.companyForm.clearSmtpPassword = false;
         this.companyOriginalSnapshot = JSON.stringify(this.companySnapshot());
         this.toast.success('La configuración empresarial se guardó correctamente.');
+        this.regionalSettings.load().subscribe();
         this.loadCompanySettings();
       },
       error: error => this.toast.error(String(error?.error?.error ||

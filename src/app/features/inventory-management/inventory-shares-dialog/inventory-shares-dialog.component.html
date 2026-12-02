@@ -53,7 +53,7 @@
                 {{ share.accessLevel === 2 ? 'Editor' : 'Lector' }}
               </span>
             </td>
-            <td>{{ share.sharedDate | date:'dd/MM/yyyy' }}</td>
+            <td>{{ share.sharedDate | companyDate }}</td>
             <td class="inv-core-action-cell">
               <button type="button" appUiTableAction="normal" (click)="changeAccess(share)"
                 [disabled]="updatingShareId === share.id"

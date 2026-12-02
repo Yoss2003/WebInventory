@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../../shared/company-date.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -26,7 +27,7 @@ export interface SaleInfoDialogData {
 @Component({
   selector: 'app-sale-info-dialog',
   standalone: true,
-  imports: [CommonModule, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+  imports: [CompanyDatePipe, CommonModule, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
   templateUrl: './sale-info-dialog.html',
   styleUrl: './sale-info-dialog.scss'
 })

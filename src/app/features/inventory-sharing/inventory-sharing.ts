@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../shared/company-date.pipe';
 import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
 import { UiSelectComponent } from '../../shared/ui/components/ui-select/ui-select.component';
 import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state.component';
@@ -28,7 +29,7 @@ import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel
 
 @Component({
   selector: 'app-inventory-sharing', standalone: true,
-  imports: [UiSelectComponent, UiEmptyStateComponent, UiControlDirective, UiPageHeadingComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, LoadingIndicatorComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+  imports: [CompanyDatePipe, UiSelectComponent, UiEmptyStateComponent, UiControlDirective, UiPageHeadingComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, LoadingIndicatorComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
   templateUrl: './inventory-sharing.html', styleUrl: './inventory-sharing.scss'
 })
 export class InventorySharingComponent implements OnInit {

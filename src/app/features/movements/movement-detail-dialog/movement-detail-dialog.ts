@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../../shared/company-date.pipe';
 import { CleanArticleNamePipe } from '../../../shared/clean-article-name.pipe';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,7 +16,7 @@ import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-pa
 @Component({
   selector: 'app-movement-detail-dialog',
   standalone: true,
-  imports: [
+  imports: [CompanyDatePipe, 
     MoneyPipe,
     CleanArticleNamePipe,
     CommonModule,

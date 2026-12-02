@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../shared/company-date.pipe';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
@@ -60,7 +61,7 @@ interface HistoryUser {
 @Component({
   selector: 'app-master-history',
   standalone: true,
-  imports: [
+  imports: [CompanyDatePipe, 
     UiButtonDirective,
     UiPageHeadingComponent,
     UiSelectComponent,

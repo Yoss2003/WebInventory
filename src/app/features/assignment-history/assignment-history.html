@@ -54,7 +54,7 @@
             <thead><tr><th>Artículo</th><th>Responsable / entidad</th><th>Fecha</th><th>Entregado</th><th>Pendiente</th><th>Estado</th><th class="assignment-table__end">Detalle</th></tr></thead>
             <tbody><tr *ngFor="let row of paginatedRows" (click)="openDetail(row)" (keydown.enter)="openDetail(row)" tabindex="0" role="button" [attr.aria-label]="'Ver asignación de '+row.articleName">
               <td><strong>{{row.articleName | cleanArticleName}}</strong><small>{{row.articleCode}}</small></td>
-              <td>{{row.recipientName}}</td><td>{{row.assignedAt|date:'dd/MM/yyyy HH:mm'}}</td>
+              <td>{{row.recipientName}}</td><td>{{row.assignedAt| companyDate:'datetime'}}</td>
               <td>{{row.quantity|number:'1.0-2'}}</td><td>{{row.remainingQuantity|number:'1.0-2'}}</td>
               <td><span class="assignment-tag">{{row.status}}</span></td><td class="assignment-table__end"><mat-icon>chevron_right</mat-icon></td>
             </tr></tbody>

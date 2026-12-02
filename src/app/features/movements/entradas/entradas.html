@@ -38,7 +38,7 @@
               <thead><tr><th>Fecha</th><th>Artículo</th><th>Código</th><th>Cantidad</th><th>Observación</th></tr></thead>
               <tbody>
                 <tr *ngFor="let m of paginatedMovements" (click)="showMovement(m)" (keydown.enter)="showMovement(m)" tabindex="0">
-                  <td>{{m.movementDate|date:'dd/MM/yyyy HH:mm'}}</td>
+                  <td>{{m.movementDate| companyDate:'datetime'}}</td>
                   <td>{{articleName(m.articleId)}}</td>
                   <td>{{articleCode(m.articleId)}}</td>
                   <td>{{m.amount|number:'1.0-2'}}</td>

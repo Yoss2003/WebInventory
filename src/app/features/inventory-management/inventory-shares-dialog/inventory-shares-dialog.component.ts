@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../../shared/company-date.pipe';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -25,7 +26,7 @@ export interface InventorySharesDialogData {
 @Component({
   selector: 'app-inventory-shares-dialog',
   standalone: true,
-  imports: [CommonModule, MatIconModule, UiButtonDirective, UiTableActionDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+  imports: [CompanyDatePipe, CommonModule, MatIconModule, UiButtonDirective, UiTableActionDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
   templateUrl: './inventory-shares-dialog.component.html',
   styleUrl: './inventory-shares-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -24,7 +24,7 @@
         <table *ngIf="items.length">
           <thead><tr><th>Fecha</th><th>Tipo</th><th>Inventario</th><th>Propietario</th><th>Responsable</th><th>Artículo</th><th>Cantidad</th><th>Observación</th></tr></thead>
           <tbody><tr *ngFor="let row of items">
-            <td>{{row.movementDate | date:'dd/MM/yyyy HH:mm'}}</td>
+            <td>{{row.movementDate | companyDate:'datetime'}}</td>
             <td><span class="type" [class.out]="row.actionId===2" [class.custody]="row.actionId===3">{{row.actionId===1?'Entrada':row.actionId===2?'Salida':'Custodia'}}</span></td>
             <td>{{row.inventoryName}} <small>#{{row.inventoryId}}</small></td>
             <td>{{row.username}}</td>

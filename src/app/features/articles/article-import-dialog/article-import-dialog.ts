@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../../shared/company-date.pipe';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -39,7 +40,7 @@ interface ArticleImportDialogData {
 @Component({
   selector: 'app-article-import-dialog',
   standalone: true,
-  imports: [
+  imports: [CompanyDatePipe, 
     CommonModule,
     MatDialogModule,
     MatIconModule,

@@ -19,6 +19,7 @@ import { AccessService } from '../../services/access';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ApiCacheService } from '../../services/api-cache.service';
 import { UserPreferencesService } from '../../services/user-preferences';
+import { CompanyRegionalSettingsService } from '../../services/company-regional-settings';
 
 interface SidebarGroup {
   id: string;
@@ -51,6 +52,7 @@ export class MainLayoutComponent {
   readonly companyName = signal('');
   private readonly toast=inject(ToastService);
   private readonly userPreferences=inject(UserPreferencesService);
+  private readonly regionalSettings=inject(CompanyRegionalSettingsService);
   permissionCodes:string[]=[];
   inventories: InventorySummary[]=[];
   selectedInventoryId: number | null = null;
@@ -169,6 +171,7 @@ export class MainLayoutComponent {
   ngOnInit():void {
     const session = this.authService.getSession();
     this.companyTheme.reset();
+    this.regionalSettings.load().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     this.userPreferences.getCurrent().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: preferences => this.userPreferences.applyPreferences(preferences),
       error: () => this.userPreferences.applyTheme(null)
@@ -230,6 +233,7 @@ export class MainLayoutComponent {
   logout():void {
     this.companyLogoUrl.set(null);
     this.companyTheme.reset();
+    this.regionalSettings.reset();
     this.accessApi.clearCache();
     this.authService.logout();
     void this.router.navigate(['/login']);

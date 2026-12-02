@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../shared/company-date.pipe';
 import { CleanArticleNamePipe } from '../../shared/clean-article-name.pipe';
 import { InventoryContextService } from '../../core/services/inventory-context';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
@@ -15,7 +16,7 @@ import { UiControlDirective } from '../../shared/ui/directives/ui-control.direct
 
 @Component({
   selector: 'app-assignment-history-dialog', standalone: true,
-  imports: [CleanArticleNamePipe, CommonModule, FormsModule, MatDialogModule, MatIconModule, UiButtonDirective, ModalShellComponent, LoadingIndicatorComponent, UiControlDirective],
+  imports: [CompanyDatePipe, CleanArticleNamePipe, CommonModule, FormsModule, MatDialogModule, MatIconModule, UiButtonDirective, ModalShellComponent, LoadingIndicatorComponent, UiControlDirective],
   templateUrl: './assignment-history-dialog.html', styleUrl: './assignment-history-dialog.scss'
 })
 export class AssignmentHistoryDialogComponent implements OnInit, OnDestroy {

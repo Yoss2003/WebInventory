@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../shared/company-date.pipe';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
@@ -23,7 +24,7 @@ import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 
-@Component({selector:'app-external-consultas',standalone:true,imports:[MoneyPipe, UiControlDirective, UiButtonDirective, UiPageHeadingComponent, CommonModule,FormsModule,MatIconModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,ModalShellComponent,UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent, UiTablePanelComponent],providers:[provideNativeDateAdapter(),{provide:MAT_DATE_LOCALE,useValue:'es-PE'}],templateUrl:'./external-consultas.html',styleUrl:'./external-consultas.scss'})
+@Component({selector:'app-external-consultas',standalone:true,imports:[CompanyDatePipe, MoneyPipe, UiControlDirective, UiButtonDirective, UiPageHeadingComponent, CommonModule,FormsModule,MatIconModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,ModalShellComponent,UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent, UiTablePanelComponent],providers:[provideNativeDateAdapter(),{provide:MAT_DATE_LOCALE,useValue:'es-PE'}],templateUrl:'./external-consultas.html',styleUrl:'./external-consultas.scss'})
 export class ExternalConsultasComponent implements OnInit {
   private readonly api=inject(ExternalConsultasService);
   private readonly router=inject(Router, { optional: true });

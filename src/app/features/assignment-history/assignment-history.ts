@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../shared/company-date.pipe';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state.component';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
@@ -18,7 +19,7 @@ import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 
 @Component({selector:'app-assignment-history',standalone:true,
-  imports:[UiButtonDirective, UiEmptyStateComponent, UiPageHeadingComponent, CleanArticleNamePipe, CommonModule,FormsModule,MatIconModule,MatTooltipModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+  imports:[CompanyDatePipe, UiButtonDirective, UiEmptyStateComponent, UiPageHeadingComponent, CleanArticleNamePipe, CommonModule,FormsModule,MatIconModule,MatTooltipModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
   templateUrl:'./assignment-history.html',styleUrl:'./assignment-history.scss'})
 export class AssignmentHistoryComponent implements OnInit {
   private readonly api=inject(AssignmentService);
