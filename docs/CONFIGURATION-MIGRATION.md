@@ -126,3 +126,52 @@ Antes de retirar la lectura legacy:
 - Ningún PR aumenta la baseline de deuda CSS.
 - Las pruebas cubren autorización, aislamiento multiempresa, actualización parcial, secretos, valores inválidos y persistencia.
 - No se ejecuta ni fusiona ningún cambio directamente sobre `main`; cada entrega se revisa mediante PR.
+
+
+---
+
+## Estado de implementación y auditoría posterior (2 de diciembre de 2026)
+
+### Fases completadas
+
+- **Preferencias personales:** API en ApiInventory PR #60 y página Angular en WebInventory PR #88.
+- **Configuración empresarial:** agregado/API en ApiInventory PR #61 y sección Angular en WebInventory PR #89.
+- **Documentación base:** WebInventory PR #87.
+
+Los PR #60, #61, #87, #88 y #89 están fusionados. La configuración empresarial actualmente soportada en Angular/API es:
+- Mora: activar, porcentaje diario y días de gracia.
+- SMTP: remitente, correo aprobador, contraseña protegida, reemplazo/eliminación y prueba independiente.
+- QR de billetera.
+
+2FA, permisos por rol y consultas de tipo de cambio se mantienen en sus flujos existentes; no se duplicaron en Configuración.
+
+### Auditoría de los campos operativos heredados
+
+La búsqueda de referencias en los repositorios actuales muestra que estos campos siguen en `Profile`, `ProfileDtos` y el mapeo CRUD de `ProfileService`, pero no se encontraron consumidores activos en WebInventory/API que usen sus valores como configuración:
+
+- `SharedActivity`
+- `UseBarcodes`
+- `CalculateDevaluation`
+- `GenerateCodes`
+- `UseAuthentication` (en la pantalla MAUI estaba comentado; no equivale a 2FA)
+
+Por ahora **no se migran como controles empresariales**. Antes se debe confirmar si representan funcionalidad vigente o solo residuos de MAUI. No se debe guardar una preferencia sin un consumidor real.
+
+### Defaults que ya tienen otra fuente en OmniStock Web
+
+- **Moneda base:** el formulario de artículos consulta el parámetro empresarial `MonedaBase` para determinar la moneda inicial. No debe duplicarse con `Profile.CurrencyId`.
+- **Unidad de medida:** las categorías relacionan sus unidades mediante `CategoryMeasurementUnit` y `SelectedUnitIds`; no se debe introducir un único `Profile.MeasurementUnitId` como default global sin definir el comportamiento esperado.
+- **Modo de venta:** `SalesModeId` aparece en el perfil legacy y en las ventas registradas, pero no se encontró una aplicación activa del valor de perfil como default global en WebInventory. Requiere una definición funcional antes de migrarse.
+
+### Siguiente etapa: retirar residuos legacy con seguridad
+
+No retirar aún columnas ni campos legacy de `Profile`. La lectura de transición de `CompanySettingsService` todavía puede resolver mora, SMTP y QR desde un único perfil heredado cuando no existe configuración empresarial.
+
+La retirada debe ser un PR separado y verificable que:
+1. Audite y cubra los consumidores legacy restantes.
+2. Asegure la consolidación de mora, SMTP y QR en `CompanySettings`, con revisión manual cuando haya perfiles divergentes.
+3. Elimine del contrato/API solo los campos obsoletos que no tengan consumidores.
+4. Añada una migración EF explícita para columnas retiradas, alineada con el snapshot.
+5. Incluya pruebas de lectura legacy, empresa con múltiples perfiles, secretos SMTP y ausencia de regresiones.
+
+No se eliminarán datos de configuración empresarial ni se seleccionará arbitrariamente un perfil para resolver conflictos.
