@@ -1,3 +1,4 @@
+import { CompanyDatePipe } from '../../shared/company-date.pipe';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../shared/ui/components/ui-select/ui-select.component';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
@@ -34,7 +35,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 @Component({
   selector: 'app-dev-management',
   standalone: true,
-  imports: [UiSelectComponent, UiControlDirective, UiButtonDirective, UiTableActionDirective, UiPageHeadingComponent, UiEmptyStateComponent, UiStatusComponent, CommonModule, FormsModule, MatSelectModule, MatIconModule, MatTooltipModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, ModalShellComponent],
+  imports: [CompanyDatePipe, UiSelectComponent, UiControlDirective, UiButtonDirective, UiTableActionDirective, UiPageHeadingComponent, UiEmptyStateComponent, UiStatusComponent, CommonModule, FormsModule, MatSelectModule, MatIconModule, MatTooltipModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, ModalShellComponent],
   templateUrl: './dev-management.html',
   styleUrl: './dev-management.scss'
 })
