@@ -115,14 +115,6 @@ export class MainLayoutComponent {
       ]
     },
     {
-      id: 'configuracion',
-      title: 'Configuración',
-      icon: 'settings',
-      items: [
-        { label: 'Configuración', icon: 'settings', route: '/dashboard/configuracion' }
-      ]
-    },
-    {
       id: 'administracion',
       title: 'Administración',
       icon: 'admin_panel_settings',
@@ -142,6 +134,8 @@ export class MainLayoutComponent {
 
   private groupForRoute(url: string): string {
     const path = url.split('?')[0].split('#')[0];
+    if (path === '/dashboard/configuracion') return '';
+
     return this.menuGroups.find(group =>
       group.items.some(item => item.route === path)
     )?.id ?? 'catalogos';
