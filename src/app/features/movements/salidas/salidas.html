@@ -23,7 +23,7 @@
               <thead><tr><th>Fecha</th><th>Artículo</th><th>Código</th><th>Destinatario</th><th>Cantidad</th><th>Tipo</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
               <tbody>
                 <tr *ngFor="let m of paginatedTransfers" (click)="showDetail(m)" (keydown.enter)="showDetail(m)" tabindex="0">
-                  <td>{{m.movementDate|date:'dd/MM/yyyy HH:mm'}}</td><td>{{articleName(m.articleId)}}</td><td>{{articleCode(m.articleId)}}</td>
+                  <td>{{m.movementDate| companyDate:'datetime'}}</td><td>{{articleName(m.articleId)}}</td><td>{{articleCode(m.articleId)}}</td>
                   <td>{{m.recipient||'—'}}</td><td>{{m.amount|number:'1.0-2'}}</td><td>{{m.actionId===3?'Custodia':'Baja/retiro'}}</td>
                   <td><app-ui-status [tone]="isCancelled(m) ? 'danger' : 'success'" [label]="isCancelled(m) ? 'Anulado' : 'Registrado'"></app-ui-status></td>
                   <td class="inv-core-action-cell">
@@ -53,7 +53,7 @@
               <thead><tr><th>Fecha</th><th>Artículo</th><th>Código</th><th>Cantidad</th><th>Precio</th><th>Total</th><th>Cliente</th><th>Documento</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
               <tbody>
                 <tr *ngFor="let m of paginatedSales" (click)="showDetail(m)" (keydown.enter)="showDetail(m)" tabindex="0">
-                  <td>{{m.movementDate|date:'dd/MM/yyyy HH:mm'}}</td><td>{{articleName(m.articleId)}}</td><td>{{articleCode(m.articleId)}}</td>
+                  <td>{{m.movementDate| companyDate:'datetime'}}</td><td>{{articleName(m.articleId)}}</td><td>{{articleCode(m.articleId)}}</td>
                   <td>{{m.amount|number:'1.0-2'}}</td><td>{{m.salePrice | money:'PEN'}}</td><td>{{total(m) | money:'PEN'}}</td>
                   <td>{{m.recipient||'—'}}</td><td>{{m.documentNumber||'—'}}</td>
                   <td><app-ui-status [tone]="isCancelled(m) ? 'danger' : 'success'" [label]="isCancelled(m) ? 'Anulada' : 'Registrada'"></app-ui-status></td>
