@@ -203,51 +203,6 @@
             </div>
           </section>
 
-          <section class="company-settings-subsection" aria-labelledby="company-smtp-title">
-            <h3 id="company-smtp-title">Correo SMTP</h3>
-            <div class="company-smtp-status">
-              <span class="company-status-dot" [class.is-configured]="companyHasSmtpPassword"></span>
-              {{companyHasSmtpPassword ? 'Contraseña SMTP guardada' : 'Contraseña SMTP no configurada'}}
-            </div>
-            <div class="preferences-grid company-fields-grid">
-              <div class="preferences-field">
-                <label for="company-smtp-email">Correo remitente</label>
-                <input appUiControl id="company-smtp-email" class="company-settings-input" type="email" maxlength="254"
-                  [value]="companyForm.smtpEmail"
-                  (input)="companyForm.smtpEmail = $any($event.target).value" />
-              </div>
-              <div class="preferences-field">
-                <label for="company-smtp-approver">Correo de aprobación (opcional)</label>
-                <input appUiControl id="company-smtp-approver" class="company-settings-input" type="email" maxlength="254"
-                  [value]="companyForm.smtpApproverEmail"
-                  (input)="companyForm.smtpApproverEmail = $any($event.target).value" />
-              </div>
-              <div class="preferences-field company-password-field">
-                <label for="company-smtp-password">Contraseña de aplicación</label>
-                <input appUiControl id="company-smtp-password" class="company-settings-input" type="password" maxlength="1024"
-                  autocomplete="new-password" placeholder="Deja vacío para conservar la actual"
-                  [value]="companyForm.smtpPassword"
-                  [disabled]="companyForm.clearSmtpPassword"
-                  (input)="companyForm.smtpPassword = $any($event.target).value" />
-              </div>
-            </div>
-            <label class="preferences-toggle company-clear-password">
-              <input type="checkbox" [checked]="companyForm.clearSmtpPassword"
-                (change)="onClearSmtpPasswordChange($any($event.target).checked)" />
-              <span class="preferences-toggle__copy">
-                <strong>Eliminar contraseña SMTP guardada</strong>
-                <small>La empresa dejará de enviar correos hasta configurar una nueva contraseña.</small>
-              </span>
-            </label>
-            <div class="company-smtp-actions">
-              <button type="button" appUiButton="secondary" (click)="testSmtpConnection()"
-                [disabled]="!canTestSmtp" [uiButtonLoading]="companyTestingSmtp()">
-                Probar conexión SMTP
-              </button>
-              <span class="company-smtp-hint">La prueba usa los datos ingresados y envía un correo al remitente; no guarda la configuración.</span>
-            </div>
-          </section>
-
           <section class="company-settings-subsection" aria-labelledby="company-qr-title">
             <h3 id="company-qr-title">Código QR de billetera</h3>
             <div class="preferences-field">
