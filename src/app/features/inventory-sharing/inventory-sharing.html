@@ -78,7 +78,7 @@
               <tr *ngFor="let item of paginatedShares">
                 <td>{{ item.username || ('Usuario #' + item.userId) }}</td>
                 <td>{{ item.accessLevel === 2 ? 'Editor' : 'Lector' }}</td>
-                <td>{{ item.sharedDate | date:'dd/MM/yyyy' }}</td>
+                <td>{{ item.sharedDate | companyDate }}</td>
                 <td class="sharing-actions">
                   <button *ngIf="canManageAccess" type="button" appUiTableAction="normal"
                     (click)="changeAccess(item)" [disabled]="updatingShareId === item.id" [uiTableActionLoading]="updatingShareId === item.id"
