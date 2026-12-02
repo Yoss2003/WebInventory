@@ -8,8 +8,6 @@ export interface UserPreferences {
   languageId: number | null;
   themeId: number | null;
   notificationId: number | null;
-  dateFormatId: number | null;
-  timeZoneId: number | null;
   showThumbnails: boolean;
   compactView: boolean;
 }
@@ -29,23 +27,11 @@ export interface NotificationOption {
   notificationName?: string | null;
 }
 
-export interface DateFormatOption {
-  id: number;
-  formatName?: string | null;
-}
-
-export interface TimeZoneOption {
-  id: number;
-  timeZoneName?: string | null;
-}
-
 export interface UserPreferencesLoadResult {
   preferences: UserPreferences;
   languages: LanguageOption[];
   themes: ThemeOption[];
   notifications: NotificationOption[];
-  dateFormats: DateFormatOption[];
-  timeZones: TimeZoneOption[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -66,9 +52,7 @@ export class UserPreferencesService {
       preferences: this.getCurrent(),
       languages: this.http.get<LanguageOption[]>(`${API_URL}/Languages`).pipe(catchError(() => of([]))),
       themes: this.http.get<ThemeOption[]>(`${API_URL}/Themes`).pipe(catchError(() => of([]))),
-      notifications: this.http.get<NotificationOption[]>(`${API_URL}/Notifications`).pipe(catchError(() => of([]))),
-      dateFormats: this.http.get<DateFormatOption[]>(`${API_URL}/DateFormats`).pipe(catchError(() => of([]))),
-      timeZones: this.http.get<TimeZoneOption[]>(`${API_URL}/TimeZoneItems`).pipe(catchError(() => of([])))
+      notifications: this.http.get<NotificationOption[]>(`${API_URL}/Notifications`).pipe(catchError(() => of([])))
     });
   }
 
