@@ -183,13 +183,13 @@
             <div class="preferences-grid company-fields-grid">
               <div class="preferences-field">
                 <label for="company-late-fee">Porcentaje diario de mora (%)</label>
-                <input id="company-late-fee" class="company-settings-input" type="number" min="0" step="0.01"
+                <input appUiControl id="company-late-fee" class="company-settings-input" type="number" min="0" step="0.01"
                   [value]="companyForm.lateFeePercentage ?? ''"
                   (input)="companyForm.lateFeePercentage = $any($event.target).value === '' ? null : Number($any($event.target).value)" />
               </div>
               <div class="preferences-field">
                 <label for="company-grace-days">Días de gracia</label>
-                <input id="company-grace-days" class="company-settings-input" type="number" min="0" step="1"
+                <input appUiControl id="company-grace-days" class="company-settings-input" type="number" min="0" step="1"
                   [value]="companyForm.graceDays ?? 0"
                   (input)="companyForm.graceDays = $any($event.target).value === '' ? null : Number($any($event.target).value)" />
               </div>
@@ -205,19 +205,19 @@
             <div class="preferences-grid company-fields-grid">
               <div class="preferences-field">
                 <label for="company-smtp-email">Correo remitente</label>
-                <input id="company-smtp-email" class="company-settings-input" type="email" maxlength="254"
+                <input appUiControl id="company-smtp-email" class="company-settings-input" type="email" maxlength="254"
                   [value]="companyForm.smtpEmail"
                   (input)="companyForm.smtpEmail = $any($event.target).value" />
               </div>
               <div class="preferences-field">
                 <label for="company-smtp-approver">Correo de aprobación (opcional)</label>
-                <input id="company-smtp-approver" class="company-settings-input" type="email" maxlength="254"
+                <input appUiControl id="company-smtp-approver" class="company-settings-input" type="email" maxlength="254"
                   [value]="companyForm.smtpApproverEmail"
                   (input)="companyForm.smtpApproverEmail = $any($event.target).value" />
               </div>
               <div class="preferences-field company-password-field">
                 <label for="company-smtp-password">Contraseña de aplicación</label>
-                <input id="company-smtp-password" class="company-settings-input" type="password" maxlength="1024"
+                <input appUiControl id="company-smtp-password" class="company-settings-input" type="password" maxlength="1024"
                   autocomplete="new-password" placeholder="Deja vacío para conservar la actual"
                   [value]="companyForm.smtpPassword"
                   [disabled]="companyForm.clearSmtpPassword"
@@ -245,7 +245,7 @@
             <h3 id="company-qr-title">Código QR de billetera</h3>
             <div class="preferences-field">
               <label for="company-wallet-qr">URL o contenido del QR</label>
-              <textarea id="company-wallet-qr" class="company-settings-input company-qr-input" rows="3"
+              <textarea appUiControl id="company-wallet-qr" class="company-settings-input company-qr-input" rows="3"
                 [value]="companyForm.qrBilletera"
                 (input)="companyForm.qrBilletera = $any($event.target).value"></textarea>
             </div>
