@@ -33,13 +33,9 @@ export class Login implements OnInit {
 
   initialPasswordToken = '';
   changingInitialPassword = false;
-  initialPasswordError = '';
-  initialPasswordDone = false;  
   companies: CompanyPublic[] = [];
   loadingCompanies = false;
   submitting = false;
-  companiesError = '';
-  loginError = '';
   requiresTwoFactor = false;
   showPassword = false;
   rememberMe = false;
@@ -153,7 +149,6 @@ export class Login implements OnInit {
         this.loginForm.patchValue({ companyId: initialId });
         this.onCompanyChange();
         this.loadingCompanies = false;
-        this.companiesError = '';
         if (!companies.length) this.toast.warning('No hay empresas activas disponibles para iniciar sesión.', 'Empresas no disponibles');
         this.cdr.markForCheck();
       },
@@ -163,7 +158,6 @@ export class Login implements OnInit {
           this.loginForm.patchValue({ companyId: null });
           this.onCompanyChange();
         }
-        this.companiesError = '';
         this.toast.error('No se pudieron cargar las empresas. Comprueba la conexión con la API y vuelve a intentar.', 'Error al consultar empresas');
         this.cdr.markForCheck();
       }

@@ -300,27 +300,58 @@
           </div>
           <p *ngIf="pendingError" class="inline-alert inline-alert--error" role="alert"><mat-icon>error_outline</mat-icon>{{pendingError}}</p>
           <app-ui-table-panel class="inv-page-table-panel dev-recovery-table-panel"
-            *ngIf="pending.length || (loadingPending && !pendingLoaded)" mode="fill"
-            [loading]="loadingPending && !pendingLoaded" label="solicitudes de recuperación">
+            mode="fill"
+            [loading]="loadingPending && !pendingLoaded"
+            label="solicitudes de recuperación">
             <div uiTablePanelContent class="overflow recovery-table inv-core-table-wrap" appUiTablePaging="dev-pending">
               <table>
-                <thead><tr><th>Usuario</th><th>Empresa</th><th>Fecha de solicitud</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Empresa</th>
+                    <th>Fecha de solicitud</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
                 <tbody>
                   <tr *ngFor="let r of paginatedPending; trackBy: trackPending">
                     <td class="company-cell"><strong>{{r.username}}</strong><small>ID {{r.userId}}</small></td>
                     <td>{{r.company}}</td>
                     <td>{{r.requestedAt | companyDate:'datetime'}}</td>
                     <td><app-ui-status label="Pendiente" tone="warning" /></td>
-                    <td class="action-cell"><div class="table-actions"><button type="button" appUiTableAction="success" class="action-edit" (click)="review(r,true)" [disabled]="workingRecoveryId !== null"><mat-icon>check_circle</mat-icon>Aprobar</button><button type="button" appUiTableAction="danger" class="danger-button" (click)="review(r,false)" [disabled]="workingRecoveryId !== null"><mat-icon>close</mat-icon>Rechazar</button></div></td>
+                    <td class="action-cell">
+                      <div class="table-actions">
+                        <button type="button" appUiTableAction="success" class="action-edit" (click)="review(r,true)" [disabled]="workingRecoveryId !== null">
+                          <mat-icon>check_circle</mat-icon>Aprobar
+                        </button>
+                        <button type="button" appUiTableAction="danger" class="danger-button" (click)="review(r,false)" [disabled]="workingRecoveryId !== null">
+                          <mat-icon>close</mat-icon>Rechazar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="recovery-empty-row" *ngIf="!pending.length && (!loadingPending || pendingLoaded)">
+                    <td colspan="5">
+                      <app-ui-empty-state
+                        icon="task_alt"
+                        title="Todo al día"
+                        message="No hay solicitudes de recuperación pendientes." />
+                    </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <app-ui-pagination *ngIf="pending.length" [totalItems]="pending.length" [page]="pendingPage" [pageSize]="pendingPageSize" (pageChange)="pendingPage=$event" (pageSizeChange)="pendingPageSize=$event;pendingPage=1" label="solicitudes" loadingId="dev-pending" />
-          </app-ui-table-panel>
-          <app-ui-empty-state *ngIf="!pending.length && (!loadingPending || pendingLoaded)" icon="task_alt"
-            [message]="pendingError ? 'No se pudieron consultar las solicitudes' : 'Todo al día'"
-            [hint]="pendingError ? '' : 'No hay solicitudes de recuperación pendientes.'" />
+            <app-ui-pagination
+              *ngIf="pending.length"
+              [totalItems]="pending.length"
+              [page]="pendingPage"
+              [pageSize]="pendingPageSize"
+              (pageChange)="pendingPage=$event"
+              (pageSizeChange)="pendingPageSize=$event;pendingPage=1"
+              label="solicitudes"
+              loadingId="dev-pending" />
+          </app-ui-table-panel>          
         </section>
     </app-modal-shell>
   </ng-template>

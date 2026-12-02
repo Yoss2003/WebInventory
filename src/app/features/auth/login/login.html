@@ -9,7 +9,6 @@
             </button>
           </div>
           <app-company-selector selectId="login-company" [companies]="companies" [value]="loginForm.get('companyId')?.value" [loading]="loadingCompanies" [disabled]="submitting" (valueChange)="loginForm.patchValue({companyId: $event}); onCompanyChange()" />
-          <p *ngIf="!loadingCompanies && !companiesError && companies.length > 1 && !selectedCompany" class="field-hint">Elige la empresa a la que pertenece tu cuenta.</p>
         </div>
         <div class="selected-company" *ngIf="selectedCompany as company">
           <div class="selected-company__logo" [class.ui-company-logo]="!!selectedCompanyLogo"><img *ngIf="selectedCompanyLogo as logo; else initials" [src]="logo" [alt]="'Logo de ' + company.businessName" (error)="logoFailed = true" /><ng-template #initials><span>{{ selectedCompanyInitials }}</span></ng-template></div>

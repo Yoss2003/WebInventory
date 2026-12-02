@@ -37,7 +37,6 @@ export class PasswordRecoveryComponent implements OnInit {
 
   loadingCompanies = false;
   brandingLoading = false;
-  companiesError = '';
   companies: CompanyPublic[] = [];
   recoveryBranding: PasswordRecoveryBranding | null = null;
   companyId: number | null = null;
@@ -46,8 +45,6 @@ export class PasswordRecoveryComponent implements OnInit {
   password = '';
   confirmPassword = '';
   sending = false;
-  message = '';
-  error = '';
 
   get selectedCompany(): CompanyPublic | null {
     return this.companies.find(company => Number(company.id) === Number(this.companyId)) ?? null;
@@ -83,16 +80,11 @@ export class PasswordRecoveryComponent implements OnInit {
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
-    if (this.token) {
-      this.loadRecoveryBranding(this.token);
-    } else {
-      this.loadCompanies();
-    }
+    if (!this.token) this.loadCompanies();
   }
 
   private loadRecoveryBranding(token: string): void {
     this.brandingLoading = true;
-    this.error = '';
     this.cdr.markForCheck();
 
     this.authService.getPasswordRecoveryBranding(token).subscribe({
@@ -104,8 +96,10 @@ export class PasswordRecoveryComponent implements OnInit {
       },
       error: error => {
         this.brandingLoading = false;
-        this.error = String(error?.error?.error ||
-          'El enlace de recuperación no es válido o ya expiró.');
+        this.toast.error(
+          String(error?.error?.error || 'El enlace de recuperación no es válido o ya expiró.'),
+          'Enlace inválido'
+        );
         this.cdr.markForCheck();
       }
     });
@@ -114,8 +108,8 @@ export class PasswordRecoveryComponent implements OnInit {
   loadCompanies(forceRefresh = false): void {
     if (this.loadingCompanies || this.sending) return;
     this.loadingCompanies = true;
-    this.companiesError = '';
     this.cdr.markForCheck();
+
     this.companiesApi.getActiveCompanies(forceRefresh).subscribe({
       next: data => {
         this.companies = data;
@@ -126,15 +120,13 @@ export class PasswordRecoveryComponent implements OnInit {
         this.loadingCompanies = false;
         this.onCompanyChange(this.companyId);
         if (!data.length) {
-          this.companiesError = 'No hay empresas activas disponibles.';
-          this.toast.warning(this.companiesError, 'Empresas no disponibles');
+          this.toast.warning('No hay empresas activas disponibles.', 'Empresas no disponibles');
         }
         this.cdr.markForCheck();
       },
       error: () => {
         this.loadingCompanies = false;
-        this.companiesError = 'No fue posible consultar empresas. Vuelve a intentar.';
-        this.toast.error(this.companiesError, 'Error al consultar empresas');
+        this.toast.error('No fue posible consultar empresas. Vuelve a intentar.', 'Error al consultar empresas');
         this.onCompanyChange(this.companyId);
         this.cdr.markForCheck();
       }
@@ -148,14 +140,7 @@ export class PasswordRecoveryComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.sending || this.loadingCompanies || this.brandingLoading) return;
-    this.error = '';
-    this.message = '';
-
-    if (this.token && !this.recoveryBranding) {
-      this.error = 'No se pudo validar el enlace de recuperación. Solicita uno nuevo.';
-      return;
-    }
+    if (this.sending || this.loadingCompanies) return;
 
     if (this.token && (this.password.length < 12 || this.password !== this.confirmPassword)) {
       this.toast.warning('Utiliza al menos 12 caracteres y confirma la contraseña.');
