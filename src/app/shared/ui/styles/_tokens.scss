@@ -40,3 +40,24 @@
   --inv-header-separator-gap: 19px;
   --inv-modal-general-width: 650px;
 }
+
+:root[data-inv-theme='light'] {
+  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 15%, #ffffff);
+  --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 58%, #aebbc6);
+
+  --inv-bg: #f2f5f8;
+  --inv-surface: #ffffff;
+  --inv-panel: #ffffff;
+  --inv-panel-head: #edf2f6;
+  --inv-input-bg: #ffffff;
+  --inv-border: #b9c6d1;
+  --inv-line: #dce4ea;
+
+  --inv-text: #1d2b38;
+  --inv-muted: #5b6c7a;
+  --inv-danger: #a92c3b;
+  --inv-danger-bg: #fae9ec;
+  --inv-warning: #86500b;
+  --inv-info: #145f91;
+  --inv-success: var(--inv-company-accent);
+}
