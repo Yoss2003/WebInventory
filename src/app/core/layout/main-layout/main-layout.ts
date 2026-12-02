@@ -168,7 +168,7 @@ export class MainLayoutComponent {
     const session = this.authService.getSession();
     this.companyTheme.reset();
     this.userPreferences.getCurrent().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: preferences => this.userPreferences.applyTheme(preferences.themeId),
+      next: preferences => this.userPreferences.applyPreferences(preferences),
       error: () => this.userPreferences.applyTheme(null)
     });
     this.accessApi.me().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
