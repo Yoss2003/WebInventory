@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize, timeout } from 'rxjs';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
@@ -17,6 +18,7 @@ import {
   standalone: true,
   imports: [
     CommonModule,
+    MatIconModule,
     UiButtonDirective,
     UiPageHeadingComponent,
     UiSelectComponent,
