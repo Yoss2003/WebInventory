@@ -39,14 +39,14 @@ describe('CompanySettingsService', () => {
       graceDays: 0,
       dateFormatId: 1,
       timeZoneId: 2,
-      qrBilletera: null,
+      qrBilletera: null
       configurationSource: 'company',
       legacyProfileCount: 1,
       requiresLegacyReview: false
     });
   });
 
-  it('sends the company settings contract and explicit secret-clear flag', () => {
+  it('sends only non-secret company settings', () => {
     const payload: CompanySettingsWrite = {
       applyLateFee: true,
       lateFeePercentage: 0.5,
@@ -73,6 +73,4 @@ describe('CompanySettingsService', () => {
     dates.flush([{ id: 1, formatName: 'dd/MM/yyyy' }]);
     zones.flush([{ id: 2, timeZoneName: 'America/Lima' }]);
   });
-
-
 });
