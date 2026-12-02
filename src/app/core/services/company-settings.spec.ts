@@ -39,7 +39,7 @@ describe('CompanySettingsService', () => {
       graceDays: 0,
       dateFormatId: 1,
       timeZoneId: 2,
-      qrBilletera: null
+      qrBilletera: null,
       configurationSource: 'company',
       legacyProfileCount: 1,
       requiresLegacyReview: false
