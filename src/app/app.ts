@@ -81,6 +81,8 @@ export class App {
       this.dismissSplash();
     }, 8000);
 
+    const fontsReady = 'fonts' in document ? document.fonts.ready : Promise.resolve();
+
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -88,11 +90,16 @@ export class App {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
-        window.clearTimeout(fallbackTimer);
-        this.setSplashStatus('Listo');
-        window.setTimeout(() => {
-          requestAnimationFrame(() => this.dismissSplash());
-        }, 220);
+        Promise.race([
+          fontsReady,
+          new Promise<void>(resolve => window.setTimeout(resolve, 600))
+        ]).then(() => {
+          window.clearTimeout(fallbackTimer);
+          this.setSplashStatus('Listo');
+          window.setTimeout(() => {
+            requestAnimationFrame(() => this.dismissSplash());
+          }, 180);
+        });
       });
   }
 
