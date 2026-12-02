@@ -139,6 +139,124 @@
       <p class="preferences-change-hint" *ngIf="hasChanges">
         Tienes cambios sin guardar.
       </p>
+
+      <section class="preferences-section company-settings-section" *ngIf="companyVisible" aria-labelledby="company-settings-title">
+        <header class="preferences-section__heading">
+          <div class="preferences-section__icon" aria-hidden="true">
+            <mat-icon>business</mat-icon>
+          </div>
+          <div>
+            <h2 id="company-settings-title">Configuración empresarial</h2>
+            <p>Opciones compartidas por los usuarios de la empresa. Solo los administradores pueden modificarlas.</p>
+          </div>
+        </header>
+
+        <app-loading-indicator *ngIf="companyLoading" message="Cargando configuración empresarial..." />
+
+        <div *ngIf="companyError && !companyLoading" class="preferences-error" role="alert">
+          <span>{{companyError}}</span>
+          <button type="button" appUiButton="secondary" (click)="loadCompanySettings()">Reintentar</button>
+        </div>
+
+        <ng-container *ngIf="!companyLoading && !companyError">
+          <div *ngIf="companySettings?.requiresLegacyReview" class="company-legacy-warning" role="status">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            <div>
+              <strong>Revisión de configuración heredada requerida</strong>
+              <p>Se encontraron {{companySettings?.legacyProfileCount}} perfiles antiguos para esta empresa. No se eligió uno automáticamente. Revisa y guarda aquí los valores empresariales correctos.</p>
+            </div>
+          </div>
+
+          <section class="company-settings-subsection" aria-labelledby="company-finance-title">
+            <h3 id="company-finance-title">Reglas financieras</h3>
+            <label class="preferences-toggle">
+              <input type="checkbox" [checked]="companyForm.applyLateFee"
+                (change)="companyForm.applyLateFee = $any($event.target).checked" />
+              <span class="preferences-toggle__copy">
+                <strong>Aplicar mora a cuotas vencidas</strong>
+                <small>Activa el cálculo de mora según el porcentaje diario y los días de gracia.</small>
+              </span>
+            </label>
+            <div class="preferences-grid company-fields-grid">
+              <div class="preferences-field">
+                <label for="company-late-fee">Porcentaje diario de mora (%)</label>
+                <input id="company-late-fee" class="company-settings-input" type="number" min="0" step="0.01"
+                  [value]="companyForm.lateFeePercentage ?? ''"
+                  (input)="companyForm.lateFeePercentage = $any($event.target).value === '' ? null : Number($any($event.target).value)" />
+              </div>
+              <div class="preferences-field">
+                <label for="company-grace-days">Días de gracia</label>
+                <input id="company-grace-days" class="company-settings-input" type="number" min="0" step="1"
+                  [value]="companyForm.graceDays ?? 0"
+                  (input)="companyForm.graceDays = $any($event.target).value === '' ? null : Number($any($event.target).value)" />
+              </div>
+            </div>
+          </section>
+
+          <section class="company-settings-subsection" aria-labelledby="company-smtp-title">
+            <h3 id="company-smtp-title">Correo SMTP</h3>
+            <div class="company-smtp-status">
+              <span class="company-status-dot" [class.is-configured]="companySettings?.hasSmtpPassword"></span>
+              {{companySettings?.hasSmtpPassword ? 'Contraseña SMTP guardada' : 'Contraseña SMTP no configurada'}}
+            </div>
+            <div class="preferences-grid company-fields-grid">
+              <div class="preferences-field">
+                <label for="company-smtp-email">Correo remitente</label>
+                <input id="company-smtp-email" class="company-settings-input" type="email" maxlength="254"
+                  [value]="companyForm.smtpEmail"
+                  (input)="companyForm.smtpEmail = $any($event.target).value" />
+              </div>
+              <div class="preferences-field">
+                <label for="company-smtp-approver">Correo de aprobación (opcional)</label>
+                <input id="company-smtp-approver" class="company-settings-input" type="email" maxlength="254"
+                  [value]="companyForm.smtpApproverEmail"
+                  (input)="companyForm.smtpApproverEmail = $any($event.target).value" />
+              </div>
+              <div class="preferences-field company-password-field">
+                <label for="company-smtp-password">Contraseña de aplicación</label>
+                <input id="company-smtp-password" class="company-settings-input" type="password" maxlength="1024"
+                  autocomplete="new-password" placeholder="Deja vacío para conservar la actual"
+                  [value]="companyForm.smtpPassword"
+                  [disabled]="companyForm.clearSmtpPassword"
+                  (input)="companyForm.smtpPassword = $any($event.target).value" />
+              </div>
+            </div>
+            <label class="preferences-toggle company-clear-password">
+              <input type="checkbox" [checked]="companyForm.clearSmtpPassword"
+                (change)="onClearSmtpPasswordChange($any($event.target).checked)" />
+              <span class="preferences-toggle__copy">
+                <strong>Eliminar contraseña SMTP guardada</strong>
+                <small>La empresa dejará de enviar correos hasta configurar una nueva contraseña.</small>
+              </span>
+            </label>
+            <div class="company-smtp-actions">
+              <button type="button" appUiButton="secondary" (click)="testSmtpConnection()"
+                [disabled]="!canTestSmtp" [uiButtonLoading]="companyTestingSmtp">
+                Probar conexión SMTP
+              </button>
+              <span class="company-smtp-hint">La prueba usa los datos ingresados y envía un correo al remitente; no guarda la configuración.</span>
+            </div>
+          </section>
+
+          <section class="company-settings-subsection" aria-labelledby="company-qr-title">
+            <h3 id="company-qr-title">Código QR de billetera</h3>
+            <div class="preferences-field">
+              <label for="company-wallet-qr">URL o contenido del QR</label>
+              <textarea id="company-wallet-qr" class="company-settings-input company-qr-input" rows="3"
+                [value]="companyForm.qrBilletera"
+                (input)="companyForm.qrBilletera = $any($event.target).value"></textarea>
+            </div>
+          </section>
+
+          <footer class="company-settings-footer">
+            <span class="preferences-change-hint" *ngIf="companyHasChanges">Tienes cambios empresariales sin guardar.</span>
+            <button type="button" appUiButton="primary" (click)="saveCompanySettings()"
+              [disabled]="!canSaveCompany" [uiButtonLoading]="companySaving">
+              Guardar configuración empresarial
+            </button>
+          </footer>
+        </ng-container>
+      </section>
     </ng-container>
   </section>
 </section>
