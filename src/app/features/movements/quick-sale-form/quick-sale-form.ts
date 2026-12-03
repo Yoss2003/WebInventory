@@ -24,7 +24,7 @@ import {
 } from '../../../core/services/serial-units';
 import { SalesService } from '../../../core/services/sales';
 import { CustomerService } from '../../../core/services/customers';
-import { Customer } from '../../../core/models/customer.model';
+import { CUSTOMER_TYPE_OPTIONS, Customer } from '../../../core/models/customer.model';
 import { CustomerBenefit, CustomerTypeDiscount } from '../../../core/models/customer-benefit.model';
 import { ExternalConsultasService } from '../../../core/services/external-consultas';
 import {
@@ -237,6 +237,25 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     if (rules.brandIds?.length && (!article?.brandId || !rules.brandIds.includes(article.brandId)))
       return 'Este beneficio no aplica a la marca del artículo seleccionado.';
     return '';
+  }
+
+
+  get selectedBenefitRuleSummary(): string {
+    const rules = this.selectedBenefit?.rules;
+    if (!rules) return '';
+    const parts: string[] = [];
+    if (rules.minimumPurchaseAmount != null) parts.push('Compra mínima S/ ' + rules.minimumPurchaseAmount.toFixed(2));
+    if (rules.minimumQuantity != null) parts.push('Cantidad mínima ' + rules.minimumQuantity);
+    if (rules.customerTypes?.length) {
+      const labels = rules.customerTypes.map(value =>
+        CUSTOMER_TYPE_OPTIONS.find(option => option.value === value)?.label || value);
+      parts.push('Tipos: ' + labels.join(', '));
+    }
+    if (rules.articleIds?.length) parts.push(rules.articleIds.length + ' artículo(s) específico(s)');
+    if (rules.categoryIds?.length) parts.push(rules.categoryIds.length + ' categoría(s)');
+    if (rules.brandIds?.length) parts.push(rules.brandIds.length + ' marca(s)');
+    if (rules.paymentMethods?.length) parts.push('Pago: ' + rules.paymentMethods.join(', '));
+    return parts.join(' · ');
   }
 
   get benefitPaymentValidationMessage(): string {
