@@ -11,7 +11,8 @@ import {
 export class CustomerService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_URL}/Customers`;
-  private readonly benefitsUrl = `${API_URL}/CustomerBenefits`;\n  private readonly typeDiscountsUrl = `${API_URL}/CustomerTypeDiscounts`;
+  private readonly benefitsUrl = `${API_URL}/CustomerBenefits`;
+  private readonly typeDiscountsUrl = `${API_URL}/CustomerTypeDiscounts`;
 
   getCustomers(): Observable<Customer[]> {
     return this.http.get<Customer[]>(this.url);
