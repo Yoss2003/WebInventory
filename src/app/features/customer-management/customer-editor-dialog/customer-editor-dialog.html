@@ -26,7 +26,7 @@
         </label>
         <div class="customer-editor__document-field">
           <label><span>DNI / RUC</span>
-            <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="11" inputmode="numeric"
+            <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="11" inputmode="numeric" (ngModelChange)="onDocumentNumberChange()"
               placeholder="DNI o RUC" autocomplete="off" />
           </label>
           <button *ngIf="editing.documentNumber.trim().length === 11" type="button"
