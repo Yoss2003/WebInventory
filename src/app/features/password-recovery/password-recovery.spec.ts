@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { PasswordRecoveryComponent } from './password-recovery';
@@ -13,12 +11,23 @@ import { ToastService } from '../../shared/toast/toast.service';
 describe('Password recovery companies', () => {
   it('can retry a failed company load and rejects an unavailable company', async () => {
     let fail = true;
+    const toast = { success: vi.fn(), error: vi.fn(), warning: vi.fn() };
+    const requestPasswordRecovery = vi.fn();
     await TestBed.configureTestingModule({
       imports: [PasswordRecoveryComponent],
       providers: [
         provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: { get: () => null } } }
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            getLastSelectedCompanyId: () => null,
+            requestPasswordRecovery
+          }
+        },
         {
           provide: CompanyPublicService,
           useValue: {
@@ -27,23 +36,32 @@ describe('Password recovery companies', () => {
               : of([{ id: 7, businessName: 'Central' }]),
             publicLogoUrl: () => null
           }
-        }
+        },
+        {
+          provide: CompanyThemeService,
+          useValue: { apply: vi.fn() }
+        },
+        { provide: ToastService, useValue: toast }
       ]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(PasswordRecoveryComponent);
     fixture.detectChanges();
     const page = fixture.componentInstance;
-    expect(page.companiesError).toBeTruthy();
+    expect(toast.error).toHaveBeenCalled();
 
     fail = false;
     page.loadCompanies();
     expect(page.companyId).toBe(7);
+
     page.companyId = 99;
     page.username = 'user';
     page.submit();
-    expect(page.error).toContain('Selecciona');
-    TestBed.inject(HttpTestingController).expectNone('https://localhost:7295/api/password-recovery/request');
+
+    expect(toast.warning).toHaveBeenCalledWith(
+      'Selecciona tu empresa e indica tu usuario o correo.'
+    );
+    expect(requestPasswordRecovery).not.toHaveBeenCalled();
   });
 
   it('loads the company color and logo from a valid recovery token', async () => {

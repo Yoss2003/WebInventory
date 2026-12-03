@@ -23,6 +23,9 @@ import {
   SerialUnit
 } from '../../../core/services/serial-units';
 import { SalesService } from '../../../core/services/sales';
+import { CustomerService } from '../../../core/services/customers';
+import { Customer } from '../../../core/models/customer.model';
+import { CustomerBenefit } from '../../../core/models/customer-benefit.model';
 import { ExternalConsultasService } from '../../../core/services/external-consultas';
 import {
   InventoryDialogMotionDirective
@@ -57,6 +60,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   private readonly articlesApi = inject(ArticleService);
   private readonly serialsApi = inject(SerialUnitsService);
   private readonly salesApi = inject(SalesService);
+  private readonly customersApi = inject(CustomerService);
   private readonly sunatApi = inject(ExternalConsultasService);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -65,6 +69,13 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   readonly dialogRef = inject(MatDialogRef<QuickSaleFormComponent>);
 
   articles: Article[] = [];
+  customers: Customer[] = [];
+  customerBenefits: CustomerBenefit[] = [];
+  customersLoading = false;
+  customerBenefitsLoading = false;
+  customerLookupError = '';
+  private customerRequest?: Subscription;
+  private benefitsRequest?: Subscription;
   step = 1;
   submitting = false;
 
@@ -108,6 +119,8 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     quantity: [1, [Validators.required, Validators.min(0.01)]],
     unitPrice: [0, [Validators.required, Validators.min(0)]],
     customerName: ['Público general'],
+    customerId: [null as number | null],
+    customerBenefitId: [null as number | null],
     paymentMethod: ['Efectivo', Validators.required],
     notes: [''],
     walletProvider: [''],
@@ -147,8 +160,48 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       Number(this.form.controls.unitPrice.value) >= 0;
   }
 
+  get selectedCustomer(): Customer | undefined {
+    const id = this.form.controls.customerId.value;
+    return id ? this.customers.find(customer => customer.id === Number(id)) : undefined;
+  }
+
+  get selectedBenefit(): CustomerBenefit | undefined {
+    const id = this.form.controls.customerBenefitId.value;
+    return id ? this.customerBenefits.find(benefit => benefit.id === Number(id)) : undefined;
+  }
+
+  get selectedBenefitIsMonetary(): boolean {
+    return ['percentage_discount', 'fixed_discount', 'preferential_price']
+      .includes(this.selectedBenefit?.benefitType || '');
+  }
+
+  get benefitDiscountAmount(): number {
+    const benefit = this.selectedBenefit;
+    const quantity = Number(this.form.controls.quantity.value);
+    const unitPrice = Number(this.form.controls.unitPrice.value);
+    const subtotal = quantity * unitPrice;
+    if (!benefit || !this.selectedBenefitIsMonetary || benefit.value == null ||
+        !Number.isFinite(subtotal) || subtotal <= 0) return 0;
+
+    let discount = 0;
+    if (benefit.benefitType === 'percentage_discount') discount = subtotal * benefit.value / 100;
+    if (benefit.benefitType === 'fixed_discount') discount = Math.min(subtotal, benefit.value);
+    if (benefit.benefitType === 'preferential_price' && benefit.value <= unitPrice)
+      discount = quantity * (unitPrice - benefit.value);
+    return Math.round(Math.max(0, discount) * 100) / 100;
+  }
+
+  get benefitValidationMessage(): string {
+    const benefit = this.selectedBenefit;
+    const unitPrice = Number(this.form.controls.unitPrice.value);
+    if (benefit?.benefitType === 'preferential_price' && Number(benefit.value) > unitPrice)
+      return 'El precio preferencial supera el precio unitario de este artículo.';
+    return '';
+  }
+
   get canAdvanceCustomer(): boolean {
-    return !!this.form.controls.customerName.value?.trim();
+    return !!this.form.controls.customerName.value?.trim() && !this.customerBenefitsLoading &&
+      !this.benefitValidationMessage;
   }
   
   get canSubmit(): boolean {
@@ -215,9 +268,13 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     if (!this.submitting) this.dialogRef.close();
   }
 
-  get total(): number {
+  get subtotal(): number {
     return Number(this.form.controls.quantity.value) *
       Number(this.form.controls.unitPrice.value);
+  }
+
+  get total(): number {
+    return Math.max(0, Math.round((this.subtotal - this.benefitDiscountAmount) * 100) / 100);
   }
 
   get trackingLabel(): string {
@@ -418,6 +475,20 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.customersLoading = true;
+    this.customerRequest = this.customersApi.getCustomers().subscribe({
+      next: rows => {
+        this.customers = (rows || []).filter(customer => customer.isActive);
+        this.customersLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.customersLoading = false;
+        this.customerLookupError = 'No tienes acceso al directorio de clientes. Puedes continuar con un comprador manual.';
+        this.cdr.markForCheck();
+      }
+    });
+
     this.articlesApi.getArticles().subscribe({
       next: articles => {
         this.articles = articles.filter(
@@ -473,6 +544,56 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
         });
       }
     });
+  }
+
+  onCustomerSelected(): void {
+    const customer = this.selectedCustomer;
+    this.form.controls.customerBenefitId.setValue(null);
+    this.customerBenefits = [];
+    this.customerLookupError = '';
+    if (!customer) {
+      this.customerBenefitsLoading = false;
+      this.form.controls.customerName.setValue('Público general');
+      return;
+    }
+    this.form.controls.customerName.setValue(customer.name);
+    this.customerBenefitsLoading = true;
+    this.benefitsRequest?.unsubscribe();
+    this.benefitsRequest = this.customersApi.getBenefits(customer.id).subscribe({
+      next: benefits => {
+        const today = new Date();
+        const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+          .toISOString().slice(0, 10);
+        this.customerBenefits = (benefits || []).filter(benefit =>
+          benefit.isActive &&
+          (!benefit.validFrom || benefit.validFrom <= localToday) &&
+          (!benefit.validUntil || benefit.validUntil >= localToday)
+        );
+        this.customerBenefitsLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.customerBenefitsLoading = false;
+        this.customerLookupError = 'No se pudieron consultar los beneficios del cliente.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  onManualBuyerNameInput(): void {
+    if (this.form.controls.customerId.value) return;
+    this.form.controls.customerBenefitId.setValue(null);
+  }
+
+  private setBuyerNameFromLookup(name: string): void {
+    this.benefitsRequest?.unsubscribe();
+    this.customerBenefitsLoading = false;
+    this.customerLookupError = '';
+    this.form.controls.customerId.setValue(null);
+    this.form.controls.customerBenefitId.setValue(null);
+    this.customerBenefits = [];
+    this.customerBenefitsLoading = false;
+    this.form.controls.customerName.setValue(name);
   }
 
   // Navegación: la directiva anima la nueva altura.
@@ -568,7 +689,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
         next: result => {
           if (this.rucQuery !== document || this.documentType !== type) return;
           this.loadingRuc = false;
-          if (result.businessName?.trim()) this.form.controls.customerName.setValue(result.businessName.trim());
+          if (result.businessName?.trim()) this.setBuyerNameFromLookup(result.businessName.trim());
           this.cdr.markForCheck();
         },
         error: onFailure
@@ -580,7 +701,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
           this.loadingRuc = false;
           const name = [result.first_name, result.first_last_name, result.second_last_name]
             .map(p => String(p ?? '').trim()).filter(Boolean).join(' ');
-          if (name) this.form.controls.customerName.setValue(name);
+          if (name) this.setBuyerNameFromLookup(name);
           else this.sunatError = 'RENIEC no devolvió un nombre completo. Puedes ingresarlo manualmente.';
           this.cdr.markForCheck();
         },
@@ -600,6 +721,8 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       quantity: Number(data.quantity),
       unitPrice: Number(data.unitPrice),
       customerName: data.customerName || '',
+      customerId: data.customerId ? Number(data.customerId) : undefined,
+      customerBenefitId: data.customerBenefitId ? Number(data.customerBenefitId) : undefined,
       paymentMethod: this.effectivePaymentMethod,
       notes: data.notes || '',
       operationKey: crypto.randomUUID(),
@@ -632,5 +755,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.rucRequest?.unsubscribe();
+    this.customerRequest?.unsubscribe();
+    this.benefitsRequest?.unsubscribe();
   }
 }

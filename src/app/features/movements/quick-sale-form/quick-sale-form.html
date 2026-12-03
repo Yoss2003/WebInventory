@@ -177,16 +177,54 @@
 
       <div class="sale-grid sale-customer-fields">
         <div class="sale-field wide">
+          <label class="sale-field__label" for="pos-registered-customer">
+            Cliente registrado <span class="optional">(opcional)</span>
+          </label>
+          <select appUiControl id="pos-registered-customer" formControlName="customerId"
+            (change)="onCustomerSelected()" [disabled]="customersLoading || !customers.length">
+            <option [ngValue]="null">Comprador ocasional / Público general</option>
+            <option *ngFor="let customer of customers" [ngValue]="customer.id">
+              {{customer.name}} · {{customer.documentNumber || 'Sin documento'}}
+            </option>
+          </select>
+          <small class="sale-ruc-note" *ngIf="customersLoading">Cargando clientes registrados...</small>
+          <small class="sale-ruc-note" *ngIf="customerLookupError">{{customerLookupError}}</small>
+        </div>
+
+        <div class="sale-field wide" *ngIf="selectedCustomer && customerBenefits.length">
+          <label class="sale-field__label" for="pos-customer-benefit">
+            Beneficio del cliente <span class="optional">(opcional)</span>
+          </label>
+          <select appUiControl id="pos-customer-benefit" formControlName="customerBenefitId">
+            <option [ngValue]="null">No aplicar beneficio</option>
+            <option *ngFor="let benefit of customerBenefits" [ngValue]="benefit.id">
+              {{benefit.name}} · {{benefit.benefitType === 'percentage_discount' ? (benefit.value + '%') :
+                benefit.benefitType === 'fixed_discount' ? ('S/ ' + benefit.value) :
+                benefit.benefitType === 'preferential_price' ? ('Precio S/ ' + benefit.value) : 'Beneficio informativo'}}
+            </option>
+          </select>
+          <small class="sale-ruc-note" *ngIf="selectedBenefit?.conditions">{{selectedBenefit?.conditions}}</small>
+          <small class="sale-ruc-note" *ngIf="selectedBenefit && !selectedBenefitIsMonetary">
+            Beneficio informativo: no modifica automáticamente el importe de la venta.
+          </small>
+          <small class="sale-ruc-note" *ngIf="benefitDiscountAmount > 0">
+            Descuento estimado: S/ {{benefitDiscountAmount | number:'1.2-2'}}. El total será validado por la API al confirmar.
+          </small>
+          <p class="sale-credit-warning" *ngIf="benefitValidationMessage">{{benefitValidationMessage}}</p>
+        </div>
+
+        <div class="sale-field wide">
           <label class="sale-field__label" for="pos-customer">
             Nombre / razón social
             <span class="required">*</span>
           </label>
-
           <input appUiControl
             id="pos-customer"
             formControlName="customerName"
+            (input)="onManualBuyerNameInput()"
             type="text"
             maxlength="180"
+            [readOnly]="!!selectedCustomer"
             placeholder="Nombre de persona o empresa" />
         </div>
       </div>
@@ -296,6 +334,14 @@
           </div>
 
           <div class="sale-credit-summary">
+            <div>
+              <span>Subtotal</span>
+              <strong>S/ {{ subtotal | number:'1.2-2' }}</strong>
+            </div>
+            <div *ngIf="benefitDiscountAmount > 0">
+              <span>Descuento</span>
+              <strong>− S/ {{ benefitDiscountAmount | number:'1.2-2' }}</strong>
+            </div>
             <div>
               <span>Total de venta</span>
               <strong>S/ {{ total | number:'1.2-2' }}</strong>

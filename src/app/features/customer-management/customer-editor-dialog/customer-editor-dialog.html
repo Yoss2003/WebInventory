@@ -1,0 +1,60 @@
+<app-modal-shell
+  class="inv-modal-adaptive-height"
+  type="mainForm"
+  [title]="isEdit ? 'Editar cliente' : 'Nuevo cliente'"
+  [subtitleVisible]="false"
+  [infoVisible]="true"
+  infoTooltip="Registra los datos del cliente, una clasificación comercial propia de tu negocio y consideraciones que el personal de ventas debe tener presentes."
+  icon="groups"
+  [sections]="sections"
+  [activeSection]="0"
+  [footerActions]="actions"
+  [busyActionId]="saving ? 'primary' : null"
+  [closeVisible]="false"
+  [contentScrollable]="true"
+  (actionClicked)="handleAction($event)"
+  (closeRequested)="close()">
+  <div class="customer-editor">
+    <section class="customer-editor__section">
+      <div class="customer-editor__heading">
+        <mat-icon aria-hidden="true">contact_page</mat-icon>
+        <div><h3>Información general</h3><p>Datos de identificación y contacto.</p></div>
+      </div>
+      <div class="customer-editor__grid">
+        <label class="wide"><span>Nombre / razón social <b>*</b></span>
+          <input appUiControl [(ngModel)]="editing.name" maxlength="255" placeholder="Nombre del cliente o empresa" />
+        </label>
+        <label><span>DNI / RUC</span>
+          <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="50" inputmode="numeric" placeholder="Documento de identidad" />
+        </label>
+        <label><span>Teléfono</span>
+          <input appUiControl [(ngModel)]="editing.phone" maxlength="50" placeholder="Número de contacto" />
+        </label>
+        <label><span>Correo electrónico</span>
+          <input appUiControl [(ngModel)]="editing.email" maxlength="255" type="email" placeholder="cliente@ejemplo.com" />
+        </label>
+        <label><span>Dirección</span>
+          <input appUiControl [(ngModel)]="editing.address" maxlength="500" placeholder="Dirección de entrega o contacto" />
+        </label>
+      </div>
+    </section>
+
+    <section class="customer-editor__section">
+      <div class="customer-editor__heading">
+        <mat-icon aria-hidden="true">sell</mat-icon>
+        <div><h3>Información comercial</h3><p>Clasificación y condiciones particulares de este cliente.</p></div>
+      </div>
+      <div class="customer-editor__grid">
+        <label class="wide"><span>Clasificación / segmento</span>
+          <input appUiControl [(ngModel)]="editing.segment" maxlength="80"
+            placeholder="Ej. Frecuente, VIP, mayorista, distribuidor" />
+        </label>
+        <label class="wide"><span>Consideraciones comerciales</span>
+          <textarea appUiControl [(ngModel)]="editing.commercialNotes" maxlength="2000" rows="3"
+            placeholder="Preferencias, acuerdos, instrucciones o condiciones especiales..."></textarea>
+          <small>Este campo es informativo. Los descuentos y beneficios que se aplican en ventas se configuran por separado.</small>
+        </label>
+      </div>
+    </section>
+  </div>
+</app-modal-shell>

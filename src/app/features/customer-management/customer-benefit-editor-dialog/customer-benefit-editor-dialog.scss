@@ -1,0 +1,16 @@
+:host{display:block;width:100%;color:var(--inv-text)}
+.benefit-editor{padding:4px 2px}
+.benefit-editor__section{padding:16px;border:1px solid var(--inv-border);border-radius:12px;background:var(--inv-panel)}
+.benefit-editor__heading{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+.benefit-editor__heading>mat-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:7px;border-radius:9px;background:var(--inv-panel-head);color:var(--inv-company-accent)}
+.benefit-editor__heading h3{margin:0 0 4px;font-size:14px}
+.benefit-editor__heading p{margin:0;color:var(--inv-muted);font-size:11px;line-height:1.45}
+.benefit-editor__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.benefit-editor__grid label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px;font-weight:650}
+.benefit-editor__grid label b{color:var(--inv-danger)}
+.benefit-editor__grid .wide{grid-column:1/-1}
+.benefit-editor__grid textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--inv-input-border);border-radius:8px;background:var(--inv-input-bg);color:var(--inv-text);padding:10px 12px;font:inherit;font-weight:400;resize:vertical}
+.benefit-editor__active{max-width:240px}
+.benefit-editor__type-description{margin:0;color:var(--inv-muted);font-size:11px;line-height:1.4}
+.benefit-editor__footnote{margin:13px 0 0;color:var(--inv-muted);font-size:11px;line-height:1.5}
+@media(max-width:560px){.benefit-editor__grid{grid-template-columns:minmax(0,1fr)}.benefit-editor__grid .wide{grid-column:auto}}

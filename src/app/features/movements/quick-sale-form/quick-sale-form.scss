@@ -376,6 +376,31 @@
   margin-top: 18px;
 }
 
+.sale-dialog .sale-customer-fields select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 9px 11px;
+  border: 1px solid #607487;
+  border-radius: 8px;
+  background: #0f1821;
+  color: #edf4fa;
+  font: inherit;
+  font-size: 13px;
+}
+
+.sale-dialog .sale-customer-fields select:focus {
+  outline: none;
+  border-color: var(--inv-company-accent, #a2d149);
+}
+
+.sale-dialog .sale-customer-fields select:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+
 .sale-dialog .sale-credit-config {
   display: flex;
   flex-direction: column;
