@@ -1,0 +1,19 @@
+:host { display: block; width: 100%; color: var(--inv-text); }
+.customer-type-discounts { padding: 16px 20px; }
+.customer-type-discounts__intro { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:14px; }
+.customer-type-discounts__intro strong { font-size:14px; }
+.customer-type-discounts__intro p { margin:4px 0 0; color:var(--inv-muted); font-size:11px; }
+.customer-type-discounts__table-wrap { width:100%; overflow-x:auto; border:1px solid var(--inv-border); border-radius:10px; }
+.customer-type-discounts__table { width:100%; border-collapse:collapse; min-width:650px; }
+.customer-type-discounts__table th,.customer-type-discounts__table td { padding:10px 9px; text-align:left; border-bottom:1px solid var(--inv-border); font-size:11px; }
+.customer-type-discounts__table th { color:var(--inv-muted); background:var(--inv-panel-head); font-weight:700; }
+.customer-type-discounts__table tr:last-child td { border-bottom:0; }
+.customer-type-discounts__percentage { display:flex; align-items:center; gap:5px; }
+.customer-type-discounts__percentage input { width:86px; }
+.customer-type-discounts__percentage span { color:var(--inv-muted); }
+.customer-type-discounts__table td input[type="date"] { min-width:125px; }
+.customer-type-discounts__table td select { min-width:85px; }
+.customer-type-discounts__note { margin:12px 0 0; color:var(--inv-muted); font-size:11px; line-height:1.5; }
+.customer-type-discounts__error { margin:10px 0 0; color:var(--inv-danger); font-size:11px; }
+.customer-type-discounts__empty { text-align:center !important; color:var(--inv-muted); padding:22px !important; }
+@media(max-width:600px) { .customer-type-discounts { padding:12px; } }
