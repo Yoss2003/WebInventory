@@ -10,7 +10,8 @@ export interface CustomerBenefit {
   benefitType: CustomerBenefitType;
   description?: string | null;
   value?: number | null;
-  conditions?: string | null;\n  rules?: CustomerBenefitRules | null;
+  conditions?: string | null;
+  rules?: CustomerBenefitRules | null;
   validFrom?: string | null;
   validUntil?: string | null;
   isActive: boolean;
@@ -22,7 +23,8 @@ export interface CustomerBenefitWrite {
   benefitType: CustomerBenefitType;
   description: string | null;
   value: number | null;
-  conditions: string | null;\n  rules: CustomerBenefitRules | null;
+  conditions: string | null;
+  rules: CustomerBenefitRules | null;
   validFrom: string | null;
   validUntil: string | null;
   isActive: boolean;
