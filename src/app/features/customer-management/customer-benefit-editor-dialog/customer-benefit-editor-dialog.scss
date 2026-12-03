@@ -168,6 +168,10 @@
   .benefit-editor__value-description {
     grid-column: 1;
   }
+
+  .benefit-editor__type-field {
+    grid-column: auto;
+  }
 }
 .benefit-editor__conditions { margin-top: 0; }
 .benefit-editor__condition-builder {
