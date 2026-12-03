@@ -80,7 +80,8 @@ export class PasswordRecoveryComponent implements OnInit {
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
-    if (!this.token) this.loadCompanies();
+    if (this.token) this.loadRecoveryBranding(this.token);
+    else this.loadCompanies();
   }
 
   private loadRecoveryBranding(token: string): void {
