@@ -29,7 +29,7 @@
       <div uiTablePanelContent class="inv-core-table-wrap customers-table" appUiTablePaging="customer-directory">
         <table>
           <thead>
-            <tr><th>Cliente</th><th>Clasificación</th><th>Contacto</th><th>Estado</th><th>Acciones</th></tr>
+            <tr><th>Cliente</th><th>Tipo de cliente</th><th>Contacto</th><th>Estado</th><th>Acciones</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let item of paginated; trackBy: trackById">
@@ -38,7 +38,7 @@
                 <small>{{item.documentNumber || 'Sin documento'}}</small>
               </td>
               <td>
-                <span *ngIf="item.segment; else noSegment" class="customer-segment">{{item.segment}}</span>
+                <span *ngIf="item.customerType; else noSegment" class="customer-segment">{{item.customerType}}</span>
                 <ng-template #noSegment><span class="customers-muted">Sin clasificación</span></ng-template>
                 <small *ngIf="item.commercialNotes" class="customer-notes">{{item.commercialNotes}}</small>
               </td>
