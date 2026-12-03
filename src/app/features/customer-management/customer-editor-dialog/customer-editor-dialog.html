@@ -32,7 +32,7 @@
           <button *ngIf="editing.documentNumber.trim().length === 11" type="button"
             appUiButton="secondary" class="customer-editor__lookup"
             [disabled]="!canConsultRuc" [uiButtonLoading]="rucLoading"
-            [uiButtonLoadingText]="'Consultando...'" (click)="consultRuc()">
+            (click)="consultRuc()">
             <mat-icon aria-hidden="true">travel_explore</mat-icon>
             Consultar SUNAT
           </button>
