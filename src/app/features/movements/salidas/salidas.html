@@ -102,7 +102,7 @@
                 <input matInput [matDatepicker]="outputsFromPicker" [value]="dateFromDate"
                   (dateChange)="setDateFrom($event.value)" [max]="dateToDate" aria-labelledby="outputs-from-label" readonly />
                 <mat-datepicker-toggle matIconSuffix [for]="outputsFromPicker"></mat-datepicker-toggle>
-                <mat-datepicker #outputsFromPicker></mat-datepicker>
+                <mat-datepicker panelClass="inv-standard-datepicker-panel" #outputsFromPicker></mat-datepicker>
               </mat-form-field>
             </div>
             <div class="rate-date-field">
@@ -111,7 +111,7 @@
                 <input matInput [matDatepicker]="outputsToPicker" [value]="dateToDate"
                   (dateChange)="setDateTo($event.value)" [min]="dateFromDate" aria-labelledby="outputs-to-label" readonly />
                 <mat-datepicker-toggle matIconSuffix [for]="outputsToPicker"></mat-datepicker-toggle>
-                <mat-datepicker #outputsToPicker></mat-datepicker>
+                <mat-datepicker panelClass="inv-standard-datepicker-panel" #outputsToPicker></mat-datepicker>
               </mat-form-field>
             </div>
             <div class="rate-date-field">

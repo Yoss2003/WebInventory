@@ -25,7 +25,7 @@
       </div>
 
       <div class="benefit-editor__grid">
-        <label class="wide">
+        <label>
           <span>Nombre del beneficio <b>*</b></span>
           <input appUiControl [(ngModel)]="editing.name" maxlength="150"
             placeholder="Ej. VIP: 10% en compras desde S/ 150" />
@@ -39,17 +39,19 @@
 
         <p class="benefit-editor__type-description wide">{{selectedTypeDescription}}</p>
 
-        <label *ngIf="isMonetary" class="wide">
-          <span>{{isPercentage ? 'Descuento (%)' : editing.benefitType === 'fixed_discount' ? 'Importe de descuento (S/)' : 'Precio unitario preferencial (S/)'}} <b>*</b></span>
-          <input appUiControl [(ngModel)]="editing.value" type="number" min="0"
-            [max]="isPercentage ? 100 : null" step="0.01" />
-        </label>
+        <div class="benefit-editor__value-description" [class.has-monetary-value]="isMonetary">
+          <label *ngIf="isMonetary">
+            <span>{{isPercentage ? 'Descuento (%)' : editing.benefitType === 'fixed_discount' ? 'Importe de descuento (S/)' : 'Precio unitario preferencial (S/)'}} <b>*</b></span>
+            <input appUiControl [(ngModel)]="editing.value" type="number" min="0"
+              [max]="isPercentage ? 100 : null" step="0.01" />
+          </label>
 
-        <label class="wide">
-          <span>Descripción del beneficio</span>
-          <textarea appUiControl [(ngModel)]="editing.description" rows="2" maxlength="1000"
-            placeholder="Explica brevemente qué obtiene el cliente..."></textarea>
-        </label>
+          <label [class.wide]="!isMonetary">
+            <span>Descripción del beneficio</span>
+            <textarea appUiControl [(ngModel)]="editing.description" rows="2" maxlength="1000"
+              placeholder="Explica brevemente qué obtiene el cliente..."></textarea>
+          </label>
+        </div>
       </div>
     </section>
 
@@ -62,97 +64,67 @@
         </div>
       </div>
 
-      <div class="benefit-editor__grid">
-        <label>
-          <span>Compra mínima (S/)</span>
-          <input appUiControl [(ngModel)]="ruleMinimumPurchase" type="number" min="0.01"
-            step="0.01" placeholder="Sin mínimo" />
-        </label>
-        <label>
-          <span>Cantidad mínima</span>
-          <input appUiControl [(ngModel)]="ruleMinimumQuantity" type="number" min="0.01"
-            step="0.01" placeholder="Sin mínimo" />
-        </label>
-      </div>
-
-      <div class="benefit-editor__rule-groups">
-        <div class="benefit-editor__rule-group">
-          <div class="benefit-editor__rule-heading">
-            <strong>Tipos de cliente</strong>
-            <small>Limita el beneficio a una o varias clasificaciones.</small>
-          </div>
-          <div class="benefit-editor__checks">
-            <label *ngFor="let type of customerTypes" class="benefit-editor__check">
-              <input type="checkbox" [checked]="isTextSelected(ruleCustomerTypes, type.value)"
-                (change)="toggleText(ruleCustomerTypes, type.value, $any($event.target).checked)" />
-              <span>{{type.label}}</span>
-            </label>
-          </div>
+      <div class="benefit-editor__condition-builder">
+        <div class="benefit-editor__condition-field">
+          <label for="benefit-condition-type">Tipo de condición</label>
+          <app-ui-select id="benefit-condition-type"
+            [value]="selectedConditionType"
+            [options]="availableConditionOptions"
+            placeholder="Selecciona el criterio que debe cumplirse"
+            ariaLabel="Tipo de condición"
+            (valueChange)="onConditionTypeChange($event)" />
         </div>
 
-        <div class="benefit-editor__rule-group">
-          <div class="benefit-editor__rule-heading">
-            <strong>Medios de pago</strong>
-            <small>El beneficio solo será válido con los medios seleccionados.</small>
-          </div>
-          <div class="benefit-editor__checks">
-            <label *ngFor="let method of paymentMethods" class="benefit-editor__check">
-              <input type="checkbox" [checked]="isTextSelected(rulePaymentMethods, method.value)"
-                (change)="toggleText(rulePaymentMethods, method.value, $any($event.target).checked)" />
-              <span>{{method.label}}</span>
-            </label>
-          </div>
+        <div class="benefit-editor__condition-field" *ngIf="selectedConditionType">
+          <label>{{conditionValueLabel}}</label>
+          <input *ngIf="isNumericCondition" appUiControl
+            [(ngModel)]="selectedConditionNumber" type="number" min="0.01" step="0.01"
+            [placeholder]="selectedConditionType === 'minimumPurchaseAmount' ? 'Ej. 150.00' : 'Ej. 3'" />
+
+          <ng-container *ngIf="!isNumericCondition">
+            <input *ngIf="isCatalogCondition" appUiControl
+              [(ngModel)]="conditionValueSearch"
+              [placeholder]="selectedConditionType === 'articleIds' ? 'Buscar artículo por nombre o código' : selectedConditionType === 'categoryIds' ? 'Buscar categoría' : 'Buscar marca'" />
+            <app-ui-select
+              [value]="selectedConditionValue"
+              [options]="conditionValueOptions"
+              [disabled]="loadingCatalogs && isCatalogCondition"
+              placeholder="Selecciona un valor"
+              ariaLabel="Valor de la condición"
+              (valueChange)="onConditionValueChange($event)" />
+            <small *ngIf="isCatalogCondition && loadingCatalogs">Cargando opciones del catálogo...</small>
+            <small *ngIf="isCatalogCondition && !loadingCatalogs && !conditionValueOptions.length">
+              No hay opciones disponibles para este criterio.
+            </small>
+          </ng-container>
         </div>
 
-        <div class="benefit-editor__rule-group">
-          <div class="benefit-editor__rule-heading">
-            <strong>Artículos específicos</strong>
-            <small>El beneficio se aplicará solo a los productos seleccionados.</small>
-          </div>
-          <input appUiControl [(ngModel)]="articleSearch" placeholder="Buscar artículo por nombre o código" />
-          <div class="benefit-editor__catalog-list" *ngIf="!loadingCatalogs">
-            <label *ngFor="let article of filteredArticles" class="benefit-editor__check">
-              <input type="checkbox" [checked]="isSelected(ruleArticleIds, article.id)"
-                (change)="toggleNumber(ruleArticleIds, article.id, $any($event.target).checked)" />
-              <span>{{article.name}} <small>{{article.code}}</small></span>
-            </label>
-            <p *ngIf="!filteredArticles.length" class="benefit-editor__empty">No hay artículos disponibles para mostrar.</p>
-          </div>
-        </div>
-
-        <div class="benefit-editor__rule-group">
-          <div class="benefit-editor__rule-heading">
-            <strong>Categorías</strong>
-            <small>Incluye artículos pertenecientes a las categorías seleccionadas.</small>
-          </div>
-          <input appUiControl [(ngModel)]="categorySearch" placeholder="Buscar categoría" />
-          <div class="benefit-editor__catalog-list" *ngIf="!loadingCatalogs">
-            <label *ngFor="let category of filteredCategories" class="benefit-editor__check">
-              <input type="checkbox" [checked]="isSelected(ruleCategoryIds, category.id)"
-                (change)="toggleNumber(ruleCategoryIds, category.id, $any($event.target).checked)" />
-              <span>{{category.name}}</span>
-            </label>
-            <p *ngIf="!filteredCategories.length" class="benefit-editor__empty">No hay categorías disponibles para mostrar.</p>
-          </div>
-        </div>
-
-        <div class="benefit-editor__rule-group">
-          <div class="benefit-editor__rule-heading">
-            <strong>Marcas</strong>
-            <small>Limita el beneficio a las marcas seleccionadas.</small>
-          </div>
-          <input appUiControl [(ngModel)]="brandSearch" placeholder="Buscar marca" />
-          <div class="benefit-editor__catalog-list" *ngIf="!loadingCatalogs">
-            <label *ngFor="let brand of filteredBrands" class="benefit-editor__check">
-              <input type="checkbox" [checked]="isSelected(ruleBrandIds, brand.id)"
-                (change)="toggleNumber(ruleBrandIds, brand.id, $any($event.target).checked)" />
-              <span>{{brand.name}}</span>
-            </label>
-            <p *ngIf="!filteredBrands.length" class="benefit-editor__empty">No hay marcas disponibles para mostrar.</p>
-          </div>
+        <div class="benefit-editor__condition-action">
+          <button type="button" appUiButton="secondary" [disabled]="!canAddCondition"
+            (click)="addCondition()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Agregar condición
+          </button>
         </div>
       </div>
 
+      <div class="benefit-editor__applied-conditions">
+        <div *ngFor="let condition of appliedConditions" class="benefit-editor__applied-condition">
+          <div class="benefit-editor__applied-condition-copy">
+            <strong>{{condition.label}}</strong>
+            <small>{{condition.summary}}</small>
+          </div>
+          <button type="button" appUiButton="ghost" class="benefit-editor__remove-condition"
+            [attr.aria-label]="'Quitar condición ' + condition.label"
+            [title]="'Quitar condición ' + condition.label"
+            (click)="removeCondition(condition.kind)">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </div>
+        <p *ngIf="!appliedConditions.length" class="benefit-editor__empty-conditions">
+          Todavía no has agregado condiciones. Puedes combinar varios criterios; todos deberán cumplirse para aplicar el beneficio.
+        </p>
+      </div>
       <p class="benefit-editor__catalog-loading" *ngIf="loadingCatalogs">Cargando catálogos...</p>
       <p class="benefit-editor__catalog-error" *ngIf="catalogError">{{catalogError}}</p>
       <p class="benefit-editor__rule-summary">
@@ -180,7 +152,7 @@
             <input matInput [matDatepicker]="validFromPicker" [(ngModel)]="editing.validFrom"
               aria-labelledby="benefit-from-label" placeholder="dd/mm/aaaa" readonly />
             <mat-datepicker-toggle matIconSuffix [for]="validFromPicker"></mat-datepicker-toggle>
-            <mat-datepicker #validFromPicker></mat-datepicker>
+            <mat-datepicker #validFromPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
           </mat-form-field>
         </div>
 
@@ -190,7 +162,7 @@
             <input matInput [matDatepicker]="validUntilPicker" [(ngModel)]="editing.validUntil"
               aria-labelledby="benefit-until-label" placeholder="dd/mm/aaaa" readonly />
             <mat-datepicker-toggle matIconSuffix [for]="validUntilPicker"></mat-datepicker-toggle>
-            <mat-datepicker #validUntilPicker></mat-datepicker>
+            <mat-datepicker #validUntilPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
           </mat-form-field>
         </div>
 

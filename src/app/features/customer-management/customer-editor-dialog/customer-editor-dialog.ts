@@ -30,9 +30,9 @@ export class CustomerEditorDialogComponent implements OnDestroy {
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly external = inject(ExternalConsultasService);
-  private rucRequest?: Subscription;
-  rucLoading = false;
-  rucError = '';
+  private documentRequest?: Subscription;
+  documentLoading = false;
+  documentError = '';
   readonly customerTypeOptions: UiSelectOption[] = CUSTOMER_TYPE_OPTIONS.map(x => ({ value: x.value, label: x.label }));
 
   readonly customer = this.data.customer;
@@ -53,51 +53,81 @@ export class CustomerEditorDialogComponent implements OnDestroy {
     if (typeof value === 'string') this.editing.customerType = value as CustomerType;
   }
 
-  get canConsultRuc(): boolean {
-    return /^\d{11}$/.test(this.editing.documentNumber.trim()) && !this.rucLoading;
+  get isDniOrRuc(): boolean {
+    return /^(?:\d{8}|\d{11})$/.test(this.editing.documentNumber.trim());
+  }
+
+  get documentLookupLabel(): string {
+    return this.editing.documentNumber.trim().length === 8 ? 'Consultar RENIEC' : 'Consultar SUNAT';
   }
 
   onDocumentNumberChange(): void {
-    this.rucRequest?.unsubscribe();
-    this.rucLoading = false;
-    this.rucError = '';
+    this.documentRequest?.unsubscribe();
+    this.documentLoading = false;
+    this.documentError = '';
     this.cdr.markForCheck();
   }
 
-  consultRuc(): void {
-    const ruc = this.editing.documentNumber.trim();
-    if (!/^\d{11}$/.test(ruc) || this.rucLoading) {
-      this.rucError = 'Ingresa un RUC válido de 11 dígitos.';
+  consultDocument(): void {
+    const documentNumber = this.editing.documentNumber.trim();
+    if (!/^(?:\d{8}|\d{11})$/.test(documentNumber) || this.documentLoading) return;
+
+    this.documentRequest?.unsubscribe();
+    this.documentLoading = true;
+    this.documentError = '';
+
+    if (/^\d{8}$/.test(documentNumber)) {
+      this.documentRequest = this.external.dni(documentNumber).pipe(timeout(20000)).subscribe({
+        next: result => {
+          if (this.editing.documentNumber.trim() !== documentNumber) return;
+          this.documentLoading = false;
+          const fullName = [
+            result.first_name,
+            result.first_last_name,
+            result.second_last_name
+          ].map(value => String(value || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+
+          if (fullName) {
+            this.editing.name = fullName;
+          } else {
+            this.documentError = 'RENIEC no devolvió nombres válidos para este DNI.';
+          }
+          this.cdr.markForCheck();
+        },
+        error: error => this.handleDocumentLookupError(error, documentNumber, 'RENIEC')
+      });
       return;
     }
-    this.rucRequest?.unsubscribe();
-    this.rucLoading = true;
-    this.rucError = '';
-    this.rucRequest = this.external.ruc(ruc).pipe(timeout(20000)).subscribe({
+
+    this.documentRequest = this.external.ruc(documentNumber).pipe(timeout(20000)).subscribe({
       next: result => {
-        if (this.editing.documentNumber.trim() !== ruc) return;
-        this.rucLoading = false;
+        if (this.editing.documentNumber.trim() !== documentNumber) return;
+        this.documentLoading = false;
         if (!result.businessName?.trim()) {
-          this.rucError = 'SUNAT no devolvió una razón social válida.';
+          this.documentError = 'SUNAT no devolvió una razón social válida.';
         } else {
           this.editing.name = result.businessName.trim();
           this.editing.address = result.address?.trim() || this.editing.address;
-          this.cdr.markForCheck();
         }
         this.cdr.markForCheck();
       },
-      error: error => {
-        if (this.editing.documentNumber.trim() !== ruc) return;
-        this.rucLoading = false;
-        const response = error as { error?: { error?: string }; status?: number };
-        this.rucError = String(response?.error?.error ||
-          (response?.status === 0 ? 'No se pudo conectar con la API.' : 'No fue posible consultar SUNAT.'));
-        this.cdr.markForCheck();
-      }
+      error: error => this.handleDocumentLookupError(error, documentNumber, 'SUNAT')
     });
   }
 
-  ngOnDestroy(): void { this.rucRequest?.unsubscribe(); }
+  private handleDocumentLookupError(error: unknown, documentNumber: string, provider: 'RENIEC' | 'SUNAT'): void {
+    if (this.editing.documentNumber.trim() !== documentNumber) return;
+    this.documentLoading = false;
+    const response = error as { error?: { error?: string }; status?: number } | null;
+    this.documentError = String(response?.error?.error ||
+      (response?.status === 0
+        ? 'No se pudo conectar con la API.'
+        : 'No fue posible consultar ' + provider + '.'));
+    this.cdr.markForCheck();
+  }
+
+  ngOnDestroy(): void { this.documentRequest?.unsubscribe(); }
+
   get valid(): boolean {
     return !!this.editing.name.trim() &&
       this.editing.name.trim().length <= 255 &&
