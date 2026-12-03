@@ -76,16 +76,21 @@ export class CustomerEditorDialogComponent {
       commercialNotes: this.editing.commercialNotes.trim() || null,
       registrationDate: this.customer?.registrationDate || new Date().toISOString()
     };
-    const request = this.customer
-      ? this.api.updateCustomer(this.customer.id, input)
-      : this.api.createCustomer(input);
-    request.subscribe({
-      next: () => { this.saving = false; this.dialog.close(true); },
-      error: error => {
-        this.saving = false;
-        this.toast.error(String(error?.error?.error || 'No se pudo guardar el cliente.'));
-        this.cdr.markForCheck();
-      }
-    });
+    const onSuccess = () => {
+      this.saving = false;
+      this.dialog.close(true);
+    };
+    const onError = (error: unknown) => {
+      this.saving = false;
+      const response = error as { error?: { error?: string } } | null;
+      this.toast.error(String(response?.error?.error || 'No se pudo guardar el cliente.'));
+      this.cdr.markForCheck();
+    };
+
+    if (this.customer) {
+      this.api.updateCustomer(this.customer.id, input).subscribe({ next: onSuccess, error: onError });
+    } else {
+      this.api.createCustomer(input).subscribe({ next: onSuccess, error: onError });
+    }
   }
 }

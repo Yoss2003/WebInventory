@@ -102,16 +102,21 @@ export class CustomerBenefitEditorDialogComponent {
       validUntil: this.editing.validUntil || null,
       isActive: this.editing.isActive
     };
-    const request = this.benefit
-      ? this.api.updateBenefit(this.data.customerId, this.benefit.id, input)
-      : this.api.createBenefit(this.data.customerId, input);
-    request.subscribe({
-      next: () => { this.saving = false; this.dialog.close(true); },
-      error: error => {
-        this.saving = false;
-        this.toast.error(String(error?.error?.error || 'No se pudo guardar el beneficio.'));
-        this.cdr.markForCheck();
-      }
-    });
+    const onSuccess = () => {
+      this.saving = false;
+      this.dialog.close(true);
+    };
+    const onError = (error: unknown) => {
+      this.saving = false;
+      const response = error as { error?: { error?: string } } | null;
+      this.toast.error(String(response?.error?.error || 'No se pudo guardar el beneficio.'));
+      this.cdr.markForCheck();
+    };
+
+    if (this.benefit) {
+      this.api.updateBenefit(this.data.customerId, this.benefit.id, input).subscribe({ next: onSuccess, error: onError });
+    } else {
+      this.api.createBenefit(this.data.customerId, input).subscribe({ next: onSuccess, error: onError });
+    }
   }
 }
