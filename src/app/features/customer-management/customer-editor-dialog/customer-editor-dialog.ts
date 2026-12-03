@@ -54,7 +54,7 @@ export class CustomerEditorDialogComponent implements OnDestroy {
   }
 
   get isDniOrRuc(): boolean {
-    return /^(?:\\d{8}|\\d{11})$/.test(this.editing.documentNumber.trim());
+    return /^(?:\d{8}|\d{11})$/.test(this.editing.documentNumber.trim());
   }
 
   get documentLookupLabel(): string {
@@ -70,13 +70,13 @@ export class CustomerEditorDialogComponent implements OnDestroy {
 
   consultDocument(): void {
     const documentNumber = this.editing.documentNumber.trim();
-    if (!/^(?:\\d{8}|\\d{11})$/.test(documentNumber) || this.documentLoading) return;
+    if (!/^(?:\d{8}|\d{11})$/.test(documentNumber) || this.documentLoading) return;
 
     this.documentRequest?.unsubscribe();
     this.documentLoading = true;
     this.documentError = '';
 
-    if (/^\\d{8}$/.test(documentNumber)) {
+    if (/^\d{8}$/.test(documentNumber)) {
       this.documentRequest = this.external.dni(documentNumber).pipe(timeout(20000)).subscribe({
         next: result => {
           if (this.editing.documentNumber.trim() !== documentNumber) return;
@@ -85,7 +85,7 @@ export class CustomerEditorDialogComponent implements OnDestroy {
             result.first_name,
             result.first_last_name,
             result.second_last_name
-          ].map(value => String(value || '').trim()).filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
+          ].map(value => String(value || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 
           if (fullName) {
             this.editing.name = fullName;
