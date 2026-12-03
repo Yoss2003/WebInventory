@@ -102,7 +102,7 @@ export class CustomerEditorDialogComponent implements OnDestroy {
     return !!this.editing.name.trim() &&
       this.editing.name.trim().length <= 255 &&
       (!this.editing.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.editing.email.trim())) &&
-      (!this.editing.documentNumber.trim() || /^(?:\\d{8}|\\d{11})$/.test(this.editing.documentNumber.trim()));
+      (!this.editing.documentNumber.trim() || /^(?:\d{8}|\d{11})$/.test(this.editing.documentNumber.trim()));
   }
   get sections(): ModalSection[] {
     return [{ id: 'general', label: 'Datos del cliente', completed: this.valid, disabled: this.saving }];
