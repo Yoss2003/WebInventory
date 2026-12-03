@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { AccessService } from '../../core/services/access';
 import { CustomerService } from '../../core/services/customers';
-import { Customer, CustomerWrite } from '../../core/models/customer.model';
+import { CUSTOMER_TYPE_OPTIONS, Customer, CustomerWrite } from '../../core/models/customer.model';
 import { ConfirmationDialogService } from '../../shared/confirm-dialog/confirmation-dialog.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
@@ -97,6 +97,10 @@ export class CustomerManagementComponent implements OnInit {
   }
 
   trackById(_index: number, item: Customer): number { return item.id; }
+
+  customerTypeLabel(type: string): string {
+    return CUSTOMER_TYPE_OPTIONS.find(option => option.value === type)?.label || 'Otro';
+  }
 
   create(): void {
     if (!this.canManage) return;
