@@ -1,0 +1,64 @@
+<app-modal-shell
+  class="inv-modal-adaptive-height"
+  type="mainForm"
+  [title]="benefit ? 'Editar beneficio' : 'Nuevo beneficio'"
+  [subtitleVisible]="false"
+  [infoVisible]="true"
+  infoTooltip="Los descuentos monetarios se calculan nuevamente en la API al confirmar la venta. Los demás beneficios son acuerdos informativos y deben aplicarse según sus condiciones."
+  icon="loyalty"
+  [sections]="sections"
+  [activeSection]="0"
+  [footerActions]="actions"
+  [busyActionId]="saving ? 'primary' : null"
+  [closeVisible]="false"
+  [contentScrollable]="true"
+  (actionClicked)="handleAction($event)"
+  (closeRequested)="close()">
+  <div class="benefit-editor">
+    <section class="benefit-editor__section">
+      <div class="benefit-editor__heading">
+        <mat-icon aria-hidden="true">loyalty</mat-icon>
+        <div><h3>Configuración comercial</h3><p>Define el beneficio, su valor y las condiciones bajo las que se ofrece.</p></div>
+      </div>
+      <div class="benefit-editor__grid">
+        <label class="wide"><span>Nombre del beneficio <b>*</b></span>
+          <input appUiControl [(ngModel)]="editing.name" maxlength="150" placeholder="Ej. Cliente frecuente: 10% de descuento" />
+        </label>
+        <label class="wide"><span>Tipo de beneficio <b>*</b></span>
+          <select appUiControl [(ngModel)]="editing.benefitType">
+            <option *ngFor="let type of types" [ngValue]="type.value">{{type.label}}</option>
+          </select>
+        </label>
+        <p class="benefit-editor__type-description wide">{{selectedTypeDescription}}</p>
+        <label *ngIf="isMonetary" class="wide">
+          <span>{{isPercentage ? 'Descuento (%)' : editing.benefitType === 'fixed_discount' ? 'Importe de descuento (S/)' : 'Precio unitario preferencial (S/)'}} <b>*</b></span>
+          <input appUiControl [(ngModel)]="editing.value" type="number" min="0"
+            [max]="isPercentage ? 100 : null" step="0.01" />
+        </label>
+        <label class="wide"><span>Descripción</span>
+          <textarea appUiControl [(ngModel)]="editing.description" rows="2" maxlength="1000"
+            placeholder="Explica qué recibe el cliente..."></textarea>
+        </label>
+        <label class="wide"><span>Condiciones de aplicación</span>
+          <textarea appUiControl [(ngModel)]="editing.conditions" rows="2" maxlength="1000"
+            placeholder="Ej. Válido para compras desde S/ 100, no acumulable con otras promociones..."></textarea>
+        </label>
+        <label><span>Válido desde</span><input appUiControl [(ngModel)]="editing.validFrom" type="date" /></label>
+        <label><span>Válido hasta</span><input appUiControl [(ngModel)]="editing.validUntil" type="date" /></label>
+        <label class="benefit-editor__active">
+          <span>Estado</span>
+          <select appUiControl [(ngModel)]="editing.isActive">
+            <option [ngValue]="true">Activo</option>
+            <option [ngValue]="false">Inactivo</option>
+          </select>
+        </label>
+      </div>
+      <p class="benefit-editor__footnote" *ngIf="isMonetary">
+        Este descuento se aplicará en el POS sólo cuando el usuario tenga permiso para aplicar descuentos.
+      </p>
+      <p class="benefit-editor__footnote" *ngIf="!isMonetary">
+        Este tipo de beneficio se mostrará al vender, pero no modificará automáticamente el importe.
+      </p>
+    </section>
+  </div>
+</app-modal-shell>

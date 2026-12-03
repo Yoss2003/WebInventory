@@ -1,0 +1,83 @@
+<app-modal-shell
+  class="inv-modal-adaptive-height"
+  type="mainForm"
+  [title]="'Cliente · ' + customer.name"
+  [subtitleVisible]="false"
+  [infoVisible]="true"
+  infoTooltip="Consulta los acuerdos comerciales de este cliente y las ventas registradas a su nombre. Los usos de beneficios se guardan como una fotografía histórica."
+  icon="loyalty"
+  [sections]="sections"
+  [sectionsVisible]="true"
+  [activeSection]="section"
+  [footerActions]="actions"
+  [closeVisible]="false"
+  [contentScrollable]="true"
+  (sectionChange)="changeSection($event)"
+  (actionClicked)="handleAction($event)"
+  (closeRequested)="close()">
+  <div class="customer-benefits">
+    <section *ngIf="section === 0" class="customer-benefits__section">
+      <div class="customer-benefits__toolbar">
+        <div><h3>Beneficios y condiciones</h3><p>Acuerdos particulares asociados a este cliente.</p></div>
+        <button *ngIf="data.canManage" type="button" appUiButton="primary" (click)="openEditor()">
+          <mat-icon aria-hidden="true">add</mat-icon> Nuevo beneficio
+        </button>
+      </div>
+      <p *ngIf="loading" class="customer-benefits__message">Cargando beneficios...</p>
+      <div *ngIf="!loading && benefits.length" class="customer-benefits__list">
+        <article *ngFor="let item of benefits" class="customer-benefit-card">
+          <div class="customer-benefit-card__main">
+            <div class="customer-benefit-card__title">
+              <strong>{{item.name}}</strong>
+              <app-ui-status [label]="item.isActive ? 'Activo' : 'Inactivo'"
+                [tone]="item.isActive ? 'success' : 'neutral'" />
+            </div>
+            <span class="customer-benefit-card__type">{{benefitTypeLabel(item.benefitType)}} · {{benefitValue(item)}}</span>
+            <p *ngIf="item.description">{{item.description}}</p>
+            <small *ngIf="item.conditions">Condiciones: {{item.conditions}}</small>
+            <small *ngIf="item.validFrom || item.validUntil">
+              Vigencia: {{item.validFrom || 'Sin inicio'}} – {{item.validUntil || 'Sin término'}}
+            </small>
+          </div>
+          <div *ngIf="data.canManage" class="customer-benefit-card__actions">
+            <button type="button" appUiButton="ghost" (click)="openEditor(item)" title="Editar beneficio">
+              <mat-icon aria-hidden="true">edit</mat-icon>
+            </button>
+            <button *ngIf="item.isActive" type="button" appUiButton="ghost" (click)="deactivate(item)" title="Desactivar beneficio">
+              <mat-icon aria-hidden="true">block</mat-icon>
+            </button>
+          </div>
+        </article>
+      </div>
+      <p *ngIf="!loading && !benefits.length" class="customer-benefits__message">
+        Este cliente aún no tiene beneficios configurados.
+      </p>
+    </section>
+
+    <section *ngIf="section === 1" class="customer-benefits__section">
+      <div class="customer-benefits__toolbar">
+        <div><h3>Historial de compras</h3><p>Ventas asociadas al registro del cliente.</p></div>
+      </div>
+      <p *ngIf="loading" class="customer-benefits__message">Cargando historial...</p>
+      <div *ngIf="!loading && history.length" class="customer-history-wrap">
+        <table class="customer-history">
+          <thead><tr><th>Venta</th><th>Fecha</th><th>Pago</th><th>Total</th><th>Abonado</th><th>Saldo</th><th>Beneficio</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let item of history">
+              <td>#{{item.saleId}}</td>
+              <td>{{item.saleDate | date:'dd/MM/yyyy HH:mm'}}</td>
+              <td>{{item.paymentType}}</td>
+              <td>S/ {{item.totalAmount | number:'1.2-2'}}</td>
+              <td>S/ {{item.amountReceived | number:'1.2-2'}}</td>
+              <td>S/ {{item.balance | number:'1.2-2'}}</td>
+              <td>{{item.benefitName || '—'}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p *ngIf="!loading && !history.length" class="customer-benefits__message">
+        Todavía no hay ventas vinculadas a este cliente.
+      </p>
+    </section>
+  </div>
+</app-modal-shell>

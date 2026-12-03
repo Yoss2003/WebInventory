@@ -89,7 +89,8 @@ export class MainLayoutComponent {
       items: [
         { label: 'Artículos', icon: 'inventory_2', route: '/dashboard/articulos' },
         { label: 'Categorías', icon: 'category', route: '/dashboard/categorias' },
-        { label: 'Catálogo general', icon: 'collections_bookmark', route: '/dashboard/catalogo-general' }
+        { label: 'Catálogo general', icon: 'collections_bookmark', route: '/dashboard/catalogo-general' },
+        { label: 'Gestión de clientes', icon: 'groups', route: '/dashboard/clientes', permission: 'VIEW_MASTER_INVENTORY' }
       ]
     },
     {
@@ -121,6 +122,8 @@ export class MainLayoutComponent {
       items: [
         { label: 'Gestión de usuarios', icon: 'manage_accounts',
           route: '/dashboard/usuarios', permission: 'VIEW_USERS', adminOnly: true },
+        { label: 'Gestión de personal', icon: 'badge',
+          route: '/dashboard/personal', permission: 'VIEW_USERS', adminOnly: true },
         { label: 'Inventarios maestros', icon: 'inventory_2',
           route: '/dashboard/inventarios-maestros', developerOnly: true },
         { label: 'Gestión Dev', icon: 'admin_panel_settings',
@@ -218,7 +221,7 @@ export class MainLayoutComponent {
   }
   private resolveTitle(url:string):string {
     const segment=url.split('?')[0].split('/').filter(Boolean).pop() ?? '';
-    const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','catalogo-general':'Catálogo general','configuracion':'Configuración'};
+    const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','personal':'Gestión de personal','clientes':'Gestión de clientes','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','catalogo-general':'Catálogo general','configuracion':'Configuración'};
     return titles[segment] ?? 'Panel de gestión';
   }
   toggleSidebar():void {this.isSidebarOpen.update(open=>!open);}

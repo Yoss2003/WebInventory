@@ -15,7 +15,8 @@ export interface QuickSaleRequest {
   installmentFrequency?: string;
   installmentCount?: number;
   downPayment?: number;
-
+  customerId?: number | null;
+  customerBenefitId?: number | null;
 }
 export interface SaleInstallmentReceipt { id: number; amount: number; paidAt: string; paymentMethod: string; receivedByUserId: number; notes?: string | null; }
 export interface SaleInstallmentRow { id: number; installmentNumber: number; installmentAmount: number; paidAmount: number; balance: number; dueDate: string; frequency: string; status: string; receipts: SaleInstallmentReceipt[]; }
