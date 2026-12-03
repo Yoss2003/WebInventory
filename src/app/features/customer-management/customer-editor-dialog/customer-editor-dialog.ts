@@ -10,6 +10,7 @@ import { Subscription, timeout } from 'rxjs';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
+import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
@@ -18,7 +19,7 @@ export interface CustomerEditorDialogData { customer?: Customer; }
 @Component({
   selector: 'app-customer-editor-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiControlDirective, UiSelectComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiControlDirective, UiSelectComponent, UiButtonDirective],
   templateUrl: './customer-editor-dialog.html',
   styleUrl: './customer-editor-dialog.scss'
 })
@@ -53,12 +54,12 @@ export class CustomerEditorDialogComponent implements OnDestroy {
   }
 
   get canConsultRuc(): boolean {
-    return /^\\d{11}$/.test(this.editing.documentNumber.trim()) && !this.rucLoading;
+    return /^\d{11}$/.test(this.editing.documentNumber.trim()) && !this.rucLoading;
   }
 
   consultRuc(): void {
     const ruc = this.editing.documentNumber.trim();
-    if (!/^\\d{11}$/.test(ruc) || this.rucLoading) {
+    if (!/^\d{11}$/.test(ruc) || this.rucLoading) {
       this.rucError = 'Ingresa un RUC válido de 11 dígitos.';
       return;
     }
