@@ -22,7 +22,23 @@ import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
+import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
+
+type BenefitConditionKind =
+  | 'minimumPurchaseAmount'
+  | 'minimumQuantity'
+  | 'customerTypes'
+  | 'paymentMethods'
+  | 'articleIds'
+  | 'categoryIds'
+  | 'brandIds';
+
+interface AppliedBenefitCondition {
+  kind: BenefitConditionKind;
+  label: string;
+  summary: string;
+}
 
 export interface CustomerBenefitEditorDialogData {
   customerId: number;
@@ -41,7 +57,8 @@ export interface CustomerBenefitEditorDialogData {
     MatInputModule,
     ModalShellComponent,
     UiControlDirective,
-    UiSelectComponent
+    UiSelectComponent,
+    UiButtonDirective
   ],
   providers: [
     provideNativeDateAdapter(),
@@ -67,9 +84,20 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
   articles: Article[] = [];
   categories: Category[] = [];
   brands: Brand[] = [];
-  articleSearch = '';
-  categorySearch = '';
-  brandSearch = '';
+  selectedConditionType: BenefitConditionKind | null = null;
+  selectedConditionValues: UiSelectValue = [];
+  selectedConditionNumber = '';
+  conditionValueSearch = '';
+
+  readonly conditionTypeOptions: UiSelectOption[] = [
+    { value: 'minimumPurchaseAmount', label: 'Compra mínima' },
+    { value: 'minimumQuantity', label: 'Cantidad mínima' },
+    { value: 'customerTypes', label: 'Tipo de cliente' },
+    { value: 'paymentMethods', label: 'Medio de pago' },
+    { value: 'articleIds', label: 'Artículos' },
+    { value: 'categoryIds', label: 'Categorías' },
+    { value: 'brandIds', label: 'Marcas' }
+  ];
 
   readonly customerTypes = CUSTOMER_TYPE_OPTIONS;
   readonly paymentMethods = [
@@ -153,20 +181,201 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
     });
   }
 
-  get filteredArticles(): Article[] {
-    const q = this.articleSearch.trim().toLocaleLowerCase('es');
-    return this.articles.filter(item => !q ||
-      [item.name, item.code, item.model].some(value => String(value || '').toLocaleLowerCase('es').includes(q)));
+  get availableConditionOptions(): UiSelectOption[] {
+    return this.conditionTypeOptions.filter(option =>
+      !this.isConditionApplied(option.value as BenefitConditionKind));
   }
 
-  get filteredCategories(): Category[] {
-    const q = this.categorySearch.trim().toLocaleLowerCase('es');
-    return this.categories.filter(item => !q || item.name.toLocaleLowerCase('es').includes(q));
+  get isNumericCondition(): boolean {
+    return this.selectedConditionType === 'minimumPurchaseAmount' ||
+      this.selectedConditionType === 'minimumQuantity';
   }
 
-  get filteredBrands(): Brand[] {
-    const q = this.brandSearch.trim().toLocaleLowerCase('es');
-    return this.brands.filter(item => !q || item.name.toLocaleLowerCase('es').includes(q));
+  get isCatalogCondition(): boolean {
+    return this.selectedConditionType === 'articleIds' ||
+      this.selectedConditionType === 'categoryIds' ||
+      this.selectedConditionType === 'brandIds';
+  }
+
+  get conditionValueLabel(): string {
+    switch (this.selectedConditionType) {
+      case 'minimumPurchaseAmount': return 'Importe mínimo (S/)';
+      case 'minimumQuantity': return 'Cantidad mínima';
+      case 'customerTypes': return 'Tipos de cliente permitidos';
+      case 'paymentMethods': return 'Medios de pago permitidos';
+      case 'articleIds': return 'Artículos permitidos';
+      case 'categoryIds': return 'Categorías permitidas';
+      case 'brandIds': return 'Marcas permitidas';
+      default: return 'Valor';
+    }
+  }
+
+  get conditionValueOptions(): UiSelectOption[] {
+    let options: UiSelectOption[];
+    switch (this.selectedConditionType) {
+      case 'customerTypes':
+        options = this.customerTypes.map(item => ({ value: item.value, label: item.label }));
+        break;
+      case 'paymentMethods':
+        options = this.paymentMethods.map(item => ({ value: item.value, label: item.label }));
+        break;
+      case 'articleIds':
+        options = this.articles.map(item => ({
+          value: item.id,
+          label: item.code ? item.name + ' · ' + item.code : item.name
+        }));
+        break;
+      case 'categoryIds':
+        options = this.categories.map(item => ({ value: item.id, label: item.name }));
+        break;
+      case 'brandIds':
+        options = this.brands.map(item => ({ value: item.id, label: item.name }));
+        break;
+      default:
+        return [];
+    }
+
+    const selected = Array.isArray(this.selectedConditionValues)
+      ? this.selectedConditionValues
+      : this.selectedConditionValues == null ? [] : [this.selectedConditionValues];
+    const query = this.conditionValueSearch.trim().toLocaleLowerCase('es');
+    return options.filter(option =>
+      selected.some(value => Object.is(value, option.value)) ||
+      !query || option.label.toLocaleLowerCase('es').includes(query));
+  }
+
+  get canAddCondition(): boolean {
+    if (!this.selectedConditionType) return false;
+    if (this.isNumericCondition) {
+      const value = Number(this.selectedConditionNumber);
+      return this.selectedConditionNumber.trim() !== '' && Number.isFinite(value) && value > 0;
+    }
+    const values = Array.isArray(this.selectedConditionValues)
+      ? this.selectedConditionValues
+      : this.selectedConditionValues == null ? [] : [this.selectedConditionValues];
+    return values.length > 0;
+  }
+
+  private isConditionApplied(kind: BenefitConditionKind): boolean {
+    switch (kind) {
+      case 'minimumPurchaseAmount': return !!this.ruleMinimumPurchase.trim();
+      case 'minimumQuantity': return !!this.ruleMinimumQuantity.trim();
+      case 'customerTypes': return this.ruleCustomerTypes.length > 0;
+      case 'paymentMethods': return this.rulePaymentMethods.length > 0;
+      case 'articleIds': return this.ruleArticleIds.length > 0;
+      case 'categoryIds': return this.ruleCategoryIds.length > 0;
+      case 'brandIds': return this.ruleBrandIds.length > 0;
+      default: return false;
+    }
+  }
+
+  onConditionTypeChange(value: UiSelectValue): void {
+    this.selectedConditionType = typeof value === 'string'
+      ? value as BenefitConditionKind
+      : null;
+    this.selectedConditionValues = [];
+    this.selectedConditionNumber = '';
+    this.conditionValueSearch = '';
+  }
+
+  onConditionValuesChange(value: UiSelectValue): void {
+    this.selectedConditionValues = Array.isArray(value)
+      ? value
+      : value == null ? [] : [value];
+  }
+
+  addCondition(): void {
+    if (!this.canAddCondition || !this.selectedConditionType) return;
+    const values = Array.isArray(this.selectedConditionValues)
+      ? this.selectedConditionValues
+      : this.selectedConditionValues == null ? [] : [this.selectedConditionValues];
+
+    switch (this.selectedConditionType) {
+      case 'minimumPurchaseAmount':
+        this.ruleMinimumPurchase = String(Number(this.selectedConditionNumber));
+        break;
+      case 'minimumQuantity':
+        this.ruleMinimumQuantity = String(Number(this.selectedConditionNumber));
+        break;
+      case 'customerTypes':
+        this.ruleCustomerTypes = [...new Set(values.map(String))];
+        break;
+      case 'paymentMethods':
+        this.rulePaymentMethods = [...new Set(values.map(String))];
+        break;
+      case 'articleIds':
+        this.ruleArticleIds = [...new Set(values.map(Number).filter(value => Number.isInteger(value) && value > 0))];
+        break;
+      case 'categoryIds':
+        this.ruleCategoryIds = [...new Set(values.map(Number).filter(value => Number.isInteger(value) && value > 0))];
+        break;
+      case 'brandIds':
+        this.ruleBrandIds = [...new Set(values.map(Number).filter(value => Number.isInteger(value) && value > 0))];
+        break;
+    }
+
+    this.selectedConditionType = null;
+    this.selectedConditionValues = [];
+    this.selectedConditionNumber = '';
+    this.conditionValueSearch = '';
+    this.cdr.markForCheck();
+  }
+
+  removeCondition(kind: BenefitConditionKind): void {
+    switch (kind) {
+      case 'minimumPurchaseAmount': this.ruleMinimumPurchase = ''; break;
+      case 'minimumQuantity': this.ruleMinimumQuantity = ''; break;
+      case 'customerTypes': this.ruleCustomerTypes = []; break;
+      case 'paymentMethods': this.rulePaymentMethods = []; break;
+      case 'articleIds': this.ruleArticleIds = []; break;
+      case 'categoryIds': this.ruleCategoryIds = []; break;
+      case 'brandIds': this.ruleBrandIds = []; break;
+    }
+    this.cdr.markForCheck();
+  }
+
+  get appliedConditions(): AppliedBenefitCondition[] {
+    const applied: AppliedBenefitCondition[] = [];
+    if (this.ruleMinimumPurchase.trim()) {
+      applied.push({
+        kind: 'minimumPurchaseAmount',
+        label: 'Compra mínima',
+        summary: 'S/ ' + Number(this.ruleMinimumPurchase).toFixed(2)
+      });
+    }
+    if (this.ruleMinimumQuantity.trim()) {
+      applied.push({
+        kind: 'minimumQuantity',
+        label: 'Cantidad mínima',
+        summary: String(this.ruleMinimumQuantity)
+      });
+    }
+    if (this.ruleCustomerTypes.length) {
+      const labels = this.ruleCustomerTypes.map(value =>
+        this.customerTypes.find(item => item.value === value)?.label || value);
+      applied.push({ kind: 'customerTypes', label: 'Tipo de cliente', summary: labels.join(', ') });
+    }
+    if (this.rulePaymentMethods.length) {
+      const labels = this.rulePaymentMethods.map(value =>
+        this.paymentMethods.find(item => item.value === value)?.label || value);
+      applied.push({ kind: 'paymentMethods', label: 'Medio de pago', summary: labels.join(', ') });
+    }
+    if (this.ruleArticleIds.length) {
+      const labels = this.ruleArticleIds.map(id =>
+        this.articles.find(item => item.id === id)?.name || 'Artículo #' + id);
+      applied.push({ kind: 'articleIds', label: 'Artículos', summary: labels.join(', ') });
+    }
+    if (this.ruleCategoryIds.length) {
+      const labels = this.ruleCategoryIds.map(id =>
+        this.categories.find(item => item.id === id)?.name || 'Categoría #' + id);
+      applied.push({ kind: 'categoryIds', label: 'Categorías', summary: labels.join(', ') });
+    }
+    if (this.ruleBrandIds.length) {
+      const labels = this.ruleBrandIds.map(id =>
+        this.brands.find(item => item.id === id)?.name || 'Marca #' + id);
+      applied.push({ kind: 'brandIds', label: 'Marcas', summary: labels.join(', ') });
+    }
+    return applied;
   }
 
   readonly benefitTypeOptions = this.typeOptions;
@@ -230,27 +439,6 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
         disabled: !this.valid || this.saving
       }
     ];
-  }
-
-  isSelected(values: number[], id: number): boolean { return values.includes(id); }
-  toggleNumber(values: number[], id: number, checked: boolean): void {
-    if (checked && !values.includes(id)) values.push(id);
-    if (!checked) {
-      const index = values.indexOf(id);
-      if (index >= 0) values.splice(index, 1);
-    }
-  }
-
-  isTextSelected(values: string[], value: string): boolean {
-    return values.some(item => item.toLowerCase() === value.toLowerCase());
-  }
-
-  toggleText(values: string[], value: string, checked: boolean): void {
-    if (checked && !this.isTextSelected(values, value)) values.push(value);
-    if (!checked) {
-      const index = values.findIndex(item => item.toLowerCase() === value.toLowerCase());
-      if (index >= 0) values.splice(index, 1);
-    }
   }
 
   handleAction(action: ModalActionId): void {
