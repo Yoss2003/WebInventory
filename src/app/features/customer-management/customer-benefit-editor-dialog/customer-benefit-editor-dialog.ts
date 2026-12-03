@@ -1,12 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { CustomerBenefit, CustomerBenefitType, CustomerBenefitWrite } from '../../../core/models/customer-benefit.model';
 import { CustomerService } from '../../../core/services/customers';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
+import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
@@ -18,7 +23,21 @@ export interface CustomerBenefitEditorDialogData {
 @Component({
   selector: 'app-customer-benefit-editor-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiControlDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatIconModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    ModalShellComponent,
+    UiControlDirective,
+    UiSelectComponent
+  ],
+  providers: [
+    provideNativeDateAdapter(),
+    { provide: MAT_DATE_LOCALE, useValue: 'es-PE' }
+  ],
   templateUrl: './customer-benefit-editor-dialog.html',
   styleUrl: './customer-benefit-editor-dialog.scss'
 })
@@ -31,16 +50,6 @@ export class CustomerBenefitEditorDialogComponent {
 
   readonly benefit = this.data.benefit;
   saving = false;
-  editing = {
-    name: this.benefit?.name || '',
-    benefitType: (this.benefit?.benefitType || 'other') as CustomerBenefitType,
-    description: this.benefit?.description || '',
-    value: this.benefit?.value == null ? '' : String(this.benefit.value),
-    conditions: this.benefit?.conditions || '',
-    validFrom: this.benefit?.validFrom || '',
-    validUntil: this.benefit?.validUntil || '',
-    isActive: this.benefit?.isActive ?? true
-  };
 
   readonly types: Array<{ value: CustomerBenefitType; label: string; description: string }> = [
     { value: 'percentage_discount', label: 'Descuento porcentual', description: 'Reduce un porcentaje del subtotal.' },
@@ -54,17 +63,59 @@ export class CustomerBenefitEditorDialogComponent {
     { value: 'other', label: 'Otro beneficio', description: 'Otra consideración comercial.' }
   ];
 
+  readonly typeOptions: UiSelectOption[] = this.types.map(type => ({
+    value: type.value,
+    label: type.label
+  }));
+
+  readonly statusOptions: UiSelectOption[] = [
+    { value: 'active', label: 'Activo' },
+    { value: 'inactive', label: 'Inactivo' }
+  ];
+
+  editing = {
+    name: this.benefit?.name || '',
+    benefitType: (this.benefit?.benefitType || 'other') as CustomerBenefitType,
+    description: this.benefit?.description || '',
+    value: this.benefit?.value == null ? '' : String(this.benefit.value),
+    conditions: this.benefit?.conditions || '',
+    validFrom: this.parseIsoDate(this.benefit?.validFrom),
+    validUntil: this.parseIsoDate(this.benefit?.validUntil),
+    isActive: this.benefit?.isActive ?? true
+  };
+
+  get statusValue(): string {
+    return this.editing.isActive ? 'active' : 'inactive';
+  }
+
+  onBenefitTypeChange(value: UiSelectValue): void {
+    if (typeof value === 'string') {
+      this.editing.benefitType = value as CustomerBenefitType;
+    }
+  }
+
+  onStatusChange(value: UiSelectValue): void {
+    this.editing.isActive = value === 'active';
+  }
+
   get isMonetary(): boolean {
     return ['percentage_discount', 'fixed_discount', 'preferential_price'].includes(this.editing.benefitType);
   }
-  get isPercentage(): boolean { return this.editing.benefitType === 'percentage_discount'; }
+
+  get isPercentage(): boolean {
+    return this.editing.benefitType === 'percentage_discount';
+  }
+
   get selectedTypeDescription(): string {
     return this.types.find(type => type.value === this.editing.benefitType)?.description || '';
   }
+
   get valid(): boolean {
     const value = this.editing.value.trim() === '' ? null : Number(this.editing.value);
+    const validFrom = this.formatIsoDate(this.editing.validFrom);
+    const validUntil = this.formatIsoDate(this.editing.validUntil);
     if (!this.editing.name.trim() || this.editing.name.trim().length > 150) return false;
-    if (this.editing.validFrom && this.editing.validUntil && this.editing.validUntil < this.editing.validFrom) return false;
+    if (validFrom && validUntil && validUntil < validFrom) return false;
     if (this.isMonetary && (value === null || !Number.isFinite(value))) return false;
     if (this.isPercentage && (value! <= 0 || value! > 100)) return false;
     if (this.editing.benefitType === 'fixed_discount' && value! <= 0) return false;
@@ -72,14 +123,22 @@ export class CustomerBenefitEditorDialogComponent {
     if (this.editing.benefitType === 'preferential_price' && value! < 0) return false;
     return true;
   }
+
   get sections(): ModalSection[] {
     return [{ id: 'benefit', label: 'Beneficio', completed: this.valid, disabled: this.saving }];
   }
+
   get actions(): ModalFooterAction[] {
     return [
       { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving },
-      { id: 'primary', label: this.benefit ? 'Guardar cambios' : 'Crear beneficio',
-        tone: 'primary', icon: 'save', order: 1, disabled: !this.valid || this.saving }
+      {
+        id: 'primary',
+        label: this.benefit ? 'Guardar cambios' : 'Crear beneficio',
+        tone: 'primary',
+        icon: 'save',
+        order: 1,
+        disabled: !this.valid || this.saving
+      }
     ];
   }
 
@@ -87,7 +146,10 @@ export class CustomerBenefitEditorDialogComponent {
     if (action === 'cancel' || action === 'close') this.close();
     if (action === 'primary') this.save();
   }
-  close(): void { if (!this.saving) this.dialog.close(false); }
+
+  close(): void {
+    if (!this.saving) this.dialog.close(false);
+  }
 
   save(): void {
     if (!this.valid || this.saving) return;
@@ -98,8 +160,8 @@ export class CustomerBenefitEditorDialogComponent {
       description: this.editing.description.trim() || null,
       value: this.isMonetary ? Number(this.editing.value) : null,
       conditions: this.editing.conditions.trim() || null,
-      validFrom: this.editing.validFrom || null,
-      validUntil: this.editing.validUntil || null,
+      validFrom: this.formatIsoDate(this.editing.validFrom),
+      validUntil: this.formatIsoDate(this.editing.validUntil),
       isActive: this.editing.isActive
     };
     const onSuccess = () => {
@@ -118,5 +180,23 @@ export class CustomerBenefitEditorDialogComponent {
     } else {
       this.api.createBenefit(this.data.customerId, input).subscribe({ next: onSuccess, error: onError });
     }
+  }
+
+  private parseIsoDate(value?: string | null): Date | null {
+    if (!value) return null;
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value.trim());
+    if (match) {
+      return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  private formatIsoDate(value: Date | null): string | null {
+    if (!value || Number.isNaN(value.getTime())) return null;
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, '0');
+    const d = String(value.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 }

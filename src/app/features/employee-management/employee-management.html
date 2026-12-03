@@ -40,13 +40,15 @@
                 <small>{{item.areaName || 'Área sin definir'}}<span *ngIf="item.contractTypeName"> · {{item.contractTypeName}}</span></small>
               </td>
               <td>
-                <strong *ngIf="item.username; else noAccount">{{item.username}}</strong>
-                <ng-template #noAccount><strong class="employees-muted">Sin cuenta vinculada</strong></ng-template>
-                <small *ngIf="item.email">{{item.email}}</small>
-                <small *ngIf="item.systemRoleName">Rol de acceso: {{item.systemRoleName}}</small>
-                <small *ngIf="item.username">
-                  <app-ui-status [label]="item.userIsActive ? 'Acceso activo' : 'Acceso desactivado'"
+                <div class="employees-account-line">
+                  <strong *ngIf="item.username; else noAccount">{{item.username}}</strong>
+                  <ng-template #noAccount><strong class="employees-muted">Sin cuenta vinculada</strong></ng-template>
+                  <app-ui-status *ngIf="item.username"
+                    [label]="item.userIsActive ? 'Acceso activo' : 'Acceso desactivado'"
                     [tone]="item.userIsActive ? 'success' : 'danger'" />
+                </div>
+                <small *ngIf="item.email || item.systemRoleName">
+                  {{item.email || 'Sin correo'}}<span *ngIf="item.systemRoleName"> · {{item.systemRoleName}}</span>
                 </small>
               </td>
               <td>

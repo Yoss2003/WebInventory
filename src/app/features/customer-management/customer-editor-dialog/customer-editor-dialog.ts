@@ -7,7 +7,6 @@ import { Customer, CustomerWrite } from '../../../core/models/customer.model';
 import { CustomerService } from '../../../core/services/customers';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
-import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
@@ -16,7 +15,7 @@ export interface CustomerEditorDialogData { customer?: Customer; }
 @Component({
   selector: 'app-customer-editor-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiButtonDirective, UiControlDirective],
+  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiControlDirective],
   templateUrl: './customer-editor-dialog.html',
   styleUrl: './customer-editor-dialog.scss'
 })

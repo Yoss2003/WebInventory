@@ -113,7 +113,8 @@ export class CustomerManagementComponent implements OnInit {
       CustomerEditorDialogComponent, 'mainForm', {
         data,
         panelClass: 'inv-seven-modal',
-        width: 'min(760px, calc(100vw - 24px))',
+        width: 'min(980px, calc(100vw - 24px))',
+        height: 'auto',
         maxWidth: 'calc(100vw - 24px)',
         maxHeight: 'calc(100dvh - 24px)',
         autoFocus: 'first-tabbable',

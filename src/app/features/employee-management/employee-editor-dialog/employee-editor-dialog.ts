@@ -1,15 +1,18 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { Employee, EmployeeUpdate } from '../../../core/models/employee.model';
 import { EmployeeService } from '../../../core/services/employees';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
-import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
+import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
-import { UiStatusComponent } from '../../../shared/ui/components/ui-status.component';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
 export interface EmployeeEditorDialogData { employee: Employee; }
@@ -17,7 +20,21 @@ export interface EmployeeEditorDialogData { employee: Employee; }
 @Component({
   selector: 'app-employee-editor-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiButtonDirective, UiControlDirective, UiStatusComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatIconModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    ModalShellComponent,
+    UiControlDirective,
+    UiSelectComponent
+  ],
+  providers: [
+    provideNativeDateAdapter(),
+    { provide: MAT_DATE_LOCALE, useValue: 'es-PE' }
+  ],
   templateUrl: './employee-editor-dialog.html',
   styleUrl: './employee-editor-dialog.scss'
 })
@@ -30,18 +47,32 @@ export class EmployeeEditorDialogComponent {
 
   readonly employee = this.data.employee;
   saving = false;
+
+  readonly statusOptions: UiSelectOption[] = [
+    { value: 'active', label: 'Activo' },
+    { value: 'inactive', label: 'Inactivo' }
+  ];
+
   editing = {
     firstName: this.employee.firstName || '',
     lastName: this.employee.lastName || '',
     dni: this.employee.dni || '',
     age: this.employee.age == null ? '' : String(this.employee.age),
-    birthDate: this.employee.birthDate || '',
+    birthDate: this.parseIsoDate(this.employee.birthDate),
     jobPositionName: this.employee.jobPositionName || '',
     areaName: this.employee.areaName || '',
-    hireDate: this.employee.hireDate || '',
+    hireDate: this.parseIsoDate(this.employee.hireDate),
     contractTypeName: this.employee.contractTypeName || '',
     isActive: this.employee.isActive
   };
+
+  get statusValue(): string {
+    return this.editing.isActive ? 'active' : 'inactive';
+  }
+
+  onStatusChange(value: UiSelectValue): void {
+    this.editing.isActive = value === 'active';
+  }
 
   get valid(): boolean {
     const age = this.editing.age.trim() ? Number(this.editing.age) : null;
@@ -80,12 +111,12 @@ export class EmployeeEditorDialogComponent {
       lastName: this.editing.lastName.trim(),
       dni: this.editing.dni.trim() || null,
       age,
-      birthDate: this.editing.birthDate || null,
+      birthDate: this.formatIsoDate(this.editing.birthDate),
       jobPositionId: this.employee.jobPositionId ?? null,
       jobPositionName: this.editing.jobPositionName.trim() || null,
       areaId: this.employee.areaId ?? null,
       areaName: this.editing.areaName.trim() || null,
-      hireDate: this.editing.hireDate || null,
+      hireDate: this.formatIsoDate(this.editing.hireDate),
       contractTypeId: this.employee.contractTypeId ?? null,
       contractTypeName: this.editing.contractTypeName.trim() || null,
       statusId: this.employee.statusId ?? 1,
@@ -103,5 +134,23 @@ export class EmployeeEditorDialogComponent {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  private parseIsoDate(value?: string | null): Date | null {
+    if (!value) return null;
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value.trim());
+    if (match) {
+      return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  private formatIsoDate(value: Date | null): string | null {
+    if (!value || Number.isNaN(value.getTime())) return null;
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, '0');
+    const d = String(value.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 }

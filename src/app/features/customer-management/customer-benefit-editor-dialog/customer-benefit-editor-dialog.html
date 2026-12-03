@@ -18,41 +18,68 @@
     <section class="benefit-editor__section">
       <div class="benefit-editor__heading">
         <mat-icon aria-hidden="true">loyalty</mat-icon>
-        <div><h3>Configuración comercial</h3><p>Define el beneficio, su valor y las condiciones bajo las que se ofrece.</p></div>
+        <div>
+          <h3>Configuración comercial</h3>
+          <p>Define el beneficio, su valor y las condiciones bajo las que se ofrece.</p>
+        </div>
       </div>
+
       <div class="benefit-editor__grid">
-        <label class="wide"><span>Nombre del beneficio <b>*</b></span>
+        <label>
+          <span>Nombre del beneficio <b>*</b></span>
           <input appUiControl [(ngModel)]="editing.name" maxlength="150" placeholder="Ej. Cliente frecuente: 10% de descuento" />
         </label>
-        <label class="wide"><span>Tipo de beneficio <b>*</b></span>
-          <select appUiControl [(ngModel)]="editing.benefitType">
-            <option *ngFor="let type of types" [ngValue]="type.value">{{type.label}}</option>
-          </select>
-        </label>
+
+        <div class="benefit-editor__field">
+          <label id="benefit-type-label">Tipo de beneficio <b>*</b></label>
+          <app-ui-select
+            [value]="editing.benefitType"
+            [options]="typeOptions"
+            ariaLabel="Tipo de beneficio"
+            (valueChange)="onBenefitTypeChange($event)" />
+        </div>
+
         <p class="benefit-editor__type-description wide">{{selectedTypeDescription}}</p>
+
         <label *ngIf="isMonetary" class="wide">
           <span>{{isPercentage ? 'Descuento (%)' : editing.benefitType === 'fixed_discount' ? 'Importe de descuento (S/)' : 'Precio unitario preferencial (S/)'}} <b>*</b></span>
           <input appUiControl [(ngModel)]="editing.value" type="number" min="0"
             [max]="isPercentage ? 100 : null" step="0.01" />
         </label>
-        <label class="wide"><span>Descripción</span>
+
+        <label class="wide">
+          <span>Descripción</span>
           <textarea appUiControl [(ngModel)]="editing.description" rows="2" maxlength="1000"
             placeholder="Explica qué recibe el cliente..."></textarea>
         </label>
-        <label class="wide"><span>Condiciones de aplicación</span>
+
+        <label class="wide">
+          <span>Condiciones de aplicación</span>
           <textarea appUiControl [(ngModel)]="editing.conditions" rows="2" maxlength="1000"
             placeholder="Ej. Válido para compras desde S/ 100, no acumulable con otras promociones..."></textarea>
         </label>
-        <label><span>Válido desde</span><input appUiControl [(ngModel)]="editing.validFrom" type="date" /></label>
-        <label><span>Válido hasta</span><input appUiControl [(ngModel)]="editing.validUntil" type="date" /></label>
-        <label class="benefit-editor__active">
-          <span>Estado</span>
-          <select appUiControl [(ngModel)]="editing.isActive">
-            <option [ngValue]="true">Activo</option>
-            <option [ngValue]="false">Inactivo</option>
-          </select>
-        </label>
+
+        <div class="benefit-editor__field">
+          <label id="benefit-from-label">Válido desde</label>
+          <mat-form-field appearance="outline" class="employee-editor__date ui-v2-date-field" subscriptSizing="dynamic">
+            <input matInput [matDatepicker]="validFromPicker" [(ngModel)]="editing.validFrom"
+              aria-labelledby="benefit-from-label" placeholder="dd/mm/aaaa" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="validFromPicker"></mat-datepicker-toggle>
+            <mat-datepicker #validFromPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <div class="benefit-editor__field">
+          <label id="benefit-until-label">Válido hasta</label>
+          <mat-form-field appearance="outline" class="employee-editor__date ui-v2-date-field" subscriptSizing="dynamic">
+            <input matInput [matDatepicker]="validUntilPicker" [(ngModel)]="editing.validUntil"
+              aria-labelledby="benefit-until-label" placeholder="dd/mm/aaaa" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="validUntilPicker"></mat-datepicker-toggle>
+            <mat-datepicker #validUntilPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
       </div>
+
       <p class="benefit-editor__footnote" *ngIf="isMonetary">
         Este descuento se aplicará en el POS sólo cuando el usuario tenga permiso para aplicar descuentos.
       </p>

@@ -15,44 +15,80 @@
   (actionClicked)="handleAction($event)"
   (closeRequested)="close()">
   <div class="employee-editor">
-    <div class="employee-editor__account">
-      <mat-icon aria-hidden="true">account_circle</mat-icon>
-      <div>
-        <strong>Cuenta de acceso vinculada</strong>
-        <span>{{employee.username || 'Sin cuenta vinculada'}}<small *ngIf="employee.email"> · {{employee.email}}</small><small *ngIf="employee.systemRoleName"> · Rol de acceso: {{employee.systemRoleName}}</small></span>
-      </div>
-      <app-ui-status
-        *ngIf="employee.userId"
-        [label]="employee.userIsActive ? 'Acceso activo' : 'Acceso desactivado'"
-        [tone]="employee.userIsActive ? 'success' : 'danger'" />
-    </div>
-
     <section class="employee-editor__section">
       <div class="employee-editor__heading">
         <mat-icon aria-hidden="true">badge</mat-icon>
-        <div><h3>Datos personales y laborales</h3><p>Estos campos describen el vínculo de trabajo, no los permisos del sistema.</p></div>
+        <div>
+          <h3>Datos personales y laborales</h3>
+          <p>Estos campos describen el vínculo de trabajo, no los permisos del sistema.</p>
+        </div>
       </div>
+
       <div class="employee-editor__grid">
-        <label><span>Nombre <b>*</b></span><input appUiControl [(ngModel)]="editing.firstName" maxlength="150" /></label>
-        <label><span>Apellidos <b>*</b></span><input appUiControl [(ngModel)]="editing.lastName" maxlength="150" /></label>
-        <label><span>DNI</span><input appUiControl [(ngModel)]="editing.dni" maxlength="20" inputmode="numeric" /></label>
-        <label><span>Edad</span><input appUiControl [(ngModel)]="editing.age" type="number" min="0" max="120" step="1" /></label>
-        <label><span>Fecha de nacimiento</span><input appUiControl [(ngModel)]="editing.birthDate" type="date" /></label>
-        <label><span>Fecha de ingreso</span><input appUiControl [(ngModel)]="editing.hireDate" type="date" /></label>
-        <label><span>Cargo o puesto</span><input appUiControl [(ngModel)]="editing.jobPositionName" maxlength="120" placeholder="Ej. Vendedor" /></label>
-        <label><span>Área o departamento</span><input appUiControl [(ngModel)]="editing.areaName" maxlength="120" placeholder="Ej. Ventas" /></label>
-        <label><span>Tipo de contrato</span><input appUiControl [(ngModel)]="editing.contractTypeName" maxlength="120" placeholder="Ej. Tiempo completo" /></label>
-        <label class="employee-editor__status">
-          <span>Estado laboral</span>
-          <select appUiControl [(ngModel)]="editing.isActive">
-            <option [ngValue]="true">Activo</option>
-            <option [ngValue]="false">Inactivo</option>
-          </select>
+        <label>
+          <span>Nombre <b>*</b></span>
+          <input appUiControl [(ngModel)]="editing.firstName" maxlength="150" />
         </label>
+
+        <label>
+          <span>Apellidos <b>*</b></span>
+          <input appUiControl [(ngModel)]="editing.lastName" maxlength="150" />
+        </label>
+
+        <label>
+          <span>DNI</span>
+          <input appUiControl [(ngModel)]="editing.dni" maxlength="20" inputmode="numeric" />
+        </label>
+
+        <label>
+          <span>Edad</span>
+          <input appUiControl [(ngModel)]="editing.age" type="number" min="0" max="120" step="1" />
+        </label>
+
+        <div class="employee-editor__field">
+          <label id="emp-birth-label">Fecha de nacimiento</label>
+          <mat-form-field appearance="outline" class="employee-editor__date ui-v2-date-field" subscriptSizing="dynamic">
+            <input matInput [matDatepicker]="birthPicker" [(ngModel)]="editing.birthDate"
+              aria-labelledby="emp-birth-label" placeholder="dd/mm/aaaa" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="birthPicker"></mat-datepicker-toggle>
+            <mat-datepicker #birthPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <div class="employee-editor__field">
+          <label id="emp-hire-label">Fecha de ingreso</label>
+          <mat-form-field appearance="outline" class="employee-editor__date ui-v2-date-field" subscriptSizing="dynamic">
+            <input matInput [matDatepicker]="hirePicker" [(ngModel)]="editing.hireDate"
+              aria-labelledby="emp-hire-label" placeholder="dd/mm/aaaa" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="hirePicker"></mat-datepicker-toggle>
+            <mat-datepicker #hirePicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <label>
+          <span>Cargo o puesto</span>
+          <input appUiControl [(ngModel)]="editing.jobPositionName" maxlength="120" placeholder="Ej. Vendedor" />
+        </label>
+
+        <label>
+          <span>Área o departamento</span>
+          <input appUiControl [(ngModel)]="editing.areaName" maxlength="120" placeholder="Ej. Ventas" />
+        </label>
+
+        <label>
+          <span>Tipo de contrato</span>
+          <input appUiControl [(ngModel)]="editing.contractTypeName" maxlength="120" placeholder="Ej. Tiempo completo" />
+        </label>
+
+        <div class="employee-editor__field">
+          <label id="emp-status-label">Estado laboral</label>
+          <app-ui-select
+            [value]="statusValue"
+            [options]="statusOptions"
+            ariaLabel="Estado laboral"
+            (valueChange)="onStatusChange($event)" />
+        </div>
       </div>
     </section>
-    <p class="employee-editor__note">
-      La cuenta vinculada no se activa ni desactiva desde esta ficha. Para cambiar el acceso de inicio de sesión, utiliza Gestión de usuarios.
-    </p>
   </div>
 </app-modal-shell>
