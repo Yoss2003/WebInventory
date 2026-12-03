@@ -1,13 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Customer, CustomerWrite } from '../../../core/models/customer.model';
+import { CUSTOMER_TYPE_OPTIONS, Customer, CustomerType, CustomerWrite } from '../../../core/models/customer.model';
 import { CustomerService } from '../../../core/services/customers';
+import { ExternalConsultasService } from '../../../core/services/external-consultas';
+import { Subscription, timeout } from 'rxjs';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
+import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
 export interface CustomerEditorDialogData { customer?: Customer; }
@@ -15,16 +18,21 @@ export interface CustomerEditorDialogData { customer?: Customer; }
 @Component({
   selector: 'app-customer-editor-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiControlDirective],
+  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiControlDirective, UiSelectComponent],
   templateUrl: './customer-editor-dialog.html',
   styleUrl: './customer-editor-dialog.scss'
 })
-export class CustomerEditorDialogComponent {
+export class CustomerEditorDialogComponent implements OnDestroy {
   readonly data = inject<CustomerEditorDialogData>(MAT_DIALOG_DATA);
   private readonly dialog = inject(MatDialogRef<CustomerEditorDialogComponent, boolean>);
   private readonly api = inject(CustomerService);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly external = inject(ExternalConsultasService);
+  private rucRequest?: Subscription;
+  rucLoading = false;
+  rucError = '';
+  readonly customerTypeOptions: UiSelectOption[] = CUSTOMER_TYPE_OPTIONS.map(x => ({ value: x.value, label: x.label }));
 
   readonly customer = this.data.customer;
   saving = false;
@@ -34,11 +42,54 @@ export class CustomerEditorDialogComponent {
     phone: this.customer?.phone || '',
     email: this.customer?.email || '',
     address: this.customer?.address || '',
-    segment: this.customer?.segment || '',
+    customerType: this.customer?.customerType || 'regular' as CustomerType,
     commercialNotes: this.customer?.commercialNotes || ''
   };
 
   get isEdit(): boolean { return !!this.customer; }
+
+  onCustomerTypeChange(value: UiSelectValue): void {
+    if (typeof value === 'string') this.editing.customerType = value as CustomerType;
+  }
+
+  get canConsultRuc(): boolean {
+    return /^\\d{11}$/.test(this.editing.documentNumber.trim()) && !this.rucLoading;
+  }
+
+  consultRuc(): void {
+    const ruc = this.editing.documentNumber.trim();
+    if (!/^\\d{11}$/.test(ruc) || this.rucLoading) {
+      this.rucError = 'Ingresa un RUC válido de 11 dígitos.';
+      return;
+    }
+    this.rucRequest?.unsubscribe();
+    this.rucLoading = true;
+    this.rucError = '';
+    this.rucRequest = this.external.ruc(ruc).pipe(timeout(20000)).subscribe({
+      next: result => {
+        if (this.editing.documentNumber.trim() !== ruc) return;
+        this.rucLoading = false;
+        if (!result.businessName?.trim()) {
+          this.rucError = 'SUNAT no devolvió una razón social válida.';
+        } else {
+          this.editing.name = result.businessName.trim();
+          this.editing.address = result.address?.trim() || this.editing.address;
+          this.cdr.markForCheck();
+        }
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        if (this.editing.documentNumber.trim() !== ruc) return;
+        this.rucLoading = false;
+        const response = error as { error?: { error?: string }; status?: number };
+        this.rucError = String(response?.error?.error ||
+          (response?.status === 0 ? 'No se pudo conectar con la API.' : 'No fue posible consultar SUNAT.'));
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  ngOnDestroy(): void { this.rucRequest?.unsubscribe(); }
   get valid(): boolean {
     return !!this.editing.name.trim() &&
       this.editing.name.trim().length <= 255 &&
@@ -71,7 +122,7 @@ export class CustomerEditorDialogComponent {
       phone: this.editing.phone.trim() || null,
       email: this.editing.email.trim() || null,
       address: this.editing.address.trim() || null,
-      segment: this.editing.segment.trim() || null,
+      customerType: this.editing.customerType,
       commercialNotes: this.editing.commercialNotes.trim() || null,
       registrationDate: this.customer?.registrationDate || new Date().toISOString()
     };
