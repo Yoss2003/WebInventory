@@ -86,13 +86,12 @@
               [(ngModel)]="conditionValueSearch"
               [placeholder]="selectedConditionType === 'articleIds' ? 'Buscar artículo por nombre o código' : selectedConditionType === 'categoryIds' ? 'Buscar categoría' : 'Buscar marca'" />
             <app-ui-select
-              [value]="selectedConditionValues"
+              [value]="selectedConditionValue"
               [options]="conditionValueOptions"
-              [multiple]="true"
               [disabled]="loadingCatalogs && isCatalogCondition"
-              placeholder="Selecciona uno o varios valores"
-              ariaLabel="Valores de la condición"
-              (valueChange)="onConditionValuesChange($event)" />
+              placeholder="Selecciona un valor"
+              ariaLabel="Valor de la condición"
+              (valueChange)="onConditionValueChange($event)" />
             <small *ngIf="isCatalogCondition && loadingCatalogs">Cargando opciones del catálogo...</small>
             <small *ngIf="isCatalogCondition && !loadingCatalogs && !conditionValueOptions.length">
               No hay opciones disponibles para este criterio.
