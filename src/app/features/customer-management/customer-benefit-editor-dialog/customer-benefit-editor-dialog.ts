@@ -85,7 +85,7 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
   categories: Category[] = [];
   brands: Brand[] = [];
   selectedConditionType: BenefitConditionKind | null = null;
-  selectedConditionValues: UiSelectValue = [];
+  selectedConditionValue: UiSelectValue = null;
   selectedConditionNumber = '';
   conditionValueSearch = '';
 
@@ -182,8 +182,11 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
   }
 
   get availableConditionOptions(): UiSelectOption[] {
-    return this.conditionTypeOptions.filter(option =>
-      !this.isConditionApplied(option.value as BenefitConditionKind));
+    return this.conditionTypeOptions.filter(option => {
+      const kind = option.value as BenefitConditionKind;
+      const allowsMultipleValues = !['minimumPurchaseAmount', 'minimumQuantity'].includes(kind);
+      return allowsMultipleValues || !this.isConditionApplied(kind);
+    });
   }
 
   get isNumericCondition(): boolean {
@@ -235,12 +238,9 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
         return [];
     }
 
-    const selected = Array.isArray(this.selectedConditionValues)
-      ? this.selectedConditionValues
-      : this.selectedConditionValues == null ? [] : [this.selectedConditionValues];
     const query = this.conditionValueSearch.trim().toLocaleLowerCase('es');
     return options.filter(option =>
-      selected.some(value => Object.is(value, option.value)) ||
+      Object.is(this.selectedConditionValue, option.value) ||
       !query || option.label.toLocaleLowerCase('es').includes(query));
   }
 
@@ -250,10 +250,9 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
       const value = Number(this.selectedConditionNumber);
       return this.selectedConditionNumber.trim() !== '' && Number.isFinite(value) && value > 0;
     }
-    const values = Array.isArray(this.selectedConditionValues)
-      ? this.selectedConditionValues
-      : this.selectedConditionValues == null ? [] : [this.selectedConditionValues];
-    return values.length > 0;
+    return this.selectedConditionValue !== null &&
+      this.selectedConditionValue !== '' &&
+      this.selectedConditionValue !== undefined;
   }
 
   private isConditionApplied(kind: BenefitConditionKind): boolean {
@@ -273,22 +272,18 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
     this.selectedConditionType = typeof value === 'string'
       ? value as BenefitConditionKind
       : null;
-    this.selectedConditionValues = [];
+    this.selectedConditionValue = null;
     this.selectedConditionNumber = '';
     this.conditionValueSearch = '';
   }
 
-  onConditionValuesChange(value: UiSelectValue): void {
-    this.selectedConditionValues = Array.isArray(value)
-      ? value
-      : value == null ? [] : [value];
+  onConditionValueChange(value: UiSelectValue): void {
+    this.selectedConditionValue = Array.isArray(value) ? value[0] ?? null : value;
   }
 
   addCondition(): void {
     if (!this.canAddCondition || !this.selectedConditionType) return;
-    const values = Array.isArray(this.selectedConditionValues)
-      ? this.selectedConditionValues
-      : this.selectedConditionValues == null ? [] : [this.selectedConditionValues];
+    const value = this.selectedConditionValue;
 
     switch (this.selectedConditionType) {
       case 'minimumPurchaseAmount':
@@ -298,24 +293,30 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
         this.ruleMinimumQuantity = String(Number(this.selectedConditionNumber));
         break;
       case 'customerTypes':
-        this.ruleCustomerTypes = [...new Set(values.map(String))];
+        if (typeof value === 'string') this.ruleCustomerTypes = [...new Set([...this.ruleCustomerTypes, value])];
         break;
       case 'paymentMethods':
-        this.rulePaymentMethods = [...new Set(values.map(String))];
+        if (typeof value === 'string') this.rulePaymentMethods = [...new Set([...this.rulePaymentMethods, value])];
         break;
-      case 'articleIds':
-        this.ruleArticleIds = [...new Set(values.map(Number).filter(value => Number.isInteger(value) && value > 0))];
+      case 'articleIds': {
+        const id = Number(value);
+        if (Number.isInteger(id) && id > 0) this.ruleArticleIds = [...new Set([...this.ruleArticleIds, id])];
         break;
-      case 'categoryIds':
-        this.ruleCategoryIds = [...new Set(values.map(Number).filter(value => Number.isInteger(value) && value > 0))];
+      }
+      case 'categoryIds': {
+        const id = Number(value);
+        if (Number.isInteger(id) && id > 0) this.ruleCategoryIds = [...new Set([...this.ruleCategoryIds, id])];
         break;
-      case 'brandIds':
-        this.ruleBrandIds = [...new Set(values.map(Number).filter(value => Number.isInteger(value) && value > 0))];
+      }
+      case 'brandIds': {
+        const id = Number(value);
+        if (Number.isInteger(id) && id > 0) this.ruleBrandIds = [...new Set([...this.ruleBrandIds, id])];
         break;
+      }
     }
 
     this.selectedConditionType = null;
-    this.selectedConditionValues = [];
+    this.selectedConditionValue = null;
     this.selectedConditionNumber = '';
     this.conditionValueSearch = '';
     this.cdr.markForCheck();
