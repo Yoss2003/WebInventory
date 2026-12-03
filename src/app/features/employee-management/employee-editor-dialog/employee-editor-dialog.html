@@ -51,7 +51,7 @@
             <input matInput [matDatepicker]="birthPicker" [(ngModel)]="editing.birthDate"
               aria-labelledby="emp-birth-label" placeholder="dd/mm/aaaa" readonly />
             <mat-datepicker-toggle matIconSuffix [for]="birthPicker"></mat-datepicker-toggle>
-            <mat-datepicker #birthPicker></mat-datepicker>
+            <mat-datepicker #birthPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
           </mat-form-field>
         </div>
 
@@ -61,7 +61,7 @@
             <input matInput [matDatepicker]="hirePicker" [(ngModel)]="editing.hireDate"
               aria-labelledby="emp-hire-label" placeholder="dd/mm/aaaa" readonly />
             <mat-datepicker-toggle matIconSuffix [for]="hirePicker"></mat-datepicker-toggle>
-            <mat-datepicker #hirePicker></mat-datepicker>
+            <mat-datepicker #hirePicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
           </mat-form-field>
         </div>
 
