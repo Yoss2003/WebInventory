@@ -1,0 +1,73 @@
+<app-modal-shell
+  class="inv-modal-adaptive-height"
+  type="mainForm"
+  title="Descuentos por tipo de cliente"
+  [subtitleVisible]="false"
+  [infoVisible]="true"
+  infoTooltip="Configura el descuento automático de cada tipo de cliente. Se aplica al seleccionar un cliente en el POS, siempre que esté activo y dentro de su vigencia. No se acumula con un beneficio individual."
+  icon="percent"
+  [sections]="sections"
+  [activeSection]="0"
+  [footerActions]="actions"
+  [busyActionId]="saving ? 'primary' : null"
+  [closeVisible]="false"
+  [contentScrollable]="true"
+  (actionClicked)="handleAction($event)"
+  (closeRequested)="close()">
+  <div class="customer-type-discounts">
+    <div class="customer-type-discounts__intro">
+      <div>
+        <strong>Tarifas comerciales automáticas</strong>
+        <p>Define el porcentaje correspondiente a cada clasificación.</p>
+      </div>
+      <app-ui-status [label]="loading ? 'Cargando' : loaded ? 'Configuración lista' : 'Pendiente'"
+        [tone]="loaded && !loading ? 'success' : 'neutral'" />
+    </div>
+
+    <div class="customer-type-discounts__table-wrap">
+      <table class="customer-type-discounts__table">
+        <thead>
+          <tr>
+            <th>Tipo de cliente</th>
+            <th>Descuento</th>
+            <th>Vigencia desde</th>
+            <th>Vigencia hasta</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows; trackBy: trackByType">
+            <td><strong>{{row.label}}</strong></td>
+            <td>
+              <div class="customer-type-discounts__percentage">
+                <input appUiControl type="number" min="0" max="100" step="0.01"
+                  [ngModel]="row.discountPercentage"
+                  (ngModelChange)="onPercentageChange(row, $event)"
+                  [disabled]="loading || saving" />
+                <span>%</span>
+              </div>
+            </td>
+            <td><input appUiControl type="date" [(ngModel)]="row.validFrom" [disabled]="loading || saving" /></td>
+            <td><input appUiControl type="date" [(ngModel)]="row.validUntil" [disabled]="loading || saving" /></td>
+            <td>
+              <select appUiControl [ngModel]="row.isActive ? 'active' : 'inactive'"
+                (ngModelChange)="onActiveChange(row, $event)" [disabled]="loading || saving">
+                <option value="active">Activo</option>
+                <option value="inactive">Inactivo</option>
+              </select>
+            </td>
+          </tr>
+          <tr *ngIf="loaded && !rows.length">
+            <td colspan="5" class="customer-type-discounts__empty">No se pudo obtener la lista de tipos de cliente.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="customer-type-discounts__note">
+      Un descuento de 0% no genera ajuste. La vigencia es opcional; si no la defines, el descuento permanece disponible hasta que lo desactives.
+    </p>
+    <p class="customer-type-discounts__error" *ngIf="!valid && loaded">
+      Revisa los porcentajes (0 a 100, máximo dos decimales) y que la fecha final no sea anterior a la inicial.
+    </p>
+  </div>
+</app-modal-shell>
