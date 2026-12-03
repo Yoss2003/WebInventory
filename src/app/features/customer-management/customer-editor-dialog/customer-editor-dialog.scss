@@ -76,6 +76,11 @@
     align-self: flex-start;
     margin-top: 4px;
 }
+.customer-editor__lookup-hint {
+    color: var(--inv-muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
 .customer-editor__lookup-error {
     color: var(--inv-danger);
     font-size: 11px;
