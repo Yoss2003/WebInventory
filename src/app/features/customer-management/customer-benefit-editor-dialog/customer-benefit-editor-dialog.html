@@ -31,7 +31,7 @@
             placeholder="Ej. VIP: 10% en compras desde S/ 150" />
         </label>
 
-        <div class="benefit-editor__field">
+        <div class="benefit-editor__field benefit-editor__type-field">
           <label id="benefit-type-label">Tipo de beneficio <b>*</b></label>
           <app-ui-select [value]="editing.benefitType" [options]="typeOptions"
             ariaLabel="Tipo de beneficio" (valueChange)="onBenefitTypeChange($event)" />
@@ -66,17 +66,21 @@
 
       <div class="benefit-editor__condition-builder">
         <div class="benefit-editor__condition-field">
-          <label for="benefit-condition-type">Tipo de condición</label>
+          <label for="benefit-condition-type">Criterio de aplicación</label>
           <app-ui-select id="benefit-condition-type"
             [value]="selectedConditionType"
             [options]="availableConditionOptions"
-            placeholder="Selecciona el criterio que debe cumplirse"
-            ariaLabel="Tipo de condición"
+            [multiple]="false"
+            placeholder="Selecciona una condición"
+            ariaLabel="Criterio de aplicación"
             (valueChange)="onConditionTypeChange($event)" />
+          <small *ngIf="!selectedConditionType" class="benefit-editor__condition-hint">
+            El siguiente selector se adapta al criterio que elijas.
+          </small>
         </div>
 
         <div class="benefit-editor__condition-field" *ngIf="selectedConditionType">
-          <label>{{conditionValueLabel}}</label>
+          <label for="benefit-condition-value">{{conditionValueLabel}}</label>
           <input *ngIf="isNumericCondition" appUiControl
             [(ngModel)]="selectedConditionNumber" type="number" min="0.01" step="0.01"
             [placeholder]="selectedConditionType === 'minimumPurchaseAmount' ? 'Ej. 150.00' : 'Ej. 3'" />
@@ -85,12 +89,13 @@
             <input *ngIf="isCatalogCondition" appUiControl
               [(ngModel)]="conditionValueSearch"
               [placeholder]="selectedConditionType === 'articleIds' ? 'Buscar artículo por nombre o código' : selectedConditionType === 'categoryIds' ? 'Buscar categoría' : 'Buscar marca'" />
-            <app-ui-select
+            <app-ui-select id="benefit-condition-value"
               [value]="selectedConditionValue"
               [options]="conditionValueOptions"
+              [multiple]="false"
               [disabled]="loadingCatalogs && isCatalogCondition"
-              placeholder="Selecciona un valor"
-              ariaLabel="Valor de la condición"
+              placeholder="Selecciona un valor relacionado"
+              ariaLabel="Valor relacionado"
               (valueChange)="onConditionValueChange($event)" />
             <small *ngIf="isCatalogCondition && loadingCatalogs">Cargando opciones del catálogo...</small>
             <small *ngIf="isCatalogCondition && !loadingCatalogs && !conditionValueOptions.length">

@@ -58,10 +58,17 @@ export class CustomerEditorDialogComponent implements OnDestroy {
   }
 
   get documentLookupLabel(): string {
-    return this.editing.documentNumber.trim().length === 8 ? 'Consultar RENIEC' : 'Consultar SUNAT';
+    const documentNumber = this.editing.documentNumber.trim();
+    if (/^\d{8}$/.test(documentNumber)) return 'Consultar RENIEC';
+    if (/^\d{11}$/.test(documentNumber)) return 'Consultar SUNAT';
+    return 'Consultar documento';
   }
 
-  onDocumentNumberChange(): void {
+  onDocumentNumberChange(value: string): void {
+    const enteredValue = String(value ?? '');
+    const sanitizedValue = enteredValue.replace(/\D/g, '').slice(0, 11);
+    if (sanitizedValue !== enteredValue) this.editing.documentNumber = sanitizedValue;
+
     this.documentRequest?.unsubscribe();
     this.documentLoading = false;
     this.documentError = '';

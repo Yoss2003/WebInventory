@@ -26,16 +26,19 @@
         </label>
         <div class="customer-editor__document-field">
           <label><span>DNI / RUC</span>
-            <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="11" inputmode="numeric" (ngModelChange)="onDocumentNumberChange()"
+            <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="11" inputmode="numeric" (ngModelChange)="onDocumentNumberChange($event)"
               placeholder="DNI o RUC" autocomplete="off" />
           </label>
-          <button *ngIf="isDniOrRuc" type="button"
+          <button type="button"
             appUiButton="secondary" class="customer-editor__lookup"
-            [disabled]="documentLoading" [uiButtonLoading]="documentLoading"
+            [disabled]="!isDniOrRuc || documentLoading" [uiButtonLoading]="documentLoading"
             (click)="consultDocument()">
             <mat-icon aria-hidden="true">travel_explore</mat-icon>
             {{documentLookupLabel}}
           </button>
+          <small *ngIf="!isDniOrRuc" class="customer-editor__lookup-hint">
+            Ingresa un DNI de 8 dígitos o un RUC de 11 para habilitar la consulta.
+          </small>
           <small *ngIf="documentError" class="customer-editor__lookup-error" role="alert">{{documentError}}</small>
         </div>
         <label><span>Teléfono</span>
