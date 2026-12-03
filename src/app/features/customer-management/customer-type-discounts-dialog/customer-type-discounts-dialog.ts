@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { CustomerService } from '../../../core/services/customers';
@@ -14,7 +15,7 @@ export interface CustomerTypeDiscountsDialogData {}
 @Component({
   selector: 'app-customer-type-discounts-dialog',
   standalone: true,
-  imports: [CommonModule, ModalShellComponent, UiControlDirective, UiStatusComponent],
+  imports: [CommonModule, FormsModule, ModalShellComponent, UiControlDirective, UiStatusComponent],
   templateUrl: './customer-type-discounts-dialog.html',
   styleUrl: './customer-type-discounts-dialog.scss'
 })
