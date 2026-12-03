@@ -169,6 +169,13 @@
   min-width: 0;
 }
 
+.benefit-editor__condition-field > label {
+  display: block;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+}
+
 .benefit-editor__condition-field {
   display: flex;
   flex-direction: column;
