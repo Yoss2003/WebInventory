@@ -49,7 +49,7 @@ export class CustomerManagementComponent implements OnInit {
   get filtered(): Customer[] {
     const q = this.filter.trim().toLocaleLowerCase('es');
     return this.customers.filter(c => !q || [
-      c.name, c.documentNumber, c.phone, c.email, c.segment, c.address
+      c.name, c.documentNumber, c.phone, c.email, c.customerType, c.address
     ].some(value => String(value ?? '').toLocaleLowerCase('es').includes(q)));
   }
 
