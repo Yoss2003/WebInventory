@@ -1,6 +1,8 @@
-/* Overlay global de Angular Material: se renderiza fuera del árbol del modal.
-   Los tokens se definen en el panel del calendario para conservar los colores de OmniStock. */
-.mat-datepicker-content.inv-standard-datepicker-panel {
+/* El panel de fechas se monta en el CDK overlay, fuera del árbol del modal.
+   En Angular Material actual, panelClass se aplica a mat-calendar, no al contenedor
+   mat-datepicker-content. Los tokens se heredan desde el contenedor y los estados
+   de las celdas se aplican al calendario interno. */
+.mat-datepicker-content {
   color-scheme: dark;
   color: var(--inv-text, #edf5fc);
   background: var(--inv-panel, #172531);
@@ -26,43 +28,43 @@
   --mat-datepicker-calendar-header-divider-color: var(--inv-border, #51697c);
 }
 
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar {
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel {
   color: var(--inv-text, #edf5fc);
 }
 
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-body-cell-content {
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-body-cell-content {
   color: var(--inv-text, #edf5fc);
 }
 
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-body-selected {
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-body-selected {
   color: var(--inv-company-on-accent, #12202B);
 }
 
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-body-disabled > .mat-calendar-body-cell-content {
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-body-disabled > .mat-calendar-body-cell-content {
   color: var(--inv-muted, #9aaeba);
 }
 
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-body-today:not(.mat-calendar-body-selected) {
   border-color: var(--inv-company-accent, #A2D149);
 }
 
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-body-cell:not(.mat-calendar-body-disabled):hover
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-body-cell:not(.mat-calendar-body-disabled):hover
   > .mat-calendar-body-cell-content:not(.mat-calendar-body-selected) {
   background: color-mix(in srgb, var(--inv-company-accent, #A2D149) 16%, transparent);
 }
 
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-table-header th,
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-body-label {
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-table-header th,
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-body-label {
   color: var(--inv-muted, #a9bfcd);
 }
 
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-previous-button,
-.mat-datepicker-content.inv-standard-datepicker-panel .mat-calendar-next-button {
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-previous-button,
+.mat-datepicker-content .mat-calendar.inv-standard-datepicker-panel .mat-calendar-next-button {
   color: var(--inv-text, #edf5fc);
 }
 
 @media (max-width: 360px) {
-  .mat-datepicker-content.inv-standard-datepicker-panel {
+  .mat-datepicker-content {
     max-width: calc(100vw - 24px);
   }
 }
