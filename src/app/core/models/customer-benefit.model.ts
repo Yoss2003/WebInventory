@@ -11,6 +11,7 @@ export interface CustomerBenefit {
   description?: string | null;
   value?: number | null;
   conditions?: string | null;
+  rules?: CustomerBenefitRules | null;
   validFrom?: string | null;
   validUntil?: string | null;
   isActive: boolean;
@@ -23,6 +24,7 @@ export interface CustomerBenefitWrite {
   description: string | null;
   value: number | null;
   conditions: string | null;
+  rules: CustomerBenefitRules | null;
   validFrom: string | null;
   validUntil: string | null;
   isActive: boolean;
@@ -38,3 +40,24 @@ export interface CustomerPurchaseHistory {
   customerName?: string | null;
   benefitName?: string | null;
 }
+
+export interface CustomerBenefitRules {
+  minimumPurchaseAmount: number | null;
+  minimumQuantity: number | null;
+  customerTypes: string[];
+  articleIds: number[];
+  categoryIds: number[];
+  brandIds: number[];
+  paymentMethods: string[];
+}
+
+export interface CustomerTypeDiscount {
+  customerType: string;
+  label: string;
+  discountPercentage: number;
+  isActive: boolean;
+  validFrom?: string | null;
+  validUntil?: string | null;
+}
+
+export type CustomerTypeDiscountWrite = Omit<CustomerTypeDiscount, 'label'>;

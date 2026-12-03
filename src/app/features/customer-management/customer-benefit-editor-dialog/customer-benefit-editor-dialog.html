@@ -4,7 +4,7 @@
   [title]="benefit ? 'Editar beneficio' : 'Nuevo beneficio'"
   [subtitleVisible]="false"
   [infoVisible]="true"
-  infoTooltip="Los descuentos monetarios se calculan nuevamente en la API al confirmar la venta. Los demás beneficios son acuerdos informativos y deben aplicarse según sus condiciones."
+  infoTooltip="Configura las condiciones con criterios del sistema. OmniStock las comprobará al confirmar la venta; las notas internas solo sirven como referencia y nunca sustituyen las reglas."
   icon="loyalty"
   [sections]="sections"
   [activeSection]="0"
@@ -20,23 +20,21 @@
         <mat-icon aria-hidden="true">loyalty</mat-icon>
         <div>
           <h3>Configuración comercial</h3>
-          <p>Define el beneficio, su valor y las condiciones bajo las que se ofrece.</p>
+          <p>Define el beneficio y el valor que recibirá el cliente.</p>
         </div>
       </div>
 
       <div class="benefit-editor__grid">
-        <label>
+        <label class="wide">
           <span>Nombre del beneficio <b>*</b></span>
-          <input appUiControl [(ngModel)]="editing.name" maxlength="150" placeholder="Ej. Cliente frecuente: 10% de descuento" />
+          <input appUiControl [(ngModel)]="editing.name" maxlength="150"
+            placeholder="Ej. VIP: 10% en compras desde S/ 150" />
         </label>
 
         <div class="benefit-editor__field">
           <label id="benefit-type-label">Tipo de beneficio <b>*</b></label>
-          <app-ui-select
-            [value]="editing.benefitType"
-            [options]="typeOptions"
-            ariaLabel="Tipo de beneficio"
-            (valueChange)="onBenefitTypeChange($event)" />
+          <app-ui-select [value]="editing.benefitType" [options]="typeOptions"
+            ariaLabel="Tipo de beneficio" (valueChange)="onBenefitTypeChange($event)" />
         </div>
 
         <p class="benefit-editor__type-description wide">{{selectedTypeDescription}}</p>
@@ -48,20 +46,137 @@
         </label>
 
         <label class="wide">
-          <span>Descripción</span>
+          <span>Descripción del beneficio</span>
           <textarea appUiControl [(ngModel)]="editing.description" rows="2" maxlength="1000"
-            placeholder="Explica qué recibe el cliente..."></textarea>
+            placeholder="Explica brevemente qué obtiene el cliente..."></textarea>
         </label>
+      </div>
+    </section>
 
-        <label class="wide">
-          <span>Condiciones de aplicación</span>
-          <textarea appUiControl [(ngModel)]="editing.conditions" rows="2" maxlength="1000"
-            placeholder="Ej. Válido para compras desde S/ 100, no acumulable con otras promociones..."></textarea>
+    <section class="benefit-editor__section benefit-editor__conditions">
+      <div class="benefit-editor__heading">
+        <mat-icon aria-hidden="true">rule</mat-icon>
+        <div>
+          <h3>Condiciones de aplicación</h3>
+          <p>Selecciona los criterios que OmniStock debe comprobar automáticamente.</p>
+        </div>
+      </div>
+
+      <div class="benefit-editor__grid">
+        <label>
+          <span>Compra mínima (S/)</span>
+          <input appUiControl [(ngModel)]="ruleMinimumPurchase" type="number" min="0.01"
+            step="0.01" placeholder="Sin mínimo" />
         </label>
+        <label>
+          <span>Cantidad mínima</span>
+          <input appUiControl [(ngModel)]="ruleMinimumQuantity" type="number" min="0.01"
+            step="0.01" placeholder="Sin mínimo" />
+        </label>
+      </div>
 
+      <div class="benefit-editor__rule-groups">
+        <div class="benefit-editor__rule-group">
+          <div class="benefit-editor__rule-heading">
+            <strong>Tipos de cliente</strong>
+            <small>Limita el beneficio a una o varias clasificaciones.</small>
+          </div>
+          <div class="benefit-editor__checks">
+            <label *ngFor="let type of customerTypes" class="benefit-editor__check">
+              <input type="checkbox" [checked]="isTextSelected(ruleCustomerTypes, type.value)"
+                (change)="toggleText(ruleCustomerTypes, type.value, $any($event.target).checked)" />
+              <span>{{type.label}}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="benefit-editor__rule-group">
+          <div class="benefit-editor__rule-heading">
+            <strong>Medios de pago</strong>
+            <small>El beneficio solo será válido con los medios seleccionados.</small>
+          </div>
+          <div class="benefit-editor__checks">
+            <label *ngFor="let method of paymentMethods" class="benefit-editor__check">
+              <input type="checkbox" [checked]="isTextSelected(rulePaymentMethods, method.value)"
+                (change)="toggleText(rulePaymentMethods, method.value, $any($event.target).checked)" />
+              <span>{{method.label}}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="benefit-editor__rule-group">
+          <div class="benefit-editor__rule-heading">
+            <strong>Artículos específicos</strong>
+            <small>El beneficio se aplicará solo a los productos seleccionados.</small>
+          </div>
+          <input appUiControl [(ngModel)]="articleSearch" placeholder="Buscar artículo por nombre o código" />
+          <div class="benefit-editor__catalog-list" *ngIf="!loadingCatalogs">
+            <label *ngFor="let article of filteredArticles" class="benefit-editor__check">
+              <input type="checkbox" [checked]="isSelected(ruleArticleIds, article.id)"
+                (change)="toggleNumber(ruleArticleIds, article.id, $any($event.target).checked)" />
+              <span>{{article.name}} <small>{{article.code}}</small></span>
+            </label>
+            <p *ngIf="!filteredArticles.length" class="benefit-editor__empty">No hay artículos disponibles para mostrar.</p>
+          </div>
+        </div>
+
+        <div class="benefit-editor__rule-group">
+          <div class="benefit-editor__rule-heading">
+            <strong>Categorías</strong>
+            <small>Incluye artículos pertenecientes a las categorías seleccionadas.</small>
+          </div>
+          <input appUiControl [(ngModel)]="categorySearch" placeholder="Buscar categoría" />
+          <div class="benefit-editor__catalog-list" *ngIf="!loadingCatalogs">
+            <label *ngFor="let category of filteredCategories" class="benefit-editor__check">
+              <input type="checkbox" [checked]="isSelected(ruleCategoryIds, category.id)"
+                (change)="toggleNumber(ruleCategoryIds, category.id, $any($event.target).checked)" />
+              <span>{{category.name}}</span>
+            </label>
+            <p *ngIf="!filteredCategories.length" class="benefit-editor__empty">No hay categorías disponibles para mostrar.</p>
+          </div>
+        </div>
+
+        <div class="benefit-editor__rule-group">
+          <div class="benefit-editor__rule-heading">
+            <strong>Marcas</strong>
+            <small>Limita el beneficio a las marcas seleccionadas.</small>
+          </div>
+          <input appUiControl [(ngModel)]="brandSearch" placeholder="Buscar marca" />
+          <div class="benefit-editor__catalog-list" *ngIf="!loadingCatalogs">
+            <label *ngFor="let brand of filteredBrands" class="benefit-editor__check">
+              <input type="checkbox" [checked]="isSelected(ruleBrandIds, brand.id)"
+                (change)="toggleNumber(ruleBrandIds, brand.id, $any($event.target).checked)" />
+              <span>{{brand.name}}</span>
+            </label>
+            <p *ngIf="!filteredBrands.length" class="benefit-editor__empty">No hay marcas disponibles para mostrar.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="benefit-editor__catalog-loading" *ngIf="loadingCatalogs">Cargando catálogos...</p>
+      <p class="benefit-editor__catalog-error" *ngIf="catalogError">{{catalogError}}</p>
+      <p class="benefit-editor__rule-summary">
+        {{hasRules ? 'Se validarán automáticamente los criterios seleccionados. Todos deben cumplirse.' : 'Sin condiciones adicionales: el beneficio dependerá de su estado y vigencia.'}}
+      </p>
+      <label class="benefit-editor__note">
+        <span>Nota interna para el equipo <small>(opcional, no se valida automáticamente)</small></span>
+        <textarea appUiControl [(ngModel)]="editing.conditions" rows="2" maxlength="1000"
+          placeholder="Indicaciones informativas para el personal..."></textarea>
+      </label>
+    </section>
+
+    <section class="benefit-editor__section">
+      <div class="benefit-editor__heading">
+        <mat-icon aria-hidden="true">event</mat-icon>
+        <div>
+          <h3>Vigencia y estado</h3>
+          <p>Determina cuándo estará disponible el beneficio.</p>
+        </div>
+      </div>
+      <div class="benefit-editor__grid">
         <div class="benefit-editor__field">
           <label id="benefit-from-label">Válido desde</label>
-          <mat-form-field appearance="outline" class="employee-editor__date ui-v2-date-field" subscriptSizing="dynamic">
+          <mat-form-field appearance="outline" class="benefit-editor__date ui-v2-date-field" subscriptSizing="dynamic">
             <input matInput [matDatepicker]="validFromPicker" [(ngModel)]="editing.validFrom"
               aria-labelledby="benefit-from-label" placeholder="dd/mm/aaaa" readonly />
             <mat-datepicker-toggle matIconSuffix [for]="validFromPicker"></mat-datepicker-toggle>
@@ -71,21 +186,27 @@
 
         <div class="benefit-editor__field">
           <label id="benefit-until-label">Válido hasta</label>
-          <mat-form-field appearance="outline" class="employee-editor__date ui-v2-date-field" subscriptSizing="dynamic">
+          <mat-form-field appearance="outline" class="benefit-editor__date ui-v2-date-field" subscriptSizing="dynamic">
             <input matInput [matDatepicker]="validUntilPicker" [(ngModel)]="editing.validUntil"
               aria-labelledby="benefit-until-label" placeholder="dd/mm/aaaa" readonly />
             <mat-datepicker-toggle matIconSuffix [for]="validUntilPicker"></mat-datepicker-toggle>
             <mat-datepicker #validUntilPicker></mat-datepicker>
           </mat-form-field>
         </div>
-      </div>
 
-      <p class="benefit-editor__footnote" *ngIf="isMonetary">
-        Este descuento se aplicará en el POS sólo cuando el usuario tenga permiso para aplicar descuentos.
-      </p>
-      <p class="benefit-editor__footnote" *ngIf="!isMonetary">
-        Este tipo de beneficio se mostrará al vender, pero no modificará automáticamente el importe.
-      </p>
+        <div class="benefit-editor__field">
+          <label id="benefit-status-label">Estado</label>
+          <app-ui-select [value]="statusValue" [options]="statusOptions"
+            ariaLabel="Estado del beneficio" (valueChange)="onStatusChange($event)" />
+        </div>
+      </div>
     </section>
+
+    <p class="benefit-editor__footnote" *ngIf="isMonetary">
+      El POS volverá a comprobar las condiciones y calculará el descuento en el servidor. El usuario también debe contar con permiso para aplicar descuentos.
+    </p>
+    <p class="benefit-editor__footnote" *ngIf="!isMonetary">
+      Este beneficio se mostrará como acuerdo comercial; no reducirá automáticamente el importe de la venta.
+    </p>
   </div>
 </app-modal-shell>

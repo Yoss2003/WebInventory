@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { AccessService } from '../../core/services/access';
 import { CustomerService } from '../../core/services/customers';
-import { Customer, CustomerWrite } from '../../core/models/customer.model';
+import { CUSTOMER_TYPE_OPTIONS, Customer, CustomerWrite } from '../../core/models/customer.model';
 import { ConfirmationDialogService } from '../../shared/confirm-dialog/confirmation-dialog.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
@@ -19,6 +19,7 @@ import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directiv
 import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-action.directive';
 import { CustomerEditorDialogComponent, CustomerEditorDialogData } from './customer-editor-dialog/customer-editor-dialog';
 import { CustomerBenefitsDialogComponent, CustomerBenefitsDialogData } from './customer-benefits-dialog/customer-benefits-dialog';
+import { CustomerTypeDiscountsDialogComponent, CustomerTypeDiscountsDialogData } from './customer-type-discounts-dialog/customer-type-discounts-dialog';
 
 @Component({
   selector: 'app-customer-management',
@@ -49,7 +50,7 @@ export class CustomerManagementComponent implements OnInit {
   get filtered(): Customer[] {
     const q = this.filter.trim().toLocaleLowerCase('es');
     return this.customers.filter(c => !q || [
-      c.name, c.documentNumber, c.phone, c.email, c.segment, c.address
+      c.name, c.documentNumber, c.phone, c.email, c.customerType, c.address
     ].some(value => String(value ?? '').toLocaleLowerCase('es').includes(q)));
   }
 
@@ -97,6 +98,10 @@ export class CustomerManagementComponent implements OnInit {
 
   trackById(_index: number, item: Customer): number { return item.id; }
 
+  customerTypeLabel(type: string): string {
+    return CUSTOMER_TYPE_OPTIONS.find(option => option.value === type)?.label || 'Otro';
+  }
+
   create(): void {
     if (!this.canManage) return;
     this.openEditor();
@@ -126,6 +131,24 @@ export class CustomerManagementComponent implements OnInit {
       this.toast.success(customer ? 'Cliente actualizado.' : 'Cliente registrado.');
       this.reload();
     });
+  }
+
+
+  configureTypeDiscounts(): void {
+    if (!this.canManage) return;
+    const data: CustomerTypeDiscountsDialogData = {};
+    this.modals.open<CustomerTypeDiscountsDialogComponent, CustomerTypeDiscountsDialogData, boolean>(
+      CustomerTypeDiscountsDialogComponent, 'mainForm', {
+        data,
+        panelClass: 'inv-seven-modal',
+        width: 'min(900px, calc(100vw - 24px))',
+        maxWidth: 'calc(100vw - 24px)',
+        maxHeight: 'calc(100dvh - 24px)',
+        autoFocus: false,
+        restoreFocus: true,
+        disableClose: true
+      }
+    );
   }
 
   manageBenefits(customer: Customer): void {

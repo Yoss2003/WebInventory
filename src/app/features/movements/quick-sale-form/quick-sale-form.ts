@@ -24,8 +24,8 @@ import {
 } from '../../../core/services/serial-units';
 import { SalesService } from '../../../core/services/sales';
 import { CustomerService } from '../../../core/services/customers';
-import { Customer } from '../../../core/models/customer.model';
-import { CustomerBenefit } from '../../../core/models/customer-benefit.model';
+import { CUSTOMER_TYPE_OPTIONS, Customer } from '../../../core/models/customer.model';
+import { CustomerBenefit, CustomerTypeDiscount } from '../../../core/models/customer-benefit.model';
 import { ExternalConsultasService } from '../../../core/services/external-consultas';
 import {
   InventoryDialogMotionDirective
@@ -71,6 +71,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   articles: Article[] = [];
   customers: Customer[] = [];
   customerBenefits: CustomerBenefit[] = [];
+  customerTypeDiscounts: CustomerTypeDiscount[] = [];
   customersLoading = false;
   customerBenefitsLoading = false;
   customerLookupError = '';
@@ -175,14 +176,34 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       .includes(this.selectedBenefit?.benefitType || '');
   }
 
+  get selectedCustomerTypeDiscount(): CustomerTypeDiscount | undefined {
+    const customer = this.selectedCustomer;
+    if (!customer) return undefined;
+    const today = new Date();
+    const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 10);
+    return this.customerTypeDiscounts.find(rule =>
+      rule.customerType === customer.customerType &&
+      rule.isActive && rule.discountPercentage > 0 &&
+      (!rule.validFrom || rule.validFrom <= localToday) &&
+      (!rule.validUntil || rule.validUntil >= localToday)
+    );
+  }
+
   get benefitDiscountAmount(): number {
     const benefit = this.selectedBenefit;
     const quantity = Number(this.form.controls.quantity.value);
     const unitPrice = Number(this.form.controls.unitPrice.value);
     const subtotal = quantity * unitPrice;
-    if (!benefit || !this.selectedBenefitIsMonetary || benefit.value == null ||
-        !Number.isFinite(subtotal) || subtotal <= 0) return 0;
+    if (!Number.isFinite(subtotal) || subtotal <= 0) return 0;
 
+    if (!benefit) {
+      const automatic = this.selectedCustomerTypeDiscount;
+      if (!automatic) return 0;
+      return Math.round(subtotal * automatic.discountPercentage) / 100;
+    }
+
+    if (!this.selectedBenefitIsMonetary || benefit.value == null) return 0;
     let discount = 0;
     if (benefit.benefitType === 'percentage_discount') discount = subtotal * benefit.value / 100;
     if (benefit.benefitType === 'fixed_discount') discount = Math.min(subtotal, benefit.value);
@@ -194,9 +215,54 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   get benefitValidationMessage(): string {
     const benefit = this.selectedBenefit;
     const unitPrice = Number(this.form.controls.unitPrice.value);
+    const subtotal = Number(this.form.controls.quantity.value) * unitPrice;
+    const quantity = Number(this.form.controls.quantity.value);
+    const rules = benefit?.rules;
+    const customer = this.selectedCustomer;
+    const article = this.chosen;
+
     if (benefit?.benefitType === 'preferential_price' && Number(benefit.value) > unitPrice)
       return 'El precio preferencial supera el precio unitario de este artículo.';
+    if (!rules) return '';
+    if (rules.minimumPurchaseAmount != null && subtotal < rules.minimumPurchaseAmount)
+      return 'Este beneficio requiere una compra mínima de S/ ' + rules.minimumPurchaseAmount.toFixed(2) + '.';
+    if (rules.minimumQuantity != null && quantity < rules.minimumQuantity)
+      return 'Este beneficio requiere una cantidad mínima de ' + rules.minimumQuantity + '.';
+    if (rules.customerTypes?.length && customer && !rules.customerTypes.includes(customer.customerType))
+      return 'Este beneficio no corresponde al tipo de cliente seleccionado.';
+    if (rules.articleIds?.length && (!article || !rules.articleIds.includes(article.id)))
+      return 'Este beneficio no aplica al artículo seleccionado.';
+    if (rules.categoryIds?.length && (!article || !rules.categoryIds.includes(article.categoryId)))
+      return 'Este beneficio no aplica a la categoría del artículo seleccionado.';
+    if (rules.brandIds?.length && (!article?.brandId || !rules.brandIds.includes(article.brandId)))
+      return 'Este beneficio no aplica a la marca del artículo seleccionado.';
     return '';
+  }
+
+
+  get selectedBenefitRuleSummary(): string {
+    const rules = this.selectedBenefit?.rules;
+    if (!rules) return '';
+    const parts: string[] = [];
+    if (rules.minimumPurchaseAmount != null) parts.push('Compra mínima S/ ' + rules.minimumPurchaseAmount.toFixed(2));
+    if (rules.minimumQuantity != null) parts.push('Cantidad mínima ' + rules.minimumQuantity);
+    if (rules.customerTypes?.length) {
+      const labels = rules.customerTypes.map(value =>
+        CUSTOMER_TYPE_OPTIONS.find(option => option.value === value)?.label || value);
+      parts.push('Tipos: ' + labels.join(', '));
+    }
+    if (rules.articleIds?.length) parts.push(rules.articleIds.length + ' artículo(s) específico(s)');
+    if (rules.categoryIds?.length) parts.push(rules.categoryIds.length + ' categoría(s)');
+    if (rules.brandIds?.length) parts.push(rules.brandIds.length + ' marca(s)');
+    if (rules.paymentMethods?.length) parts.push('Pago: ' + rules.paymentMethods.join(', '));
+    return parts.join(' · ');
+  }
+
+  get benefitPaymentValidationMessage(): string {
+    const methods = this.selectedBenefit?.rules?.paymentMethods || [];
+    return methods.length > 0 && !methods.includes(this.effectivePaymentMethod)
+      ? 'Este beneficio requiere uno de estos medios de pago: ' + methods.join(', ') + '.'
+      : '';
   }
 
   get canAdvanceCustomer(): boolean {
@@ -335,6 +401,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   }
 
   get paymentConfigurationValid(): boolean {
+    if (this.benefitPaymentValidationMessage) return false;
     if (this.isDigitalWallet) {
       return this.wallets.includes(
         this.form.controls.walletProvider.value || ''
@@ -475,6 +542,17 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.customersApi.getCustomerTypeDiscounts().subscribe({
+      next: rows => {
+        this.customerTypeDiscounts = rows || [];
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.customerTypeDiscounts = [];
+        this.cdr.markForCheck();
+      }
+    });
+
     this.customersLoading = true;
     this.customerRequest = this.customersApi.getCustomers().subscribe({
       next: rows => {

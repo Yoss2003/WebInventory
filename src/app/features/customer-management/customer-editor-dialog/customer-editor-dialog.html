@@ -24,9 +24,20 @@
         <label class="wide"><span>Nombre / razón social <b>*</b></span>
           <input appUiControl [(ngModel)]="editing.name" maxlength="255" placeholder="Nombre del cliente o empresa" />
         </label>
-        <label><span>DNI / RUC</span>
-          <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="50" inputmode="numeric" placeholder="Documento de identidad" />
-        </label>
+        <div class="customer-editor__document-field">
+          <label><span>DNI / RUC</span>
+            <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="11" inputmode="numeric" (ngModelChange)="onDocumentNumberChange()"
+              placeholder="DNI o RUC" autocomplete="off" />
+          </label>
+          <button *ngIf="editing.documentNumber.trim().length === 11" type="button"
+            appUiButton="secondary" class="customer-editor__lookup"
+            [disabled]="!canConsultRuc" [uiButtonLoading]="rucLoading"
+            (click)="consultRuc()">
+            <mat-icon aria-hidden="true">travel_explore</mat-icon>
+            Consultar SUNAT
+          </button>
+          <small *ngIf="rucError" class="customer-editor__lookup-error" role="alert">{{rucError}}</small>
+        </div>
         <label><span>Teléfono</span>
           <input appUiControl [(ngModel)]="editing.phone" maxlength="50" placeholder="Número de contacto" />
         </label>
@@ -45,10 +56,14 @@
         <div><h3>Información comercial</h3><p>Clasificación y condiciones particulares de este cliente.</p></div>
       </div>
       <div class="customer-editor__grid">
-        <label class="wide"><span>Clasificación / segmento</span>
-          <input appUiControl [(ngModel)]="editing.segment" maxlength="80"
-            placeholder="Ej. Frecuente, VIP, mayorista, distribuidor" />
-        </label>
+        <div class="customer-editor__field wide">
+          <label for="customer-type-select"><span>Tipo de cliente <b>*</b></span></label>
+          <app-ui-select id="customer-type-select"
+            [value]="editing.customerType" [options]="customerTypeOptions"
+            ariaLabel="Tipo de cliente"
+            (valueChange)="onCustomerTypeChange($event)" />
+          <small>La clasificación permite aplicar descuentos automáticos configurados por la empresa.</small>
+        </div>
         <label class="wide"><span>Consideraciones comerciales</span>
           <textarea appUiControl [(ngModel)]="editing.commercialNotes" maxlength="2000" rows="3"
             placeholder="Preferencias, acuerdos, instrucciones o condiciones especiales..."></textarea>

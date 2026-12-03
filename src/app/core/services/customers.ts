@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../config/api.config';
 import { Customer, CustomerWrite } from '../models/customer.model';
 import {
-  CustomerBenefit, CustomerBenefitWrite, CustomerPurchaseHistory
+  CustomerBenefit, CustomerBenefitWrite, CustomerPurchaseHistory, CustomerTypeDiscount, CustomerTypeDiscountWrite
 } from '../models/customer-benefit.model';
 
 @Injectable({ providedIn: 'root' })
@@ -12,6 +12,7 @@ export class CustomerService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_URL}/Customers`;
   private readonly benefitsUrl = `${API_URL}/CustomerBenefits`;
+  private readonly typeDiscountsUrl = `${API_URL}/CustomerTypeDiscounts`;
 
   getCustomers(): Observable<Customer[]> {
     return this.http.get<Customer[]>(this.url);
@@ -40,6 +41,12 @@ export class CustomerService {
   }
   deactivateBenefit(customerId: number, benefitId: number): Observable<void> {
     return this.http.delete<void>(`${this.benefitsUrl}/customers/${customerId}/${benefitId}`);
+  }
+  getCustomerTypeDiscounts(): Observable<CustomerTypeDiscount[]> {
+    return this.http.get<CustomerTypeDiscount[]>(this.typeDiscountsUrl);
+  }
+  saveCustomerTypeDiscounts(input: CustomerTypeDiscountWrite[]): Observable<CustomerTypeDiscount[]> {
+    return this.http.put<CustomerTypeDiscount[]>(this.typeDiscountsUrl, input);
   }
   purchaseHistory(customerId: number): Observable<CustomerPurchaseHistory[]> {
     return this.http.get<CustomerPurchaseHistory[]>(`${this.url}/${customerId}/history`);

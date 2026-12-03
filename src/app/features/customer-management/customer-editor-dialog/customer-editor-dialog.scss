@@ -57,6 +57,43 @@
     gap: 13px
 }
 
+.customer-editor__document-field,
+.customer-editor__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 650;
+}
+.customer-editor__document-field label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+.customer-editor__lookup {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+.customer-editor__lookup-error {
+    color: var(--inv-danger);
+    font-size: 11px;
+    line-height: 1.4;
+}
+.customer-editor__field > label {
+    display: block;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 650;
+}
+.customer-editor__field small {
+    color: var(--inv-muted);
+    font-size: 10px;
+    line-height: 1.4;
+    font-weight: 400;
+}
+
 .customer-editor__grid label {
     display: flex;
     flex-direction: column;
