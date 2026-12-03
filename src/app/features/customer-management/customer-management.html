@@ -7,6 +7,9 @@
         [disabled]="loading" [uiButtonLoading]="loading" [uiButtonLoadingText]="'Cargando...'">
         <mat-icon aria-hidden="true">refresh</mat-icon><span>Actualizar</span>
       </button>
+      <button *ngIf="canManage" type="button" appUiButton="secondary" (click)="configureTypeDiscounts()">
+        <mat-icon aria-hidden="true">percent</mat-icon> Descuentos por tipo
+      </button>
       <button *ngIf="canManage" type="button" appUiButton="primary" (click)="create()">
         <mat-icon aria-hidden="true">person_add</mat-icon> Nuevo cliente
       </button>
