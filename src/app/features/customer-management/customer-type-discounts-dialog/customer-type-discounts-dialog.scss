@@ -15,5 +15,5 @@
 .customer-type-discounts__table td select { min-width:85px; }
 .customer-type-discounts__note { margin:12px 0 0; color:var(--inv-muted); font-size:11px; line-height:1.5; }
 .customer-type-discounts__error { margin:10px 0 0; color:var(--inv-danger); font-size:11px; }
-.customer-type-discounts__empty { text-align:center !important; color:var(--inv-muted); padding:22px !important; }
+.customer-type-discounts__table td.customer-type-discounts__empty { text-align:center; color:var(--inv-muted); padding:22px; }
 @media(max-width:600px) { .customer-type-discounts { padding:12px; } }
