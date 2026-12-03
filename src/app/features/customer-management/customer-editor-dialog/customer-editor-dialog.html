@@ -29,14 +29,14 @@
             <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="11" inputmode="numeric" (ngModelChange)="onDocumentNumberChange()"
               placeholder="DNI o RUC" autocomplete="off" />
           </label>
-          <button *ngIf="editing.documentNumber.trim().length === 11" type="button"
+          <button *ngIf="isDniOrRuc" type="button"
             appUiButton="secondary" class="customer-editor__lookup"
-            [disabled]="!canConsultRuc" [uiButtonLoading]="rucLoading"
-            (click)="consultRuc()">
+            [disabled]="documentLoading" [uiButtonLoading]="documentLoading"
+            (click)="consultDocument()">
             <mat-icon aria-hidden="true">travel_explore</mat-icon>
-            Consultar SUNAT
+            {{documentLookupLabel}}
           </button>
-          <small *ngIf="rucError" class="customer-editor__lookup-error" role="alert">{{rucError}}</small>
+          <small *ngIf="documentError" class="customer-editor__lookup-error" role="alert">{{documentError}}</small>
         </div>
         <label><span>Teléfono</span>
           <input appUiControl [(ngModel)]="editing.phone" maxlength="50" placeholder="Número de contacto" />
