@@ -19,6 +19,7 @@ import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directiv
 import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-action.directive';
 import { CustomerEditorDialogComponent, CustomerEditorDialogData } from './customer-editor-dialog/customer-editor-dialog';
 import { CustomerBenefitsDialogComponent, CustomerBenefitsDialogData } from './customer-benefits-dialog/customer-benefits-dialog';
+import { CustomerTypeDiscountsDialogComponent, CustomerTypeDiscountsDialogData } from './customer-type-discounts-dialog/customer-type-discounts-dialog';
 
 @Component({
   selector: 'app-customer-management',
@@ -126,6 +127,24 @@ export class CustomerManagementComponent implements OnInit {
       this.toast.success(customer ? 'Cliente actualizado.' : 'Cliente registrado.');
       this.reload();
     });
+  }
+
+
+  configureTypeDiscounts(): void {
+    if (!this.canManage) return;
+    const data: CustomerTypeDiscountsDialogData = {};
+    this.modals.open<CustomerTypeDiscountsDialogComponent, CustomerTypeDiscountsDialogData, boolean>(
+      CustomerTypeDiscountsDialogComponent, 'mainForm', {
+        data,
+        panelClass: 'inv-seven-modal',
+        width: 'min(900px, calc(100vw - 24px))',
+        maxWidth: 'calc(100vw - 24px)',
+        maxHeight: 'calc(100dvh - 24px)',
+        autoFocus: false,
+        restoreFocus: true,
+        disableClose: true
+      }
+    );
   }
 
   manageBenefits(customer: Customer): void {
