@@ -23,7 +23,7 @@
         <p>Los beneficios y condiciones comerciales se configuran por cliente y empresa.</p>
       </div>
       <app-ui-search [value]="filter" (valueChange)="filter=$event;page=1"
-        placeholder="Buscar por nombre, documento o segmento" label="Buscar clientes" />
+        placeholder="Buscar por nombre, documento o tipo de cliente" label="Buscar clientes" />
     </div>
     <p *ngIf="error" class="customers-error" role="alert">{{error}}</p>
 
@@ -41,8 +41,8 @@
                 <small>{{item.documentNumber || 'Sin documento'}}</small>
               </td>
               <td>
-                <span *ngIf="item.customerType; else noSegment" class="customer-segment">{{item.customerType}}</span>
-                <ng-template #noSegment><span class="customers-muted">Sin clasificación</span></ng-template>
+                <span *ngIf="item.customerType; else noSegment" class="customer-segment">{{customerTypeLabel(item.customerType)}}</span>
+                <ng-template #noSegment><span class="customers-muted">Sin tipo</span></ng-template>
                 <small *ngIf="item.commercialNotes" class="customer-notes">{{item.commercialNotes}}</small>
               </td>
               <td>
@@ -75,7 +75,7 @@
                 <app-ui-empty-state
                   [icon]="customers.length ? 'search_off' : 'groups'"
                   [message]="customers.length ? 'No se encontraron clientes.' : 'Aún no hay clientes registrados.'"
-                  [hint]="customers.length ? 'Prueba con otro nombre, documento, teléfono o segmento.' : 'Registra clientes para asociarlos a ventas y configurar condiciones comerciales.'" />
+                  [hint]="customers.length ? 'Prueba con otro nombre, documento, teléfono o tipo de cliente.' : 'Registra clientes para asociarlos a ventas y configurar condiciones comerciales.'" />
               </td>
             </tr>
           </tbody>
