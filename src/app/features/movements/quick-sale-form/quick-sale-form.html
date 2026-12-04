@@ -282,6 +282,41 @@
             </app-ui-select>
         </div>
 
+        <div class="sale-wallet-qr wide" *ngIf="isDigitalWallet && selectedWalletProvider">
+          <div class="sale-wallet-qr__heading">
+            <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+            <div>
+              <strong>QR de pago de la empresa</strong>
+              <small>QR registrado en la configuración empresarial. Comprueba que sea compatible con la billetera seleccionada.</small>
+            </div>
+          </div>
+
+          <div class="sale-wallet-qr__loading" *ngIf="walletQrLoading" role="status">
+            <span class="sale-wallet-qr__spinner" aria-hidden="true"></span>
+            <span>Cargando QR empresarial...</span>
+          </div>
+
+          <div class="sale-wallet-qr__image" *ngIf="walletQrDataUrl">
+            <img [src]="walletQrDataUrl" alt="Código QR de pago configurado por la empresa" />
+          </div>
+
+          <p class="sale-wallet-qr__message" *ngIf="walletQrUnavailable">
+            La empresa todavía no ha configurado un QR. Puedes continuar y registrar el pago mediante verificación manual.
+          </p>
+
+          <div class="sale-wallet-qr__error" *ngIf="walletQrError" role="alert">
+            <span>{{ walletQrError }}</span>
+            <button type="button" appUiButton="secondary" (click)="retryWalletQr()" [disabled]="walletQrLoading">
+              Reintentar
+            </button>
+          </div>
+
+          <p class="sale-wallet-qr__notice">
+            Antes de confirmar la venta, verifica en tu aplicación que el dinero haya sido recibido y que el destinatario corresponda a la empresa.
+            OmniStock solo muestra el QR y no valida transferencias externas.
+          </p>
+        </div>
+
         <!-- CONFIGURACIÓN DE CUOTAS -->
         <div class="sale-credit-config wide" *ngIf="isInstallmentSale">
 

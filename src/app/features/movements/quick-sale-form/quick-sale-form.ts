@@ -27,6 +27,8 @@ import { CustomerService } from '../../../core/services/customers';
 import { CUSTOMER_TYPE_OPTIONS, Customer } from '../../../core/models/customer.model';
 import { CustomerBenefit, CustomerTypeDiscount } from '../../../core/models/customer-benefit.model';
 import { ExternalConsultasService } from '../../../core/services/external-consultas';
+import { CompanySettingsService } from '../../../core/services/company-settings';
+import { createQrSvgDataUrl } from '../../../shared/utils/qr-code';
 import {
   InventoryDialogMotionDirective
 } from '../../../shared/ui/directives/inv-dialog-motion.directive';
@@ -62,6 +64,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   private readonly salesApi = inject(SalesService);
   private readonly customersApi = inject(CustomerService);
   private readonly sunatApi = inject(ExternalConsultasService);
+  private readonly companySettingsApi = inject(CompanySettingsService);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly modalStandards = inject(ModalStandardService);
@@ -79,6 +82,13 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   private benefitsRequest?: Subscription;
   step = 1;
   submitting = false;
+
+  walletQrDataUrl = '';
+  walletQrLoading = false;
+  walletQrError = '';
+  walletQrUnavailable = false;
+  private walletQrLoaded = false;
+  private walletQrRequest?: Subscription;
 
   availableSerials: SerialUnit[] = [];
   selectedSerialIds: number[] = [];
@@ -364,6 +374,53 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     return this.selectedPaymentMethod === 'Billetera digital';
   }
 
+  get selectedWalletProvider(): string {
+    return this.form.controls.walletProvider.value || '';
+  }
+
+  private loadWalletQr(): void {
+    if (!this.isDigitalWallet || !this.wallets.includes(this.selectedWalletProvider) ||
+        this.walletQrLoaded || this.walletQrLoading) return;
+
+    this.walletQrLoading = true;
+    this.walletQrError = '';
+    this.walletQrUnavailable = false;
+    this.walletQrRequest?.unsubscribe();
+    this.walletQrRequest = this.companySettingsApi.getWalletQr().pipe(timeout(15000)).subscribe({
+      next: result => {
+        this.walletQrLoading = false;
+        this.walletQrLoaded = true;
+        const content = result.qrBilletera?.trim() || '';
+        if (!content) {
+          this.walletQrUnavailable = true;
+        } else {
+          try {
+            this.walletQrDataUrl = createQrSvgDataUrl(content);
+          } catch (error) {
+            this.walletQrError = error instanceof Error
+              ? error.message
+              : 'No se pudo generar el QR configurado por la empresa.';
+          }
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.walletQrLoading = false;
+        this.walletQrError = 'No se pudo cargar el QR de la empresa. Puedes reintentar o continuar con la verificación manual del pago.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  retryWalletQr(): void {
+    if (this.walletQrLoading) return;
+    this.walletQrLoaded = false;
+    this.walletQrDataUrl = '';
+    this.walletQrError = '';
+    this.walletQrUnavailable = false;
+    this.loadWalletQr();
+  }
+
   get isInstallmentSale(): boolean {
     return this.selectedPaymentMethod === 'Cuotas';
   }
@@ -542,6 +599,8 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.form.controls.walletProvider.valueChanges.subscribe(() => this.loadWalletQr());
+
     this.customersApi.getCustomerTypeDiscounts().subscribe({
       next: rows => {
         this.customerTypeDiscounts = rows || [];
@@ -835,5 +894,6 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     this.rucRequest?.unsubscribe();
     this.customerRequest?.unsubscribe();
     this.benefitsRequest?.unsubscribe();
+    this.walletQrRequest?.unsubscribe();
   }
 }

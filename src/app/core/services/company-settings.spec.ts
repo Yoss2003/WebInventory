@@ -46,6 +46,17 @@ describe('CompanySettingsService', () => {
     });
   });
 
+  it('loads only the company wallet QR through the POS-scoped endpoint', () => {
+    service.getWalletQr().subscribe(result => {
+      expect(result).toEqual({ qrBilletera: 'wallet-qr-payload' });
+    });
+
+    const request = http.expectOne(`${API_URL}/CompanySettings/wallet-qr`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.headers.get('Cache-Control')).toBe('no-store');
+    request.flush({ qrBilletera: 'wallet-qr-payload' });
+  });
+
   it('sends only non-secret company settings', () => {
     const payload: CompanySettingsWrite = {
       applyLateFee: true,

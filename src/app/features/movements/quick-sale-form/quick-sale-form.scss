@@ -504,6 +504,120 @@
   line-height: 1.5;
 }
 
+.sale-wallet-qr {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #43586a;
+  border-radius: 11px;
+  background: #101c26;
+}
+
+.sale-wallet-qr__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sale-wallet-qr__heading > mat-icon {
+  flex: none;
+  color: var(--inv-company-accent, #a2d149);
+}
+
+.sale-wallet-qr__heading strong,
+.sale-wallet-qr__heading small {
+  display: block;
+}
+
+.sale-wallet-qr__heading strong {
+  color: #edf4fa;
+  font-size: 13px;
+}
+
+.sale-wallet-qr__heading small {
+  margin-top: 4px;
+  color: #a8bacb;
+  font-size: 11px;
+}
+
+.sale-wallet-qr__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 150px;
+  color: #a8bacb;
+  font-size: 12px;
+}
+
+.sale-wallet-qr__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #536779;
+  border-top-color: var(--inv-company-accent, #a2d149);
+  border-radius: 50%;
+  animation: pos-qr-spin .8s linear infinite;
+}
+
+@keyframes pos-qr-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sale-wallet-qr__image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  padding: 14px;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.sale-wallet-qr__image img {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.sale-wallet-qr__message,
+.sale-wallet-qr__error,
+.sale-wallet-qr__notice {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.sale-wallet-qr__message {
+  color: #c2cfdb;
+}
+
+.sale-wallet-qr__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #ffafb7;
+}
+
+.sale-wallet-qr__notice {
+  padding: 11px 13px;
+  border: 1px solid #765a3a;
+  border-radius: 8px;
+  background: #362a22;
+  color: #f1cfa6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale-wallet-qr__spinner {
+    animation: none;
+  }
+}
+
 .sale-info-trigger {
   display: inline-flex;
   align-items: center;
