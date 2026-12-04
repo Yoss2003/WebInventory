@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -14,7 +14,7 @@ import { ModalStandardService } from '../../../shared/ui/services/modal-standard
 
 describe('QuickSaleFormComponent - QR de billetera', () => {
   let getWalletQrMock: ReturnType<typeof vi.fn>;
-  let fixture: ReturnType<typeof TestBed.createComponent<QuickSaleFormComponent>>;
+  let fixture: ComponentFixture<QuickSaleFormComponent>;
 
   const loadWalletQr = (component: QuickSaleFormComponent): void => {
     (component as unknown as { loadWalletQr: () => void }).loadWalletQr();
