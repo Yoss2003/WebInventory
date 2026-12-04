@@ -1,0 +1,58 @@
+<section class="payment-checkout" [attr.data-state]="model.state" aria-live="polite">
+  <header class="payment-checkout__header">
+    <span class="payment-checkout__icon" aria-hidden="true">
+      <mat-icon>{{ icon }}</mat-icon>
+    </span>
+    <div class="payment-checkout__heading">
+      <span class="payment-checkout__eyebrow">Checkout de pago</span>
+      <h2>{{ title }}</h2>
+    </div>
+    <span class="payment-checkout__state">{{ model.state }}</span>
+  </header>
+
+  <div class="payment-checkout__amount">
+    <span>Importe de la orden</span>
+    <strong>{{ amountLabel }}</strong>
+  </div>
+
+  <div class="payment-checkout__qr" *ngIf="model.qrImageSrc">
+    <img [src]="model.qrImageSrc" alt="Código QR para completar el pago" />
+  </div>
+
+  <div class="payment-checkout__preparing" *ngIf="model.state === 'preparing'" role="status">
+    <span class="payment-checkout__spinner" aria-hidden="true"></span>
+    <span>Preparando una operación segura...</span>
+  </div>
+
+  <p class="payment-checkout__message">{{ model.message || defaultMessage }}</p>
+
+  <dl class="payment-checkout__metadata" *ngIf="model.reference || expiryLabel">
+    <div *ngIf="model.reference">
+      <dt>Referencia</dt>
+      <dd>{{ model.reference }}</dd>
+    </div>
+    <div *ngIf="expiryLabel">
+      <dt>Vigencia informada por el proveedor</dt>
+      <dd>{{ expiryLabel }}</dd>
+    </div>
+  </dl>
+
+  <footer class="payment-checkout__actions" *ngIf="model.canRefresh || model.canCancel">
+    <button
+      *ngIf="model.canRefresh"
+      type="button"
+      appUiButton="secondary"
+      (click)="refreshRequested.emit()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Actualizar estado
+    </button>
+    <button
+      *ngIf="model.canCancel"
+      type="button"
+      appUiButton="secondary"
+      (click)="cancelRequested.emit()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+      Cancelar orden
+    </button>
+  </footer>
+</section>
