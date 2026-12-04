@@ -241,11 +241,31 @@
 
           <section class="company-settings-subsection" aria-labelledby="company-qr-title">
             <h3 id="company-qr-title">Código QR de billetera</h3>
-            <div class="preferences-field">
-              <label for="company-wallet-qr">URL o contenido del QR</label>
-              <textarea appUiControl id="company-wallet-qr" class="company-settings-input company-qr-input" rows="3"
-                [value]="companyForm.qrBilletera"
-                (input)="companyForm.qrBilletera = $any($event.target).value"></textarea>
+            <div class="company-qr-layout">
+              <div class="preferences-field company-qr-editor">
+                <label for="company-wallet-qr">URL o contenido del QR</label>
+                <textarea appUiControl id="company-wallet-qr" class="company-settings-input company-qr-input" rows="4"
+                  maxlength="2048"
+                  [value]="companyForm.qrBilletera"
+                  (input)="onQrBilleteraChange($any($event.target).value)"
+                  aria-describedby="company-wallet-qr-help"></textarea>
+                <small id="company-wallet-qr-help" class="company-qr-help">
+                  Pega el enlace o texto que deben leer las billeteras. La vista previa se genera localmente; el contenido no se envía a servicios externos.
+                </small>
+              </div>
+              <div class="company-qr-preview" aria-live="polite">
+                <div *ngIf="qrPreviewDataUrl; else qrEmptyState" class="company-qr-preview__image">
+                  <img [src]="qrPreviewDataUrl" alt="Vista previa del código QR de la billetera" />
+                </div>
+                <ng-template #qrEmptyState>
+                  <div class="company-qr-preview__empty">
+                    <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+                    <span>La vista previa del QR aparecerá aquí.</span>
+                  </div>
+                </ng-template>
+                <p *ngIf="qrPreviewError" class="company-qr-preview__error" role="alert">{{ qrPreviewError }}</p>
+                <span class="company-qr-preview__caption" *ngIf="qrPreviewDataUrl">Vista previa del contenido configurado</span>
+              </div>
             </div>
           </section>
 

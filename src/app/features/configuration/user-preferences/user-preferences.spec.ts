@@ -118,4 +118,23 @@ describe('UserPreferencesComponent', () => {
     expect(fixture.nativeElement.querySelector('.preferences-loader')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Configuración empresarial');
   });
+
+  it('generates a local QR preview from the configured wallet content', () => {
+    const component = fixture.componentInstance;
+
+    component.onQrBilleteraChange('https://example.com/pago?ref=omnistock');
+
+    expect(component.qrPreviewDataUrl).toContain('data:image/svg+xml;charset=utf-8,');
+    expect(component.qrPreviewError).toBe('');
+    expect(decodeURIComponent(component.qrPreviewDataUrl)).toContain('<svg');
+  });
+
+  it('does not generate a QR preview for content beyond the supported limit', () => {
+    const component = fixture.componentInstance;
+
+    component.onQrBilleteraChange('x'.repeat(2049));
+
+    expect(component.qrPreviewDataUrl).toBe('');
+    expect(component.qrPreviewError).toContain('2048 caracteres');
+  });
 });
