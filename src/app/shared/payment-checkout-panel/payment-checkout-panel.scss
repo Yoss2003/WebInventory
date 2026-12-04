@@ -1,0 +1,209 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.payment-checkout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--inv-border, #43586a);
+  border-radius: 14px;
+  background: var(--inv-surface-raised, #17232f);
+  color: var(--inv-text, #edf4fa);
+}
+
+.payment-checkout__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.payment-checkout__icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 13%, transparent);
+  color: var(--inv-company-accent, #a2d149);
+}
+
+.payment-checkout__heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.payment-checkout__eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--inv-text-muted, #a8bacb);
+  font-size: 11px;
+}
+
+.payment-checkout__heading h2 {
+  margin: 0;
+  color: var(--inv-text, #edf4fa);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.payment-checkout__state {
+  flex: none;
+  padding: 5px 9px;
+  border: 1px solid var(--inv-border, #43586a);
+  border-radius: 999px;
+  color: var(--inv-text-muted, #a8bacb);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.payment-checkout[data-state='approved'] .payment-checkout__icon {
+  color: var(--inv-company-accent, #a2d149);
+}
+
+.payment-checkout[data-state='review-required'] .payment-checkout__icon,
+.payment-checkout[data-state='rejected'] .payment-checkout__icon,
+.payment-checkout[data-state='expired'] .payment-checkout__icon,
+.payment-checkout[data-state='unavailable'] .payment-checkout__icon {
+  color: var(--inv-status-warning, #e8b56b);
+}
+
+.payment-checkout__amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--inv-border, #43586a);
+  border-bottom: 1px solid var(--inv-border, #43586a);
+}
+
+.payment-checkout__amount span {
+  color: var(--inv-text-muted, #a8bacb);
+  font-size: 12px;
+}
+
+.payment-checkout__amount strong {
+  color: var(--inv-text, #edf4fa);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-checkout__qr {
+  display: grid;
+  min-height: 220px;
+  padding: 16px;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.payment-checkout__qr img {
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.payment-checkout__preparing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  color: var(--inv-text-muted, #a8bacb);
+  font-size: 12px;
+}
+
+.payment-checkout__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--inv-border, #536779);
+  border-top-color: var(--inv-company-accent, #a2d149);
+  border-radius: 50%;
+  animation: payment-checkout-spin .8s linear infinite;
+}
+
+@keyframes payment-checkout-spin {
+  to { transform: rotate(360deg); }
+}
+
+.payment-checkout__message {
+  margin: 0;
+  color: var(--inv-text-muted, #c2cfdb);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.payment-checkout__metadata {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--inv-border, #43586a);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--inv-surface, #101c26) 75%, transparent);
+}
+
+.payment-checkout__metadata div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.payment-checkout__metadata dt {
+  color: var(--inv-text-muted, #a8bacb);
+  font-size: 11px;
+}
+
+.payment-checkout__metadata dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--inv-text, #edf4fa);
+  font-size: 11px;
+  text-align: right;
+}
+
+.payment-checkout__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+@media (max-width: 480px) {
+  .payment-checkout {
+    padding: 14px;
+  }
+
+  .payment-checkout__state {
+    display: none;
+  }
+
+  .payment-checkout__amount strong {
+    font-size: 18px;
+  }
+
+  .payment-checkout__actions {
+    flex-direction: column;
+  }
+
+  .payment-checkout__actions button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payment-checkout__spinner {
+    animation: none;
+  }
+}
