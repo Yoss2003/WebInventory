@@ -16,6 +16,10 @@ export interface CompanySettings {
   requiresLegacyReview: boolean;
 }
 
+export interface CompanyWalletQr {
+  qrBilletera: string | null;
+}
+
 export interface CompanySettingsWrite {
   dateFormatId: number | null;
   timeZoneId: number | null;
@@ -47,6 +51,12 @@ export class CompanySettingsService {
 
   get(): Observable<CompanySettings> {
     return this.http.get<CompanySettings>(this.url, {
+      headers: { 'Cache-Control': 'no-store' }
+    });
+  }
+
+  getWalletQr(): Observable<CompanyWalletQr> {
+    return this.http.get<CompanyWalletQr>(`${this.url}/wallet-qr`, {
       headers: { 'Cache-Control': 'no-store' }
     });
   }
