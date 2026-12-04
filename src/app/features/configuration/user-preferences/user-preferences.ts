@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { catchError, finalize, forkJoin, map, of, switchMap, timeout } from 'rxjs';
-import { BarcodeFormat, EncodeHintType, QRCodeWriter } from '@zxing/library';
+import { createQrSvgDataUrl } from '../../../shared/utils/qr-code';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
@@ -81,7 +81,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   private companyOriginalSnapshot = '';
   qrPreviewDataUrl = '';
   qrPreviewError = '';
-  private readonly qrWriter = new QRCodeWriter();
 
   get hasChanges(): boolean {
     return JSON.stringify(this.preferences) !== this.originalSnapshot;
@@ -225,35 +224,18 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   private refreshQrPreview(): void {
-    const content = this.companyForm.qrBilletera.trim();
     this.qrPreviewDataUrl = '';
     this.qrPreviewError = '';
 
+    const content = this.companyForm.qrBilletera.trim();
     if (!content) return;
-    if (content.length > 2048) {
-      this.qrPreviewError = 'El contenido supera el límite de 2048 caracteres para generar el QR.';
-      return;
-    }
 
     try {
-      const hints = new Map<EncodeHintType, unknown>([
-        [EncodeHintType.MARGIN, 4]
-      ]);
-      const matrix = this.qrWriter.encode(content, BarcodeFormat.QR_CODE, 0, 0, hints);
-      const width = matrix.getWidth();
-      const height = matrix.getHeight();
-      const modules: string[] = [];
-
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          if (matrix.get(x, y)) modules.push(`M${x} ${y}h1v1h-1z`);
-        }
-      }
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${modules.join('')}" fill="#111"/></svg>`;
-      this.qrPreviewDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    } catch {
-      this.qrPreviewError = 'No se pudo generar el QR. Verifica que el contenido sea válido y vuelve a intentarlo.';
+      this.qrPreviewDataUrl = createQrSvgDataUrl(content);
+    } catch (error) {
+      this.qrPreviewError = error instanceof Error
+        ? error.message
+        : 'No se pudo generar el QR. Verifica que el contenido sea válido y vuelve a intentarlo.';
     }
   }
 
