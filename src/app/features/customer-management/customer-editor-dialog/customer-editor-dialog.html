@@ -24,22 +24,29 @@
         <label class="wide"><span>Nombre / razón social <b>*</b></span>
           <input appUiControl [(ngModel)]="editing.name" maxlength="255" placeholder="Nombre del cliente o empresa" />
         </label>
-        <div class="customer-editor__document-field">
-          <label><span>DNI / RUC</span>
-            <input appUiControl [(ngModel)]="editing.documentNumber" maxlength="11" inputmode="numeric" (ngModelChange)="onDocumentNumberChange($event)"
+        <div class="customer-editor__document-field wide">
+          <div class="customer-editor__label-row">
+            <label for="customer-doc-input">DNI / RUC</label>
+            <button type="button"
+              class="inv-info-button"
+              matTooltip="Ingresa un DNI de 8 dígitos o un RUC de 11 para habilitar la consulta."
+              matTooltipPosition="above"
+              aria-label="Información sobre DNI o RUC">
+              <mat-icon aria-hidden="true">info_outline</mat-icon>
+            </button>
+          </div>
+          <div class="customer-editor__document-row">
+            <input id="customer-doc-input" appUiControl [(ngModel)]="editing.documentNumber"
+              maxlength="11" inputmode="numeric" (ngModelChange)="onDocumentNumberChange($event)"
               placeholder="DNI o RUC" autocomplete="off" />
-          </label>
-          <button type="button"
-            appUiButton="secondary" class="customer-editor__lookup"
-            [disabled]="!isDniOrRuc || documentLoading" [uiButtonLoading]="documentLoading"
-            (click)="consultDocument()">
-            <mat-icon aria-hidden="true">travel_explore</mat-icon>
-            {{documentLookupLabel}}
-          </button>
-          <small *ngIf="!isDniOrRuc" class="customer-editor__lookup-hint">
-            Ingresa un DNI de 8 dígitos o un RUC de 11 para habilitar la consulta.
-          </small>
-          <small *ngIf="documentError" class="customer-editor__lookup-error" role="alert">{{documentError}}</small>
+            <button type="button"
+              appUiButton="secondary" class="customer-editor__lookup"
+              [disabled]="!isDniOrRuc || documentLoading" [uiButtonLoading]="documentLoading"
+              (click)="consultDocument()">
+              <mat-icon aria-hidden="true">travel_explore</mat-icon>
+              {{documentLookupLabel}}
+            </button>
+          </div>
         </div>
         <label><span>Teléfono</span>
           <input appUiControl [(ngModel)]="editing.phone" maxlength="50" placeholder="Número de contacto" />
@@ -47,7 +54,7 @@
         <label><span>Correo electrónico</span>
           <input appUiControl [(ngModel)]="editing.email" maxlength="255" type="email" placeholder="cliente@ejemplo.com" />
         </label>
-        <label><span>Dirección</span>
+        <label class="wide"><span>Dirección</span>
           <input appUiControl [(ngModel)]="editing.address" maxlength="500" placeholder="Dirección de entrega o contacto" />
         </label>
       </div>

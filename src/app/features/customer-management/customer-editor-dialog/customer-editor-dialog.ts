@@ -3,15 +3,16 @@ import { ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Subscription, timeout } from 'rxjs';
 import { CUSTOMER_TYPE_OPTIONS, Customer, CustomerType, CustomerWrite } from '../../../core/models/customer.model';
 import { CustomerService } from '../../../core/services/customers';
 import { ExternalConsultasService } from '../../../core/services/external-consultas';
-import { Subscription, timeout } from 'rxjs';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
-import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
-import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
+import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
+import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
 export interface CustomerEditorDialogData { customer?: Customer; }
@@ -19,7 +20,16 @@ export interface CustomerEditorDialogData { customer?: Customer; }
 @Component({
   selector: 'app-customer-editor-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, ModalShellComponent, UiControlDirective, UiSelectComponent, UiButtonDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatIconModule,
+    MatTooltipModule,
+    ModalShellComponent,
+    UiControlDirective,
+    UiSelectComponent,
+    UiButtonDirective
+  ],
   templateUrl: './customer-editor-dialog.html',
   styleUrl: './customer-editor-dialog.scss'
 })
@@ -31,8 +41,8 @@ export class CustomerEditorDialogComponent implements OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly external = inject(ExternalConsultasService);
   private documentRequest?: Subscription;
+
   documentLoading = false;
-  documentError = '';
   readonly customerTypeOptions: UiSelectOption[] = CUSTOMER_TYPE_OPTIONS.map(x => ({ value: x.value, label: x.label }));
 
   readonly customer = this.data.customer;
@@ -71,7 +81,6 @@ export class CustomerEditorDialogComponent implements OnDestroy {
 
     this.documentRequest?.unsubscribe();
     this.documentLoading = false;
-    this.documentError = '';
     this.cdr.markForCheck();
   }
 
@@ -81,7 +90,6 @@ export class CustomerEditorDialogComponent implements OnDestroy {
 
     this.documentRequest?.unsubscribe();
     this.documentLoading = true;
-    this.documentError = '';
 
     if (/^\d{8}$/.test(documentNumber)) {
       this.documentRequest = this.external.dni(documentNumber).pipe(timeout(20000)).subscribe({
@@ -97,7 +105,7 @@ export class CustomerEditorDialogComponent implements OnDestroy {
           if (fullName) {
             this.editing.name = fullName;
           } else {
-            this.documentError = 'RENIEC no devolvió nombres válidos para este DNI.';
+            this.toast.error('RENIEC no devolvió nombres válidos para este DNI.');
           }
           this.cdr.markForCheck();
         },
@@ -111,7 +119,7 @@ export class CustomerEditorDialogComponent implements OnDestroy {
         if (this.editing.documentNumber.trim() !== documentNumber) return;
         this.documentLoading = false;
         if (!result.businessName?.trim()) {
-          this.documentError = 'SUNAT no devolvió una razón social válida.';
+          this.toast.error('SUNAT no devolvió una razón social válida.');
         } else {
           this.editing.name = result.businessName.trim();
           this.editing.address = result.address?.trim() || this.editing.address;
@@ -126,10 +134,10 @@ export class CustomerEditorDialogComponent implements OnDestroy {
     if (this.editing.documentNumber.trim() !== documentNumber) return;
     this.documentLoading = false;
     const response = error as { error?: { error?: string }; status?: number } | null;
-    this.documentError = String(response?.error?.error ||
+    this.toast.error(String(response?.error?.error ||
       (response?.status === 0
         ? 'No se pudo conectar con la API.'
-        : 'No fue posible consultar ' + provider + '.'));
+        : 'No fue posible consultar ' + provider + '.')));
     this.cdr.markForCheck();
   }
 
@@ -141,14 +149,22 @@ export class CustomerEditorDialogComponent implements OnDestroy {
       (!this.editing.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.editing.email.trim())) &&
       (!this.editing.documentNumber.trim() || /^(?:\d{8}|\d{11})$/.test(this.editing.documentNumber.trim()));
   }
+
   get sections(): ModalSection[] {
     return [{ id: 'general', label: 'Datos del cliente', completed: this.valid, disabled: this.saving }];
   }
+
   get actions(): ModalFooterAction[] {
     return [
       { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving },
-      { id: 'primary', label: this.isEdit ? 'Guardar cambios' : 'Registrar cliente',
-        tone: 'primary', icon: this.isEdit ? 'save' : 'person_add', order: 1, disabled: !this.valid || this.saving }
+      {
+        id: 'primary',
+        label: this.isEdit ? 'Guardar cambios' : 'Registrar cliente',
+        tone: 'primary',
+        icon: this.isEdit ? 'save' : 'person_add',
+        order: 1,
+        disabled: !this.valid || this.saving
+      }
     ];
   }
 
@@ -156,6 +172,7 @@ export class CustomerEditorDialogComponent implements OnDestroy {
     if (action === 'cancel' || action === 'close') this.close();
     if (action === 'primary') this.save();
   }
+
   close(): void { if (!this.saving) this.dialog.close(false); }
 
   save(): void {

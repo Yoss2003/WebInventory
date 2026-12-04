@@ -7,66 +7,93 @@
   infoTooltip="Configura las condiciones con criterios del sistema. OmniStock las comprobará al confirmar la venta; las notas internas solo sirven como referencia y nunca sustituyen las reglas."
   icon="loyalty"
   [sections]="sections"
-  [activeSection]="0"
+  [activeSection]="activeSection"
   [footerActions]="actions"
+  [invDialogMotion]="activeSection"
+  (sectionChange)="onSectionChange($event)"
   [busyActionId]="saving ? 'primary' : null"
   [closeVisible]="false"
   [contentScrollable]="true"
   (actionClicked)="handleAction($event)"
   (closeRequested)="close()">
   <div class="benefit-editor">
-    <section class="benefit-editor__section">
+    <section *ngIf="activeSection === 0" class="benefit-editor__section">
       <div class="benefit-editor__heading">
-        <mat-icon aria-hidden="true">loyalty</mat-icon>
-        <div>
+      <mat-icon aria-hidden="true">loyalty</mat-icon>
+      <div>
+        <div class="benefit-editor__heading-row">
           <h3>Configuración comercial</h3>
-          <p>Define el beneficio y el valor que recibirá el cliente.</p>
+          <button type="button"
+            class="inv-info-button"
+            matTooltip="El POS volverá a comprobar las condiciones y calculará el descuento en el servidor. El usuario también debe contar con permiso para aplicar descuentos."
+            matTooltipPosition="above"
+            aria-label="Información sobre configuración comercial">
+            <mat-icon aria-hidden="true">info_outline</mat-icon>
+          </button>
         </div>
+        <p>Define el beneficio y el valor que recibirá el cliente.</p>
+      </div>
+    </div>
+
+    <div class="benefit-editor__grid" [class.has-monetary-value]="isMonetary">
+      <label [class.benefit-editor__name-field]="isMonetary">
+        <span>Nombre del beneficio <b>*</b></span>
+        <input appUiControl [(ngModel)]="editing.name" maxlength="150"
+          placeholder="Ej. VIP: 10% en compras desde S/ 150" />
+      </label>
+
+      <div class="benefit-editor__field benefit-editor__type-field">
+        <label id="benefit-type-label">Tipo de beneficio <b>*</b></label>
+        <app-ui-select [value]="editing.benefitType" [options]="typeOptions"
+          ariaLabel="Tipo de beneficio" (valueChange)="onBenefitTypeChange($event)" />
       </div>
 
-      <div class="benefit-editor__grid">
-        <label>
-          <span>Nombre del beneficio <b>*</b></span>
-          <input appUiControl [(ngModel)]="editing.name" maxlength="150"
-            placeholder="Ej. VIP: 10% en compras desde S/ 150" />
-        </label>
+      <label *ngIf="isMonetary" class="benefit-editor__monetary-field">
+        <span>{{isPercentage ? 'Descuento (%)' : editing.benefitType === 'fixed_discount' ? 'Monto (S/)' : 'Precio preferencial (S/)'}} <b>*</b></span>
+        <input appUiControl [(ngModel)]="editing.value" type="number" min="0"
+          [max]="isPercentage ? 100 : null" step="0.01" />
+      </label>
 
-        <div class="benefit-editor__field benefit-editor__type-field">
-          <label id="benefit-type-label">Tipo de beneficio <b>*</b></label>
-          <app-ui-select [value]="editing.benefitType" [options]="typeOptions"
-            ariaLabel="Tipo de beneficio" (valueChange)="onBenefitTypeChange($event)" />
-        </div>
+      <p class="benefit-editor__type-description wide">{{selectedTypeDescription}}</p>
 
-        <p class="benefit-editor__type-description wide">{{selectedTypeDescription}}</p>
-
-        <div class="benefit-editor__value-description" [class.has-monetary-value]="isMonetary">
-          <label *ngIf="isMonetary">
-            <span>{{isPercentage ? 'Descuento (%)' : editing.benefitType === 'fixed_discount' ? 'Importe de descuento (S/)' : 'Precio unitario preferencial (S/)'}} <b>*</b></span>
-            <input appUiControl [(ngModel)]="editing.value" type="number" min="0"
-              [max]="isPercentage ? 100 : null" step="0.01" />
-          </label>
-
-          <label [class.wide]="!isMonetary">
-            <span>Descripción del beneficio</span>
-            <textarea appUiControl [(ngModel)]="editing.description" rows="2" maxlength="1000"
-              placeholder="Explica brevemente qué obtiene el cliente..."></textarea>
-          </label>
-        </div>
-      </div>
+      <label class="wide">
+        <span>Descripción del beneficio</span>
+        <textarea appUiControl [(ngModel)]="editing.description" rows="2" maxlength="1000"
+          placeholder="Explica brevemente qué obtiene el cliente..."></textarea>
+      </label>
+    </div>
     </section>
 
-    <section class="benefit-editor__section benefit-editor__conditions">
+    <section [hidden]="activeSection !== 1" class="benefit-editor__section benefit-editor__conditions">
       <div class="benefit-editor__heading">
         <mat-icon aria-hidden="true">rule</mat-icon>
         <div>
-          <h3>Condiciones de aplicación</h3>
+          <div class="benefit-editor__heading-row">
+            <h3>Condiciones de aplicación</h3>
+            <button type="button"
+              class="inv-info-button"
+              matTooltip="El POS volverá a comprobar las condiciones y calculará el descuento en el servidor. El usuario también debe contar con permiso para aplicar descuentos."
+              matTooltipPosition="above"
+              aria-label="Información sobre condiciones de aplicación">
+              <mat-icon aria-hidden="true">info_outline</mat-icon>
+            </button>
+          </div>
           <p>Selecciona los criterios que OmniStock debe comprobar automáticamente.</p>
         </div>
       </div>
 
-      <div class="benefit-editor__condition-builder">
+      <div class="benefit-editor__condition-builder" [class.has-value-field]="!!selectedConditionType">
         <div class="benefit-editor__condition-field">
-          <label for="benefit-condition-type">Criterio de aplicación</label>
+          <div class="benefit-editor__label-row">
+            <label for="benefit-condition-type">Criterio de aplicación</label>
+            <button type="button"
+              class="inv-info-button"
+              matTooltip="El siguiente selector se adapta al criterio que elijas."
+              matTooltipPosition="above"
+              aria-label="Información sobre el criterio de aplicación">
+              <mat-icon aria-hidden="true">info_outline</mat-icon>
+            </button>
+          </div>
           <app-ui-select id="benefit-condition-type"
             [value]="selectedConditionType"
             [options]="availableConditionOptions"
@@ -74,21 +101,17 @@
             placeholder="Selecciona una condición"
             ariaLabel="Criterio de aplicación"
             (valueChange)="onConditionTypeChange($event)" />
-          <small *ngIf="!selectedConditionType" class="benefit-editor__condition-hint">
-            El siguiente selector se adapta al criterio que elijas.
-          </small>
         </div>
 
         <div class="benefit-editor__condition-field" *ngIf="selectedConditionType">
           <label for="benefit-condition-value">{{conditionValueLabel}}</label>
           <input *ngIf="isNumericCondition" appUiControl
-            [(ngModel)]="selectedConditionNumber" type="number" min="0.01" step="0.01"
+            [ngModel]="selectedConditionNumber"
+            (ngModelChange)="onConditionNumberChange($event)"
+            type="number" min="0.01" step="0.01"
             [placeholder]="selectedConditionType === 'minimumPurchaseAmount' ? 'Ej. 150.00' : 'Ej. 3'" />
 
           <ng-container *ngIf="!isNumericCondition">
-            <input *ngIf="isCatalogCondition" appUiControl
-              [(ngModel)]="conditionValueSearch"
-              [placeholder]="selectedConditionType === 'articleIds' ? 'Buscar artículo por nombre o código' : selectedConditionType === 'categoryIds' ? 'Buscar categoría' : 'Buscar marca'" />
             <app-ui-select id="benefit-condition-value"
               [value]="selectedConditionValue"
               [options]="conditionValueOptions"
@@ -98,38 +121,58 @@
               ariaLabel="Valor relacionado"
               (valueChange)="onConditionValueChange($event)" />
             <small *ngIf="isCatalogCondition && loadingCatalogs">Cargando opciones del catálogo...</small>
-            <small *ngIf="isCatalogCondition && !loadingCatalogs && !conditionValueOptions.length">
-              No hay opciones disponibles para este criterio.
-            </small>
           </ng-container>
         </div>
 
         <div class="benefit-editor__condition-action">
           <button type="button" appUiButton="secondary" [disabled]="!canAddCondition"
             (click)="addCondition()">
-            <mat-icon aria-hidden="true">add</mat-icon>
-            Agregar condición
+            <mat-icon class="benefit-editor__btn-icon" aria-hidden="true">add</mat-icon>
+            <span>Agregar condición</span>
           </button>
         </div>
       </div>
 
-      <div class="benefit-editor__applied-conditions">
-        <div *ngFor="let condition of appliedConditions" class="benefit-editor__applied-condition">
-          <div class="benefit-editor__applied-condition-copy">
-            <strong>{{condition.label}}</strong>
-            <small>{{condition.summary}}</small>
-          </div>
-          <button type="button" appUiButton="ghost" class="benefit-editor__remove-condition"
-            [attr.aria-label]="'Quitar condición ' + condition.label"
-            [title]="'Quitar condición ' + condition.label"
-            (click)="removeCondition(condition.kind)">
-            <mat-icon aria-hidden="true">close</mat-icon>
-          </button>
-        </div>
-        <p *ngIf="!appliedConditions.length" class="benefit-editor__empty-conditions">
-          Todavía no has agregado condiciones. Puedes combinar varios criterios; todos deberán cumplirse para aplicar el beneficio.
-        </p>
+      <div class="benefit-editor__conditions-table-wrap"
+        [class.is-empty]="!appliedConditions.length">
+        <table class="benefit-editor__conditions-table">
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th>Valor configurado</th>
+              <th class="is-action">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let condition of appliedConditions">
+              <td><strong>{{condition.label}}</strong></td>
+              <td><span class="benefit-editor__condition-summary">{{condition.summary}}</span></td>
+              <td class="is-action">
+                <div class="benefit-editor__condition-actions">
+                  <button type="button" appUiButton="ghost" class="benefit-editor__edit-condition"
+                    [attr.aria-label]="'Editar condición ' + condition.label"
+                    [title]="'Editar condición ' + condition.label"
+                    (click)="editCondition(condition.kind)">
+                    <mat-icon aria-hidden="true">edit</mat-icon>
+                  </button>
+                  <button type="button" appUiButton="ghost" class="benefit-editor__remove-condition"
+                    [attr.aria-label]="'Quitar condición ' + condition.label"
+                    [title]="'Quitar condición ' + condition.label"
+                    (click)="removeCondition(condition.kind)">
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="!appliedConditions.length" class="benefit-editor__empty-row">
+              <td colspan="3">
+                Todavía no has agregado condiciones. Puedes combinar varios criterios; todos deberán cumplirse para aplicar el beneficio.
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+
       <p class="benefit-editor__catalog-loading" *ngIf="loadingCatalogs">Cargando catálogos...</p>
       <p class="benefit-editor__catalog-error" *ngIf="catalogError">{{catalogError}}</p>
       <p class="benefit-editor__rule-summary">
@@ -142,11 +185,20 @@
       </label>
     </section>
 
-    <section class="benefit-editor__section">
+    <section *ngIf="activeSection === 2" class="benefit-editor__section">
       <div class="benefit-editor__heading">
         <mat-icon aria-hidden="true">event</mat-icon>
         <div>
-          <h3>Vigencia y estado</h3>
+          <div class="benefit-editor__heading-row">
+            <h3>Vigencia y estado</h3>
+            <button type="button"
+              class="inv-info-button"
+              matTooltip="El POS volverá a comprobar las condiciones y calculará el descuento en el servidor. El usuario también debe contar con permiso para aplicar descuentos."
+              matTooltipPosition="above"
+              aria-label="Información sobre vigencia y estado">
+              <mat-icon aria-hidden="true">info_outline</mat-icon>
+            </button>
+          </div>
           <p>Determina cuándo estará disponible el beneficio.</p>
         </div>
       </div>
@@ -171,19 +223,12 @@
           </mat-form-field>
         </div>
 
-        <div class="benefit-editor__field">
+        <div *ngIf="benefit" class="benefit-editor__field">
           <label id="benefit-status-label">Estado</label>
           <app-ui-select [value]="statusValue" [options]="statusOptions"
             ariaLabel="Estado del beneficio" (valueChange)="onStatusChange($event)" />
         </div>
       </div>
     </section>
-
-    <p class="benefit-editor__footnote" *ngIf="isMonetary">
-      El POS volverá a comprobar las condiciones y calculará el descuento en el servidor. El usuario también debe contar con permiso para aplicar descuentos.
-    </p>
-    <p class="benefit-editor__footnote" *ngIf="!isMonetary">
-      Este beneficio se mostrará como acuerdo comercial; no reducirá automáticamente el importe de la venta.
-    </p>
   </div>
 </app-modal-shell>

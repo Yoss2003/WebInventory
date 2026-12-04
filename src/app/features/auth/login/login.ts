@@ -148,6 +148,7 @@ export class Login implements OnInit {
         const initialId = previous?.id ?? remembered?.id ?? (companies.length === 1 ? companies[0].id : null);
         this.loginForm.patchValue({ companyId: initialId });
         this.onCompanyChange();
+        this.companyTheme.apply(this.selectedCompany?.primaryColorHex);
         this.loadingCompanies = false;
         if (!companies.length) this.toast.warning('No hay empresas activas disponibles para iniciar sesión.', 'Empresas no disponibles');
         this.cdr.markForCheck();
@@ -165,12 +166,14 @@ export class Login implements OnInit {
   }
 
   onCompanyChange(): void {
-    this.companyTheme.apply(this.selectedCompany?.primaryColorHex);
+    const company = this.selectedCompany;
+    this.companyTheme.apply(company?.primaryColorHex);
     this.logoFailed = false;
     this.requiresTwoFactor = false;
     this.loginForm.get('twoFactorCode')?.setValue('');
     this.loginForm.get('twoFactorCode')?.clearValidators();
     this.loginForm.get('twoFactorCode')?.updateValueAndValidity();
+    this.cdr.markForCheck();
   }
 
   onSubmit(): void {

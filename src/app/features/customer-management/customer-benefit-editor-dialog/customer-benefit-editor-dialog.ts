@@ -7,6 +7,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Article } from '../../../core/models/article.model';
@@ -21,8 +22,9 @@ import { CustomerService } from '../../../core/services/customers';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../shared/ui/components/ui-select/ui-select.component';
-import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
+import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
+import { InventoryDialogMotionDirective } from '../../../shared/ui/directives/inv-dialog-motion.directive';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
 type BenefitConditionKind =
@@ -52,10 +54,12 @@ export interface CustomerBenefitEditorDialogData {
     CommonModule,
     FormsModule,
     MatIconModule,
+    MatTooltipModule,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
     ModalShellComponent,
+    InventoryDialogMotionDirective,
     UiControlDirective,
     UiSelectComponent,
     UiButtonDirective
@@ -76,18 +80,20 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
   private readonly brandsApi = inject(BrandService);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
-
+  private lastEmptyCatalogToastKey = '';
   readonly benefit = this.data.benefit;
+
   saving = false;
   loadingCatalogs = false;
   catalogError = '';
   articles: Article[] = [];
   categories: Category[] = [];
   brands: Brand[] = [];
+  activeSection = 0;
+  validityVisited = false;
   selectedConditionType: BenefitConditionKind | null = null;
   selectedConditionValue: UiSelectValue = null;
   selectedConditionNumber = '';
-  conditionValueSearch = '';
 
   readonly conditionTypeOptions: UiSelectOption[] = [
     { value: 'minimumPurchaseAmount', label: 'Compra mínima' },
@@ -172,6 +178,7 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
           .sort((a, b) => a.name.localeCompare(b.name, 'es'));
         this.loadingCatalogs = false;
         this.cdr.markForCheck();
+        this.notifyIfCatalogEmpty();
       },
       error: () => {
         this.loadingCatalogs = false;
@@ -214,34 +221,23 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
   }
 
   get conditionValueOptions(): UiSelectOption[] {
-    let options: UiSelectOption[];
     switch (this.selectedConditionType) {
       case 'customerTypes':
-        options = this.customerTypes.map(item => ({ value: item.value, label: item.label }));
-        break;
+        return this.customerTypes.map(item => ({ value: item.value, label: item.label }));
       case 'paymentMethods':
-        options = this.paymentMethods.map(item => ({ value: item.value, label: item.label }));
-        break;
+        return this.paymentMethods.map(item => ({ value: item.value, label: item.label }));
       case 'articleIds':
-        options = this.articles.map(item => ({
+        return this.articles.map(item => ({
           value: item.id,
           label: item.code ? item.name + ' · ' + item.code : item.name
         }));
-        break;
       case 'categoryIds':
-        options = this.categories.map(item => ({ value: item.id, label: item.name }));
-        break;
+        return this.categories.map(item => ({ value: item.id, label: item.name }));
       case 'brandIds':
-        options = this.brands.map(item => ({ value: item.id, label: item.name }));
-        break;
+        return this.brands.map(item => ({ value: item.id, label: item.name }));
       default:
         return [];
     }
-
-    const query = this.conditionValueSearch.trim().toLocaleLowerCase('es');
-    return options.filter(option =>
-      Object.is(this.selectedConditionValue, option.value) ||
-      !query || option.label.toLocaleLowerCase('es').includes(query));
   }
 
   get canAddCondition(): boolean {
@@ -268,17 +264,74 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
     }
   }
 
+  private notifyIfCatalogEmpty(): void {
+    if (!this.isCatalogCondition || this.loadingCatalogs) {
+      this.lastEmptyCatalogToastKey = '';
+      return;
+    }
+    if (!this.conditionValueOptions.length) {
+      const key = `${this.selectedConditionType}`;
+      if (this.lastEmptyCatalogToastKey !== key) {
+        this.lastEmptyCatalogToastKey = key;
+        this.toast.warning('No hay opciones disponibles para este criterio.');
+      }
+    } else {
+      this.lastEmptyCatalogToastKey = '';
+    }
+  }
+
   onConditionTypeChange(value: UiSelectValue): void {
     this.selectedConditionType = typeof value === 'string'
       ? value as BenefitConditionKind
       : null;
     this.selectedConditionValue = null;
     this.selectedConditionNumber = '';
-    this.conditionValueSearch = '';
+    this.lastEmptyCatalogToastKey = '';
+    this.notifyIfCatalogEmpty();
+  }
+
+  onConditionNumberChange(value: string | number | null): void {
+    this.selectedConditionNumber = value == null ? '' : String(value);
+    this.cdr.markForCheck();
   }
 
   onConditionValueChange(value: UiSelectValue): void {
     this.selectedConditionValue = Array.isArray(value) ? value[0] ?? null : value;
+    this.cdr.markForCheck();
+  }
+
+  editCondition(kind: BenefitConditionKind): void {
+    this.selectedConditionType = kind;
+    this.selectedConditionNumber = '';
+    this.selectedConditionNumber = '';
+    this.selectedConditionValue = null;
+
+    switch (kind) {
+      case 'minimumPurchaseAmount':
+        this.selectedConditionNumber = this.ruleMinimumPurchase;
+        break;
+      case 'minimumQuantity':
+        this.selectedConditionNumber = this.ruleMinimumQuantity;
+        break;
+      case 'customerTypes':
+        this.selectedConditionValue = this.ruleCustomerTypes[0] ?? null;
+        break;
+      case 'paymentMethods':
+        this.selectedConditionValue = this.rulePaymentMethods[0] ?? null;
+        break;
+      case 'articleIds':
+        this.selectedConditionValue = this.ruleArticleIds[0] ?? null;
+        break;
+      case 'categoryIds':
+        this.selectedConditionValue = this.ruleCategoryIds[0] ?? null;
+        break;
+      case 'brandIds':
+        this.selectedConditionValue = this.ruleBrandIds[0] ?? null;
+        break;
+    }
+
+    this.notifyIfCatalogEmpty();
+    this.cdr.markForCheck();
   }
 
   addCondition(): void {
@@ -318,7 +371,6 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
     this.selectedConditionType = null;
     this.selectedConditionValue = null;
     this.selectedConditionNumber = '';
-    this.conditionValueSearch = '';
     this.cdr.markForCheck();
   }
 
@@ -424,8 +476,44 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
     return true;
   }
 
+  get commercialReady(): boolean {
+    const value = this.editing.value.trim() === '' ? null : Number(this.editing.value);
+    if (!this.editing.name.trim() || this.editing.name.trim().length > 150) return false;
+    if (this.isMonetary && (value === null || !Number.isFinite(value))) return false;
+    if (this.isPercentage && (value! <= 0 || value! > 100)) return false;
+    if (this.editing.benefitType === 'fixed_discount' && value! <= 0) return false;
+    if (this.isMonetary && value !== null && Math.round(value * 100) !== value * 100) return false;
+    if (this.editing.benefitType === 'preferential_price' && value! < 0) return false;
+    return true;
+  }
+
+  get hasValidityConfig(): boolean {
+    return !!(this.formatIsoDate(this.editing.validFrom) || this.formatIsoDate(this.editing.validUntil));
+  }
+
+  get validityReady(): boolean {
+    const validFrom = this.formatIsoDate(this.editing.validFrom);
+    const validUntil = this.formatIsoDate(this.editing.validUntil);
+    if (validFrom && validUntil && validUntil < validFrom) return false;
+    return this.hasValidityConfig;
+  }
+
   get sections(): ModalSection[] {
-    return [{ id: 'benefit', label: 'Beneficio', completed: this.valid, disabled: this.saving } ];
+    return [
+      { id: 'commercial', label: 'Comercio', completed: this.commercialReady, disabled: this.saving },
+      { id: 'conditions', label: 'Condiciones', completed: this.hasRules, disabled: this.saving },
+      { id: 'validity', label: 'Vigencia y estado', completed: this.validityReady, disabled: this.saving }
+    ];
+  }
+
+  onSectionChange(index: number): void {
+    if (!this.saving && index >= 0 && index <= 2) {
+      this.activeSection = index;
+      if (index === 2) {
+        this.validityVisited = true;
+      }
+      this.cdr.markForCheck();
+    }
   }
 
   get actions(): ModalFooterAction[] {

@@ -110,7 +110,7 @@ export class CustomerBenefitsDialogComponent implements OnInit {
     this.modals.open<CustomerBenefitEditorDialogComponent, CustomerBenefitEditorDialogData, boolean>(
       CustomerBenefitEditorDialogComponent, 'subTask', {
         data,
-        panelClass: 'inv-seven-modal',
+        panelClass: ['inv-seven-modal', 'inv-modal-adaptive-height'],
         width: 'min(680px, calc(100vw - 24px))',
         maxWidth: 'calc(100vw - 24px)',
         maxHeight: 'calc(100dvh - 24px)',
