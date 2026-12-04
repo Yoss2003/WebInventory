@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { catchError, finalize, forkJoin, map, of, switchMap, timeout } from 'rxjs';
+import { BarcodeFormat, EncodeHintType, ErrorCorrectionLevel, QRCodeWriter } from '@zxing/library';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
@@ -78,6 +79,9 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   companySettings: CompanySettings | null = null;
   companyForm: CompanySettingsForm = this.defaultCompanyForm();
   private companyOriginalSnapshot = '';
+  qrPreviewDataUrl = '';
+  qrPreviewError = '';
+  private readonly qrWriter = new QRCodeWriter();
 
   get hasChanges(): boolean {
     return JSON.stringify(this.preferences) !== this.originalSnapshot;
@@ -200,6 +204,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       timeZoneId: settings.timeZoneId,
       qrBilletera: settings.qrBilletera ?? '',
     };
+    this.refreshQrPreview();
     this.companyOriginalSnapshot = JSON.stringify(this.companySnapshot());
   }
 
@@ -212,6 +217,45 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       timeZoneId: this.companyForm.timeZoneId,
       qrBilletera: this.companyForm.qrBilletera
     };
+  }
+
+  onQrBilleteraChange(value: string): void {
+    this.companyForm.qrBilletera = value;
+    this.refreshQrPreview();
+  }
+
+  private refreshQrPreview(): void {
+    const content = this.companyForm.qrBilletera.trim();
+    this.qrPreviewDataUrl = '';
+    this.qrPreviewError = '';
+
+    if (!content) return;
+    if (content.length > 2048) {
+      this.qrPreviewError = 'El contenido supera el límite de 2048 caracteres para generar el QR.';
+      return;
+    }
+
+    try {
+      const hints = new Map<EncodeHintType, unknown>([
+        [EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M],
+        [EncodeHintType.MARGIN, 4]
+      ]);
+      const matrix = this.qrWriter.encode(content, BarcodeFormat.QR_CODE, 0, 0, hints);
+      const width = matrix.getWidth();
+      const height = matrix.getHeight();
+      const modules: string[] = [];
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          if (matrix.get(x, y)) modules.push(`M${x} ${y}h1v1h-1z`);
+        }
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${modules.join('')}" fill="#111"/></svg>`;
+      this.qrPreviewDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    } catch {
+      this.qrPreviewError = 'No se pudo generar el QR. Verifica que el contenido sea válido y vuelve a intentarlo.';
+    }
   }
 
   saveCompanySettings(): void {
