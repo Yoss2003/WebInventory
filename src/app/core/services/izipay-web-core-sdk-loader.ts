@@ -1,8 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
-
-export type PaymentProviderEnvironment = 'Sandbox' | 'Production';
+import type { PaymentProviderEnvironment } from './payment-orders';
 
 const SCRIPT_IDS: Record<PaymentProviderEnvironment, string> = {
   Sandbox: 'izipay-web-core-sandbox-sdk',
