@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { catchError, finalize, forkJoin, map, of, switchMap, timeout } from 'rxjs';
-import { BarcodeFormat, EncodeHintType, ErrorCorrectionLevel, QRCodeWriter } from '@zxing/library';
+import { BarcodeFormat, EncodeHintType, QRCodeWriter } from '@zxing/library';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
@@ -237,7 +237,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
 
     try {
       const hints = new Map<EncodeHintType, unknown>([
-        [EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M],
         [EncodeHintType.MARGIN, 4]
       ]);
       const matrix = this.qrWriter.encode(content, BarcodeFormat.QR_CODE, 0, 0, hints);
