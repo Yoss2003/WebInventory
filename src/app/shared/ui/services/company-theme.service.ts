@@ -9,6 +9,8 @@ export class CompanyThemeService {
   private readonly fallback = '#A2D149';
   private readonly darkText = '#12202B';
   private readonly white = '#FFFFFF';
+  private readonly lightSurface = '#FFFFFF';
+  private readonly darkSurface = '#172531';
   private readonly minimumTextContrast = 4.5;
 
   apply(input?: string | null): void {
@@ -24,7 +26,10 @@ export class CompanyThemeService {
     style.setProperty('--inv-company-on-accent',
       this.contrastRatio(rgb, darkTextRgb) >= this.contrastRatio(rgb, whiteRgb)
         ? this.darkText : this.white);
-    style.setProperty('--inv-company-accent-ink', this.getReadableInk(color));
+    style.setProperty('--inv-company-accent-ink',
+      this.getReadableInk(color, this.lightSurface, this.darkText));
+    style.setProperty('--inv-company-accent-ink-dark',
+      this.getReadableInk(color, this.darkSurface, this.white));
   }
 
   setDisplayPreferences(showThumbnails: boolean, compactView: boolean, reduceMotion: boolean): void {
@@ -46,23 +51,23 @@ export class CompanyThemeService {
     this.setDisplayPreferences(true, false, false);
   }
 
-  /** Produce un acento legible sobre superficies claras sin cambiar el color de marca original. */
-  private getReadableInk(color: string): string {
+  /** Deriva una variante del color de marca que alcanza contraste sobre la superficie del tema. */
+  private getReadableInk(color: string, surface: string, target: string): string {
     const source = this.parseHex(color);
-    const white = this.parseHex(this.white);
-    if (this.contrastRatio(source, white) >= this.minimumTextContrast) return color;
+    const surfaceRgb = this.parseHex(surface);
+    if (this.contrastRatio(source, surfaceRgb) >= this.minimumTextContrast) return color;
 
-    const target = this.parseHex(this.darkText);
+    const targetRgb = this.parseHex(target);
     for (let step = 1; step <= 100; step++) {
       const amount = step / 100;
       const candidate = source.map((channel, index) =>
-        Math.round(channel + (target[index] - channel) * amount));
-      if (this.contrastRatio(candidate, white) >= this.minimumTextContrast) {
+        Math.round(channel + (targetRgb[index] - channel) * amount));
+      if (this.contrastRatio(candidate, surfaceRgb) >= this.minimumTextContrast) {
         return this.toHex(candidate);
       }
     }
 
-    return this.darkText;
+    return target;
   }
 
   private parseHex(color: string): number[] {
