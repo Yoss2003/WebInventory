@@ -45,6 +45,9 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 ## 5. Tablas y paginación
 
 - Las tablas de listados se presentan dentro de `app-ui-table-panel`.
+- Una tabla vacía conserva su elemento `<table>` y las cabeceras. En tablas HTML nativas, el mensaje utiliza `tr[appUiTableEmptyRow]` dentro de `<tbody>` con el `colspan` igual al número real de columnas visibles. No se reemplaza la tabla por un estado vacío externo.
+- En tablas Angular Material, el estado vacío se declara con `*matNoDataRow` y una celda que abarque las columnas visibles; debe mantener la misma presentación visual y permanecer dentro de la propia tabla.
+- El panel de tabla de un listado no se condiciona a que existan registros: permanece montado después de la carga inicial, incluso cuando la búsqueda o los filtros no devuelven resultados. El mensaje vacío solo se muestra cuando la carga terminó y no existe un error de consulta.
 - La paginación visible utiliza `app-ui-pagination`; no crear paginadores locales por vista.
 - Listados jerárquicos pueden paginar cada nivel con instancias del mismo componente.
 - El viewport de tabla gestiona el scroll; los encabezados permanecen visibles cuando el panel lo permite.
@@ -72,7 +75,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - Las interacciones comparten `--inv-interactive-hover-bg`, `--inv-interactive-selected-bg` y `--inv-interactive-pressed-bg`. Los estados hover, seleccionados y pulsados deben mostrar un tinte visible de la marca o del estado semántico; no usar blanco/gris neutro como fondo de selección.
 - Los fondos de iconos que identifican secciones utilizan `--inv-section-icon-bg` y `--inv-section-icon-text`. Las etiquetas de éxito, advertencia, error e información utilizan sus tokens `--inv-*-bg`, `--inv-*-border` y `--inv-*`; no crear fondos casi blancos ni colores fijos en cada vista.
 - Las superficies y el contenido neutros utilizan `--inv-bg`, `--inv-surface`, `--inv-panel`, `--inv-panel-raised`, `--inv-panel-subtle`, `--inv-panel-head`, `--inv-input-bg`, `--inv-text`, `--inv-muted`, `--inv-border` y `--inv-line`. Esos tokens cambian con el tema claro/oscuro.
-- El modo claro mantiene una jerarquía de profundidad sin recurrir al blanco puro: el fondo de aplicación es la capa más profunda; superficie, panel, panel elevado y controles avanzan hacia tonos más luminosos de la paleta azul grisácea original. Los textos e iconos deben conservar contraste suficiente en cada nivel; no aplanar todas las superficies al mismo color.
+- El modo claro deriva cada superficie de su color base del modo oscuro mediante mezclas controladas con blanco. No se permite sustituir la paleta de OmniStock por una paleta neutra o blanca independiente: fondo, superficie, panel, panel elevado, cabecera, controles y bordes deben conservar el matiz original y su jerarquía de luminosidad. Los textos se ajustan para mantener contraste, sin alterar los colores corporativos de cada empresa.
 - Los estados no dependen del color de la empresa: éxito usa `--inv-success`, advertencia `--inv-warning`, error/peligro `--inv-danger` e información `--inv-info`, junto con sus variantes `*-bg` y `*-border`.
 - Botones primarios conservan el color sólido exacto de la empresa; los botones secundarios, ghost, close y danger usan sus tokens de variante para que su jerarquía no desaparezca al activar el tema claro.
 - Los selectores nativos y Angular Material heredan el esquema activo. Las variables `--mat-sys-*` se sincronizan con la paleta corporativa y los tokens semánticos en `src/styles.scss`; no definir paletas Material paralelas dentro de componentes.

@@ -64,7 +64,7 @@
       <button type="button" appUiButton="secondary" (click)="loadShares()">Reintentar</button>
 
       <app-ui-table-panel class="sharing-table-panel"
-        mode="fill" [loading]="loadingShares && !sharesLoaded" label="colaboradores">
+        *ngIf="loadingShares || sharesLoaded" mode="fill" [loading]="loadingShares && !sharesLoaded" label="colaboradores">
         <div uiTablePanelContent class="sharing-table-wrap inv-core-table-wrap" appUiTablePaging="inventory-shares" [uiTablePagingLoading]="loadingShares && !sharesLoaded">
           <table>
             <thead>
@@ -88,14 +88,9 @@
                   </button>
                 </td>
               </tr>
-              <tr *ngIf="sharesLoaded && !loadingShares && !sharesError && !shares.length" class="sharing-empty-row">
-                <td colspan="4">
-                  <app-ui-empty-state
-                    icon="group_off"
-                    message="No hay colaboradores autorizados"
-                    hint="Cuando compartas este inventario, las personas autorizadas aparecerán aquí." />
-                </td>
-              </tr>
+              <tr appUiTableEmptyRow *ngIf="sharesLoaded && !loadingShares && !sharesError && !shares.length"
+                [colspan]="4" icon="group_off" message="No hay colaboradores autorizados"
+                hint="Cuando compartas este inventario, las personas autorizadas aparecerán aquí."></tr>
             </tbody>
           </table>
         </div>

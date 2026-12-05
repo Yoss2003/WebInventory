@@ -8,6 +8,7 @@ import { ToastService } from '../../../shared/toast/toast.service';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { UiStatusComponent } from '../../../shared/ui/components/ui-status.component';
+import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
 export interface CustomerTypeDiscountsDialogData {}
@@ -15,7 +16,7 @@ export interface CustomerTypeDiscountsDialogData {}
 @Component({
   selector: 'app-customer-type-discounts-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalShellComponent, UiControlDirective, UiStatusComponent],
+  imports: [CommonModule, FormsModule, ModalShellComponent, UiControlDirective, UiStatusComponent, UiTableEmptyRowComponent],
   templateUrl: './customer-type-discounts-dialog.html',
   styleUrl: './customer-type-discounts-dialog.scss'
 })

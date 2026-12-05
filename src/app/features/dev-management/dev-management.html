@@ -28,7 +28,7 @@
     
     <button *ngIf="companiesError" type="button" appUiButton="secondary" (click)="loadCompanies()" [disabled]="loadingCompanies">Reintentar empresas</button>
     <app-ui-table-panel class="dev-companies-table-panel"
-      *ngIf="companies.length || loadingCompanies" mode="fill"
+      *ngIf="loadingCompanies || companiesLoaded" mode="fill"
       [loading]="loadingCompanies && !companiesLoaded" label="empresas">
     <div uiTablePanelContent class="overflow companies-table inv-core-table-wrap" appUiTablePaging="dev-companies" [uiTablePagingLoading]="loadingCompanies && !companiesLoaded">
       <table>
@@ -80,21 +80,17 @@
               </button>
             </div></td>
           </tr>
+          <tr appUiTableEmptyRow *ngIf="companiesLoaded && !loadingCompanies && !filteredCompanies.length && !companiesError"
+            [colspan]="7" icon="apartment"
+            [message]="companies.length ? 'Sin resultados' : 'Aún no hay empresas disponibles'"
+            [hint]="companies.length ? 'Prueba con otro nombre, RUC o tipo de licencia.' : ''"></tr>
         </tbody>
       </table>
     </div>
       <app-ui-pagination *ngIf="filteredCompanies.length" [totalItems]="filteredCompanies.length" [page]="companiesPage" [pageSize]="companiesPageSize" (pageChange)="companiesPage=$event" (pageSizeChange)="companiesPageSize=$event;companiesPage=1" label="empresas" loadingId="dev-companies" />
     </app-ui-table-panel>
 
-    <app-ui-empty-state
-      *ngIf="companies.length && filteredCompanies.length === 0"
-      icon="search_off"
-      message="Sin resultados"
-      hint="Prueba con otro nombre, RUC o tipo de licencia." />
-    <app-ui-empty-state
-      *ngIf="!companies.length && !loadingCompanies && !companiesError"
-      icon="apartment"
-      message="Aún no hay empresas disponibles" />
+
   </section>
 
   <ng-template #companyEditorTemplate>
@@ -297,7 +293,7 @@
           </div>
           
           <app-ui-table-panel class="inv-page-table-panel dev-recovery-table-panel"
-            mode="fill"
+            *ngIf="loadingPending || pendingLoaded" mode="fill"
             [loading]="loadingPending && !pendingLoaded"
             label="solicitudes de recuperación">
             <div uiTablePanelContent class="overflow recovery-table inv-core-table-wrap" appUiTablePaging="dev-pending">
@@ -328,14 +324,9 @@
                       </div>
                     </td>
                   </tr>
-                  <tr class="recovery-empty-row" *ngIf="!pending.length && (!loadingPending || pendingLoaded)">
-                    <td colspan="5">
-                      <app-ui-empty-state
-                        icon="task_alt"
-                        title="Todo al día"
-                        message="No hay solicitudes de recuperación pendientes." />
-                    </td>
-                  </tr>
+                  <tr appUiTableEmptyRow *ngIf="pendingLoaded && !loadingPending && !pendingError && !pending.length"
+                    [colspan]="5" icon="task_alt" message="No hay solicitudes de recuperación pendientes."
+                    hint="Todo al día."></tr>
                 </tbody>
               </table>
             </div>

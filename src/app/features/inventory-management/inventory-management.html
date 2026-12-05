@@ -27,7 +27,7 @@
     
 
     <app-ui-table-panel class="inv-page-table-panel inv-manage-table-panel"
-      *ngIf="loading || operational.length > 0" mode="fill"
+      *ngIf="loading || hasLoadedOnce" mode="fill"
       [loading]="loading && !hasLoadedOnce" label="inventarios">
     <div uiTablePanelContent class="inv-core-table-wrap inv-manage-table" appUiTablePaging="inventory-directory" [uiTablePagingLoading]="loading">
       <table>
@@ -68,6 +68,10 @@
               </button>
             </td>
           </tr>
+          <tr appUiTableEmptyRow *ngIf="hasLoadedOnce && !loading && !operational.length && !error"
+            [colspan]="4" icon="warehouse"
+            message="No hay inventarios operativos registrados"
+            hint="El inventario general no aparece aquí porque no almacena existencias."></tr>
         </tbody>
       </table>
     </div>
@@ -76,10 +80,6 @@
     </app-ui-table-panel>
 
 
-    <app-ui-empty-state
-      *ngIf="!loading && !operational.length && !error"
-      icon="warehouse"
-      message="No hay inventarios operativos registrados"
-      hint="El inventario general no aparece aquí porque no almacena existencias." />
+
   </section>
 </section>

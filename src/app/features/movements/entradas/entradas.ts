@@ -1,5 +1,4 @@
 import { CompanyDatePipe } from '../../../shared/company-date.pipe';
-import { UiEmptyStateComponent } from '../../../shared/ui/components/ui-empty-state.component';
 import { UiTableActionDirective } from '../../../shared/ui/directives/ui-table-action.directive';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../../shared/ui/components/ui-page-heading.component';
@@ -29,9 +28,10 @@ import { MovementDetailDialogComponent } from '../movement-detail-dialog/movemen
 import { UiSearchComponent } from '../../../shared/ui/components/ui-search.component';
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 
-@Component({selector:'app-entradas',standalone:true,imports:[CompanyDatePipe, MoneyPipe, UiEmptyStateComponent, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, CommonModule,MatIconModule,MatTabsModule,TabViewTransitionDirective,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],templateUrl:'./entradas.html',styleUrl:'./entradas.scss'})
+@Component({selector:'app-entradas',standalone:true,imports:[CompanyDatePipe, MoneyPipe, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, CommonModule,MatIconModule,MatTabsModule,TabViewTransitionDirective,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent],templateUrl:'./entradas.html',styleUrl:'./entradas.scss'})
 export class EntradasComponent implements OnInit {
   private readonly dialog=inject(MatDialog);
   private readonly modalStandards = inject(ModalStandardService);

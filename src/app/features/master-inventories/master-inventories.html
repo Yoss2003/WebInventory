@@ -27,7 +27,7 @@
     
 
     <app-ui-table-panel class="inv-page-table-panel master-table-panel"
-      *ngIf="filtered.length || loading" mode="fill" [loading]="loading && !hasLoaded" label="inventarios maestros">
+      *ngIf="loading || hasLoaded" mode="fill" [loading]="loading && !hasLoaded" label="inventarios maestros">
       <div uiTablePanelContent class="inv-core-table-wrap master-table" appUiTablePaging="master-inventories">
         <table>
           <thead>
@@ -49,17 +49,16 @@
                 </button>
               </td>
             </tr>
+            <tr appUiTableEmptyRow *ngIf="hasLoaded && !filtered.length && !loading && !error" [colspan]="4"
+              icon="inventory_2"
+              [message]="masters.length ? 'No hay resultados para ese filtro.' : 'No se encontraron inventarios maestros disponibles.'"
+              [hint]="masters.length ? 'Prueba con otro nombre de empresa o inventario.' : 'Los inventarios generales aparecerán aquí cuando estén registrados.'"></tr>
           </tbody>
         </table>
       </div>
       <app-ui-pagination *ngIf="filtered.length" [totalItems]="filtered.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="inventarios maestros" loadingId="master-inventories" />
     </app-ui-table-panel>
 
-    <app-ui-empty-state *ngIf="hasLoaded && !masters.length && !error"
-      icon="inventory_2" message="No se encontraron inventarios maestros disponibles."
-      hint="Los inventarios generales aparecerán aquí cuando estén registrados." />
-    <app-ui-empty-state *ngIf="hasLoaded && masters.length > 0 && !filtered.length"
-      icon="search_off" message="No hay resultados para ese filtro."
-      hint="Prueba con otro nombre de empresa o inventario." />
+
   </section>
 </section>

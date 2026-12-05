@@ -25,6 +25,7 @@ import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../../share
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { InventoryDialogMotionDirective } from '../../../shared/ui/directives/inv-dialog-motion.directive';
+import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
 type BenefitConditionKind =
@@ -62,7 +63,8 @@ export interface CustomerBenefitEditorDialogData {
     InventoryDialogMotionDirective,
     UiControlDirective,
     UiSelectComponent,
-    UiButtonDirective
+    UiButtonDirective,
+    UiTableEmptyRowComponent
   ],
   providers: [
     provideNativeDateAdapter(),

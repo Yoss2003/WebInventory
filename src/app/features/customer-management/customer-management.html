@@ -27,7 +27,7 @@
     </div>
     
 
-    <app-ui-table-panel mode="fill"
+    <app-ui-table-panel *ngIf="loading || hasLoaded" mode="fill"
       [loading]="loading && !hasLoaded" label="clientes">
       <div uiTablePanelContent class="inv-core-table-wrap customers-table" appUiTablePaging="customer-directory">
         <table>
@@ -70,14 +70,10 @@
                 </button>
               </td>
             </tr>
-            <tr class="customers-empty-row" *ngIf="hasLoaded && !loading && !filtered.length && !error">
-              <td colspan="5">
-                <app-ui-empty-state
-                  [icon]="customers.length ? 'search_off' : 'groups'"
-                  [message]="customers.length ? 'No se encontraron clientes.' : 'Aún no hay clientes registrados.'"
-                  [hint]="customers.length ? 'Prueba con otro nombre, documento, teléfono o tipo de cliente.' : 'Registra clientes para asociarlos a ventas y configurar condiciones comerciales.'" />
-              </td>
-            </tr>
+            <tr appUiTableEmptyRow *ngIf="hasLoaded && !loading && !filtered.length && !error"
+              [colspan]="5" [icon]="customers.length ? 'search_off' : 'groups'"
+              [message]="customers.length ? 'No se encontraron clientes.' : 'Aún no hay clientes registrados.'"
+              [hint]="customers.length ? 'Prueba con otro nombre, documento, teléfono o tipo de cliente.' : 'Registra clientes para asociarlos a ventas y configurar condiciones comerciales.'"></tr>
           </tbody>
         </table>
       </div>

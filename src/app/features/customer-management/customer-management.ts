@@ -12,6 +12,7 @@ import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-headi
 import { UiSearchComponent } from '../../shared/ui/components/ui-search.component';
 import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state.component';
 import { UiStatusComponent } from '../../shared/ui/components/ui-status.component';
@@ -25,7 +26,7 @@ import { CustomerTypeDiscountsDialogComponent, CustomerTypeDiscountsDialogData }
   selector: 'app-customer-management',
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, UiPageHeadingComponent, UiSearchComponent,
-    UiPaginationComponent, UiTablePanelComponent, UiTablePagingDirective, UiEmptyStateComponent,
+    UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent, UiTablePagingDirective, UiEmptyStateComponent,
     UiStatusComponent, UiButtonDirective, UiTableActionDirective],
   templateUrl: './customer-management.html',
   styleUrl: './customer-management.scss'

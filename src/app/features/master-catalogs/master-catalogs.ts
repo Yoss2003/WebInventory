@@ -13,6 +13,7 @@ import { ModalStandardService } from '../../shared/ui/services/modal-standard.se
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../shared/ui/models/modal-standard.model';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../shared/ui/components/ui-select/ui-select.component';
 import { SupplierDetailDialogComponent } from './supplier-detail-dialog/supplier-detail-dialog';
 import { ConfirmationDialogService } from '../../shared/confirm-dialog/confirmation-dialog.service';
@@ -80,6 +81,7 @@ interface ParameterRecord {
     UiPageHeadingComponent,
     ModalShellComponent,
     UiTablePanelComponent,
+    UiTableEmptyRowComponent,
     UiSelectComponent,
     UiEmptyStateComponent,
     UiStatusComponent,
@@ -232,6 +234,10 @@ export class MasterCatalogsComponent implements OnInit {
   initialLoading = false;
   refreshing = false;
   private hasLoadedOnce = false;
+  supplierLoadError = false;
+  parameterLoadError = false;
+
+  get hasLoaded(): boolean { return this.hasLoadedOnce; }
   saving = false;
   lookupRucLoading = false;
   advancedInfo: Partial<SupplierRecord> | null = null;
@@ -274,6 +280,8 @@ export class MasterCatalogsComponent implements OnInit {
     if (this.refreshing) return;
     this.refreshing = true;
     this.initialLoading = !this.hasLoadedOnce;
+    this.supplierLoadError = false;
+    this.parameterLoadError = false;
 
     let suppliersFailed = false;
     let parametersFailed = false;
@@ -297,6 +305,8 @@ export class MasterCatalogsComponent implements OnInit {
       this.hasLoadedOnce = true;
       this.cdr.markForCheck();
     })).subscribe(({ suppliers, parameters }) => {
+      this.supplierLoadError = suppliersFailed;
+      this.parameterLoadError = parametersFailed;
       if (suppliers) this.suppliers = suppliers;
       if (parameters) {
         this.parameters = parameters;

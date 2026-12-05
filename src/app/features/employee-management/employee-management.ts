@@ -12,6 +12,7 @@ import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-headi
 import { UiSearchComponent } from '../../shared/ui/components/ui-search.component';
 import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state.component';
 import { UiStatusComponent } from '../../shared/ui/components/ui-status.component';
@@ -24,7 +25,7 @@ import { EmployeeEditorDialogComponent, EmployeeEditorDialogData } from './emplo
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule,
     UiPageHeadingComponent, UiSearchComponent, UiPaginationComponent,
-    UiTablePanelComponent, UiTablePagingDirective, UiEmptyStateComponent,
+    UiTablePanelComponent, UiTableEmptyRowComponent, UiTablePagingDirective, UiEmptyStateComponent,
     UiStatusComponent, UiButtonDirective, UiTableActionDirective],
   templateUrl: './employee-management.html',
   styleUrl: './employee-management.scss'

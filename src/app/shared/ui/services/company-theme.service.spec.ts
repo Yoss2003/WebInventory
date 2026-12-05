@@ -31,18 +31,22 @@ describe('CompanyThemeService', () => {
       .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
     expect(ink).toMatch(/^#[0-9A-F]{6}$/);
     expect(ink).not.toBe('#A2D149');
-    expect(contrastRatio(ink, mixHex('#A2D149', '#E5EEF2', 0.26))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink, mixHex('#A2D149', '#CCCFD2', 0.26))).toBeGreaterThanOrEqual(4.5);
 
     const darkInk = root.style.setProperty.mock.calls
       .find(([property]) => property === '--inv-company-accent-ink-dark')?.[1] as string;
     expect(contrastRatio(darkInk, mixHex('#A2D149', '#172531', 0.20))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('keeps a dark company color unchanged when it already has sufficient contrast on light surfaces', () => {
+  it('preserves a dark company accent and derives a readable foreground for its light surface', () => {
     service.apply('#234567');
 
     expect(root.style.setProperty).toHaveBeenCalledWith('--inv-company-accent', '#234567');
-    expect(root.style.setProperty).toHaveBeenCalledWith('--inv-company-accent-ink', '#234567');
+
+    const ink = root.style.setProperty.mock.calls
+      .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
+    expect(ink).toMatch(/^#[0-9A-F]{6}$/);
+    expect(contrastRatio(ink, mixHex('#234567', '#CCCFD2', 0.26))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('chooses a contrasting foreground for the solid company accent', () => {
@@ -59,7 +63,7 @@ describe('CompanyThemeService', () => {
     expect(root.style.setProperty).toHaveBeenCalledWith('--inv-company-accent', '#A2D149');
     const ink = root.style.setProperty.mock.calls
       .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
-    expect(contrastRatio(ink, mixHex('#A2D149', '#E5EEF2', 0.26))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink, mixHex('#A2D149', '#CCCFD2', 0.26))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('continues to apply appearance and display preferences through root attributes', () => {

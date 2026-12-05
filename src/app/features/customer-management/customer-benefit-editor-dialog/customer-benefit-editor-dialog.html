@@ -164,11 +164,10 @@
                 </div>
               </td>
             </tr>
-            <tr *ngIf="!appliedConditions.length" class="benefit-editor__empty-row">
-              <td colspan="3">
-                Todavía no has agregado condiciones. Puedes combinar varios criterios; todos deberán cumplirse para aplicar el beneficio.
-              </td>
-            </tr>
+            <tr appUiTableEmptyRow *ngIf="!appliedConditions.length"
+              [colspan]="3" icon="rule"
+              message="Todavía no has agregado condiciones."
+              hint="Puedes combinar varios criterios; todos deberán cumplirse para aplicar el beneficio."></tr>
           </tbody>
         </table>
       </div>
