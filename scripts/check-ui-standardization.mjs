@@ -93,6 +93,11 @@ function checkTemplate(path, source) {
     if (inlineAlert) {
       addError(path, source, inlineAlert.index, 'transient errors and warnings must use ToastService, not inline role="alert" containers.');
     }
+
+    const inlineFeedbackClass = /\bclass\s*=\s*["'][^"']*(?:field-error|error-text|unit-value-error|sale-credit-warning|transfer-error|feedback\s+error|field-help\s+warning|customer-type-discounts__error)[^"']*["']/i.exec(source);
+    if (inlineFeedbackClass) {
+      addError(path, source, inlineFeedbackClass.index, 'transient validation, error and warning copy must be delivered through ToastService, not embedded in the view.');
+    }
   }
 }
 
