@@ -152,6 +152,112 @@
           </div>
         </section>
 
+        <section class="preferences-section security-section" aria-labelledby="preferences-security-title">
+          <header class="preferences-section__heading">
+            <div class="preferences-section__icon" aria-hidden="true">
+              <mat-icon>verified_user</mat-icon>
+            </div>
+            <div>
+              <h2 id="preferences-security-title">Seguridad de la cuenta</h2>
+              <p>Protege el acceso a OmniStock solicitando un código temporal además de tu contraseña.</p>
+            </div>
+          </header>
+
+          <div *ngIf="securityLoading" class="security-status" role="status">
+            Consultando el estado de la verificación en dos pasos...
+          </div>
+
+          <div *ngIf="!securityLoading && twoFactorEnabled" class="security-status security-status--enabled" role="status">
+            <mat-icon aria-hidden="true">shield</mat-icon>
+            <div>
+              <strong>Verificación en dos pasos activada</strong>
+              <span>Tu cuenta solicita un código de autenticación al iniciar sesión.</span>
+            </div>
+          </div>
+
+          <div *ngIf="!securityLoading && !twoFactorEnabled && !twoFactorSetup" class="security-actions">
+            <p>Activa una capa adicional de protección con una aplicación compatible con códigos TOTP, como Google Authenticator o Microsoft Authenticator.</p>
+            <div class="security-form">
+              <div class="preferences-field">
+                <label for="security-generate-password">Confirma tu contraseña actual</label>
+                <input appUiControl id="security-generate-password" type="password"
+                  autocomplete="current-password" [value]="securityPassword"
+                  (input)="securityPassword = $any($event.target).value"
+                  [disabled]="securityBusy" />
+              </div>
+              <button type="button" appUiButton="primary" (click)="generateTwoFactor()"
+                [disabled]="securityBusy || !securityPassword.trim()"
+                [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Generando...'">
+                Generar código QR
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="twoFactorSetup as setup" class="security-setup">
+            <div class="security-setup__instructions">
+              <strong>1. Registra tu cuenta en la aplicación autenticadora</strong>
+              <span>Escanea este código QR. Si no puedes escanearlo, introduce manualmente la clave que aparece debajo.</span>
+            </div>
+            <div class="security-qr" *ngIf="setup.qrDataUrl">
+              <img [src]="setup.qrDataUrl" alt="Código QR para configurar la verificación en dos pasos" />
+            </div>
+            <div class="security-secret">
+              <span>Clave de configuración manual</span>
+              <code>{{ setup.secret }}</code>
+            </div>
+            <div class="security-form">
+              <div class="preferences-field">
+                <label for="security-enable-code">2. Introduce el código de 6 dígitos para confirmar</label>
+                <input appUiControl id="security-enable-code" type="text" inputmode="numeric"
+                  autocomplete="one-time-code" maxlength="6" placeholder="000000"
+                  [value]="activationCode"
+                  (input)="onActivationCodeChange($any($event.target).value)"
+                  [disabled]="securityBusy" />
+              </div>
+              <div class="security-form__actions">
+                <button type="button" appUiButton="secondary" (click)="twoFactorSetup = null; activationCode = ''"
+                  [disabled]="securityBusy">Cancelar</button>
+                <button type="button" appUiButton="primary" (click)="enableTwoFactor()"
+                  [disabled]="!canEnableTwoFactor"
+                  [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Verificando...'">
+                  Confirmar y activar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="!securityLoading && twoFactorEnabled" class="security-disable">
+            <strong>Desactivar verificación en dos pasos</strong>
+            <span>Para retirar esta protección debes confirmar tu contraseña y un código vigente de tu autenticador.</span>
+            <div class="security-form">
+              <div class="preferences-field">
+                <label for="security-disable-password">Contraseña actual</label>
+                <input appUiControl id="security-disable-password" type="password"
+                  autocomplete="current-password" [value]="disablePassword"
+                  (input)="disablePassword = $any($event.target).value"
+                  [disabled]="securityBusy" />
+              </div>
+              <div class="preferences-field">
+                <label for="security-disable-code">Código de autenticación</label>
+                <input appUiControl id="security-disable-code" type="text" inputmode="numeric"
+                  autocomplete="one-time-code" maxlength="6" placeholder="000000"
+                  [value]="disableCode"
+                  (input)="onDisableCodeChange($any($event.target).value)"
+                  [disabled]="securityBusy" />
+              </div>
+              <div class="security-form__actions">
+                <button type="button" appUiButton="danger" (click)="disableTwoFactor()"
+                  [disabled]="!canDisableTwoFactor"
+                  [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Desactivando...'">
+                  Desactivar 2FA
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p *ngIf="securityError" class="security-error" role="alert">{{ securityError }}</p>
+        </section>
+
         <p class="preferences-change-hint" *ngIf="hasChanges">
           Tienes cambios sin guardar.
         </p>
