@@ -1,25 +1,81 @@
 :root {
+  /* La identidad corporativa permanece independiente del tema visual. */
   --inv-company-accent: #A2D149;
+  --inv-company-accent-ink: #536e2e;
   --inv-company-on-accent: #12202B;
   --inv-brand: var(--inv-company-accent);
-  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 17%, #14212b);
-  --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 55%, #455a6d);
+  --inv-brand-ink: var(--inv-company-accent);
+  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 17%, var(--inv-panel));
+  --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 55%, var(--inv-border));
+  --inv-brand-focus: color-mix(in srgb, var(--inv-company-accent) 72%, var(--inv-border));
 
+  /* Superficies y contenido del tema oscuro. */
+  --inv-color-scheme: dark;
   --inv-bg: #11161d;
   --inv-surface: #14212b;
   --inv-panel: #172531;
+  --inv-panel-raised: #1c2c39;
+  --inv-panel-subtle: #111922;
   --inv-panel-head: #203342;
+  --inv-panel-hover: #263b4a;
   --inv-input-bg: #111922;
   --inv-border: #51697c;
+  --inv-border-strong: #667f90;
   --inv-line: #344556;
 
+  --inv-text-strong: #f8fbff;
   --inv-text: #edf5fc;
+  --inv-muted-strong: #c8d9e5;
   --inv-muted: #a9bac8;
+
+  /* Acciones conservan su variante semántica en ambos temas. */
+  --inv-button-bg: #263b4a;
+  --inv-button-border: #667f90;
+  --inv-button-text: #edf5fb;
+  --inv-button-hover-bg: #314b5d;
+  --inv-button-hover-border: #829cb0;
+  --inv-button-secondary-bg: #273b49;
+  --inv-button-secondary-border: #698092;
+  --inv-button-secondary-text: #edf5fd;
+  --inv-button-secondary-hover-bg: #314b5d;
+  --inv-button-secondary-hover-border: #829cb0;
+  --inv-button-danger-bg: #422a31;
+  --inv-button-danger-border: #84535e;
+  --inv-button-danger-text: #ffaeb7;
+  --inv-button-danger-hover-bg: #5a333d;
+  --inv-button-danger-hover-border: #a25f6e;
+  --inv-button-ghost-text: #b1bbca;
+  --inv-button-ghost-hover-bg: #24303a;
+  --inv-button-ghost-hover-text: #ffffff;
+  --inv-button-close-bg: #182732;
+  --inv-button-close-border: #5e7385;
+  --inv-button-close-text: #e8f1f8;
+
+  /* Estados semánticos: no dependen del color corporativo. */
   --inv-danger: #ffaeb7;
   --inv-danger-bg: #422a31;
+  --inv-danger-border: #84535e;
   --inv-warning: #ffcf92;
+  --inv-warning-bg: #443a2b;
+  --inv-warning-border: #806b4d;
   --inv-info: #8ac7f4;
-  --inv-success: var(--inv-company-accent);
+  --inv-info-bg: #24404f;
+  --inv-info-border: #496e83;
+  --inv-success: #8bd6a5;
+  --inv-success-bg: #243d32;
+  --inv-success-border: #4d8257;
+  --inv-neutral: #c5d1dc;
+  --inv-neutral-bg: #263744;
+  --inv-neutral-border: #526879;
+
+  --inv-shadow-panel: 0 8px 22px rgba(0, 0, 0, 0.14);
+  --inv-shadow-overlay: 0 18px 40px rgba(0, 0, 0, 0.62);
+  --inv-backdrop: rgba(2, 6, 12, 0.76);
+  --inv-row-alternate: rgba(166, 197, 224, 0.035);
+  --inv-skeleton-start: #243846;
+  --inv-skeleton-mid: #3a5363;
+  --inv-skeleton-end: #243846;
+  --inv-skeleton-static: #2b4352;
 
   --inv-radius-control: 9px;
   --inv-radius-button: 11px;
@@ -44,26 +100,80 @@
 }
 
 :root[data-inv-theme='light'] {
-  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 15%, #ffffff);
-  --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 58%, #aebbc6);
+  color-scheme: light;
+  --inv-color-scheme: light;
 
-  --inv-bg: #f2f5f8;
+  /* Brand ink is contrast-adjusted by CompanyThemeService; solid brand surfaces
+     continue to use --inv-company-accent and --inv-company-on-accent. */
+  --inv-brand-ink: var(--inv-company-accent-ink);
+  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 12%, #ffffff);
+  --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 52%, #aebbc6);
+  --inv-brand-focus: color-mix(in srgb, var(--inv-brand-ink) 78%, #b9c6d1);
+
+  --inv-bg: #f0f3f6;
   --inv-surface: #ffffff;
   --inv-panel: #ffffff;
-  --inv-panel-head: #edf2f6;
+  --inv-panel-raised: #ffffff;
+  --inv-panel-subtle: #f7f9fb;
+  --inv-panel-head: #eaf0f5;
+  --inv-panel-hover: #f1f5f8;
   --inv-input-bg: #ffffff;
-  --inv-border: #b9c6d1;
+  --inv-border: #c2ced8;
+  --inv-border-strong: #a8b7c3;
   --inv-line: #dce4ea;
 
+  --inv-text-strong: #14212b;
   --inv-text: #1d2b38;
+  --inv-muted-strong: #405261;
   --inv-muted: #5b6c7a;
+
+  --inv-button-bg: #edf2f6;
+  --inv-button-border: #bcc9d3;
+  --inv-button-text: #263746;
+  --inv-button-hover-bg: #e1e9ef;
+  --inv-button-hover-border: #a9b8c4;
+  --inv-button-secondary-bg: #edf2f6;
+  --inv-button-secondary-border: #bcc9d3;
+  --inv-button-secondary-text: #263746;
+  --inv-button-secondary-hover-bg: #e1e9ef;
+  --inv-button-secondary-hover-border: #a9b8c4;
+  --inv-button-danger-bg: #fae9ec;
+  --inv-button-danger-border: #e4b7bf;
+  --inv-button-danger-text: #a92c3b;
+  --inv-button-danger-hover-bg: #f4d9de;
+  --inv-button-danger-hover-border: #d99da8;
+  --inv-button-ghost-text: #617381;
+  --inv-button-ghost-hover-bg: #edf2f6;
+  --inv-button-ghost-hover-text: #1d2b38;
+  --inv-button-close-bg: #eff3f6;
+  --inv-button-close-border: #bcc9d3;
+  --inv-button-close-text: #405261;
+
   --inv-danger: #a92c3b;
   --inv-danger-bg: #fae9ec;
-  --inv-warning: #86500b;
+  --inv-danger-border: #e4b7bf;
+  --inv-warning: #80520b;
+  --inv-warning-bg: #fff4dc;
+  --inv-warning-border: #efd49a;
   --inv-info: #145f91;
-  --inv-success: var(--inv-company-accent);
-}
+  --inv-info-bg: #e7f3fb;
+  --inv-info-border: #bedbeb;
+  --inv-success: #1f7a46;
+  --inv-success-bg: #e9f5ed;
+  --inv-success-border: #b9ddc4;
+  --inv-neutral: #526474;
+  --inv-neutral-bg: #edf2f6;
+  --inv-neutral-border: #c7d2dc;
 
+  --inv-shadow-panel: 0 7px 20px rgba(24, 43, 60, 0.07);
+  --inv-shadow-overlay: 0 18px 42px rgba(24, 43, 60, 0.2);
+  --inv-backdrop: rgba(25, 40, 54, 0.42);
+  --inv-row-alternate: rgba(37, 65, 88, 0.045);
+  --inv-skeleton-start: #e8edf2;
+  --inv-skeleton-mid: #d7e0e8;
+  --inv-skeleton-end: #e8edf2;
+  --inv-skeleton-static: #e1e8ee;
+}
 
 :root[data-inv-compact-view='true'] {
   --inv-card-padding: 12px;
