@@ -810,8 +810,8 @@ button[appUiButton].article-icon-btn {
   padding: 12px 14px;
   border: 1px solid color-mix(in srgb, $lime 38%, var(--inv-border));
   border-radius: 10px;
-  background: linear-gradient(115deg, rgba(24, 43, 54, 0.94), rgba(17, 31, 43, 0.92));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  background: linear-gradient(115deg, var(--inv-panel-raised), var(--inv-panel));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--inv-text) 3.5%, transparent);
 }
 
 .exchange-header {
