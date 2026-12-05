@@ -321,7 +321,7 @@
   text-align: right;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 900px) {
   .preferences-personal-grid,
   .display-preferences-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
