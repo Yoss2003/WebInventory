@@ -25,7 +25,7 @@
         <small>Administración de organizaciones, accesos y vigencia de licencias.</small>
       </div>      <app-ui-search [value]="companySearch" (valueChange)="companySearch=$event;companiesPage=1" placeholder="Buscar empresa, RUC o plan" label="Filtrar empresas" />
     </div>
-    <p *ngIf="companiesError" class="inline-alert inline-alert--error" role="alert"><mat-icon>error_outline</mat-icon>{{companiesError}}</p>
+    
     <button *ngIf="companiesError" type="button" appUiButton="secondary" (click)="loadCompanies()" [disabled]="loadingCompanies">Reintentar empresas</button>
     <app-ui-table-panel class="dev-companies-table-panel"
       *ngIf="companies.length || loadingCompanies" mode="fill"
@@ -92,9 +92,9 @@
       message="Sin resultados"
       hint="Prueba con otro nombre, RUC o tipo de licencia." />
     <app-ui-empty-state
-      *ngIf="!companies.length && !loadingCompanies"
+      *ngIf="!companies.length && !loadingCompanies && !companiesError"
       icon="apartment"
-      [message]="companiesError ? 'No se pudo consultar la lista' : 'Aún no hay empresas disponibles'" />
+      message="Aún no hay empresas disponibles" />
   </section>
 
   <ng-template #companyEditorTemplate>
@@ -128,9 +128,7 @@
                     </button>
                   </div>
                 </div>
-                <div *ngIf="rucLookupError" class="ruc-feedback ruc-feedback--error" role="alert">
-                  <mat-icon>{{rucNeedsConfiguration ? 'settings' : 'info_outline'}}</mat-icon><span>{{rucLookupError}}</span>
-                </div>
+                
                 <label class="field field-wide"><span class="field-label">Razón social <span class="required">*</span></span>
                   <input name="businessName" [(ngModel)]="form.businessName" maxlength="255" required
                     placeholder="Razón social de la empresa" appUiControl />
@@ -231,7 +229,7 @@
                   <input #companyLogoInput class="company-logo-input" type="file"
                     accept="image/png,image/jpeg,image/webp" aria-label="Seleccionar logo de la empresa"
                     (change)="onLogoSelected($event)" [disabled]="saving" />
-                  <p *ngIf="logoInputError" class="error" role="alert">{{logoInputError}}</p>
+                  
                 </div>
               </div>
             </div>
@@ -265,7 +263,6 @@
                   [disabled]="isSelectedProtected" /> Licencia habilitada</label>
               </div>
               <p class="field-help" *ngIf="editing">El cambio de plan modifica el cupo, pero conserva la fecha de vencimiento. La renovación automática requerirá verificar el abono mediante un proveedor de pago.</p>
-              <p class="field-help warning" *ngIf="isSelectedProtected">Esta empresa está vinculada a tu sesión de desarrollador. La API protege su licencia.</p>
             </div>
           </fieldset>
         </form>
@@ -298,7 +295,7 @@
               <mat-icon>refresh</mat-icon>Actualizar
             </button>
           </div>
-          <p *ngIf="pendingError" class="inline-alert inline-alert--error" role="alert"><mat-icon>error_outline</mat-icon>{{pendingError}}</p>
+          
           <app-ui-table-panel class="inv-page-table-panel dev-recovery-table-panel"
             mode="fill"
             [loading]="loadingPending && !pendingLoaded"
@@ -356,4 +353,4 @@
     </app-modal-shell>
   </ng-template>
 </div>
-<ng-template #forbidden><p class="error">Esta área requiere una sesión del desarrollador.</p></ng-template>
+<ng-template #forbidden></ng-template>

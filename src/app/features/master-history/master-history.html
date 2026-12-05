@@ -15,8 +15,8 @@
       <button type="submit" appUiButton="primary" [disabled]="loading" [uiButtonLoading]="loading" [uiButtonLoadingText]="'Cargando...'">Filtrar</button>
     </form>
 
-    <div role="alert" *ngIf="optionsError" class="error">{{optionsError}}</div>
-    <div role="alert" *ngIf="error" class="error">{{error}}</div>
+    
+    
 
     <app-ui-table-panel class="inv-page-table-panel history-table-panel" *ngIf="!error" mode="fill" [loading]="loading && !hasLoaded" label="movimientos">
       <div uiTablePanelContent class="table-wrapper inv-core-table-wrap"

@@ -24,7 +24,7 @@
         label="Buscar inventarios maestros" />
     </div>
 
-    <p class="master-error" *ngIf="error" role="alert">{{ error }}</p>
+    
 
     <app-ui-table-panel class="inv-page-table-panel master-table-panel"
       *ngIf="filtered.length || loading" mode="fill" [loading]="loading && !hasLoaded" label="inventarios maestros">

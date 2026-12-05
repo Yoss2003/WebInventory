@@ -89,9 +89,9 @@ export class ExternalConsultasComponent implements OnInit {
     this.historyPage = 1;
     this.historyError=''; this.historyRequested=false;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(this.ratesFrom) || !/^\d{4}-\d{2}-\d{2}$/.test(this.ratesTo)){
-      this.historyError='Selecciona ambas fechas para consultar el historial.';this.cdr.markForCheck();return;
+      this.historyError='Selecciona ambas fechas para consultar el historial.';this.toast.warning(this.historyError);this.cdr.markForCheck();return;
     }
-    if(this.ratesFrom>this.ratesTo){this.historyError='La fecha Desde no puede ser posterior a Hasta.';this.cdr.markForCheck();return;}
+    if(this.ratesFrom>this.ratesTo){this.historyError='La fecha Desde no puede ser posterior a Hasta.';this.toast.warning(this.historyError);this.cdr.markForCheck();return;}
     this.loadingHistory=true;this.cdr.markForCheck();
     this.api.exchangeRatesAll().pipe(timeout(20000),finalize(()=>{this.loadingHistory=false;this.historyHasLoaded=true;this.cdr.markForCheck();})).subscribe({
       next:rates=>{
@@ -101,7 +101,7 @@ export class ExternalConsultasComponent implements OnInit {
         ).sort((a,b)=>b.date.localeCompare(a.date));
         this.historyRequested=true;this.cdr.markForCheck();
       },
-      error:()=>{this.historyError='No se pudo consultar el historial registrado en la API.';this.cdr.markForCheck();}
+      error:()=>{this.historyError='No se pudo consultar el historial registrado en la API.';this.toast.error(this.historyError);this.cdr.markForCheck();}
     });
   }
 

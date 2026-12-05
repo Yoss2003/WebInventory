@@ -12,6 +12,7 @@ import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/m
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { ToastService } from '../../../shared/toast/toast.service';
 
 @Component({
   selector: 'app-movement-detail-dialog',
@@ -34,6 +35,7 @@ export class MovementDetailDialogComponent implements OnInit {
   private readonly employeeService = inject(EmployeeService);
   private readonly salesApi = inject(SalesService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly toast = inject(ToastService);
 
   responsibleName = '—';
   credit: SaleInstallmentsSummary | null = null;
@@ -81,6 +83,7 @@ export class MovementDetailDialogComponent implements OnInit {
       },
       error: err => {
         this.creditError = String(err?.error?.error || 'No se pudo consultar el cronograma de la venta.');
+        this.toast.error(this.creditError, 'Cronograma de cuotas');
         this.creditLoading = false;
         this.finishDetailRequest();
       }

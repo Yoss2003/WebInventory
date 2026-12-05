@@ -188,6 +188,7 @@ export class MasterHistoryComponent implements OnInit {
       },
       error: () => {
         this.optionsError = 'No se pudieron cargar los inventarios para el filtro por nombre.';
+        this.toast.error(this.optionsError, 'Filtros del historial');
         this.cdr.markForCheck();
       }
     });
@@ -200,6 +201,7 @@ export class MasterHistoryComponent implements OnInit {
       },
       error: () => {
         this.optionsError = 'No se pudieron cargar los usuarios para el filtro por nombre.';
+        this.toast.error(this.optionsError, 'Filtros del historial');
         this.cdr.markForCheck();
       }
     });

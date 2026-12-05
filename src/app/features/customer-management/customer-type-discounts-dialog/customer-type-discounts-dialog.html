@@ -57,17 +57,14 @@
               </select>
             </td>
           </tr>
-          <tr *ngIf="loaded && !rows.length">
-            <td colspan="5" class="customer-type-discounts__empty">No se pudo obtener la lista de tipos de cliente.</td>
+          <tr *ngIf="loaded && !loadError && !rows.length">
+            <td colspan="5" class="customer-type-discounts__empty">No hay descuentos por tipo de cliente configurados.</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="customer-type-discounts__note">
       Un descuento de 0% no genera ajuste. La vigencia es opcional; si no la defines, el descuento permanece disponible hasta que lo desactives.
-    </p>
-    <p class="customer-type-discounts__error" *ngIf="!valid && loaded">
-      Revisa los porcentajes (0 a 100, máximo dos decimales) y que la fecha final no sea anterior a la inicial.
     </p>
   </div>
 </app-modal-shell>

@@ -299,6 +299,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (!this.developer) {
+      this.toasts.error('Esta área requiere una sesión del desarrollador.');
       void this.router.navigate(['/dashboard/articulos']);
       return;
     }
@@ -399,6 +400,9 @@ export class DevManagementComponent implements OnInit, OnDestroy {
 
   select(row: DevCompany): void {
     if (this.saving) return;
+    if (row.id === this.developerCompanyId) {
+      this.toasts.warning('Esta empresa está vinculada a tu sesión de desarrollador. La API protege su licencia.', 'Empresa protegida');
+    }
     this.clearPendingLogo();
     this.onRucChanged();
     this.selectedId = row.id;

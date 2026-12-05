@@ -63,7 +63,7 @@
         </div>
       </div>
 
-      <div class="upload-error" *ngIf="error" role="alert">{{ error }}</div>
+      
     </section>
 
     <ng-container *ngIf="activeSection === 1 && preview as result">
@@ -109,7 +109,7 @@
         </div>
       </div>
 
-      <div class="preview-error" *ngIf="error" role="alert">{{ error }}</div>
+      
       <div class="preview-loading" *ngIf="loading" role="status">
         <app-loading-indicator [compact]="true" message="Actualizando vista previa..." />
       </div>

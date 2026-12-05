@@ -528,14 +528,17 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
     forkJoin({
       suppliers: this.referenceData.suppliers().pipe(catchError(() => {
         this.supplierError = 'No se pudieron cargar los proveedores del catálogo maestro.';
+        this.toast.error(this.supplierError, 'Catálogo de proveedores');
         return of([] as ArticleSupplierReference[]);
       })),
       parameters: this.referenceData.parameters().pipe(catchError(() => {
         this.parameterError = 'No se pudieron cargar los parámetros de la empresa.';
+        this.toast.error(this.parameterError, 'Parámetros de artículos');
         return of([] as ArticleParameterReference[]);
       })),
       currencies: this.referenceData.currencies().pipe(catchError(() => {
         this.currencyError = 'No se pudieron cargar las monedas disponibles.';
+        this.toast.error(this.currencyError, 'Catálogo de monedas');
         return of([] as CurrencyReference[]);
       }))
     }).subscribe(({ suppliers, parameters, currencies }) => {
@@ -570,7 +573,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
       }
       this.isLoadingReferences = false;
       if (this.currencyError || !this.monedas.length) {
-        if (!this.currencyError) this.currencyError = 'El catálogo de monedas no contiene opciones disponibles.';
+        if (!this.currencyError) { this.currencyError = 'El catálogo de monedas no contiene opciones disponibles.'; this.toast.error(this.currencyError, 'Catálogo de monedas'); }
       } else {
         this.loadDailyExchangeRates();
       }
@@ -620,6 +623,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
         this.isLoadingCategories = false;
         if (!this.categoriasHijas.length) {
           this.categoriesError = 'La API no devolvió categorías hijas activas.';
+          this.toast.warning(this.categoriesError, 'Categorías');
         }
         const currentId = this.identityForm.get('categoryId')?.value;
         if (currentId != null && !this.categoriasHijas.some(c => Number(c.id) === Number(currentId))) {
@@ -637,6 +641,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
         this.categoriesError = error.status === 0
           ? 'No se pudo conectar con la API de categorías.'
           : `No se pudieron cargar las categorías (HTTP ${error.status}).`;
+        this.toast.error(this.categoriesError, 'Categorías');
         this.cdr.markForCheck();
       }
     });
@@ -655,7 +660,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
         if (selectedBrandId != null) {
           const brand = this.marcasFiltradas.find(b => Number(b.id) === Number(selectedBrandId));
           if (brand) this.identityForm.get('brandId')?.setValue(brand.id);
-          else this.brandsError = 'La nueva marca no aparece aún en el catálogo. Actualiza el listado.';
+          else { this.brandsError = 'La nueva marca no aparece aún en el catálogo. Actualiza el listado.'; this.toast.warning(this.brandsError, 'Marcas'); }
         }
         this.applyExistingArticle();
         this.cdr.markForCheck();
@@ -666,6 +671,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
         this.brandsError = error.status === 0
           ? 'No se pudo conectar con la API de marcas.'
           : `No se pudieron cargar las marcas (HTTP ${error.status}).`;
+        this.toast.error(this.brandsError, 'Marcas');
         this.cdr.markForCheck();
       }
     });

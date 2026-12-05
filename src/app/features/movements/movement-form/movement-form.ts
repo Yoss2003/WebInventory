@@ -41,7 +41,7 @@ export class MovementForm implements OnInit {
   get modalFooterActions(): ModalFooterAction[] {
     return [
       { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving },
-      { id: 'primary', label: 'Confirmar movimiento', tone: 'primary', order: 1, disabled: !this.canSave }
+      { id: 'primary', label: 'Confirmar movimiento', tone: 'primary', order: 1, disabled: this.saving || this.loading }
     ];
   }
 
@@ -127,7 +127,7 @@ export class MovementForm implements OnInit {
     this.form.controls.articleId.valueChanges.subscribe(() => this.syncSelectedArticle());
     this.articlesApi.getArticles().subscribe({
       next: values => {this.articles = values.filter(a => a.isActive); this.loading = false; this.cdr.markForCheck();},
-      error: () => {this.error = 'No se pudo consultar el almacén.'; this.loading = false; this.cdr.markForCheck();}
+      error: () => {this.error = 'No se pudo consultar el almacén.'; this.toast.error(this.error); this.loading = false; this.cdr.markForCheck();}
     });
   }
   /** Los ingresos discrecionales deben avisar al teclear y conservar el foco. */
@@ -155,7 +155,25 @@ export class MovementForm implements OnInit {
   }
 
   onSubmit(): void {
-    if (!this.canSave || !this.selected) return;
+    if (this.saving || this.loading) return;
+    if (!this.selected) {
+      this.toast.warning('Selecciona un artículo para registrar el movimiento.');
+      return;
+    }
+    if (this.ruleError) {
+      this.toast.warning(this.ruleError);
+      return;
+    }
+    if (!this.form.valid || !this.enteredQuantityValid || !this.enteredFactorValid) {
+      this.toast.warning(this.isEntry
+        ? 'Revisa la cantidad recibida y el factor de conversión antes de continuar.'
+        : 'Ingresa una cantidad válida para el movimiento.');
+      return;
+    }
+    if (!this.canSave) {
+      this.toast.warning('La cantidad solicitada supera el stock disponible o no cumple las reglas de unidades.');
+      return;
+    }
     this.saving = true; this.error = '';this.cdr.markForCheck();
     const v = this.form.getRawValue();
     // WEBINVENTORY_UNIDADES_INGRESOS_2026_V1: API recibe la cantidad de STOCK, no el número de cajas/docenas.
@@ -182,6 +200,7 @@ export class MovementForm implements OnInit {
       error: e => {
         this.saving = false;
         this.error = String(e?.error?.error ?? 'No se pudo guardar el movimiento.');
+        this.toast.error(this.error);
         this.cdr.markForCheck();
       }
     });

@@ -22,7 +22,7 @@
         <section class="credit-details" *ngIf="isCreditSale">
       <h3>Financiamiento y cronograma de cuotas</h3>
       <p *ngIf="creditLoading">Consultando saldos y vencimientos…</p>
-      <p class="credit-error" *ngIf="creditError" role="alert">{{creditError}}</p>
+      
       <ng-container *ngIf="credit as details">
         <div class="credit-summary-grid">
           <div><span>Total de la venta</span><strong>S/ {{details.totalAmount | number:'1.2-2'}}</strong></div>

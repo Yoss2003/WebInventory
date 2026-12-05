@@ -69,6 +69,7 @@ export class CustomerManagementComponent implements OnInit {
       },
       error: () => {
         this.error = 'No se pudieron comprobar los permisos de la sesión.';
+        this.toast.error(this.error);
         this.hasLoaded = true;
         this.cdr.markForCheck();
       }
@@ -91,6 +92,7 @@ export class CustomerManagementComponent implements OnInit {
         this.loading = false;
         this.hasLoaded = true;
         this.error = String(error?.error?.error || 'No se pudo cargar el directorio de clientes.');
+        this.toast.error(this.error);
         this.cdr.markForCheck();
       }
     });

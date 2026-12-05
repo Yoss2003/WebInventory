@@ -19,7 +19,7 @@
   <div class="transfer-dialog">
   <div class="transfer-body" [formGroup]="form">
 
-    <div *ngIf="loadingError" class="transfer-error" role="alert">{{loadingError}}</div>
+    
     <section class="form-card wizard-page" *ngIf="step===1">
       <div class="card-heading"><mat-icon>inventory_2</mat-icon><div><strong>Datos de la operación</strong><small>Elige un artículo y la cantidad que saldrá del almacén.</small></div></div>
       <div class="form-grid">
@@ -35,7 +35,6 @@
         <div class="field"><label>Cantidad a retirar <span class="required">*</span></label>
           <input type="number" min="0.01" step="0.01" appUiControl formControlName="amount" />
           <small class="transfer-availability">Disponible: {{selectedArticle ? (selectedArticleStock|number:'1.0-2') + ' ' + selectedArticle.measurementUnit : '—'}}</small>
-          <small class="transfer-error transfer-validation-slot" [class.is-empty]="!selectedArticle || !quantityExceedsStock">{{selectedArticle && quantityExceedsStock ? 'Cantidad superior al stock disponible.' : ' '}}</small>
         </div>
         <div class="field info-block"><label>Almacén de origen</label><strong>{{selectedInventoryLabel}}</strong></div>
       </div>
@@ -44,7 +43,7 @@
           <strong>Series de la operación</strong>
           <small>{{!isSerialized ? 'No aplica a este artículo.' : serialUnitsLoading ? 'Cargando series disponibles...' : selectedSerialIds.length + ' seleccionadas · ' + availableSerials.length + ' disponibles'}}</small>
           <small class="serial-selection-card__status" role="status">
-            {{serialError || (isSerialized && operationType==='Baja' ? 'Para artículos serializados usa Asignación de custodia.' : isSerialized && !serialUnitsLoading && !availableSerials.length ? 'No hay series disponibles.' : 'La selección se administra en una ventana independiente.')}}
+            {{isSerialized && operationType==='Baja' ? 'Para artículos serializados usa Asignación de custodia.' : isSerialized && !serialUnitsLoading && !availableSerials.length ? 'No hay series disponibles.' : 'La selección se administra en una ventana independiente.'}}
           </small>
         </div>
         <button type="button" appUiButton="secondary" (click)="openSerialPicker()"
@@ -74,7 +73,6 @@
             </app-ui-select>
           <small *ngIf="recipientsLoading">Cargando usuarios de la empresa...</small>
           <small *ngIf="!recipientsLoading && recipients.length===0">No hay usuarios disponibles. Puedes registrar un destinatario externo.</small>
-          <small *ngIf="recipientsError" class="transfer-error">{{recipientsError}}</small>
         </div>
         <ng-container *ngIf="operationType==='Asignar' && recipientMode==='external'">
           <div class="field wide">
@@ -105,7 +103,7 @@
                 {{recipientLookupLoading ? 'Consultando...' : 'Consultar'}}
               </button>
             </div>
-            <p class="transfer-error" *ngIf="recipientLookupError" role="alert">{{recipientLookupError}}</p>
+            
           </div>
         </ng-container>
         <div class="field wide" *ngIf="operationType==='Baja'">

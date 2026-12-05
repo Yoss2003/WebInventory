@@ -42,14 +42,8 @@
       <small class="field-hint">Usuario responsable que administrará este almacén.</small>
     </div>
 
-    <p *ngIf="data.isManager && (!data.users || !data.users.length)" class="warning-notice" role="alert">
-      <mat-icon aria-hidden="true">warning_amber</mat-icon>
-      <span>No se encontraron usuarios activos para asignar como titular.</span>
-    </p>
+    
 
-    <p *ngIf="error" class="error-notice" role="alert">
-      <mat-icon aria-hidden="true">error_outline</mat-icon>
-      <span>{{ error }}</span>
-    </p>
+    
   </form>
 </app-modal-shell>

@@ -83,6 +83,22 @@ function checkTemplate(path, source) {
       addError(path, source, match.index, 'native select must use appUiControl; prefer app-ui-select for form selectors.');
     }
   }
+
+  // Transient feedback belongs to ToastService, never to alert banners embedded in a page/modal.
+  // The toast container itself owns the accessible alert/status roles for notifications.
+  const templatePath = relative(root, path).replaceAll('\\', '/');
+  const isToastContainer = templatePath === 'src/app/shared/toast/toast-container.html';
+  if (!isToastContainer) {
+    const inlineAlert = /<([a-z][\w:-]*)\b(?:\"[^\"]*\"|'[^']*'|[^'\">])*?\brole\s*=\s*[\"']alert[\"'][^>]*>/i.exec(source);
+    if (inlineAlert) {
+      addError(path, source, inlineAlert.index, 'transient errors and warnings must use ToastService, not inline role="alert" containers.');
+    }
+
+    const inlineFeedbackClass = /\bclass\s*=\s*["'][^"']*(?:field-error|error-text|unit-value-error|sale-credit-warning|transfer-error|feedback\s+error|field-help\s+warning|customer-type-discounts__error)[^"']*["']/i.exec(source);
+    if (inlineFeedbackClass) {
+      addError(path, source, inlineFeedbackClass.index, 'transient validation, error and warning copy must be delivered through ToastService, not embedded in the view.');
+    }
+  }
 }
 
 for (const path of await filesUnder(appRoot)) {

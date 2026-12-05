@@ -136,6 +136,7 @@ export class BrandDialogComponent implements OnInit {
         this.errorMessage = error.status === 0
           ? 'No se pudo conectar con la API de marcas.'
           : `No se pudieron consultar las marcas (HTTP ${error.status}).`;
+        this.toast.error(this.errorMessage, 'Catálogo de marcas');
         this.isLoading = false;
         this.isRefreshing = false;
         this.hasLoadedBrands = true;
@@ -167,12 +168,16 @@ export class BrandDialogComponent implements OnInit {
     this.successMessage = '';
     if (this.isSaving) return;
     this.brandForm.markAllAsTouched();
-    if (this.brandForm.invalid) return;
+    if (this.brandForm.invalid) {
+      this.toast.warning('Ingresa un nombre de marca válido antes de guardar.');
+      return;
+    }
     const name = this.brandForm.controls.name.value.trim();
-    if (!name) return;
+    if (!name) { this.toast.warning('Ingresa el nombre de la marca.'); return; }
     if (this.editingBrand && !this.canManage) { this.toast.warning('Solo un administrador puede editar marcas.'); return; }
     if (!this.editingBrand && !(Number(this.data.inventoryId) > 0)) {
       this.saveError = 'No se encontró el inventario de esta categoría.';
+      this.toast.error(this.saveError);
       return;
     }
     if (this.editingBrand?.name.trim() === name) { this.cancelEdit(); return; }
@@ -190,6 +195,7 @@ export class BrandDialogComponent implements OnInit {
         this.isSaving = false;
         if (!previous && (!saved || typeof saved !== 'object' || !('id' in saved) || Number(saved.id) <= 0)) {
           this.saveError = 'La API no devolvió una marca válida.';
+          this.toast.error(this.saveError);
           this.cdr.markForCheck(); return;
         }
         if (previous) this.brands = this.brands.map(item => item.id === previous.id ? { ...item, name } : item);
@@ -258,6 +264,8 @@ export class BrandDialogComponent implements OnInit {
         error: (error: HttpErrorResponse) => {
           this.isSaving = false;
           this.saveError = this.formatHttpError(error, 'eliminar');
+          this.toast.error(this.saveError);
+          this.toast.error(this.saveError);
           this.cdr.markForCheck();
         }
       });

@@ -28,7 +28,7 @@
           <mat-icon>close</mat-icon><span>Limpiar</span>
         </button>
       </div>
-      <p *ngIf="error" class="error" role="alert">{{error}}</p>
+      
 
       <div *ngIf="sunat" class="ui-v2-detail-summary ruc-result">
         <div class="ui-v2-detail-summary__identity">
@@ -129,7 +129,6 @@
           <footer class="fx-date">Fecha informada: {{eur?.date ? (eur.date.slice(0,10) | companyDate) : '—'}}</footer>
         </article>
       </div>
-      <p *ngIf="usdError || eurError" class="error">{{usdError}} {{eurError}}</p>
       <ng-template #fxHistoryDialog>
         <app-modal-shell
           type="filters"
@@ -206,12 +205,7 @@
                 </button>
               </div>
 
-              <p
-                *ngIf="historyError"
-                class="error"
-                role="alert">
-                {{ historyError }}
-              </p>
+              
 
               <app-ui-table-panel class="fx-history-table-panel"
                 *ngIf="loadingHistory || (historyRequested && !historyError && historyRates.length)"

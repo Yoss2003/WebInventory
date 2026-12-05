@@ -41,18 +41,14 @@
                 <input appUiControl id="child-category-name" type="text" class="category-input" formControlName="name"
                   maxlength="255" placeholder="Ej. Verano"
                   [class.invalid]="identityForm.get('name')?.invalid && identityForm.get('name')?.touched" />
-                <span class="field-error"
-                  *ngIf="identityForm.get('name')?.invalid && identityForm.get('name')?.touched">Ingresa un
-                  nombre.</span>
+                
               </div>
               <div class="category-field">
                 <label for="child-category-parent">Grupo (categoría padre) <span class="required">*</span></label>
                 <app-ui-select id="child-category-parent" formControlName="parentCategoryId" panelClass="inventory-select-options" placeholder="Selecciona un grupo">
                     <mat-option *ngFor="let padre of padres" [value]="padre.id">{{ padre.name }}</mat-option>
                   </app-ui-select>
-                <span class="field-error"
-                  *ngIf="identityForm.get('parentCategoryId')?.invalid && identityForm.get('parentCategoryId')?.touched">Selecciona
-                  un grupo.</span>
+                
               </div>
               <div class="category-field field-wide">
                 <label for="child-category-description">Descripción (opcional)</label>
@@ -179,9 +175,7 @@
                     [class.invalid]="hasDuplicateAttributeName(i)" (input)="onAttributeLabelInput(i)"
                     [attr.aria-label]="'Nombre del atributo ' + i" [attr.aria-invalid]="hasDuplicateAttributeName(i)"
                     placeholder="Nombre del atributo" autocomplete="off" />
-                  <span class="duplicate-note" *ngIf="hasDuplicateAttributeName(i)" role="alert">
-                    Este nombre ya está utilizado.
-                  </span>
+                  
                 </div>
               </div>
             </section>

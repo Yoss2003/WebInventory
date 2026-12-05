@@ -32,7 +32,7 @@ describe('QuickSaleFormComponent - QR de billetera', () => {
         { provide: CustomerService, useValue: {} },
         { provide: ExternalConsultasService, useValue: {} },
         { provide: CompanySettingsService, useValue: { getWalletQr: getWalletQrMock } },
-        { provide: ToastService, useValue: {} },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } },
         { provide: ModalStandardService, useValue: {} },
         { provide: MatDialogRef, useValue: { close: vi.fn() } }
       ]

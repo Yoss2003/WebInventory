@@ -142,7 +142,7 @@ export class CategoryChildFormComponent implements OnInit {
                 tone: 'primary',
                 icon: 'arrow_forward',
                 order: 2,
-                disabled: this.categoryMotionStep === 0 ? this.identityForm.invalid : this.rulesForm.invalid
+                disabled: this.isSaving
             });
         } else {
             actions.push({
@@ -151,7 +151,7 @@ export class CategoryChildFormComponent implements OnInit {
                 tone: 'primary',
                 icon: 'save',
                 order: 2,
-                disabled: !this.isFormComplete || (this.isEdit && !this.hasEditChanges) || this.isSaving
+                disabled: (this.isEdit && !this.hasEditChanges) || this.isSaving
             });
         }
         return actions;
@@ -614,7 +614,14 @@ export class CategoryChildFormComponent implements OnInit {
     }
 
     onSubmit() {
-        if (!this.isFormComplete || !this.hasEditChanges || this.isSaving) return;
+        if (this.isSaving || (this.isEdit && !this.hasEditChanges)) return;
+        if (!this.isFormComplete) {
+            this.identityForm.markAllAsTouched();
+            this.rulesForm.markAllAsTouched();
+            this.attributesForm.markAllAsTouched();
+            this.toast.warning('Completa los datos requeridos de la categoría.');
+            return;
+        }
         const rules = this.rulesForm.getRawValue();
         const attrs = this.attributesForm.getRawValue();
         const finalNaming = rules.isNamingLibre ? this.normalizeFormula(String(attrs.namingCustom ?? '')) : rules.namingMethod;
@@ -665,8 +672,16 @@ export class CategoryChildFormComponent implements OnInit {
 
     goToStep(index: number): void {
         if (!this.stepper || index === this.stepper.selectedIndex) return;
-        if (index >= 1 && this.identityForm.invalid) return;
-        if (index >= 2 && (this.rulesForm.invalid || !this.showAttributesStep || !this.rulesForm.get('isNamingLibre')?.value)) return;
+        if (index >= 1 && this.identityForm.invalid) {
+            this.identityForm.markAllAsTouched();
+            this.toast.warning('Completa el nombre y selecciona una categoría padre.');
+            return;
+        }
+        if (index >= 2 && (this.rulesForm.invalid || !this.showAttributesStep || !this.rulesForm.get('isNamingLibre')?.value)) {
+            this.rulesForm.markAllAsTouched();
+            this.toast.warning('Selecciona las unidades de medida y completa las reglas de la categoría.');
+            return;
+        }
         this.stepper.selectedIndex = index;
     }
 

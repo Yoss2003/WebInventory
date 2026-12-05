@@ -33,7 +33,7 @@ export class CategoryFormComponent {
   get modalFooterActions(): ModalFooterAction[] {
     return [
       { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0 },
-      { id: 'primary', label: 'Guardar categoría', tone: 'primary', order: 1, disabled: this.categoryForm.invalid || this.isSaving }
+      { id: 'primary', label: 'Guardar categoría', tone: 'primary', order: 1, disabled: this.isSaving }
     ];
   }
 
@@ -43,8 +43,10 @@ export class CategoryFormComponent {
   }
 
   onSubmit(): void {
-    if (this.categoryForm.invalid || this.isSaving) {
+    if (this.isSaving) return;
+    if (this.categoryForm.invalid) {
       this.categoryForm.markAllAsTouched();
+      this.toast.warning('Escribe el nombre de la categoría antes de guardar.');
       return;
     }
 

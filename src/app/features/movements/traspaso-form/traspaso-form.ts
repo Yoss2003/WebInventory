@@ -130,6 +130,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
     const expectedLength = type === 'DNI' ? 8 : 11;
     if (document.length !== expectedLength || !/^[0-9]+$/.test(document) || this.recipientLookupLoading) {
       this.recipientLookupError = type + ' debe contener ' + expectedLength + ' dígitos.';
+      this.toast.warning(this.recipientLookupError, 'Documento del destinatario');
       return;
     }
 
@@ -141,6 +142,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
       this.recipientLookupLoading = false;
       this.recipientLookupError = String(error?.error?.error ||
         (error?.status === 0 ? 'No se pudo conectar con la API.' : 'No fue posible consultar el ' + type + '.'));
+      this.toast.error(this.recipientLookupError, 'Consulta de identidad');
     };
 
     if (type === 'DNI') {
@@ -151,6 +153,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
             .map(value => String(value ?? '').trim()).filter(Boolean).join(' ');
           if (!fullName) {
             this.recipientLookupError = 'RENIEC no devolvió un nombre completo. Puedes ingresarlo manualmente.';
+            this.toast.warning(this.recipientLookupError, 'Consulta RENIEC');
             return;
           }
           this.form.controls.recipientUserId.setValue(null);
@@ -166,6 +169,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
           const businessName = String(result.businessName ?? '').trim();
           if (!businessName) {
             this.recipientLookupError = 'SUNAT no devolvió una razón social. Puedes ingresarla manualmente.';
+            this.toast.warning(this.recipientLookupError, 'Consulta SUNAT');
             return;
           }
           this.form.controls.recipientUserId.setValue(null);
@@ -194,8 +198,16 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
   }
   goStep(next:number):void {
     if(this.isSaving||next<1||next>3)return;
-    if(next>1&&!this.canAdvanceOperation)return;
-    if(next>2&&!this.canAdvanceRecipient)return;
+    if(next>1&&!this.canAdvanceOperation){
+      this.toast.warning(this.quantityExceedsStock
+        ? 'La cantidad supera el stock disponible.'
+        : 'Selecciona un artículo y completa los datos de la operación antes de continuar.');
+      return;
+    }
+    if(next>2&&!this.canAdvanceRecipient){
+      this.toast.warning('Selecciona un destinatario o ingresa su nombre antes de continuar.');
+      return;
+    }
     this.step=next;
   }
   nextStep():void{this.goStep(this.step+1);}
@@ -220,7 +232,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
         tone: 'primary',
         icon: 'arrow_forward',
         order: 2,
-        disabled: this.step === 1 ? !this.canAdvanceOperation : !this.canAdvanceRecipient
+        disabled: this.isSaving
       });
     } else {
       actions.push({
@@ -229,7 +241,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
         tone: 'primary',
         icon: 'save',
         order: 2,
-        disabled: !this.canSubmit
+        disabled: this.isSaving
       });
     }
     return actions;
@@ -282,7 +294,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.articlesApi.getArticles().subscribe({
       next: data => this.articles = data.filter(a => a.isActive && Number(a.stock) > 0),
-      error: () => this.loadingError = 'No se pudieron consultar los artículos.'
+      error: () => { this.loadingError = 'No se pudieron consultar los artículos.'; this.toast.error(this.loadingError, 'Registrar operación'); }
     });
     this.recipientsLoading = true;
     this.assignmentsApi.recipients().subscribe({
@@ -293,6 +305,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
       error: () => {
         this.recipientsLoading = false;
         this.recipientsError = 'No se pudo cargar la lista de usuarios de la empresa.';
+        this.toast.error(this.recipientsError, 'Destinatarios');
       }
     });
     this.form.controls.articleId.valueChanges.subscribe(id => {
@@ -315,6 +328,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
             if (Number(this.form.controls.articleId.value) !== article.id) return;
             this.serialUnitsLoading = false;
             this.serialError = 'No se pudieron cargar las series disponibles.';
+            this.toast.error(this.serialError, 'Unidades serializadas');
           }
         });
       }
@@ -358,7 +372,25 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
   }
   close(): void { this.removePhoto(); this.dialogRef.close(); }
   onSubmit(): void {
-    if (!this.canSubmit) return;
+    if (this.isSaving) return;
+    if (!this.canAdvanceOperation) {
+      this.toast.warning(this.quantityExceedsStock
+        ? 'La cantidad supera el stock disponible.'
+        : 'Completa los datos del artículo y la cantidad antes de confirmar.');
+      return;
+    }
+    if (!this.canAdvanceRecipient) {
+      this.toast.warning('Selecciona un destinatario o ingresa su nombre antes de confirmar.');
+      return;
+    }
+    if (!this.form.valid) {
+      this.toast.warning('Completa los campos obligatorios antes de confirmar la operación.');
+      return;
+    }
+    if (!this.canSubmit) {
+      this.toast.warning('Revisa las series seleccionadas y la cantidad de la operación.');
+      return;
+    }
     const v = this.form.getRawValue();
     const amount = Number(v.amount);
     this.isSaving = true;

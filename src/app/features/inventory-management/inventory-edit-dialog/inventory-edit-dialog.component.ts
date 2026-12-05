@@ -71,6 +71,7 @@ export class InventoryEditDialogComponent {
       error: err => {
         this.saving = false;
         this.error = String(err?.error?.error || 'No se pudo actualizar el inventario.');
+        this.toast.error(this.error);
       }
     });
   }

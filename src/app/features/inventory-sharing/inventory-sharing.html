@@ -38,7 +38,7 @@
           <small class="sharing-hint" *ngIf="ownedInventories.length > 1">
             Los inventarios con nombres repetidos se distinguen por ID.
           </small>
-          <div *ngIf="error" class="sharing-error" role="alert">{{ error }}</div>
+          
           <div *ngIf="!ownedInventories.length && !loading" class="sharing-state">
             No tienes almacenes propios disponibles para compartir.
           </div>
@@ -61,11 +61,7 @@
         </div>
       </div>
 
-      <p *ngIf="sharesError" class="sharing-error sharing-members-error" role="alert">
-        <mat-icon aria-hidden="true">error_outline</mat-icon>
-        <span>{{ sharesError }}</span>
-        <button type="button" appUiButton="secondary" (click)="loadShares()">Reintentar</button>
-      </p>
+      <button type="button" appUiButton="secondary" (click)="loadShares()">Reintentar</button>
 
       <app-ui-table-panel class="sharing-table-panel"
         mode="fill" [loading]="loadingShares && !sharesLoaded" label="colaboradores">

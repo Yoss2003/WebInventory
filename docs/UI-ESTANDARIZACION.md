@@ -53,10 +53,12 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 
 ## 6. Estados, avisos y feedback
 
-- Los mensajes temporales utilizan `ToastService`; no usar `alert()`, `confirm()` ni `prompt()` nativos.
+- **Todo mensaje temporal dirigido al usuario** —error, advertencia, éxito, información o resultado/confirmación de una acción— se muestra exclusivamente mediante `ToastService`. No se permiten banners, alertas, tarjetas, párrafos destacados, bloques de error ni contenedores de éxito/advertencia dentro de páginas o modales.
+- Las vistas y diálogos pueden conservar estados de carga, estados vacíos, indicadores persistentes de estado de un registro y ayudas neutrales. No deben reutilizarlos para comunicar el resultado de una operación ni para mostrar errores de consulta.
+- La validación de formularios marca los controles inválidos y comunica el motivo al intentar avanzar o guardar mediante un toast; no agrega mensajes de error embebidos debajo de los campos o en paneles.
 - La capa de notificaciones mantiene como máximo cuatro avisos, identifica cada elemento por un ID estable y limpia los temporizadores tanto de expiración como de salida cuando se retira.
-- Los errores se anuncian como `alert`; los demás mensajes como `status`. Con `prefers-reduced-motion: reduce`, la salida es inmediata y no deja una demora invisible.
-- Las confirmaciones destructivas utilizan `ConfirmationDialogService`.
+- El contenedor compartido de toast aplica `role="alert"` a errores y `role="status"` a los demás tipos. Es el único lugar donde se admiten esos roles para comunicar notificaciones. Con `prefers-reduced-motion: reduce`, la salida es inmediata y no deja una demora invisible.
+- Las confirmaciones que solicitan una decisión explícita y bloquean el flujo —por ejemplo, confirmar una eliminación— utilizan `ConfirmationDialogService`; el resultado de la decisión y la operación se informa mediante toast.
 - Estados vacíos utilizan `app-ui-empty-state`; estados de registro utilizan `app-ui-status`.
 - Las cargas iniciales de tablas utilizan el skeleton del panel cuando corresponda; las recargas conservan el contenido y muestran el indicador dentro de la acción de actualización.
 

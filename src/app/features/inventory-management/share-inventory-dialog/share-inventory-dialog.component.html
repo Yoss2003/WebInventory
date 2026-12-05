@@ -59,9 +59,7 @@
           </label>
         </div>
       </div>
-      <p *ngIf="error" class="error-notice" role="alert">
-        <mat-icon aria-hidden="true">error_outline</mat-icon>{{ error }}
-      </p>
+      
     </section>
 
     <section class="wizard-step-panel" *ngIf="currentStep === 2">
@@ -80,9 +78,7 @@
           <div class="summary-row"><span class="summary-label">Nivel de permiso:</span><span class="summary-pill" [class.editor]="accessLevel === 2"><mat-icon aria-hidden="true">{{ accessLevel === 2 ? 'edit' : 'visibility' }}</mat-icon>{{ accessLevel === 2 ? 'Editor (Lectura y Escritura)' : 'Lector (Solo Consulta)' }}</span></div>
         </div>
       </div>
-      <p *ngIf="error" class="error-notice" role="alert">
-        <mat-icon aria-hidden="true">error_outline</mat-icon>{{ error }}
-      </p>
+      
     </section>
 
     <section class="current-access-section" aria-label="Personas con acceso al inventario">
@@ -115,8 +111,7 @@
           </thead>
           <tbody>
             <tr *ngIf="!loadingShares && sharesError" class="current-access-state-row">
-              <td colspan="3">
-                <span>No se pudieron cargar los accesos.</span>
+              <td colspan="3" class="current-access-retry">
                 <button type="button" appUiButton="secondary" (click)="loadShares()"
                   [disabled]="loadingShares || refreshingShares">Reintentar</button>
               </td>
@@ -153,7 +148,7 @@
       <p *ngIf="!loadingShares && !sharesError && !shares.length" class="current-access-empty-note">
         Este inventario todavía no tiene colaboradores adicionales. El titular conserva el acceso propietario.
       </p>
-      <p *ngIf="sharesError" class="current-access-error" role="alert">{{ sharesError }}</p>
+      
     </section>
   </div>
 </app-modal-shell>

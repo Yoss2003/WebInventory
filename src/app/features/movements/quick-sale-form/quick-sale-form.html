@@ -100,7 +100,7 @@
             {{selectedSerialIds.length}} seleccionadas · {{availableSerials.length}} disponibles
           </small>
           <small class="serial-picker-card__status" role="status">
-            {{serialError || (isSerialized && !serialUnitsLoading && !availableSerials.length ? 'No hay series disponibles para este artículo.' : 'La cantidad se calcula automáticamente con las series seleccionadas.')}}
+            {{isSerialized && !serialUnitsLoading && !availableSerials.length ? 'No hay series disponibles para este artículo.' : 'La cantidad se calcula automáticamente con las series seleccionadas.'}}
           </small>
         </div>
         <button type="button" appUiButton="secondary" (click)="openSerialPicker()"
@@ -164,9 +164,7 @@
           </button>
         </div>
 
-        <p class="sale-ruc-error" *ngIf="sunatError" role="alert">
-          {{ sunatError }}
-        </p>
+        
 
         <small class="sale-ruc-note">
           El RUC es opcional. Para ventas en cuotas, debes
@@ -188,7 +186,6 @@
             </option>
           </select>
           <small class="sale-ruc-note" *ngIf="customersLoading">Cargando clientes registrados...</small>
-          <small class="sale-ruc-note" *ngIf="customerLookupError">{{customerLookupError}}</small>
         </div>
 
         <div class="sale-field wide" *ngIf="selectedCustomer && (customerBenefits.length || selectedCustomerTypeDiscount)">
@@ -215,7 +212,7 @@
           <small class="sale-ruc-note" *ngIf="benefitDiscountAmount > 0">
             Descuento estimado: S/ {{benefitDiscountAmount | number:'1.2-2'}}. El total será validado por la API al confirmar.
           </small>
-          <p class="sale-credit-warning" *ngIf="benefitValidationMessage">{{benefitValidationMessage}}</p>
+          
         </div>
 
         <div class="sale-field wide">
@@ -261,7 +258,7 @@
               </mat-option>
 
             </app-ui-select>
-          <p class="sale-credit-warning" *ngIf="benefitPaymentValidationMessage">{{benefitPaymentValidationMessage}}</p>
+          
         </div>
 
         <!-- BILLETERA DIGITAL -->
@@ -304,12 +301,9 @@
             La empresa todavía no ha configurado un QR. Puedes continuar y registrar el pago mediante verificación manual.
           </p>
 
-          <div class="sale-wallet-qr__error" *ngIf="walletQrError" role="alert">
-            <span>{{ walletQrError }}</span>
-            <button type="button" appUiButton="secondary" (click)="retryWalletQr()" [disabled]="walletQrLoading">
+          <button type="button" appUiButton="secondary" (click)="retryWalletQr()" [disabled]="walletQrLoading">
               Reintentar
             </button>
-          </div>
 
           <p class="sale-wallet-qr__notice">
             Antes de confirmar la venta, verifica en tu aplicación que el dinero haya sido recibido y que el destinatario corresponda a la empresa.
@@ -410,25 +404,9 @@
             <small>Consulta las fechas e importes en una ventana informativa.</small>
           </div>
 
-          <p
-            class="sale-credit-warning"
-            *ngIf="isInstallmentSale && creditBuyerMissing">
-            Para registrar una venta en cuotas debes identificar
-            al comprador. Regresa a la sección Comprador e ingresa
-            su nombre o razón social en lugar de "Público general".
-            No es necesario ingresar un RUC.
-          </p>
+          
 
-          <p
-            class="sale-credit-warning"
-            *ngIf="isInstallmentSale &&
-                  !creditBuyerMissing &&
-                  !paymentConfigurationValid">
-            Revisa la configuración de cuotas:
-            la cantidad y la frecuencia deben ser válidas,
-            el adelanto debe ser menor al total y el saldo
-            financiado debe alcanzar para cubrir todas las cuotas.
-          </p>
+          
         </div>
 
 

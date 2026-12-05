@@ -183,6 +183,7 @@ export class CustomerBenefitEditorDialogComponent implements OnInit {
       error: () => {
         this.loadingCatalogs = false;
         this.catalogError = 'No se pudieron cargar los catálogos de condiciones.';
+        this.toast.error(this.catalogError, 'Condiciones del beneficio');
         this.cdr.markForCheck();
       }
     });

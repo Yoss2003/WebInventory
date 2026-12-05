@@ -152,7 +152,7 @@ export class ArticleListComponent implements OnInit, OnDestroy {
         const bm=new Map(brands.map(b=>[b.id,b.name]));
         this.dataSource=articles.filter(a=>a.inventoryId===this.inventoryContext.activeInventoryId).map(a=>({...a,categoryName:cm.get(a.categoryId)||`#${a.categoryId}`,brandName:bm.get(Number(a.brandId))||'—'}));
         this.loading=false;this.hasLoaded=true;this.loadVisibleThumbnails();this.cdr.markForCheck();
-      },error:err=>{this.loading=false;this.hasLoaded=true;this.clearThumbnailResources();this.error=String(err?.error?.error??'No se pudo cargar el catálogo. Los datos anteriores pueden estar desactualizados.');this.cdr.markForCheck();}
+      },error:err=>{this.loading=false;this.hasLoaded=true;this.clearThumbnailResources();this.error=String(err?.error?.error??'No se pudo cargar el catálogo. Los datos anteriores pueden estar desactualizados.');this.toast.error(this.error, 'Catálogo de artículos');this.cdr.markForCheck();}
     });
   }
   downloadTemplate(): void {

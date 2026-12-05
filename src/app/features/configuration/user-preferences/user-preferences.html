@@ -61,10 +61,7 @@
     </div>
 
     <ng-template #loadedContent>
-      <div *ngIf="error" class="preferences-error" role="alert">
-        <span>{{error}}</span>
-        <button type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
-      </div>
+      <button *ngIf="error || companyError" type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
 
       <ng-container *ngIf="!error">
         <section class="preferences-section" aria-labelledby="preferences-personal-title">
@@ -255,7 +252,7 @@
             </div>
           </div>
 
-          <p *ngIf="securityError" class="security-error" role="alert">{{ securityError }}</p>
+          
         </section>
 
         <p class="preferences-change-hint" *ngIf="hasChanges">
@@ -274,20 +271,9 @@
           </div>
         </header>
 
-        <div *ngIf="companyError" class="preferences-error" role="alert">
-          <span>{{companyError}}</span>
-          <button type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
-        </div>
+        <button type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
 
         <ng-container *ngIf="!companyError">
-          <div *ngIf="companySettings?.requiresLegacyReview" class="company-legacy-warning" role="status">
-            <mat-icon aria-hidden="true">warning</mat-icon>
-            <div>
-              <strong>Revisión de configuración heredada requerida</strong>
-              <p>Se encontraron {{companySettings?.legacyProfileCount}} perfiles antiguos para esta empresa. No se eligió uno automáticamente. Revisa y guarda aquí los valores empresariales correctos.</p>
-            </div>
-          </div>
-
           <section class="company-settings-subsection" aria-labelledby="company-finance-title">
             <h3 id="company-finance-title">Reglas financieras</h3>
             <label class="preferences-toggle">
@@ -369,15 +355,13 @@
                     <span>La vista previa del QR aparecerá aquí.</span>
                   </div>
                 </ng-template>
-                <p *ngIf="qrPreviewError" class="company-qr-preview__error" role="alert">{{ qrPreviewError }}</p>
+                
                 <span class="company-qr-preview__caption" *ngIf="qrPreviewDataUrl">Vista previa del contenido configurado</span>
               </div>
             </div>
           </section>
 
-          <p class="company-validation-error" *ngIf="!companyFormValid" role="alert">
-            El porcentaje de mora debe ser positivo o cero y los días de gracia deben ser un entero igual o mayor que cero.
-          </p>
+          
           <footer class="company-settings-footer">
             <span class="preferences-change-hint" *ngIf="companyHasChanges">Tienes cambios empresariales sin guardar.</span>
             <button type="button" appUiButton="primary" (click)="saveCompanySettings()"

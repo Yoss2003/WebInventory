@@ -13,6 +13,7 @@ import { UiEmptyStateComponent } from '../../../shared/ui/components/ui-empty-st
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 import { finalize, timeout } from 'rxjs';
 import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { ToastService } from '../../../shared/toast/toast.service';
 
 export interface WorkerPickerDialogData {
   inventoryId: number;
@@ -32,6 +33,7 @@ export class WorkerPickerDialogComponent implements OnInit {
   readonly data: WorkerPickerDialogData = inject(MAT_DIALOG_DATA);
   private readonly api = inject(InventoryService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly toast = inject(ToastService);
 
   loading = false;
   refreshing = false;
@@ -71,6 +73,7 @@ export class WorkerPickerDialogComponent implements OnInit {
       this.refreshing = false;
       this.hasLoadedOnce = true;
       this.error = 'No se identificó un inventario válido para consultar los colaboradores.';
+      this.toast.error(this.error, 'Seleccionar colaborador');
       this.cdr.markForCheck();
       return;
     }
@@ -106,6 +109,7 @@ export class WorkerPickerDialogComponent implements OnInit {
           : err?.status === 404
             ? 'No se encontró la lista de colaboradores para este inventario. Comprueba que la API esté actualizada y que el inventario siga activo.'
             : String(err?.error?.error || 'No se pudieron consultar los colaboradores disponibles.');
+        this.toast.error(this.error, 'Seleccionar colaborador');
         this.cdr.markForCheck();
       }
     });

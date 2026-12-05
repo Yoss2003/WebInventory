@@ -55,7 +55,7 @@ export class CategoryParentFormComponent implements OnInit {
   get modalFooterActions(): ModalFooterAction[] {
     return [
       { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.isSaving },
-      { id: 'primary', label: this.isEdit ? 'Actualizar categoría' : 'Guardar categoría', tone: 'primary', order: 1, disabled: !this.canSave }
+      { id: 'primary', label: this.isEdit ? 'Actualizar categoría' : 'Guardar categoría', tone: 'primary', order: 1, disabled: this.loadingInventories || this.isSaving || (this.isEdit && !this.hasChanges) }
     ];
   }
 
@@ -88,6 +88,7 @@ export class CategoryParentFormComponent implements OnInit {
       error: () => {
         this.loadingInventories = false;
         this.saveError = 'No se pudieron consultar los inventarios. Comprueba la conexión con la API.';
+        this.toast.error(this.saveError);
         this.cdr.markForCheck();
       }
     });
@@ -110,7 +111,12 @@ export class CategoryParentFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (!this.canSave) return;
+    if (this.loadingInventories || this.isSaving || (this.isEdit && !this.hasChanges)) return;
+    this.parentForm.markAllAsTouched();
+    if (this.parentForm.invalid) {
+      this.toast.warning('Selecciona un inventario y escribe el nombre del grupo antes de guardar.');
+      return;
+    }
     this.isSaving = true;
     this.saveError = '';
     this.cdr.markForCheck();
@@ -121,6 +127,7 @@ export class CategoryParentFormComponent implements OnInit {
     if (!inventoryId) {
       this.isSaving = false;
       this.saveError = 'Selecciona tu inventario de trabajo.';
+      this.toast.warning(this.saveError);
       return;
     }
     const payload: Category = this.isEdit && this.data
