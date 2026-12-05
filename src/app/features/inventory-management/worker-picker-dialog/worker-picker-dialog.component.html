@@ -38,7 +38,7 @@
             <tr appUiTableEmptyRow *ngIf="!loading && !error && !filteredEmployees.length"
               [colspan]="4" icon="person_search"
               [message]="search ? 'No hay resultados que coincidan con tu búsqueda.' : 'No se encontraron destinatarios.'"
-              [hint]="search ? 'Prueba con otro término de búsqueda.' : 'No tienes empleados activos vinculados a cuentas disponibles para este inventario.'" />
+              [hint]="search ? 'Prueba con otro término de búsqueda.' : 'No tienes empleados activos vinculados a cuentas disponibles para este inventario.'"></tr>
           </tbody>
         </table>
       </div>
