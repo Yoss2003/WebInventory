@@ -46,7 +46,7 @@
                 <td>{{creditStatusLabel(row.status)}}</td>
               </tr>
               <tr appUiTableEmptyRow *ngIf="!details.installments.length" [colspan]="6"
-                icon="event_busy" message="No hay cuotas registradas para esta venta." />
+                icon="event_busy" message="No hay cuotas registradas para esta venta."></tr>
             </tbody>
           </table>
         </div>
