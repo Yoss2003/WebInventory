@@ -1,14 +1,14 @@
 select:not([multiple]) {
-  color-scheme: dark;
-  accent-color: var(--inv-brand);
+  color-scheme: var(--inv-color-scheme, dark);
+  accent-color: var(--inv-company-accent);
 
   option {
-    background: #21313f;
-    color: #eaf3fa;
+    background: var(--inv-panel);
+    color: var(--inv-text);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--inv-brand);
+    outline: 2px solid var(--inv-brand-focus);
     outline-offset: 2px;
   }
 }
@@ -39,7 +39,7 @@ select:not([multiple]) {
     border-radius: 10px;
 
     &:hover {
-      background: color-mix(in srgb, var(--inv-brand) 80%, white);
+      background: color-mix(in srgb, var(--inv-company-accent) 80%, var(--inv-text));
     }
   }
 }
