@@ -198,8 +198,16 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
   }
   goStep(next:number):void {
     if(this.isSaving||next<1||next>3)return;
-    if(next>1&&!this.canAdvanceOperation)return;
-    if(next>2&&!this.canAdvanceRecipient)return;
+    if(next>1&&!this.canAdvanceOperation){
+      this.toast.warning(this.quantityExceedsStock
+        ? 'La cantidad supera el stock disponible.'
+        : 'Selecciona un artículo y completa los datos de la operación antes de continuar.');
+      return;
+    }
+    if(next>2&&!this.canAdvanceRecipient){
+      this.toast.warning('Selecciona un destinatario o ingresa su nombre antes de continuar.');
+      return;
+    }
     this.step=next;
   }
   nextStep():void{this.goStep(this.step+1);}
@@ -224,7 +232,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
         tone: 'primary',
         icon: 'arrow_forward',
         order: 2,
-        disabled: this.step === 1 ? !this.canAdvanceOperation : !this.canAdvanceRecipient
+        disabled: this.isSaving
       });
     } else {
       actions.push({
@@ -233,7 +241,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
         tone: 'primary',
         icon: 'save',
         order: 2,
-        disabled: !this.canSubmit
+        disabled: this.isSaving
       });
     }
     return actions;
@@ -364,7 +372,25 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
   }
   close(): void { this.removePhoto(); this.dialogRef.close(); }
   onSubmit(): void {
-    if (!this.canSubmit) return;
+    if (this.isSaving) return;
+    if (!this.canAdvanceOperation) {
+      this.toast.warning(this.quantityExceedsStock
+        ? 'La cantidad supera el stock disponible.'
+        : 'Completa los datos del artículo y la cantidad antes de confirmar.');
+      return;
+    }
+    if (!this.canAdvanceRecipient) {
+      this.toast.warning('Selecciona un destinatario o ingresa su nombre antes de confirmar.');
+      return;
+    }
+    if (!this.form.valid) {
+      this.toast.warning('Completa los campos obligatorios antes de confirmar la operación.');
+      return;
+    }
+    if (!this.canSubmit) {
+      this.toast.warning('Revisa las series seleccionadas y la cantidad de la operación.');
+      return;
+    }
     const v = this.form.getRawValue();
     const amount = Number(v.amount);
     this.isSaving = true;

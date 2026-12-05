@@ -307,7 +307,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
         tone: 'primary',
         icon: 'arrow_forward',
         order: 2,
-        disabled: this.step === 1 ? !this.canAdvanceArticle : !this.canAdvanceCustomer
+        disabled: this.submitting
       });
     } else {
       actions.push({
@@ -316,7 +316,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
         tone: 'primary',
         icon: 'save',
         order: 2,
-        disabled: !this.canSubmit
+        disabled: this.submitting
       });
     }
     return actions;
@@ -747,8 +747,18 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       next === this.step
     ) return;
 
-    if (next > 1 && !this.canAdvanceArticle) return;
-    if (next > 2 && !this.canAdvanceCustomer) return;
+    if (next > 1 && !this.canAdvanceArticle) {
+      this.toast.warning('Selecciona un artículo y completa la cantidad y el precio antes de continuar.');
+      return;
+    }
+    if (next > 2 && !this.canAdvanceCustomer) {
+      const message = this.benefitValidationMessage ||
+        (this.customerBenefitsLoading
+          ? 'Espera a que termine la consulta de beneficios del comprador.'
+          : 'Identifica al comprador antes de continuar.');
+      this.toast.warning(message);
+      return;
+    }
 
     this.step = next;
     this.cdr.markForCheck();
@@ -855,7 +865,34 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    if (!this.canSubmit) return;
+    if (this.submitting) return;
+    if (!this.canAdvanceArticle) {
+      this.toast.warning('Selecciona un artículo y completa la cantidad y el precio antes de confirmar.');
+      return;
+    }
+    if (!this.canAdvanceCustomer) {
+      this.toast.warning(this.benefitValidationMessage ||
+        (this.customerBenefitsLoading
+          ? 'Espera a que termine la consulta de beneficios del comprador.'
+          : 'Identifica al comprador antes de confirmar.'));
+      return;
+    }
+    if (this.benefitPaymentValidationMessage) {
+      this.toast.warning(this.benefitPaymentValidationMessage);
+      return;
+    }
+    if (this.isInstallmentSale && this.creditBuyerMissing) {
+      this.toast.warning('Para registrar una venta en cuotas debes identificar al comprador.');
+      return;
+    }
+    if (!this.paymentConfigurationValid) {
+      this.toast.warning('Revisa la configuración del método de pago o de las cuotas antes de confirmar.');
+      return;
+    }
+    if (!this.form.valid) {
+      this.toast.warning('Revisa los datos de la venta antes de confirmar.');
+      return;
+    }
 
     this.submitting = true;
     const data = this.form.getRawValue();

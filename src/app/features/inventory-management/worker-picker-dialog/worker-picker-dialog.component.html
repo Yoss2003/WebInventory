@@ -22,7 +22,7 @@
       </button>
     </div>
     <div class="worker-dialog-content">
-      <button type="button" appUiButton="secondary" (click)="refresh()">Reintentar</button>
+      <button *ngIf="error" type="button" appUiButton="secondary" (click)="refresh()">Reintentar</button>
       <app-ui-table-panel class="worker-table-panel" *ngIf="loading || (!error && filteredEmployees.length)"
         mode="content" [loading]="loading && !hasLoadedOnce" label="empleados">
       <div uiTablePanelContent class="inv-core-table-wrap worker-table-wrap" appUiTablePaging="worker-picker" [uiTablePagingLoading]="loading">

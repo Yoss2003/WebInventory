@@ -38,7 +38,7 @@
       <app-loading-indicator [compact]="true" message="Consultando catálogos..." />
     </div>
 
-    <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading">
+    <button *ngIf="error" type="button" appUiButton="secondary" (click)="load()" [disabled]="loading">
         Reintentar
       </button>
 
