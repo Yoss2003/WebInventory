@@ -22,7 +22,7 @@
     <table mat-table [dataSource]="paginatedParents" multiTemplateDataRows class="category-table">
       <ng-container matColumnDef="expand"><th mat-header-cell *matHeaderCellDef class="expand-col"></th>
         <td mat-cell *matCellDef="let element" class="expand-col">
-          <button type="button" class="row-icon" appUiTableAction="normal" [disabled]="!element.subcategorias?.length" [attr.aria-label]="expandedElement === element ? 'Ocultar subcategorías' : 'Mostrar subcategorías'"
+          <button type="button" class="row-icon" appUiTableAction="normal" [attr.aria-label]="expandedElement === element ? 'Ocultar subcategorías' : 'Mostrar subcategorías'"
                   (click)="expandedElement = expandedElement === element ? null : element; $event.stopPropagation()">
             <mat-icon>{{expandedElement === element ? 'expand_less' : 'chevron_right'}}</mat-icon></button>
         </td></ng-container>
