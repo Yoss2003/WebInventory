@@ -34,7 +34,7 @@ export interface BrandDialogData {
 @Component({
   selector: 'app-brand-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatIconModule, UiButtonDirective, UiControlDirective, UiTableActionDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent, UiEmptyStateComponent],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatIconModule, UiButtonDirective, UiControlDirective, UiTableActionDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
   templateUrl: './brand-dialog.html',
   styleUrls: ['./brand-dialog.scss']
 })
