@@ -8,9 +8,9 @@
   min-height: var(--inv-button-height);
   padding: 8px 14px;
   border-radius: var(--inv-radius-button);
-  border: 1px solid #667f90;
-  background: #263b4a;
-  color: #edf5fb;
+  border: 1px solid var(--inv-button-border);
+  background: var(--inv-button-bg);
+  color: var(--inv-button-text);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -45,43 +45,43 @@
 
 .ui-v2-button--primary,
 .ui-button--primary {
-  background: var(--inv-brand);
-  border-color: var(--inv-brand);
+  background: var(--inv-company-accent);
+  border-color: var(--inv-company-accent);
   color: var(--inv-company-on-accent);
 }
 
 .ui-v2-button--secondary,
 .ui-button--secondary {
-  background: #273b49;
-  border-color: #698092;
-  color: #edf5fd;
+  background: var(--inv-button-secondary-bg);
+  border-color: var(--inv-button-secondary-border);
+  color: var(--inv-button-secondary-text);
 
   &:hover:not(:disabled) {
-    background: #314b5d;
-    border-color: #829cb0;
+    background: var(--inv-button-secondary-hover-bg);
+    border-color: var(--inv-button-secondary-hover-border);
   }
 }
 
 .ui-v2-button--danger,
 .ui-button--danger {
-  background: var(--inv-danger-bg);
-  border-color: #84535e;
-  color: var(--inv-danger);
+  background: var(--inv-button-danger-bg);
+  border-color: var(--inv-button-danger-border);
+  color: var(--inv-button-danger-text);
 
   &:hover:not(:disabled) {
-    background: #5a333d;
-    border-color: #a25f6e;
+    background: var(--inv-button-danger-hover-bg);
+    border-color: var(--inv-button-danger-hover-border);
   }
 }
 
 .ui-v2-button--ghost {
   background: transparent;
   border-color: transparent;
-  color: #b1bbca;
+  color: var(--inv-button-ghost-text);
 
   &:hover:not(:disabled) {
-    background: #24303a;
-    color: #ffffff;
+    background: var(--inv-button-ghost-hover-bg);
+    color: var(--inv-button-ghost-hover-text);
   }
 }
 
@@ -95,14 +95,14 @@
   min-width: 35px;
   padding: 0;
   margin: 0;
-  border: 1px solid #5e7385;
+  border: 1px solid var(--inv-button-close-border);
   border-radius: 9px;
-  background: #182732;
-  color: #e8f1f8;
+  background: var(--inv-button-close-bg);
+  color: var(--inv-button-close-text);
 
   &:hover:not(:disabled) {
-    border-color: var(--inv-brand);
-    color: #ffffff;
+    border-color: var(--inv-company-accent);
+    color: var(--inv-button-ghost-hover-text);
   }
 
   mat-icon {
@@ -127,7 +127,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--inv-muted, #8fa3b8);
+  color: var(--inv-muted);
   text-transform: none;
   letter-spacing: normal;
   cursor: help;
@@ -148,12 +148,12 @@
 
   &:hover:not(:disabled),
   &:focus-visible {
-    color: var(--inv-company-accent, var(--inv-brand));
-    background: color-mix(in srgb, var(--inv-company-accent, var(--inv-brand)) 14%, transparent);
+    color: var(--inv-brand-ink);
+    background: var(--inv-brand-soft);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--inv-company-accent, var(--inv-brand));
+    outline: 2px solid var(--inv-brand-focus);
     outline-offset: 2px;
   }
 
@@ -226,7 +226,7 @@ button.ui-v2-button--danger.ui-v2-button--loading {
 }
 
 button.ui-v2-button--ghost.ui-v2-button--loading {
-  --ui-button-loading-color: #b1bbca;
+  --ui-button-loading-color: var(--inv-button-ghost-text);
 }
 
 @keyframes inv-button-spin {
@@ -260,7 +260,7 @@ button.ui-v2-button--ghost.ui-v2-button--loading {
   box-shadow:none;
 }
 .ui-v2-inline-action:hover:not(:disabled) {
-  color:var(--inv-brand);
+  color:var(--inv-brand-ink);
   background:transparent;
   filter:none;
 }
@@ -301,7 +301,7 @@ button.ui-v2-button--ghost.ui-v2-button--loading {
 .ui-v2-segmented-control > button[aria-pressed="true"] {
   background:var(--inv-brand-soft);
   border-color:var(--inv-brand-border);
-  color:var(--inv-brand);
+  color:var(--inv-brand-ink);
   font-weight:750;
 }
 .ui-v2-segmented-control--compact > button[appUiButton] {
