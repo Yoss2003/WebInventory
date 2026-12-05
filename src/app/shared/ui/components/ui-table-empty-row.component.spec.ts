@@ -10,7 +10,7 @@ import { UiTableEmptyRowComponent } from './ui-table-empty-row.component';
       <thead><tr><th>Uno</th><th>Dos</th><th>Tres</th><th>Cuatro</th></tr></thead>
       <tbody>
         <tr appUiTableEmptyRow [colspan]="4" icon="inventory_2"
-          message="No hay artículos" hint="Registra un artículo para comenzar." />
+          message="No hay artículos" hint="Registra un artículo para comenzar."></tr>
       </tbody>
     </table>
   `
