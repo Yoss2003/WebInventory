@@ -15,6 +15,7 @@ import { UiPaginationComponent } from '../../../shared/ui/components/ui-paginati
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 import { finalize, timeout } from 'rxjs';
 import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
 
 export interface InventorySharesDialogData {
   inventory: InventorySummary;
@@ -26,7 +27,7 @@ export interface InventorySharesDialogData {
 @Component({
   selector: 'app-inventory-shares-dialog',
   standalone: true,
-  imports: [CompanyDatePipe, CommonModule, MatIconModule, UiButtonDirective, UiTableActionDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+  imports: [CompanyDatePipe, CommonModule, MatIconModule, UiButtonDirective, UiTableActionDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
   templateUrl: './inventory-shares-dialog.component.html',
   styleUrl: './inventory-shares-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
