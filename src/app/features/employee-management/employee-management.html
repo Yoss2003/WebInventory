@@ -22,7 +22,7 @@
 
     
 
-    <app-ui-table-panel *ngIf="filtered.length || loading" mode="fill"
+    <app-ui-table-panel mode="fill"
       [loading]="loading && !hasLoaded" label="empleados">
       <div uiTablePanelContent class="inv-core-table-wrap employees-table" appUiTablePaging="employee-directory">
         <table>
@@ -67,6 +67,10 @@
                 </button>
               </td>
             </tr>
+            <tr appUiTableEmptyRow *ngIf="hasLoaded && !loading && !filtered.length && !error" [colspan]="5"
+              icon="badge"
+              [message]="employees.length ? 'No se encontraron empleados.' : 'Aún no hay empleados registrados.'"
+              [hint]="employees.length ? 'Prueba con otro nombre, DNI, cargo o usuario.' : 'Cada usuario creado desde Gestión de usuarios genera automáticamente su ficha laboral.'" />
           </tbody>
         </table>
       </div>
@@ -75,11 +79,6 @@
         (pageSizeChange)="pageSize=$event;page=1" label="empleados" loadingId="employee-directory" />
     </app-ui-table-panel>
 
-    <app-ui-empty-state *ngIf="hasLoaded && !loading && !employees.length && !error"
-      icon="badge" message="Aún no hay empleados registrados."
-      hint="Cada usuario creado desde Gestión de usuarios genera automáticamente su ficha laboral." />
-    <app-ui-empty-state *ngIf="hasLoaded && !loading && employees.length && !filtered.length"
-      icon="search_off" message="No se encontraron empleados."
-      hint="Prueba con otro nombre, DNI, cargo o usuario." />
+
   </section>
 </section>
