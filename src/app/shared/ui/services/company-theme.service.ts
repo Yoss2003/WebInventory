@@ -9,7 +9,7 @@ export class CompanyThemeService {
   private readonly fallback = '#A2D149';
   private readonly darkText = '#12202B';
   private readonly white = '#FFFFFF';
-  private readonly lightSurface = '#E5EEF2';
+  private readonly lightSurface = '#CCCFD2';
   private readonly darkSurface = '#172531';
   private readonly lightBrandMix = 0.26;
   private readonly darkBrandMix = 0.20;
