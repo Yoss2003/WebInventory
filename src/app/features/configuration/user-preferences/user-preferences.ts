@@ -467,7 +467,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.twoFactorSetup = null;
         this.activationCode = '';
         this.toast.success('La verificación en dos pasos quedó activada.');
-        this.loadTwoFactorStatus();
       },
       error: error => {
         this.securityError = String(error?.error?.mensaje ||
@@ -497,7 +496,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.twoFactorEnabled = false;
         this.twoFactorSetup = null;
         this.toast.success('La verificación en dos pasos fue desactivada.');
-        this.loadTwoFactorStatus();
       },
       error: error => {
         this.securityError = String(error?.error?.mensaje ||
