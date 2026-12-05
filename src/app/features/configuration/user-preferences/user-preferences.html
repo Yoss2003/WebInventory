@@ -246,7 +246,7 @@
                   [disabled]="securityBusy" />
               </div>
               <div class="security-form__actions">
-                <button type="button" appUiButton="secondary" (click)="disableTwoFactor()"
+                <button type="button" appUiButton="danger" (click)="disableTwoFactor()"
                   [disabled]="!canDisableTwoFactor"
                   [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Desactivando...'">
                   Desactivar 2FA
