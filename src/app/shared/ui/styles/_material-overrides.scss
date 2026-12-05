@@ -2,31 +2,31 @@
    Se conserva el orden de emisión previo para no alterar la cascada existente.
    La migración a @layer se hará solo después de validar los estilos de Material/CDK. */
 .cdk-overlay-pane .mat-mdc-select-panel {
-  background: var(--inv-panel, #172531);
-  border: 1px solid var(--inv-border, #51697c);
+  background: var(--inv-panel);
+  border: 1px solid var(--inv-border);
   border-radius: 9px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62);
+  box-shadow: var(--inv-shadow-overlay);
   padding: 6px;
   max-height: 310px;
-  color-scheme: dark;
-  --mat-option-label-text-color: var(--inv-text, #edf5fc);
-  --mat-option-selected-state-label-text-color: var(--inv-brand);
+  color-scheme: var(--inv-color-scheme, dark);
+  --mat-option-label-text-color: var(--inv-text);
+  --mat-option-selected-state-label-text-color: var(--inv-brand-ink);
   --mat-option-hover-state-layer-color: color-mix(in srgb, var(--inv-brand) 14%, transparent);
   --mat-option-focus-state-layer-color: color-mix(in srgb, var(--inv-brand) 14%, transparent);
   --mat-option-selected-state-layer-color: color-mix(in srgb, var(--inv-brand) 20%, transparent);
 
   .mat-mdc-option.mdc-list-item {
-    color: var(--inv-text, #edf5fc);
+    color: var(--inv-text);
     min-height: 45px;
     border-radius: 6px;
     margin: 2px 0;
-    border-bottom: 1px solid rgba(185, 204, 223, 0.1);
+    border-bottom: 1px solid var(--inv-line);
 
     &:hover:not(.mdc-list-item--disabled),
     &.mdc-list-item--selected:not(.mdc-list-item--disabled),
     &.mdc-list-item--activated:not(.mdc-list-item--disabled) {
       background: var(--inv-brand-soft);
-      color: var(--inv-brand);
+      color: var(--inv-brand-ink);
     }
   }
 
@@ -70,17 +70,17 @@ app-main-layout .sidenav .mat-mdc-list-item {
   margin: 5px 7px;
   overflow: hidden;
   border-radius: 9px;
-  color: #aebfd0;
+  color: var(--inv-muted);
   transition: background-color 150ms ease, color 150ms ease;
 }
 app-main-layout .sidenav .mat-mdc-list-item .mdc-list-item__content { white-space: nowrap; }
 app-main-layout .sidenav .mat-mdc-list-item .mdc-list-item__primary-text { color: inherit; }
-app-main-layout .sidenav .mat-mdc-list-item mat-icon { color: #b1c4d5; }
+app-main-layout .sidenav .mat-mdc-list-item mat-icon { color: var(--inv-muted-strong); }
 app-main-layout .sidenav .mat-mdc-list-item.active-link {
   background: var(--inv-brand-soft);
-  color: var(--inv-brand);
+  color: var(--inv-brand-ink);
 }
-app-main-layout .sidenav .mat-mdc-list-item.active-link mat-icon { color: var(--inv-brand); }
+app-main-layout .sidenav .mat-mdc-list-item.active-link mat-icon { color: var(--inv-brand-ink); }
 app-main-layout .sidenav.collapsed .mat-mdc-list-item {
   display: flex;
   align-items: center;
