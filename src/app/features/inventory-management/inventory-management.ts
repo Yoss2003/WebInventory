@@ -24,6 +24,7 @@ import { ShareInventoryDialogComponent } from './share-inventory-dialog/share-in
 import { UiStatusComponent } from '../../shared/ui/components/ui-status.component';
 import { UiEmptyStateComponent } from '../../shared/ui/components/ui-empty-state.component';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
 
 @Component({
   selector: 'app-inventory-management',
@@ -32,7 +33,7 @@ import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel
     UiEmptyStateComponent, UiStatusComponent,
     CommonModule, FormsModule, MatIconModule, MatSelectModule, MatFormFieldModule,
     RouterLink, UiPageHeadingComponent, UiButtonDirective,
-    UiTableActionDirective, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent
+    UiTableActionDirective, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent
   ],
   templateUrl: './inventory-management.html',
   styleUrl: './inventory-management.scss',
