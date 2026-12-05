@@ -55,7 +55,7 @@
 
 .ui-v2-screen :is(input[type=checkbox], input[type=radio]),
 .ui-v2-auth :is(input[type=checkbox], input[type=radio]) {
-  accent-color: var(--inv-brand-ink);
+  accent-color: var(--inv-company-accent);
 }
 
 /* Controles nativos: el shell aplica el mismo contrato visual aunque una vista
