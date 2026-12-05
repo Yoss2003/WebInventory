@@ -53,7 +53,7 @@
             <td class="inv-core-action-cell"><button type="button" title="Editar artículo" [disabled]="!a.isActive" (click)="edit(a,$event)" appUiTableAction="normal"><mat-icon>edit</mat-icon></button><button type="button" class="danger" title="Dar de baja artículo" [disabled]="!a.isActive" (click)="delete(a,$event)" appUiTableAction="danger"><mat-icon>delete_outline</mat-icon></button></td>
           </tr>
           <tr appUiTableEmptyRow *ngIf="!filtered.length && !loading && !error"
-            [colspan]="showThumbnails ? 12 : 11"
+            [colspan]="showThumbnails ? 11 : 10"
             [message]="search ? 'No hay registros que coincidan con los filtros.' : 'Todavía no hay artículos registrados.'"
             [hint]="search ? 'Prueba cambiando el texto o los filtros.' : 'Los artículos registrados aparecerán aquí.'"
             icon="inventory_2" />
