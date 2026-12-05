@@ -13,6 +13,7 @@ import { ModalStandardService } from '../../shared/ui/services/modal-standard.se
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../shared/ui/models/modal-standard.model';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
 import { UiSelectComponent, UiSelectOption, UiSelectValue } from '../../shared/ui/components/ui-select/ui-select.component';
 import { SupplierDetailDialogComponent } from './supplier-detail-dialog/supplier-detail-dialog';
 import { ConfirmationDialogService } from '../../shared/confirm-dialog/confirmation-dialog.service';
@@ -80,6 +81,7 @@ interface ParameterRecord {
     UiPageHeadingComponent,
     ModalShellComponent,
     UiTablePanelComponent,
+    UiTableEmptyRowComponent,
     UiSelectComponent,
     UiEmptyStateComponent,
     UiStatusComponent,
