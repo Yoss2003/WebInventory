@@ -8,6 +8,7 @@ import { InventoryService } from '../../../core/services/inventories';
 import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
+import { ToastService } from '../../../shared/toast/toast.service';
 
 interface MasterCatalogPreview {
   categories: { id: number; name: string; parentCategoryId?: number | null }[];
@@ -40,6 +41,7 @@ export class MasterInventoryDetailDialogComponent implements OnInit {
   private readonly dialogRef = inject(MatDialogRef<MasterInventoryDetailDialogComponent>);
   private readonly inventoryService = inject(InventoryService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly toast = inject(ToastService);
 
   loading = false;
   error = '';
@@ -59,6 +61,7 @@ export class MasterInventoryDetailDialogComponent implements OnInit {
     if (this.loading) return;
     if (!this.data.master?.id || this.data.master.id <= 0) {
       this.error = 'No se identificó un inventario maestro válido.';
+      this.toast.error(this.error, 'Inventario maestro');
       this.cdr.markForCheck();
       return;
     }
@@ -87,6 +90,7 @@ export class MasterInventoryDetailDialogComponent implements OnInit {
         this.error = err?.name === 'TimeoutError'
           ? 'La consulta del catálogo tardó demasiado. Puedes volver a intentarlo.'
           : String(err?.error?.error || 'No se pudo consultar el catálogo de este inventario.');
+        this.toast.error(this.error, 'Inventario maestro');
         this.cdr.markForCheck();
       }
     });

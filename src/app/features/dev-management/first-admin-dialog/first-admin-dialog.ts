@@ -14,6 +14,7 @@ import { UiControlDirective } from '../../../shared/ui/directives/ui-control.dir
 import { Observable } from 'rxjs';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../../shared/ui/models/modal-standard.model';
+import { ToastService } from '../../../shared/toast/toast.service';
 
 export interface FirstAdminDialogData {
   companyId: number;
@@ -53,6 +54,7 @@ export class FirstAdminDialogComponent {
   private readonly users = inject(UserManagementService);
   private readonly external = inject(ExternalConsultasService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly toast = inject(ToastService);
 
   firstName = '';
   lastName = '';
@@ -165,6 +167,7 @@ export class FirstAdminDialogComponent {
           err?.error?.message ||
           'No se pudo registrar. Verifica el servicio de correo, el rol y los detalles de la API.'
         );
+        this.toast.error(this.error, 'Crear usuario');
         this.cdr.markForCheck();
       }
     });

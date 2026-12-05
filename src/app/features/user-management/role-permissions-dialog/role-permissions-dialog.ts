@@ -11,6 +11,7 @@ import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/m
 import { LoadingIndicatorComponent } from '../../../shared/loading/loading-indicator';
 import { UiSelectComponent, UiSelectOption } from '../../../shared/ui/components/ui-select/ui-select.component';
 import type { ModalActionId, ModalFooterAction } from '../../../shared/ui/models/modal-standard.model';
+import { ToastService } from '../../../shared/toast/toast.service';
 
 @Component({
   selector: 'app-role-permissions-dialog',
@@ -25,6 +26,7 @@ export class RolePermissionsDialogComponent {
   private readonly ref = inject(MatDialogRef<RolePermissionsDialogComponent, boolean>);
   private readonly confirms = inject(ConfirmationDialogService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly toast = inject(ToastService);
   roles: ManagedRole[] = [];
   roleSelectOptions: UiSelectOption[] = [];
   permissions: PermissionItem[] = [];
@@ -79,6 +81,7 @@ export class RolePermissionsDialogComponent {
         this.error = error?.name === 'TimeoutError'
           ? 'La consulta de roles o permisos tardó demasiado. Puedes volver a intentarlo.'
           : String(error?.error?.error || 'No se pudieron consultar roles o permisos.');
+        this.toast.error(this.error, 'Permisos del rol');
         this.cdr.markForCheck();
       }
     });
@@ -115,6 +118,7 @@ export class RolePermissionsDialogComponent {
           this.saving = false;
           this.error = String(e?.error?.error || e?.error?.message ||
             'No se pudieron actualizar los permisos.');
+          this.toast.error(this.error, 'Permisos del rol');
           this.cdr.markForCheck();
         }
       });

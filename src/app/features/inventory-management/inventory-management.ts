@@ -142,6 +142,7 @@ export class InventoryManagementComponent implements OnInit {
             this.error = e?.name === 'TimeoutError'
               ? 'La consulta de inventarios tardó demasiado. Intenta actualizar nuevamente.'
               : String(e?.error?.error || 'No se pudieron cargar los inventarios.');
+            this.toast.error(this.error, 'Gestión de inventarios');
             this.cdr.markForCheck();
           }
         });
@@ -155,6 +156,7 @@ export class InventoryManagementComponent implements OnInit {
         this.error = err?.name === 'TimeoutError'
           ? 'La verificación de permisos tardó demasiado. Actualiza para volver a intentarlo.'
           : 'No se pudieron verificar los permisos de la sesión.';
+        this.toast.error(this.error, 'Gestión de inventarios');
         this.cdr.markForCheck();
       }
     });

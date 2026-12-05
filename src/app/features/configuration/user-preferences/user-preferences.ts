@@ -184,6 +184,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
           ? 'La consulta de preferencias tardó demasiado. Intenta nuevamente.'
           : String(err?.error?.error || err?.error?.message ||
             'No se pudieron cargar las preferencias de tu cuenta.');
+        this.toast.error(this.error, 'Preferencias');
       }
 
       this.companyVisible = company.visible;
@@ -202,6 +203,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.companyError = err?.name === 'TimeoutError'
           ? 'La consulta de configuración empresarial tardó demasiado.'
           : 'No se pudo cargar la configuración de la empresa. Intenta nuevamente.';
+        this.toast.error(this.companyError, 'Configuración empresarial');
       }
 
       this.cdr.markForCheck();
@@ -251,6 +253,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       this.qrPreviewError = error instanceof Error
         ? error.message
         : 'No se pudo generar el QR. Verifica que el contenido sea válido y vuelve a intentarlo.';
+      this.toast.warning(this.qrPreviewError, 'Código QR');
     }
   }
 
@@ -375,6 +378,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     const userId = this.currentUserId;
     if (!userId) {
       this.securityError = 'No se pudo identificar la sesión actual.';
+      this.toast.error(this.securityError, 'Verificación en dos pasos');
       return;
     }
 
@@ -393,6 +397,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.securityError = 'No se pudo consultar el estado de la verificación en dos pasos.';
+        this.toast.error(this.securityError, 'Verificación en dos pasos');
       }
     });
   }
@@ -438,12 +443,14 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
           this.activationCode = '';
         } catch {
           this.securityError = 'La API generó la configuración, pero no se pudo representar el código QR. Usa la clave manual si está disponible.';
+          this.toast.warning(this.securityError, 'Código QR');
           this.twoFactorSetup = { ...setup, qrDataUrl: '' };
         }
       },
       error: error => {
         this.securityError = String(error?.error?.mensaje ||
           'No se pudo generar el código QR. Verifica tu contraseña e inténtalo nuevamente.');
+        this.toast.error(this.securityError, 'Verificación en dos pasos');
       }
     });
   }
@@ -471,6 +478,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       error: error => {
         this.securityError = String(error?.error?.mensaje ||
           'El código no es válido o ha expirado. Comprueba tu autenticador e inténtalo nuevamente.');
+        this.toast.error(this.securityError, 'Verificación en dos pasos');
       }
     });
   }
@@ -500,6 +508,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       error: error => {
         this.securityError = String(error?.error?.mensaje ||
           'No se pudo desactivar el 2FA. Verifica tu contraseña y el código vigente.');
+        this.toast.error(this.securityError, 'Verificación en dos pasos');
       }
     });
   }
