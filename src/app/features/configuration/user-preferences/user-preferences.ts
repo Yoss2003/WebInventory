@@ -544,7 +544,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       themeId: null,
       notificationId: null,
       showThumbnails: true,
-      compactView: false
+      compactView: false,
+      reduceMotion: false
     };
   }
 }
