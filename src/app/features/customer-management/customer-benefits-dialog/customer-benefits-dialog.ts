@@ -12,6 +12,7 @@ import { ModalStandardService } from '../../../shared/ui/services/modal-standard
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiStatusComponent } from '../../../shared/ui/components/ui-status.component';
+import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
 import { CustomerBenefitEditorDialogComponent, CustomerBenefitEditorDialogData } from '../customer-benefit-editor-dialog/customer-benefit-editor-dialog';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
 
@@ -20,7 +21,7 @@ export interface CustomerBenefitsDialogData { customer: Customer; canManage: boo
 @Component({
   selector: 'app-customer-benefits-dialog',
   standalone: true,
-  imports: [CommonModule, MatIconModule, ModalShellComponent, UiButtonDirective, UiStatusComponent],
+  imports: [CommonModule, MatIconModule, ModalShellComponent, UiButtonDirective, UiStatusComponent, UiTableEmptyRowComponent],
   templateUrl: './customer-benefits-dialog.html',
   styleUrl: './customer-benefits-dialog.scss'
 })
