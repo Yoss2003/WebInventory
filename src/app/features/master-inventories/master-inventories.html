@@ -27,7 +27,7 @@
     
 
     <app-ui-table-panel class="inv-page-table-panel master-table-panel"
-      mode="fill" [loading]="loading && !hasLoaded" label="inventarios maestros">
+      *ngIf="loading || hasLoaded" mode="fill" [loading]="loading && !hasLoaded" label="inventarios maestros">
       <div uiTablePanelContent class="inv-core-table-wrap master-table" appUiTablePaging="master-inventories">
         <table>
           <thead>
@@ -49,7 +49,7 @@
                 </button>
               </td>
             </tr>
-            <tr appUiTableEmptyRow *ngIf="!filtered.length && !loading" [colspan]="4"
+            <tr appUiTableEmptyRow *ngIf="hasLoaded && !filtered.length && !loading && !error" [colspan]="4"
               icon="inventory_2"
               [message]="masters.length ? 'No hay resultados para ese filtro.' : 'No se encontraron inventarios maestros disponibles.'"
               [hint]="masters.length ? 'Prueba con otro nombre de empresa o inventario.' : 'Los inventarios generales aparecerán aquí cuando estén registrados.'" />
