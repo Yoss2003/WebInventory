@@ -47,7 +47,7 @@
     <div class="assignment-tab-content">
       
       <app-ui-table-panel class="inv-page-table-panel assignment-table-panel"
-        mode="fill" [loading]="loading && !hasLoaded" label="asignaciones">
+        *ngIf="loading || hasLoaded" mode="fill" [loading]="loading && !hasLoaded" label="asignaciones">
         <div uiTablePanelContent class="assignment-table-wrap inv-core-table-wrap" appUiTablePaging="assignments-history">
           <table class="assignment-table">
             <thead><tr><th>Artículo</th><th>Responsable / entidad</th><th>Fecha</th><th>Entregado</th><th>Pendiente</th><th>Estado</th><th class="assignment-table__end">Detalle</th></tr></thead>
