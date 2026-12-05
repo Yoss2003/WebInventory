@@ -30,7 +30,7 @@
             placeholder="Buscar artículo, código o modelo" label="Buscar en entradas" />
         </div>
         <app-ui-table-panel class="inv-page-table-panel entries-table-panel"
-          mode="fill" [loading]="loading && !hasLoaded" label="ingresos">
+          *ngIf="loading || hasLoaded" mode="fill" [loading]="loading && !hasLoaded" label="ingresos">
           <div uiTablePanelContent class="entries-table inv-core-table-wrap" appUiTablePaging="entries-history">
             <table>
               <thead><tr><th>Fecha</th><th>Artículo</th><th>Código</th><th>Cantidad</th><th>Observación</th></tr></thead>
@@ -42,7 +42,7 @@
                   <td>{{m.amount|number:'1.0-2'}}</td>
                   <td>{{m.observation||'—'}}</td>
                 </tr>
-                <tr appUiTableEmptyRow *ngIf="!filteredMovements.length && !loading" [colspan]="5"
+                <tr appUiTableEmptyRow *ngIf="hasLoaded && !filteredMovements.length && !loading && !error" [colspan]="5"
                   icon="history"
                   [message]="search ? 'No hay movimientos que coincidan con la búsqueda.' : 'Todavía no hay ingresos registrados.'" />
               </tbody>
