@@ -7,7 +7,7 @@
 .first-admin-heading__text{min-width:0}
 .first-admin-symbol{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
   border:1px solid var(--inv-border-strong);border-radius:12px;background:var(--inv-button-secondary-bg);
-  color:var(--inv-company-accent,var(--core-accent,#a2d149))}
+  color:var(--inv-brand-ink)}
 .first-admin-symbol mat-icon{width:23px;height:23px;font-size:23px}
 .first-admin-heading h2{margin:0;padding:0;font-size:18px;font-weight:760;line-height:1.35}
 .first-admin-heading p{margin:4px 0 0;color:var(--inv-muted);font-size:11px}
@@ -32,9 +32,9 @@
   padding:9px 12px;border:1px solid var(--inv-border-strong);background:var(--inv-panel-raised);border-radius:9px;font-size:12px}
 .first-admin-role-fixed mat-icon{width:17px;height:17px;font-size:17px;color:var(--inv-muted-strong)}
 .first-admin-secret-note{display:flex;align-items:flex-start;gap:10px;
-  margin-top:13px;padding:11px 12px;border:1px solid #4d687c;border-radius:10px;
+  margin-top:13px;padding:11px 12px;border:1px solid var(--inv-border);border-radius:10px;
   background:var(--inv-panel-raised)}
-.first-admin-secret-note>mat-icon{width:21px;height:21px;font-size:21px;flex:none;color:var(--inv-company-accent,#a2d149)}
+.first-admin-secret-note>mat-icon{width:21px;height:21px;font-size:21px;flex:none;color:var(--inv-brand-ink)}
 .first-admin-secret-note strong{font-size:11px;color:var(--inv-text)}
 .first-admin-secret-note p{margin:4px 0 0;color:var(--inv-muted);font-size:11px;line-height:1.45}
 .first-admin-error{margin:11px 0 0;color:var(--inv-danger);font-size:12px;line-height:1.4}
