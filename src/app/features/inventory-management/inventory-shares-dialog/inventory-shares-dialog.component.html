@@ -24,9 +24,7 @@
       </button>
     </div>
 
-    <p *ngIf="error && !loading" class="shares-dialog-error" role="alert">
-      <mat-icon aria-hidden="true">error_outline</mat-icon>{{ error }}
-    </p>
+    
 
     <app-ui-table-panel class="shares-dialog-table-panel" mode="content"
       [loading]="loading && !hasLoadedOnce" label="colaboradores">

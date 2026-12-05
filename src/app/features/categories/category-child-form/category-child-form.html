@@ -179,9 +179,7 @@
                     [class.invalid]="hasDuplicateAttributeName(i)" (input)="onAttributeLabelInput(i)"
                     [attr.aria-label]="'Nombre del atributo ' + i" [attr.aria-invalid]="hasDuplicateAttributeName(i)"
                     placeholder="Nombre del atributo" autocomplete="off" />
-                  <span class="duplicate-note" *ngIf="hasDuplicateAttributeName(i)" role="alert">
-                    Este nombre ya está utilizado.
-                  </span>
+                  
                 </div>
               </div>
             </section>
