@@ -14,7 +14,7 @@
   max-height: calc(100dvh - 32px);
   min-height: 0;
   overflow: hidden;
-  background: #121b25;
+  background: var(--inv-panel-subtle);
 }
 
 .serial-picker__header {
@@ -24,8 +24,8 @@
   flex: none;
   min-width: 0;
   padding: 15px 18px;
-  background: #1e2d3c;
-  border-bottom: 1px solid #435668;
+  background: var(--inv-panel-head);
+  border-bottom: 1px solid var(--inv-border);
 }
 
 .serial-picker__icon {
@@ -44,14 +44,14 @@
 
 .serial-picker__titles h2 {
   margin: 0;
-  color: #edf4fa;
+  color: var(--inv-text);
   font-size: 16px;
   font-weight: 750;
 }
 
 .serial-picker__titles p {
   margin: 4px 0 0;
-  color: #b1bfcd;
+  color: var(--inv-muted);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
@@ -79,7 +79,7 @@
 }
 
 .serial-picker__search-label {
-  color: #cddae7;
+  color: var(--inv-muted-strong);
   font-size: 12px;
   font-weight: 700;
 }
@@ -94,7 +94,7 @@
 .serial-picker__search mat-icon {
   position: absolute;
   left: 11px;
-  color: #a6b8c9;
+  color: var(--inv-muted);
   pointer-events: none;
 }
 
@@ -103,11 +103,11 @@
   min-width: 0;
   height: var(--inv-control-height);
   padding: 0 11px 0 41px;
-  border: 1px solid #62788b;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 9px;
   outline: 0;
   background: var(--inv-input-bg);
-  color: #f4f8fc;
+  color: var(--inv-text);
   font: inherit;
   font-size: 13px;
 }
@@ -123,7 +123,7 @@
 
 .serial-picker__actions > span {
   margin-right: auto;
-  color: #adbfce;
+  color: var(--inv-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -140,7 +140,7 @@
   max-height: min(390px, 48dvh);
   overflow-y: auto;
   overflow-x: hidden;
-  border: 1px solid #3d5163;
+  border: 1px solid var(--inv-line);
   border-radius: 10px;
   scrollbar-width: thin;
   scrollbar-color: var(--inv-brand) transparent;
@@ -152,18 +152,18 @@
   gap: 10px;
   min-height: 43px;
   padding: 5px 12px;
-  border-bottom: 1px solid #2e4151;
+  border-bottom: 1px solid var(--inv-line);
   cursor: pointer;
 }
 
 .serial-picker__option:last-child { border-bottom: 0; }
-.serial-picker__option:hover { background: #243548; }
+.serial-picker__option:hover { background: var(--inv-panel-hover); }
 .serial-picker__option:has(.mat-mdc-checkbox-checked) {
-  background: color-mix(in srgb, var(--inv-brand) 9%, #192634);
+  background: color-mix(in srgb, var(--inv-brand) 9%, var(--inv-panel));
 }
 .serial-picker__option mat-checkbox { flex: 1; min-width: 0; }
-.serial-picker__name { color: #e8f0f7; font-size: 12px; }
-.serial-picker__id { flex: none; color: #9fb3c4; font-size: 10px; }
+.serial-picker__name { color: var(--inv-text); font-size: 12px; }
+.serial-picker__id { flex: none; color: var(--inv-muted); font-size: 10px; }
 
 :host ::ng-deep .serial-picker__list .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox__background {
   background: var(--inv-brand);
@@ -173,7 +173,7 @@
 .serial-picker__empty {
   margin: 0;
   padding: 26px 15px;
-  color: #afc0d0;
+  color: var(--inv-muted);
   font-size: 12px;
   text-align: center;
 }
@@ -185,8 +185,8 @@
   gap: 9px;
   flex: none;
   padding: 12px 18px;
-  border-top: 1px solid #435668;
-  background: #1e2d3c;
+  border-top: 1px solid var(--inv-border);
+  background: var(--inv-panel-head);
 }
 
 @media (max-width: 520px) {
