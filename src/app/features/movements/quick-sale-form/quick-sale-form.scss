@@ -177,7 +177,7 @@
 .sale-dialog .sale-field > input:focus,
 .sale-dialog .sale-field > textarea:focus {
   outline: none;
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-focus);
 }
 
 .sale-dialog .sale-field > input[readonly] {
@@ -328,7 +328,7 @@
 
 .sale-dialog .sale-ruc-row input:focus {
   outline: none;
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-focus);
 }
 
 .sale-dialog .sale-ruc-search {
@@ -392,7 +392,7 @@
 
 .sale-dialog .sale-customer-fields select:focus {
   outline: none;
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-focus);
 }
 
 .sale-dialog .sale-customer-fields select:disabled {
@@ -472,7 +472,7 @@
 }
 
 .sale-dialog .sale-credit-summary .sale-credit-financed {
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-focus);
 }
 
 .sale-dialog .sale-credit-financed strong {
