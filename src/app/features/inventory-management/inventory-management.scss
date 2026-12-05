@@ -46,7 +46,7 @@
 
   p {
     margin: 4px 0 0;
-    color: #aac2d1;
+    color: var(--inv-muted);
     font-size: 12px;
     line-height: 1.55;
   }
@@ -54,7 +54,7 @@
 
 .inv-manage-note {
   margin: 12px 0 0;
-  color: #aac2d1;
+  color: var(--inv-muted);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -65,9 +65,9 @@
   gap: 8px;
   padding: 10px 14px;
   border-radius: 9px;
-  background: rgba(220, 53, 69, 0.15);
-  border: 1px solid rgba(220, 53, 69, 0.35);
-  color: #ffb8bf;
+  background: var(--inv-danger-bg);
+  border: 1px solid var(--inv-danger-border);
+  color: var(--inv-danger);
   font-size: 12px;
   margin: 0 0 12px;
 }
@@ -91,9 +91,9 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: 12px;
-  background: rgba(46, 125, 50, 0.2);
-  border: 1px solid #3e8843;
-  color: #b1e4c0;
+  background: var(--inv-success-bg);
+  border: 1px solid var(--inv-success-border);
+  color: var(--inv-success);
   font-weight: 700;
   font-size: 11px;
 }
@@ -113,14 +113,14 @@
   label {
     font-size: 12px;
     font-weight: 700;
-    color: #cbd9e4;
+    color: var(--inv-muted-strong);
 
     .required {
       color: var(--inv-brand);
     }
 
     .optional {
-      color: #8da4b5;
+      color: var(--inv-muted);
       font-weight: 400;
       font-size: 11px;
     }

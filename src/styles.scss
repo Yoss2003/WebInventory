@@ -21,7 +21,7 @@ html {
 }
 
 html[data-inv-theme='light'] {
-  color-scheme: light;
+  color-scheme: var(--inv-color-scheme, light);
   @include mat.theme((
     color: (
       theme-type: light,
@@ -31,6 +31,23 @@ html[data-inv-theme='light'] {
     typography: Roboto,
     density: 0
   ));
+}
+
+/* Angular Material uses the same active company palette and semantic surfaces. */
+html {
+  color-scheme: var(--inv-color-scheme, dark);
+  --mat-sys-primary: var(--inv-company-accent);
+  --mat-sys-on-primary: var(--inv-company-on-accent);
+  --mat-sys-primary-container: var(--inv-brand-soft);
+  --mat-sys-on-primary-container: var(--inv-brand-ink);
+  --mat-sys-surface: var(--inv-surface);
+  --mat-sys-surface-container: var(--inv-panel);
+  --mat-sys-surface-container-high: var(--inv-panel-head);
+  --mat-sys-on-surface: var(--inv-text);
+  --mat-sys-on-surface-variant: var(--inv-muted);
+  --mat-sys-outline: var(--inv-border);
+  --mat-sys-outline-variant: var(--inv-line);
+  --mat-sys-error: var(--inv-danger);
 }
 
 html,

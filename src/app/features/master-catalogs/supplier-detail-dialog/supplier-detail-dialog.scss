@@ -5,7 +5,7 @@
   max-height: calc(100dvh - 24px);
   min-height: 0;
   overflow: hidden;
-  color: #edf4fc;
+  color: var(--inv-text);
 }
 
 app-modal-shell {
@@ -23,7 +23,7 @@ app-modal-shell {
 .supplier-detail-modal {
   width: 100%;
   padding: 16px 20px;
-  color: #edf4fc;
+  color: var(--inv-text);
 }
 
 .detail-layout {
@@ -39,8 +39,8 @@ app-modal-shell {
   min-width: 0;
   padding: 14px 16px;
   margin: 0;
-  background: #172530;
-  border: 1px solid #42596a;
+  background: var(--inv-panel);
+  border: 1px solid var(--inv-border);
   border-radius: 12px;
 }
 
@@ -53,18 +53,18 @@ app-modal-shell {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #e1edf6;
+  color: var(--inv-text);
   font-weight: 730;
   margin: 0 0 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #3a5263;
+  border-bottom: 1px solid var(--inv-line);
 }
 
 .detail-section h3 mat-icon {
   width: 19px;
   height: 19px;
   font-size: 19px;
-  color: var(--inv-company-accent, #a2d149);
+  color: var(--inv-brand-ink);
 }
 
 .business-name {
@@ -90,9 +90,9 @@ app-modal-shell {
   gap: 5px;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid #3e5667;
+  border: 1px solid var(--inv-border);
   border-radius: 9px;
-  background: #111d27;
+  background: var(--inv-panel-subtle);
 }
 
 .detail-entry.wide {
@@ -100,12 +100,12 @@ app-modal-shell {
 }
 
 .detail-entry span {
-  color: #9eb8ca;
+  color: var(--inv-muted);
   font-size: 11px;
 }
 
 .detail-entry strong {
-  color: #eaf4fc;
+  color: var(--inv-text);
   font-size: 12px;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -125,27 +125,27 @@ app-modal-shell {
 
 .detail-entry .internal-status.active,
 .detail-entry strong.sunat-good {
-  color: #a7e5a8;
+  color: var(--inv-success);
 }
 
 .internal-status.active {
-  background: #244232;
-  border: 1px solid #47855b;
+  background: var(--inv-success-bg);
+  border: 1px solid var(--inv-success-border);
 }
 
 .internal-status.inactive {
-  background: #493038;
-  border: 1px solid #925764;
-  color: #ffbdc4;
+  background: var(--inv-danger-bg);
+  border: 1px solid var(--inv-danger-border);
+  color: var(--inv-danger);
 }
 
 .detail-entry strong.sunat-warning {
-  color: #ffd39b;
+  color: var(--inv-warning);
 }
 
 .hint,
 .empty-note {
-  color: #aabfcd;
+  color: var(--inv-muted);
   font-size: 11px;
   line-height: 1.5;
   margin: 10px 0 0;
@@ -153,7 +153,7 @@ app-modal-shell {
 
 .empty-note {
   margin: 0;
-  border: 1px dashed #536d7f;
+  border: 1px dashed var(--inv-border-strong);
   border-radius: 10px;
   padding: 12px;
 }
@@ -175,21 +175,21 @@ app-modal-shell {
   gap: 6px;
   min-height: 35px;
   padding: 7px 12px;
-  border: 1px solid #587284;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 9px;
-  background: #243b4a;
-  color: #e9f5fb;
+  background: var(--inv-panel-head);
+  color: var(--inv-text);
   font-size: 11px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .detail-contact-buttons a:hover {
-  border-color: var(--inv-company-accent, #a2d149);
+  border-color: var(--inv-brand-border);
 }
 
 .detail-contact-buttons a:focus-visible {
-  outline: 2px solid var(--inv-company-accent, #a2d149);
+  outline: 2px solid var(--inv-brand-focus);
   outline-offset: 2px;
 }
 

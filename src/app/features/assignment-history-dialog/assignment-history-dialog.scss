@@ -5,7 +5,7 @@
   max-height: calc(100dvh - 24px);
   min-height: 0;
   overflow: hidden;
-  color: #e9f1f8;
+  color: var(--inv-text);
   font-family: Roboto, 'Segoe UI', sans-serif;
 }
 
@@ -24,7 +24,7 @@ app-modal-shell {
 .assignment-dialog {
   width: 100%;
   padding: 16px 20px;
-  color: #e9f1f8;
+  color: var(--inv-text);
 }
 
 .custody-layout {
@@ -41,8 +41,8 @@ app-modal-shell {
   min-width: 0;
   padding: 16px 18px;
   margin: 0;
-  background: #17232f;
-  border: 1px solid #425668;
+  background: var(--inv-panel);
+  border: 1px solid var(--inv-border);
   border-radius: 13px;
 }
 
@@ -56,14 +56,14 @@ app-modal-shell {
   gap: 9px;
   margin: 0 0 15px;
   padding-bottom: 12px;
-  color: #e9f1f8;
+  color: var(--inv-text);
   font-size: 13px;
   font-weight: 750;
-  border-bottom: 1px solid #394f64;
+  border-bottom: 1px solid var(--inv-line);
 }
 
 .custody-card h3 mat-icon {
-  color: var(--inv-company-accent, #a2d149);
+  color: var(--inv-brand-ink);
   width: 19px;
   height: 19px;
   font-size: 19px;
@@ -72,9 +72,9 @@ app-modal-shell {
 .assignment-dialog__notice {
   padding: 11px 13px;
   border-radius: 9px;
-  background: #213449;
-  border: 1px solid #4d6d88;
-  color: #c9dfef;
+  background: var(--inv-panel-head);
+  border: 1px solid var(--inv-info-border);
+  color: var(--inv-muted-strong);
   font-size: 12px;
   display: flex;
   gap: 9px;
@@ -99,12 +99,12 @@ app-modal-shell {
 
 .custody-info-item span,
 .custody-observation > span {
-  color: #a3b5c6;
+  color: var(--inv-muted);
   font-size: 11px;
 }
 
 .custody-info-item strong {
-  color: #edf4fa;
+  color: var(--inv-text);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.45;
@@ -124,30 +124,30 @@ app-modal-shell {
   gap: 6px;
   min-width: 0;
   padding: 11px 13px;
-  border: 1px solid #43586a;
+  border: 1px solid var(--inv-border);
   border-radius: 10px;
-  background: #111c26;
+  background: var(--inv-panel-subtle);
 }
 
 .custody-stat span {
   font-size: 11px;
-  color: #a8bacb;
+  color: var(--inv-muted);
 }
 
 .custody-stat strong {
   font-size: 19px;
   font-weight: 800;
-  color: #edf4fa;
+  color: var(--inv-text);
   font-variant-numeric: tabular-nums;
 }
 
 .custody-stat--pending {
-  border-color: color-mix(in srgb, var(--inv-company-accent, #a2d149) 52%, #43586a);
-  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 8%, #111c26);
+  border-color: color-mix(in srgb, var(--inv-company-accent, #a2d149) 52%, var(--inv-border));
+  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 8%, var(--inv-panel-subtle));
 }
 
 .custody-stat--pending strong {
-  color: var(--inv-company-accent, #a2d149);
+  color: var(--inv-brand-ink);
 }
 
 .custody-status-row {
@@ -157,12 +157,12 @@ app-modal-shell {
   gap: 12px;
   padding-top: 14px;
   margin-top: auto;
-  border-top: 1px solid #394f64;
+  border-top: 1px solid var(--inv-line);
 }
 
 .custody-status-row > span:first-child {
   font-size: 11px;
-  color: #a8bacb;
+  color: var(--inv-muted);
 }
 
 .custody-status {
@@ -171,17 +171,17 @@ app-modal-shell {
   gap: 6px;
   padding: 6px 11px;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 15%, #17232f);
-  border: 1px solid color-mix(in srgb, var(--inv-company-accent, #a2d149) 50%, #425668);
-  color: var(--inv-company-accent, #a2d149);
+  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 15%, var(--inv-panel));
+  border: 1px solid color-mix(in srgb, var(--inv-company-accent, #a2d149) 50%, var(--inv-border));
+  color: var(--inv-brand-ink);
   font-size: 11px;
   font-weight: 700;
 }
 
 .custody-status.is-complete {
-  background: #1e382a;
-  border-color: #3c7955;
-  color: #a7e8b8;
+  background: var(--inv-success-bg);
+  border-color: var(--inv-success-border);
+  color: var(--inv-success);
 }
 
 .custody-status mat-icon {
@@ -196,12 +196,12 @@ app-modal-shell {
   gap: 7px;
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #394f64;
+  border-top: 1px solid var(--inv-line);
 }
 
 .custody-observation p {
   margin: 0;
-  color: #e1ebf3;
+  color: var(--inv-muted-strong);
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -223,9 +223,9 @@ app-modal-shell {
   align-items: center;
   min-height: 140px;
   padding: 8px;
-  border: 1px solid #43586a;
+  border: 1px solid var(--inv-border);
   border-radius: 10px;
-  background: #0d151d;
+  background: var(--inv-panel-subtle);
 }
 
 .custody-evidence-image-loading {
@@ -234,7 +234,7 @@ app-modal-shell {
   z-index: 2;
   display: grid;
   place-items: center;
-  background: rgba(14, 25, 35, 0.78);
+  background: var(--inv-backdrop);
   border-radius: inherit;
 }
 
@@ -255,7 +255,7 @@ app-modal-shell {
   justify-content: center;
   gap: 9px;
   min-height: 120px;
-  color: #8ea4b6;
+  color: var(--inv-muted);
   font-size: 11px;
   text-align: center;
 }
@@ -275,13 +275,13 @@ app-modal-shell {
 }
 
 .custody-evidence-details > strong {
-  color: #edf4fa;
+  color: var(--inv-text);
   font-size: 13px;
 }
 
 .custody-evidence-details > p {
   margin: 0;
-  color: #a8bacb;
+  color: var(--inv-muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -297,9 +297,9 @@ app-modal-shell {
   gap: 7px;
   min-height: 38px;
   padding: 8px 13px;
-  background: #243340;
-  color: #e5edf6;
-  border: 1px solid #607586;
+  background: var(--inv-button-secondary-bg);
+  color: var(--inv-text);
+  border: 1px solid var(--inv-button-secondary-border);
   border-radius: 9px;
   font-size: 12px;
   font-weight: 650;
@@ -313,8 +313,8 @@ app-modal-shell {
 }
 
 .evidence-update-button:hover:not(:disabled) {
-  border-color: var(--inv-company-accent, #a2d149);
-  background: #304251;
+  border-color: var(--inv-brand-border);
+  background: var(--inv-panel-head);
 }
 
 .evidence-update-button:disabled {
@@ -323,9 +323,9 @@ app-modal-shell {
 }
 
 .evidence-status {
-  color: #aebfd0;
-  background: #172734;
-  border: 1px dashed #42576a;
+  color: var(--inv-muted);
+  background: var(--inv-panel);
+  border: 1px dashed var(--inv-border);
   border-radius: 8px;
   margin: 12px 0 0;
   padding: 10px 12px;
@@ -346,7 +346,7 @@ app-modal-shell {
   align-items: flex-start;
   gap: 12px;
   padding: 11px 0;
-  border-bottom: 1px solid #354a5b;
+  border-bottom: 1px solid var(--inv-line);
 }
 
 .custody-timeline-item:first-child {
@@ -365,8 +365,8 @@ app-modal-shell {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 12%, #19232e);
-  color: var(--inv-company-accent, #a2d149);
+  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 12%, var(--inv-panel-raised));
+  color: var(--inv-brand-ink);
 }
 
 .custody-timeline-icon mat-icon {
@@ -388,12 +388,12 @@ app-modal-shell {
 }
 
 .custody-timeline-heading strong {
-  color: #edf4fa;
+  color: var(--inv-text);
   font-size: 12px;
 }
 
 .custody-timeline-heading span {
-  color: #9cafc0;
+  color: var(--inv-muted);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -401,13 +401,13 @@ app-modal-shell {
 .custody-timeline-content small {
   display: block;
   margin-top: 4px;
-  color: var(--inv-company-accent, #a2d149);
+  color: var(--inv-brand-ink);
   font-size: 10px;
 }
 
 .custody-timeline-content p {
   margin: 6px 0 0;
-  color: #c4d2df;
+  color: var(--inv-muted-strong);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -415,7 +415,7 @@ app-modal-shell {
 
 .custody-empty-message {
   margin: 0;
-  color: #a8bacb;
+  color: var(--inv-muted);
   font-size: 12px;
 }
 
@@ -436,15 +436,15 @@ app-modal-shell {
   gap: 10px;
   align-items: center;
   padding: 8px;
-  background: #1c303e;
-  border: 1px solid #577184;
+  background: var(--inv-panel-raised);
+  border: 1px solid var(--inv-border-strong);
   border-radius: 8px;
 }
 
 .assigned-serials input {
   width: 18px;
   height: 18px;
-  accent-color: var(--inv-company-accent, #a2d149);
+  accent-color: var(--inv-company-accent);
 }
 
 .custody-return-grid {
@@ -458,7 +458,7 @@ app-modal-shell {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  color: #bdcbd8;
+  color: var(--inv-muted-strong);
   font-size: 11px;
   font-weight: 650;
 }
@@ -468,17 +468,17 @@ app-modal-shell {
   min-width: 0;
   height: 42px;
   padding: 10px 12px;
-  border: 1px solid #62788b;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 8px;
-  background: #0f1821;
-  color: #edf4fa;
+  background: var(--inv-panel-subtle);
+  color: var(--inv-text);
   font: inherit;
   font-size: 13px;
 }
 
 .custody-return-grid input:focus {
   outline: none;
-  border-color: var(--inv-company-accent, #a2d149);
+  border-color: var(--inv-brand-border);
 }
 
 .custody-return-actions {
@@ -491,12 +491,12 @@ app-modal-shell {
 }
 
 .custody-return-available {
-  color: #a8bacb;
+  color: var(--inv-muted);
   font-size: 11px;
 }
 
 .custody-return-available strong {
-  color: #edf4fa;
+  color: var(--inv-text);
 }
 
 .assignment-return-submit {

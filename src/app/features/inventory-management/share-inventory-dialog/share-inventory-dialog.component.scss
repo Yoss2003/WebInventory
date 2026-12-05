@@ -37,32 +37,32 @@
 .employee-picker-note { margin:0; color:var(--inv-muted); font-size:11px; line-height:1.4; }
 .permission-block { margin-top:2px; }
 .role-cards-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.role-option-card { position:relative; display:flex; min-width:0; padding:12px; border:1px solid #364e62; border-radius:11px; background:#152431; cursor:pointer; transition:border-color 150ms ease,background-color 150ms ease; }
+.role-option-card { position:relative; display:flex; min-width:0; padding:12px; border:1px solid var(--inv-border); border-radius:11px; background:var(--inv-panel); cursor:pointer; transition:border-color 150ms ease,background-color 150ms ease; }
 .role-option-card input[type="radio"] { position:absolute; opacity:0; pointer-events:none; }
 .role-option-card .role-option-body { display:grid; gap:6px; }
-.role-option-head { display:flex; align-items:center; gap:7px; color:#dbe8f2; font-size:13px; }
-.role-option-head mat-icon { width:18px; height:18px; color:var(--inv-company-accent,#a2d149); font-size:18px; }
-.role-option-body p { margin:0; color:#8fa5b6; font-size:11px; line-height:1.45; }
-.role-option-card:hover { border-color:#55758f; background:#192b3a; }
-.role-option-card.is-selected { border-color:var(--inv-company-accent,#a2d149); background:color-mix(in srgb,var(--inv-company-accent,#a2d149) 9%,#152431); }
-.role-option-card.is-selected .role-option-head { color:#edf5fb; }
-.role-option-card:focus-within { outline:2px solid var(--inv-company-accent,#a2d149); outline-offset:2px; }
-.summary-card { display:grid; gap:14px; padding:16px; border:1px solid #354d60; border-radius:12px; background:#172633; }
+.role-option-head { display:flex; align-items:center; gap:7px; color:var(--inv-text); font-size:13px; }
+.role-option-head mat-icon { width:18px; height:18px; color:var(--inv-brand-ink); font-size:18px; }
+.role-option-body p { margin:0; color:var(--inv-muted); font-size:11px; line-height:1.45; }
+.role-option-card:hover { border-color:var(--inv-border-strong); background:var(--inv-panel-head); }
+.role-option-card.is-selected { border-color:var(--inv-brand-border); background:color-mix(in srgb,var(--inv-company-accent,#a2d149) 9%,var(--inv-panel)); }
+.role-option-card.is-selected .role-option-head { color:var(--inv-text); }
+.role-option-card:focus-within { outline:2px solid var(--inv-brand-focus); outline-offset:2px; }
+.summary-card { display:grid; gap:14px; padding:16px; border:1px solid var(--inv-border); border-radius:12px; background:var(--inv-panel); }
 .summary-head { display:flex; align-items:center; gap:10px; min-width:0; flex-wrap:wrap; }
-.summary-head > mat-icon { flex:none; width:26px; height:26px; color:var(--inv-company-accent,#a2d149); font-size:26px; }
+.summary-head > mat-icon { flex:none; width:26px; height:26px; color:var(--inv-brand-ink); font-size:26px; }
 .summary-head > div { flex:1 1 180px; min-width:0; }
-.summary-head h3 { margin:0; color:#edf5fb; font-size:14px; font-weight:700; }
-.summary-head p { margin:2px 0 0; color:#8da4b6; font-size:11px; }
+.summary-head h3 { margin:0; color:var(--inv-text); font-size:14px; font-weight:700; }
+.summary-head p { margin:2px 0 0; color:var(--inv-muted); font-size:11px; }
 .summary-access-button { margin-left:auto; }
-.summary-details { display:grid; gap:9px; padding-top:10px; border-top:1px solid #2b4052; }
+.summary-details { display:grid; gap:9px; padding-top:10px; border-top:1px solid var(--inv-line); }
 .summary-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; font-size:12px; }
-.summary-label { color:#869eb1; flex:0 0 auto; }
-.summary-value { color:#edf5fb; font-weight:600; text-align:right; overflow-wrap:anywhere; }
-.summary-value.highlight { color:var(--inv-company-accent,#a2d149); }
-.summary-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border:1px solid rgba(56,189,248,.3); border-radius:6px; background:rgba(56,189,248,.12); color:#38bdf8; font-size:11px; font-weight:700; }
-.summary-pill.editor { border-color:var(--inv-brand-border); background:var(--inv-brand-soft); color:var(--inv-company-accent,#a2d149); }
+.summary-label { color:var(--inv-muted); flex:0 0 auto; }
+.summary-value { color:var(--inv-text); font-weight:600; text-align:right; overflow-wrap:anywhere; }
+.summary-value.highlight { color:var(--inv-brand-ink); }
+.summary-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border:1px solid var(--inv-info-border); border-radius:6px; background:var(--inv-info-bg); color:var(--inv-info); font-size:11px; font-weight:700; }
+.summary-pill.editor { border-color:var(--inv-brand-border); background:var(--inv-brand-soft); color:var(--inv-brand-ink); }
 .summary-pill mat-icon { width:14px; height:14px; font-size:14px; }
-.error-notice { display:flex; align-items:center; gap:8px; margin:0; padding:9px 12px; border:1px solid rgba(239,68,68,.4); border-radius:8px; background:rgba(239,68,68,.12); color:#fca5a5; font-size:12px; }
+.error-notice { display:flex; align-items:center; gap:8px; margin:0; padding:9px 12px; border:1px solid var(--inv-danger-border); border-radius:8px; background:var(--inv-danger-bg); color:var(--inv-danger); font-size:12px; }
 .error-notice mat-icon { flex:none; width:18px; height:18px; font-size:18px; }
 @media(max-width:650px) { .role-cards-grid { grid-template-columns:1fr; } }
 @media(max-width:600px) { .share-dialog-content { padding:14px; } .summary-access-button { width:100%; margin-left:0; } .summary-row { align-items:flex-start; flex-direction:column; gap:4px; } .summary-value { text-align:left; } }
@@ -236,10 +236,10 @@
   align-items: center;
   gap: 5px;
   padding: 4px 8px;
-  border: 1px solid color-mix(in srgb, #38bdf8 36%, transparent);
+  border: 1px solid color-mix(in srgb, var(--inv-info) 36%, transparent);
   border-radius: 20px;
-  background: color-mix(in srgb, #38bdf8 11%, transparent);
-  color: #38bdf8;
+  background: color-mix(in srgb, var(--inv-info) 11%, transparent);
+  color: var(--inv-info);
   font-size: 10px;
   font-weight: 750;
   white-space: nowrap;

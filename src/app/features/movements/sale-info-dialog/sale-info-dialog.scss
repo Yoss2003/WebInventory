@@ -1,7 +1,7 @@
 :host {
   display: block;
   width: 100%;
-  color: var(--inv-text, #edf4fa);
+  color: var(--inv-text, var(--inv-text));
 }
 
 .sale-info-dialog {
@@ -26,20 +26,20 @@
   gap: 5px;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #43586a;
+  border: 1px solid var(--inv-border);
   border-radius: 9px;
-  background: #172630;
+  background: var(--inv-panel);
 }
 
 .sale-info-dialog__intro span,
 .sale-info-dialog__details span {
-  color: #a8bacb;
+  color: var(--inv-muted);
   font-size: 11px;
 }
 
 .sale-info-dialog__intro strong,
 .sale-info-dialog__details strong {
-  color: #edf4fa;
+  color: var(--inv-text);
   font-size: 13px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -51,7 +51,7 @@
 
 .sale-info-dialog__note {
   margin: 0;
-  color: #a8bacb;
+  color: var(--inv-muted);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -64,16 +64,16 @@
   padding: 14px 15px;
   border: 1px solid var(--inv-company-accent, #a2d149);
   border-radius: 9px;
-  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 9%, #172630);
+  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 9%, var(--inv-panel));
 }
 
 .sale-info-dialog__total span {
-  color: #c8d8e5;
+  color: var(--inv-muted-strong);
   font-size: 12px;
 }
 
 .sale-info-dialog__total strong {
-  color: var(--inv-company-accent, #a2d149);
+  color: var(--inv-brand-ink);
   font-size: 18px;
 }
 
