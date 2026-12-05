@@ -87,7 +87,8 @@ body {
   gap: 14px;
   padding: 24px;
   background:
-    radial-gradient(circle at 50% 44%, var(--inv-splash-glow, transparent), transparent 54%),
+    radial-gradient(ellipse 40% 35% at 50% 44%, var(--inv-splash-glow-core, transparent) 0%, transparent 100%),
+    radial-gradient(ellipse 68% 58% at 50% 44%, var(--inv-splash-glow, transparent) 0%, transparent 100%),
     var(--inv-bg, #0c141c);
   color: var(--inv-text, #eef5fb);
   opacity: 1;
@@ -125,13 +126,15 @@ body {
   }
 
   &__halo {
-    fill: color-mix(in srgb, var(--inv-brand, #10b981) 20%, transparent);
+    fill: color-mix(in srgb, var(--inv-company-accent, #10b981) 26%, transparent);
+    filter: drop-shadow(0 0 11px var(--inv-splash-core-shadow, transparent));
     transform-origin: 64px 64px;
     animation: omniSplashHalo 2.4s ease-in-out infinite;
   }
 
   &__center {
-    fill: var(--inv-brand, #10b981);
+    fill: var(--inv-company-accent, #10b981);
+    filter: drop-shadow(0 0 8px var(--inv-splash-core-shadow, transparent));
     transform-origin: 64px 64px;
     animation: omniSplashCoreBeat 2.4s ease-in-out infinite;
   }
