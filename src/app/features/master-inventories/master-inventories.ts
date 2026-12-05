@@ -11,6 +11,7 @@ import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directiv
 import { UiTableActionDirective } from '../../shared/ui/directives/ui-table-action.directive';
 import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { ToastService } from '../../shared/toast/toast.service';
 import { AccessService } from '../../core/services/access';
@@ -39,7 +40,7 @@ interface MasterInventory {
     UiStatusComponent,
     UiButtonDirective,
     UiTableActionDirective,
-    UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent
+    UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent
   ],
   templateUrl: './master-inventories.html',
   styleUrl: './master-inventories.scss'
