@@ -2,9 +2,10 @@
   /* La identidad corporativa permanece independiente del tema visual. */
   --inv-company-accent: #A2D149;
   --inv-company-accent-ink: #536e2e;
+  --inv-company-accent-ink-dark: #A2D149;
   --inv-company-on-accent: #12202B;
   --inv-brand: var(--inv-company-accent);
-  --inv-brand-ink: var(--inv-company-accent);
+  --inv-brand-ink: var(--inv-company-accent-ink-dark);
   --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 17%, var(--inv-panel));
   --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 55%, var(--inv-border));
   --inv-brand-focus: color-mix(in srgb, var(--inv-company-accent) 72%, var(--inv-border));
