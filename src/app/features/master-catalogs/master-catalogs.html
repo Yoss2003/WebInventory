@@ -64,7 +64,7 @@
               <tr appUiTableEmptyRow *ngIf="!initialLoading && !supplierLoadError && !filteredSuppliers.length"
                 [colspan]="canManage ? 4 : 3" icon="inventory_2"
                 [message]="supplierSearch ? 'Sin coincidencias' : 'Aún no hay proveedores registrados'"
-                [hint]="supplierSearch ? 'Prueba otra búsqueda de proveedor o RUC.' : 'Consulta un RUC y registra tu primer proveedor desde el formulario.'" />
+                [hint]="supplierSearch ? 'Prueba otra búsqueda de proveedor o RUC.' : 'Consulta un RUC y registra tu primer proveedor desde el formulario.'"></tr>
             </tbody>
           </table>
         </div>
@@ -132,7 +132,7 @@
               </tr>
               <tr appUiTableEmptyRow *ngIf="!initialLoading && !parameterLoadError && !filteredParameters.length"
                 [colspan]="canManage ? 4 : 3" icon="tune"
-                [message]="parameterSearch ? 'Sin resultados para la búsqueda.' : 'Sin parámetros generales visibles.'" />
+                [message]="parameterSearch ? 'Sin resultados para la búsqueda.' : 'Sin parámetros generales visibles.'"></tr>
             </tbody>
           </table>
         </div>
