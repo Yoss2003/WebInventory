@@ -10,7 +10,7 @@
     </div>
   </header>
 
-  <p class="outputs-empty" *ngIf="error" role="alert">{{error}}</p>
+  
   <mat-tab-group *ngIf="loading || (hasLoaded && (!error || traspasos.length || ventas.length))"
     animationDuration="0ms" class="outputs-tabs inv-core-tabs" appTabViewTransition>
     <mat-tab label="Traspasos y bajas">

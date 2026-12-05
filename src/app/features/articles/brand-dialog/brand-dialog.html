@@ -35,7 +35,7 @@
           <span class="feedback error" *ngIf="brandForm.controls.name.touched && brandForm.controls.name.invalid">
             Ingresa un nombre válido (máximo 255 caracteres).
           </span>
-          <span class="feedback error" *ngIf="saveError" role="alert">{{ saveError }}</span>
+          
           <span class="feedback success" *ngIf="successMessage" role="status">{{ successMessage }}</span>
         </div>
       </form>
@@ -69,10 +69,7 @@
       <app-ui-table-panel class="brand-table-panel" *ngIf="isLoading || errorMessage || filteredBrands.length"
         mode="fill" [loading]="isLoading && !hasLoadedBrands" label="marcas">
       <div uiTablePanelContent class="inv-core-table-wrap table-scroll" aria-live="polite" appUiTablePaging="brands-list">
-        <div *ngIf="errorMessage && !isLoading" class="feedback error list-error" role="alert">
-          {{ errorMessage }}
-          <button type="button" appUiButton="secondary" (click)="loadBrands(true)">Reintentar</button>
-        </div>
+        <button type="button" appUiButton="secondary" (click)="loadBrands(true)">Reintentar</button>
         
         <table *ngIf="!isLoading && !errorMessage && filteredBrands.length" class="brand-table">
           <colgroup>

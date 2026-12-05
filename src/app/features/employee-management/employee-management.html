@@ -20,7 +20,7 @@
         placeholder="Buscar por nombre, DNI, cargo o usuario" label="Buscar empleados" />
     </div>
 
-    <p *ngIf="error" class="employees-error" role="alert">{{error}}</p>
+    
 
     <app-ui-table-panel *ngIf="filtered.length || loading" mode="fill"
       [loading]="loading && !hasLoaded" label="empleados">

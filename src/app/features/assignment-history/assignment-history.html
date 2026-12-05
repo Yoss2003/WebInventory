@@ -45,7 +45,7 @@
   <section class="assignment-section inv-page-workspace inv-page-workspace--flush">
     <div class="inv-core-toolbar assignment-search-row"><app-ui-search [value]="search" (valueChange)="search=$event;page=1" placeholder="Buscar artículo o destinatario" label="Buscar asignaciones" /></div>
     <div class="assignment-tab-content">
-      <div *ngIf="errorMessage" class="assignment-state assignment-state--error" role="alert"><mat-icon>error_outline</mat-icon>{{errorMessage}}</div>
+      
       <app-ui-table-panel class="inv-page-table-panel assignment-table-panel"
         *ngIf="loading || (hasLoaded && filteredRows.length)"
         mode="fill" [loading]="loading && !hasLoaded" label="asignaciones">

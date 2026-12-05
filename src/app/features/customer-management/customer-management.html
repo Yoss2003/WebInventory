@@ -25,7 +25,7 @@
       <app-ui-search [value]="filter" (valueChange)="filter=$event;page=1"
         placeholder="Buscar por nombre, documento o tipo de cliente" label="Buscar clientes" />
     </div>
-    <p *ngIf="error" class="customers-error" role="alert">{{error}}</p>
+    
 
     <app-ui-table-panel mode="fill"
       [loading]="loading && !hasLoaded" label="clientes">

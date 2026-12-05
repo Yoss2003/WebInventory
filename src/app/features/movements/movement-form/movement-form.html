@@ -50,7 +50,7 @@
           </div>
         </div>
       </div>
-      <p class="message" *ngIf="ruleError" role="alert">{{ruleError}}</p>
+      
       <div class="movement-extra-grid" [class.movement-extra-grid--conversion]="needsConversion">
         <div class="field" *ngIf="needsConversion && fixedFactor === null">
           <label>Unidades por {{purchaseUnit}} <span>*</span></label>
@@ -67,7 +67,7 @@
           <textarea appUiControl rows="3" formControlName="observation" placeholder="Motivo del movimiento..."></textarea>
         </div>
       </div>
-      <p class="message" *ngIf="error" role="alert">{{ error }}</p>
+      
       <p class="hint" *ngIf="selected?.tracking === 1">Los artículos serializados requieren cantidades enteras.</p>
     
       </main>

@@ -29,7 +29,7 @@
       <label class="check"><input type="checkbox" [checked]="showInactive" (change)="onShowInactiveChange($any($event.target).checked)" /> Mostrar inactivos</label>
     </div>
     <app-ui-empty-state *ngIf="!hasOperationalInventory" message="No hay inventario operativo para mostrar artículos. El inventario general almacena catálogos, no existencias. Registra un usuario en esta empresa para generar su inventario personal." />
-    <div class="catalog-state err" *ngIf="error" role="alert">{{error}}</div>
+    
 
     <app-ui-table-panel class="inv-page-table-panel article-table-panel"
       *ngIf="hasOperationalInventory && (loading || filtered.length > 0 || (error && dataSource.length > 0))"

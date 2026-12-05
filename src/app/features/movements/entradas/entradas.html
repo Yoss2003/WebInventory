@@ -10,7 +10,7 @@
     </div>
   </header>
 
-  <p *ngIf="error" class="entries-loading" role="alert">{{error}}</p>
+  
   <mat-tab-group *ngIf="loading || (hasLoaded && (!error || standard.length || bulk.length || serialized.length || movements.length))"
     animationDuration="0ms" class="entries-tabs inv-core-tabs" appTabViewTransition
     [selectedIndex]="selectedEntryTab" (selectedIndexChange)="selectedEntryTab = $event">
