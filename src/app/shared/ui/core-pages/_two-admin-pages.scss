@@ -466,7 +466,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
 }
 .cdk-overlay-pane.dev-company-editor-modal .dev-form button:disabled { opacity: .48; }
 .cdk-overlay-pane.dev-company-editor-modal .dev-form button[appUiButton='primary'] {
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-company-accent);
   background: var(--inv-company-accent);
   color: var(--inv-company-on-accent, #12202b);
   font-weight: 750;
@@ -778,7 +778,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
   outline: none;
 }
 .cdk-overlay-pane.dev-company-editor-modal .logo-dropzone--dragging {
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-border);
   background: color-mix(in srgb, var(--inv-company-accent) 10%, var(--inv-input-bg));
 }
 .cdk-overlay-pane.dev-company-editor-modal .logo-dropzone--has-preview {
