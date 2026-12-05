@@ -9,14 +9,14 @@
   width: 100%;
   max-width: none;
   background: var(--inv-bg);
-  border: 1px solid color-mix(in srgb, var(--inv-company-accent, #a2d149) 54%, #6c8292);
+  border: 1px solid color-mix(in srgb, var(--inv-company-accent, #a2d149) 54%, var(--inv-border-strong));
   border-radius: 17px;
   display: flex;
   flex-direction: column;
   max-height: min(820px, calc(100dvh - 26px));
   overflow: hidden;
   box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.65),
+    0 20px 60px var(--inv-shadow-modal),
     0 0 22px color-mix(in srgb, var(--inv-company-accent, #a2d149) 18%, transparent);
 }
 
@@ -57,7 +57,7 @@
   padding: 22px 16px;
   border: 1px solid var(--inv-line);
   border-radius: 12px;
-  background: #17232d;
+  background: var(--inv-panel);
 }
 
 .record-skeleton {
@@ -69,7 +69,7 @@
   span {
     height: 38px;
     border-radius: 8px;
-    background: linear-gradient(90deg, var(--inv-panel-raised) 20%, #2a3d4b 45%, var(--inv-panel-raised) 70%);
+    background: linear-gradient(90deg, var(--inv-panel-raised) 20%, var(--inv-panel-head) 45%, var(--inv-panel-raised) 70%);
     background-size: 220% 100%;
     animation: record-shimmer 1.35s ease-in-out infinite;
   }
@@ -189,7 +189,7 @@
     font-weight: 700;
 
     &.record-series-retired {
-      color: #fb8585;
+      color: var(--inv-danger);
     }
   }
 }
@@ -225,7 +225,7 @@
   justify-content: center;
   gap: 6px;
   border-radius: 8px;
-  border: 1px solid #5a6c7e;
+  border: 1px solid var(--inv-border-strong);
   background: var(--inv-panel-head);
   color: var(--inv-text);
   padding: 7px 12px;
@@ -527,7 +527,7 @@
     height: 120px;
     object-fit: contain;
     border-radius: 6px;
-    background: #0b1117;
+    background: var(--inv-panel-subtle);
   }
 }
 
@@ -542,7 +542,7 @@
   z-index: 2;
   display: grid;
   place-items: center;
-  background: rgba(13, 24, 34, 0.82);
+  background: var(--inv-backdrop);
   border-radius: inherit;
 }
 
@@ -550,7 +550,7 @@
   width: 180px;
   height: 120px;
   border-radius: 6px;
-  background: #16222e;
+  background: var(--inv-panel);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -586,7 +586,7 @@
   width: min(980px, calc(100vw - 28px));
   height: min(760px, calc(100dvh - 28px));
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--inv-company-accent, #a2d149) 54%, #6c8292);
+  border: 1px solid color-mix(in srgb, var(--inv-company-accent, #a2d149) 54%, var(--inv-border-strong));
   border-radius: 16px;
   background: var(--inv-panel-subtle);
   color: var(--inv-text);
