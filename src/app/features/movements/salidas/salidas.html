@@ -17,7 +17,7 @@
       <section class="inv-page-workspace outputs-tab-workspace">
         <ng-container *ngTemplateOutlet="outputsToolbar"></ng-container>
         <app-ui-table-panel class="inv-page-table-panel outputs-table-panel"
-          *ngIf="loading || filteredTransfers.length" mode="fill" [loading]="loading && !hasLoaded" label="traspasos y bajas">
+          mode="fill" [loading]="loading && !hasLoaded" label="traspasos y bajas">
           <div uiTablePanelContent class="outputs-table inv-core-table-wrap" appUiTablePaging="outputs-transfers">
             <table>
               <thead><tr><th>Fecha</th><th>Artículo</th><th>Código</th><th>Destinatario</th><th>Cantidad</th><th>Tipo</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
@@ -31,6 +31,9 @@
                     <button type="button" *ngIf="m.actionId!==3" [disabled]="isCancelled(m)" (click)="cancelMovement(m,$event)" title="Anular movimiento" appUiTableAction="danger"><mat-icon>block</mat-icon></button>
                   </td>
                 </tr>
+                <tr appUiTableEmptyRow *ngIf="!filteredTransfers.length && !loading" [colspan]="8"
+                  icon="history"
+                  [message]="search ? 'Sin coincidencias en salidas.' : 'No hay movimientos de salida.'" />
               </tbody>
             </table>
           </div>
@@ -38,8 +41,7 @@
             (pageChange)="pageTransfers=$event" (pageSizeChange)="pageSizeTransfers=$event;pageTransfers=1"
             label="movimientos" loadingId="outputs-transfers" />
         </app-ui-table-panel>
-        <app-ui-empty-state *ngIf="!loading && !filteredTransfers.length"
-          [message]="search ? 'Sin coincidencias en salidas.' : 'No hay movimientos de salida.'" />
+
       </section>
     </mat-tab>
 
@@ -47,7 +49,7 @@
       <section class="inv-page-workspace outputs-tab-workspace">
         <ng-container *ngTemplateOutlet="outputsToolbar"></ng-container>
         <app-ui-table-panel class="inv-page-table-panel outputs-table-panel"
-          *ngIf="loading || filteredSales.length" mode="fill" [loading]="loading && !hasLoaded" label="ventas">
+          mode="fill" [loading]="loading && !hasLoaded" label="ventas">
           <div uiTablePanelContent class="outputs-table inv-core-table-wrap" appUiTablePaging="outputs-sales">
             <table>
               <thead><tr><th>Fecha</th><th>Artículo</th><th>Código</th><th>Cantidad</th><th>Precio</th><th>Total</th><th>Cliente</th><th>Documento</th><th>Estado</th><th class="inv-core-action-cell">Acciones</th></tr></thead>
@@ -61,6 +63,9 @@
                     <button type="button" [disabled]="!saleId(m)||isCancelled(m)" (click)="cancelSale(m,$event)" title="Anular venta" appUiTableAction="danger"><mat-icon>block</mat-icon></button>
                   </td>
                 </tr>
+                <tr appUiTableEmptyRow *ngIf="!filteredSales.length && !loading" [colspan]="10"
+                  icon="point_of_sale"
+                  [message]="search ? 'Sin coincidencias en ventas.' : 'Todavía no hay ventas.'" />
               </tbody>
             </table>
           </div>
@@ -68,8 +73,7 @@
             (pageChange)="pageSales=$event" (pageSizeChange)="pageSizeSales=$event;pageSales=1"
             label="ventas" loadingId="outputs-sales" />
         </app-ui-table-panel>
-        <app-ui-empty-state *ngIf="!loading && !filteredSales.length"
-          [message]="search ? 'Sin coincidencias en ventas.' : 'Todavía no hay ventas.'" />
+
       </section>
     </mat-tab>
   </mat-tab-group>
