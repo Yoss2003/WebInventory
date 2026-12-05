@@ -11,7 +11,7 @@
 
 .parent-modal {
   width: 100%;
-  background: #111820;
+  background: var(--inv-panel-subtle);
   overflow: hidden;
 }
 
@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  background: #1d2a37;
+  background: var(--inv-panel-raised);
   border-bottom: 1px solid #405265;
 
   h2 {
@@ -50,7 +50,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  background: color-mix(in srgb, var(--inv-brand) 18%, #1d2a37);
+  background: color-mix(in srgb, var(--inv-brand) 18%, var(--inv-panel-raised));
   border: 1px solid color-mix(in srgb, var(--inv-brand) 35%, transparent);
   color: var(--inv-brand);
   border-radius: 11px;
@@ -74,9 +74,9 @@
 .parent-card {
   margin: 18px 22px;
   padding: 17px;
-  border: 1px solid #516173;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 13px;
-  background: linear-gradient(140deg, #19232e, #151e27);
+  background: linear-gradient(140deg, var(--inv-panel-raised), #151e27);
   display: grid;
   gap: 17px;
 }
@@ -136,7 +136,7 @@
 
 .field-error,
 .save-error {
-  color: #ff9c9c;
+  color: var(--inv-danger);
   font-size: 11px;
 }
 
