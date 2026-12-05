@@ -21,6 +21,8 @@ import {
   UserPreferencesService,
   UserPreferencesLoadResult
 } from '../../../core/services/user-preferences';
+import { AuthService } from '../../../core/services/auth.service';
+import { UserSecurityService, TwoFactorSetup } from '../../../core/services/user-security.service';
 
 interface CompanySettingsForm {
   applyLateFee: boolean;
@@ -54,6 +56,8 @@ interface CompanyLoadOutcome {
 })
 export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly api = inject(UserPreferencesService);
+  private readonly auth = inject(AuthService);
+  private readonly securityApi = inject(UserSecurityService);
   private readonly companyApi = inject(CompanySettingsService);
   private readonly regionalSettings = inject(CompanyRegionalSettingsService);
   private readonly accessApi = inject(AccessService);
@@ -81,6 +85,16 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   private companyOriginalSnapshot = '';
   qrPreviewDataUrl = '';
   qrPreviewError = '';
+
+  securityLoading = false;
+  securityBusy = false;
+  securityError = '';
+  twoFactorEnabled = false;
+  twoFactorSetup: (TwoFactorSetup & { qrDataUrl: string }) | null = null;
+  securityPassword = '';
+  activationCode = '';
+  disablePassword = '';
+  disableCode = '';
 
   get hasChanges(): boolean {
     return JSON.stringify(this.preferences) !== this.originalSnapshot;
@@ -118,6 +132,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     this.pageLoading.set(true);
     this.error = '';
     this.companyError = '';
+    this.loadTwoFactorStatus();
     this.cdr.markForCheck();
 
     const personal$ = this.api.load().pipe(
@@ -347,6 +362,129 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.api.applyTheme(this.preferences.themeId);
         this.toast.error(String(error?.error?.error || error?.error?.message ||
           'No se pudieron guardar tus preferencias. Vuelve a intentarlo.'));
+      }
+    });
+  }
+
+  private get currentUserId(): number | null {
+    const id = Number(this.auth.getSession()?.id);
+    return Number.isInteger(id) && id > 0 ? id : null;
+  }
+
+  private loadTwoFactorStatus(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      this.securityError = 'No se pudo identificar la sesión actual.';
+      return;
+    }
+
+    this.securityLoading = true;
+    this.securityError = '';
+    this.securityApi.getTwoFactorStatus(userId).pipe(
+      timeout(15000),
+      finalize(() => {
+        this.securityLoading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: status => {
+        this.twoFactorEnabled = status.isTwoFactorEnabled === true;
+        if (this.twoFactorEnabled) this.twoFactorSetup = null;
+      },
+      error: () => {
+        this.securityError = 'No se pudo consultar el estado de la verificación en dos pasos.';
+      }
+    });
+  }
+
+  generateTwoFactor(): void {
+    const userId = this.currentUserId;
+    const password = this.securityPassword;
+    if (!userId || !password.trim() || this.securityBusy) return;
+
+    this.securityBusy = true;
+    this.securityError = '';
+    this.securityApi.generateTwoFactor(userId, password).pipe(
+      timeout(20000),
+      finalize(() => {
+        this.securityBusy = false;
+        this.securityPassword = '';
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: setup => {
+        try {
+          this.twoFactorSetup = {
+            ...setup,
+            qrDataUrl: createQrSvgDataUrl(setup.qrUri)
+          };
+          this.activationCode = '';
+        } catch {
+          this.securityError = 'La API generó la configuración, pero no se pudo representar el código QR. Usa la clave manual si está disponible.';
+          this.twoFactorSetup = { ...setup, qrDataUrl: '' };
+        }
+      },
+      error: error => {
+        this.securityError = String(error?.error?.mensaje ||
+          'No se pudo generar el código QR. Verifica tu contraseña e inténtalo nuevamente.');
+      }
+    });
+  }
+
+  enableTwoFactor(): void {
+    const userId = this.currentUserId;
+    const code = this.activationCode.trim();
+    if (!userId || !/^\\d{6}$/.test(code) || this.securityBusy) return;
+
+    this.securityBusy = true;
+    this.securityError = '';
+    this.securityApi.enableTwoFactor(userId, code).pipe(
+      timeout(20000),
+      finalize(() => {
+        this.securityBusy = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: () => {
+        this.twoFactorEnabled = true;
+        this.twoFactorSetup = null;
+        this.activationCode = '';
+        this.toast.success('La verificación en dos pasos quedó activada.');
+        this.loadTwoFactorStatus();
+      },
+      error: error => {
+        this.securityError = String(error?.error?.mensaje ||
+          'El código no es válido o ha expirado. Comprueba tu autenticador e inténtalo nuevamente.');
+      }
+    });
+  }
+
+  disableTwoFactor(): void {
+    const userId = this.currentUserId;
+    const password = this.disablePassword;
+    const code = this.disableCode.trim();
+    if (!userId || !password.trim() || !/^\\d{6}$/.test(code) || this.securityBusy) return;
+
+    this.securityBusy = true;
+    this.securityError = '';
+    this.securityApi.disableTwoFactor(userId, password, code).pipe(
+      timeout(20000),
+      finalize(() => {
+        this.securityBusy = false;
+        this.disablePassword = '';
+        this.disableCode = '';
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: () => {
+        this.twoFactorEnabled = false;
+        this.twoFactorSetup = null;
+        this.toast.success('La verificación en dos pasos fue desactivada.');
+        this.loadTwoFactorStatus();
+      },
+      error: error => {
+        this.securityError = String(error?.error?.mensaje ||
+          'No se pudo desactivar el 2FA. Verifica tu contraseña y el código vigente.');
       }
     });
   }
