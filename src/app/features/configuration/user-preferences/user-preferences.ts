@@ -397,6 +397,23 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     });
   }
 
+  get canEnableTwoFactor(): boolean {
+    return !this.securityBusy && /^\\d{6}$/.test(this.activationCode);
+  }
+
+  get canDisableTwoFactor(): boolean {
+    return !this.securityBusy && !!this.disablePassword.trim() &&
+      /^\\d{6}$/.test(this.disableCode);
+  }
+
+  onActivationCodeChange(value: string): void {
+    this.activationCode = value.replace(/\\D/g, '').slice(0, 6);
+  }
+
+  onDisableCodeChange(value: string): void {
+    this.disableCode = value.replace(/\\D/g, '').slice(0, 6);
+  }
+
   generateTwoFactor(): void {
     const userId = this.currentUserId;
     const password = this.securityPassword;
