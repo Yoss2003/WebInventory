@@ -44,7 +44,7 @@
   --inv-button-secondary-border: #698092;
   --inv-button-secondary-text: #edf5fd;
   --inv-button-secondary-hover-bg: var(--inv-interactive-hover-bg);
-  --inv-button-secondary-hover-border: #829cb0;
+  --inv-button-secondary-hover-border: var(--inv-brand-border);
   --inv-button-danger-bg: #422a31;
   --inv-button-danger-border: #84535e;
   --inv-button-danger-text: #ffaeb7;
@@ -156,7 +156,7 @@
   --inv-button-secondary-border: #bcc9d3;
   --inv-button-secondary-text: #263746;
   --inv-button-secondary-hover-bg: var(--inv-interactive-hover-bg);
-  --inv-button-secondary-hover-border: #a9b8c4;
+  --inv-button-secondary-hover-border: var(--inv-brand-border);
   --inv-button-danger-bg: #fae9ec;
   --inv-button-danger-border: #e4b7bf;
   --inv-button-danger-text: #a92c3b;
@@ -184,10 +184,10 @@
   --inv-neutral: #526474;
   --inv-neutral-bg: color-mix(in srgb, var(--inv-neutral) 22%, #DDE4E9);
   --inv-neutral-border: #c7d2dc;
-  --inv-currency-icon-bg: #e6f2f4;
+  --inv-currency-icon-bg: #d7e9ec;
   --inv-currency-icon-text: #176b7c;
   --inv-currency-icon-border: #b2d7dc;
-  --inv-plan-max-bg: #f0eafb;
+  --inv-plan-max-bg: #e1d7ef;
   --inv-plan-max-border: #c8b6e9;
   --inv-plan-max-text: #624492;
   --inv-shadow-modal: 0 25px 90px rgba(24, 43, 60, 0.22);
