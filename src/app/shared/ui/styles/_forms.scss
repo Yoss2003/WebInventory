@@ -32,7 +32,7 @@
 
 :where(input.ui-v2-control, textarea.ui-v2-control, select.ui-v2-control):focus-visible {
   outline: none;
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-focus);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--inv-brand) 20%, transparent);
 }
 
