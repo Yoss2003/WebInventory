@@ -90,7 +90,7 @@ describe('UserPreferencesComponent', () => {
         { provide: AccessService, useValue: { me: accessMe } },
         { provide: AuthService, useValue: { getSession: () => ({ id: 42 }) } },
         { provide: UserSecurityService, useValue: securityApi },
-        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } }
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }
       ]
     }).compileComponents();
 
