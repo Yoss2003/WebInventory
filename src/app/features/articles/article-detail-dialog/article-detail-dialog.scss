@@ -265,7 +265,7 @@
 
 .serial-add-row {
   flex: none;
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-border);
   background: var(--inv-brand-soft);
   color: var(--inv-brand-ink);
 
@@ -275,7 +275,7 @@
 }
 
 .serial-register-batch {
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-border);
   background: var(--inv-company-accent, #a2d149);
   color: var(--inv-company-on-accent, #12202b);
 
@@ -473,7 +473,7 @@
   }
 
   &:hover:not(:disabled) {
-    border-color: var(--inv-brand-ink);
+    border-color: var(--inv-brand-border);
     color: var(--inv-brand-ink);
   }
 
@@ -518,7 +518,7 @@
   transition: border-color 150ms ease, transform 150ms ease;
 
   &:hover {
-    border-color: var(--inv-brand-ink);
+    border-color: var(--inv-brand-border);
     transform: translateY(-1px);
   }
 
@@ -664,7 +664,7 @@
   }
 
   &:hover:not(:disabled) {
-    border-color: var(--inv-brand-ink);
+    border-color: var(--inv-brand-border);
     color: var(--inv-brand-ink);
   }
 
