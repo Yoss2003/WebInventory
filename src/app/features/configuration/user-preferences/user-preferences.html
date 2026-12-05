@@ -142,7 +142,7 @@
                 <small>Elige cuánto espacio ocupa cada fila en las tablas y paneles compatibles.</small>
               </div>
               <div class="display-density-control" role="group" aria-label="Densidad de los listados">
-                <button type="button" class="display-density-choice"
+                <button type="button" appUiButton="secondary" class="display-density-choice"
                   [class.is-active]="!preferences.compactView"
                   [attr.aria-pressed]="!preferences.compactView"
                   (click)="onCompactViewChange(false)">
