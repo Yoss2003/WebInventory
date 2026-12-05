@@ -8,12 +8,12 @@ import { ToastService } from '../../../shared/toast/toast.service';
 
 describe('CategoryFormComponent', () => {
   let createCategoryMock: ReturnType<typeof vi.fn>;
-  let toastMock: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
+  let toastMock: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn>; warning: ReturnType<typeof vi.fn> };
   let dialogRefMock: { close: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     createCategoryMock = vi.fn().mockReturnValue(of({ id: 10, name: 'Redes' }));
-    toastMock = { success: vi.fn(), error: vi.fn() };
+    toastMock = { success: vi.fn(), error: vi.fn(), warning: vi.fn() };
     dialogRefMock = { close: vi.fn() };
 
     await TestBed.configureTestingModule({
@@ -26,13 +26,14 @@ describe('CategoryFormComponent', () => {
     }).compileComponents();
   });
 
-  it('no envía el formulario si el nombre está vacío', () => {
+  it('no envía el formulario y notifica por toast si el nombre está vacío', () => {
     const fixture = TestBed.createComponent(CategoryFormComponent);
     const component = fixture.componentInstance;
 
     component.onSubmit();
 
     expect(createCategoryMock).not.toHaveBeenCalled();
+    expect(toastMock.warning).toHaveBeenCalledWith('Escribe el nombre de la categoría antes de guardar.');
     expect(dialogRefMock.close).not.toHaveBeenCalled();
   });
 
