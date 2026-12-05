@@ -124,7 +124,7 @@
   --inv-interactive-hover-bg: color-mix(in srgb, var(--inv-company-accent) 16%, #E3E9ED);
   --inv-interactive-selected-bg: color-mix(in srgb, var(--inv-company-accent) 27%, #DCE4E8);
   --inv-interactive-pressed-bg: color-mix(in srgb, var(--inv-company-accent) 34%, #D5DFE4);
-  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 12%, #ffffff);
+  /* Override the base theme with a stronger company tint on light surfaces. */
   --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 52%, #aebbc6);
   --inv-brand-focus: color-mix(in srgb, var(--inv-brand-ink) 78%, #b9c6d1);
 
