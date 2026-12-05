@@ -157,11 +157,11 @@
   --inv-button-secondary-text: #263746;
   --inv-button-secondary-hover-bg: var(--inv-interactive-hover-bg);
   --inv-button-secondary-hover-border: var(--inv-brand-border);
-  --inv-button-danger-bg: #fae9ec;
-  --inv-button-danger-border: #e4b7bf;
-  --inv-button-danger-text: #a92c3b;
-  --inv-button-danger-hover-bg: #f4d9de;
-  --inv-button-danger-hover-border: #d99da8;
+  --inv-button-danger-bg: var(--inv-danger-bg);
+  --inv-button-danger-border: var(--inv-danger-border);
+  --inv-button-danger-text: var(--inv-danger);
+  --inv-button-danger-hover-bg: color-mix(in srgb, var(--inv-danger) 34%, #E7E0E3);
+  --inv-button-danger-hover-border: var(--inv-danger-border);
   --inv-button-ghost-text: #617381;
   --inv-button-ghost-hover-bg: var(--inv-interactive-hover-bg);
   --inv-button-ghost-hover-text: #1d2b38;
