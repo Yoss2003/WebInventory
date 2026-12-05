@@ -57,9 +57,8 @@
               </select>
             </td>
           </tr>
-          <tr *ngIf="loaded && !loadError && !rows.length">
-            <td colspan="5" class="customer-type-discounts__empty">No hay descuentos por tipo de cliente configurados.</td>
-          </tr>
+          <tr appUiTableEmptyRow *ngIf="loaded && !loadError && !rows.length"
+            [colspan]="5" icon="percent" message="No hay descuentos por tipo de cliente configurados." />
         </tbody>
       </table>
     </div>
