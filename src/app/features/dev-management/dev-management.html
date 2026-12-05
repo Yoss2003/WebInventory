@@ -92,9 +92,9 @@
       message="Sin resultados"
       hint="Prueba con otro nombre, RUC o tipo de licencia." />
     <app-ui-empty-state
-      *ngIf="!companies.length && !loadingCompanies"
+      *ngIf="!companies.length && !loadingCompanies && !companiesError"
       icon="apartment"
-      [message]="companiesError ? 'No se pudo consultar la lista' : 'Aún no hay empresas disponibles'" />
+      message="Aún no hay empresas disponibles" />
   </section>
 
   <ng-template #companyEditorTemplate>
@@ -263,7 +263,6 @@
                   [disabled]="isSelectedProtected" /> Licencia habilitada</label>
               </div>
               <p class="field-help" *ngIf="editing">El cambio de plan modifica el cupo, pero conserva la fecha de vencimiento. La renovación automática requerirá verificar el abono mediante un proveedor de pago.</p>
-              <p class="field-help warning" *ngIf="isSelectedProtected">Esta empresa está vinculada a tu sesión de desarrollador. La API protege su licencia.</p>
             </div>
           </fieldset>
         </form>
@@ -354,4 +353,4 @@
     </app-modal-shell>
   </ng-template>
 </div>
-<ng-template #forbidden><p class="error">Esta área requiere una sesión del desarrollador.</p></ng-template>
+<ng-template #forbidden></ng-template>

@@ -18,7 +18,7 @@
       del administrador, así como los permisos del personal.
     </p>
     <div *ngIf="loading" class="roles-modal__status" role="status"><app-loading-indicator message="Consultando permisos del rol..." /></div>
-    <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading">
+    <button *ngIf="error" type="button" appUiButton="secondary" (click)="load()" [disabled]="loading">
         <mat-icon aria-hidden="true">refresh</mat-icon>Reintentar
       </button>
     <p *ngIf="!loading && !error && !roles.length" class="roles-modal__empty">

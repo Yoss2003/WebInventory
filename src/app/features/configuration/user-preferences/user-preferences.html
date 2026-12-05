@@ -61,7 +61,7 @@
     </div>
 
     <ng-template #loadedContent>
-      <button type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
+      <button *ngIf="error || companyError" type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
 
       <ng-container *ngIf="!error">
         <section class="preferences-section" aria-labelledby="preferences-personal-title">

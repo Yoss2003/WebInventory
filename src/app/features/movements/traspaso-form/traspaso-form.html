@@ -35,7 +35,6 @@
         <div class="field"><label>Cantidad a retirar <span class="required">*</span></label>
           <input type="number" min="0.01" step="0.01" appUiControl formControlName="amount" />
           <small class="transfer-availability">Disponible: {{selectedArticle ? (selectedArticleStock|number:'1.0-2') + ' ' + selectedArticle.measurementUnit : '—'}}</small>
-          <small class="transfer-error transfer-validation-slot" [class.is-empty]="!selectedArticle || !quantityExceedsStock">{{selectedArticle && quantityExceedsStock ? 'Cantidad superior al stock disponible.' : ' '}}</small>
         </div>
         <div class="field info-block"><label>Almacén de origen</label><strong>{{selectedInventoryLabel}}</strong></div>
       </div>

@@ -212,7 +212,7 @@
           <small class="sale-ruc-note" *ngIf="benefitDiscountAmount > 0">
             Descuento estimado: S/ {{benefitDiscountAmount | number:'1.2-2'}}. El total será validado por la API al confirmar.
           </small>
-          <p class="sale-credit-warning" *ngIf="benefitValidationMessage">{{benefitValidationMessage}}</p>
+          
         </div>
 
         <div class="sale-field wide">
@@ -258,7 +258,7 @@
               </mat-option>
 
             </app-ui-select>
-          <p class="sale-credit-warning" *ngIf="benefitPaymentValidationMessage">{{benefitPaymentValidationMessage}}</p>
+          
         </div>
 
         <!-- BILLETERA DIGITAL -->
@@ -404,25 +404,9 @@
             <small>Consulta las fechas e importes en una ventana informativa.</small>
           </div>
 
-          <p
-            class="sale-credit-warning"
-            *ngIf="isInstallmentSale && creditBuyerMissing">
-            Para registrar una venta en cuotas debes identificar
-            al comprador. Regresa a la sección Comprador e ingresa
-            su nombre o razón social en lugar de "Público general".
-            No es necesario ingresar un RUC.
-          </p>
+          
 
-          <p
-            class="sale-credit-warning"
-            *ngIf="isInstallmentSale &&
-                  !creditBuyerMissing &&
-                  !paymentConfigurationValid">
-            Revisa la configuración de cuotas:
-            la cantidad y la frecuencia deben ser válidas,
-            el adelanto debe ser menor al total y el saldo
-            financiado debe alcanzar para cubrir todas las cuotas.
-          </p>
+          
         </div>
 
 
