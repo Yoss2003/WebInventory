@@ -109,7 +109,7 @@
             </tr>
             <tr appUiTableEmptyRow *ngIf="!isLoading && !errorMessage && !filteredBrands.length"
               [colspan]="showInactive ? 3 : 2" icon="sell"
-              [message]="visibleBrandCount ? 'Ninguna marca coincide con tu búsqueda.' : 'No hay marcas para mostrar.'" />
+              [message]="visibleBrandCount ? 'Ninguna marca coincide con tu búsqueda.' : 'No hay marcas para mostrar.'"></tr>
           </tbody>
         </table>
       </div>
