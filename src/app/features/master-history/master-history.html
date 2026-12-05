@@ -18,7 +18,7 @@
     
     
 
-    <app-ui-table-panel class="inv-page-table-panel history-table-panel" *ngIf="!error" mode="fill" [loading]="loading && !hasLoaded" label="movimientos">
+    <app-ui-table-panel class="inv-page-table-panel history-table-panel" *ngIf="!error && (loading || hasLoaded)" mode="fill" [loading]="loading && !hasLoaded" label="movimientos">
       <div uiTablePanelContent class="table-wrapper inv-core-table-wrap"
         appUiTablePaging="master-history">
         <table>
@@ -33,7 +33,7 @@
             <td>{{row.amount ?? '—'}}</td>
             <td>{{row.observation || '—'}}</td>
           </tr>
-          <tr appUiTableEmptyRow *ngIf="!items.length && !loading" [colspan]="8"
+          <tr appUiTableEmptyRow *ngIf="hasLoaded && !items.length && !loading && !error" [colspan]="8"
             icon="history" message="No existen movimientos para estos filtros." />
         </tbody>
         </table>
