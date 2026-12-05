@@ -21,23 +21,23 @@
 }
 
 .toast {
-  --tone: #91c5e7;
+  --tone: var(--inv-info);
   position: relative;
   overflow: hidden;
   pointer-events: auto;
-  border: 1px solid #526b7a;
+  border: 1px solid var(--inv-border);
   border-left: 4px solid var(--tone);
   border-radius: 12px;
-  background: #16232e;
-  color: #edf6fc;
-  box-shadow: 0 12px 38px rgba(0, 0, 0, .42);
+  background: var(--inv-panel);
+  color: var(--inv-text);
+  box-shadow: var(--inv-shadow-overlay);
   animation: toast-enter .32s cubic-bezier(.2, .8, .2, 1) both;
 }
 
-.toast--success { --tone: var(--inv-company-accent, #a2d149); }
-.toast--error { --tone: #ff858d; }
-.toast--warning { --tone: #f4c16e; }
-.toast--info { --tone: #8ac7f4; }
+.toast--success { --tone: var(--inv-success); }
+.toast--error { --tone: var(--inv-danger); }
+.toast--warning { --tone: var(--inv-warning); }
+.toast--info { --tone: var(--inv-info); }
 .toast--closing { animation: toast-leave .30s ease-in both; }
 
 .toast-content {
@@ -67,14 +67,14 @@
 
 .toast-text strong {
   display: block;
-  color: #f5f9fd;
+  color: var(--inv-text-strong);
   font-size: 13px;
   line-height: 1.4;
 }
 
 .toast-text p {
   margin: 4px 0 0;
-  color: #c9d6e1;
+  color: var(--inv-muted-strong);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -94,14 +94,14 @@ button.toast-close.ui-v2-button {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #c6d6e1;
+  color: var(--inv-muted-strong);
   font-size: 21px;
   line-height: 1;
 }
 
 button.toast-close.ui-v2-button:hover:not(:disabled) {
-  background: #354b5b;
-  color: #fff;
+  background: var(--inv-button-secondary-bg);
+  color: var(--inv-button-secondary-text);
 }
 
 button.toast-close.ui-v2-button:focus-visible {
