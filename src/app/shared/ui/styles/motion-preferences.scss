@@ -1,0 +1,45 @@
+/*
+ * Preferencia individual de movimiento. Solo desactiva transiciones de
+ * navegación, diálogos y overlays; no afecta indicadores de carga ni feedback
+ * animado que comunica una operación en curso.
+ */
+html[data-inv-reduce-motion='true'] {
+  scroll-behavior: auto;
+}
+
+html[data-inv-reduce-motion='true'].inv-route-transition::view-transition-old(inv-route-content),
+html[data-inv-reduce-motion='true'].inv-route-transition::view-transition-new(inv-route-content) {
+  animation: none;
+}
+
+html[data-inv-reduce-motion='true'] .cdk-overlay-pane.inv-dialog-motion-pane,
+html[data-inv-reduce-motion='true'] .cdk-overlay-pane.inv-seven-modal .mat-mdc-dialog-container .mat-mdc-dialog-surface,
+html[data-inv-reduce-motion='true'] .cdk-overlay-pane:has(app-article-form) .mat-mdc-dialog-container .mat-mdc-dialog-surface,
+html[data-inv-reduce-motion='true'] .cdk-overlay-pane:has(app-category-child-form) .mat-mdc-dialog-container .mat-mdc-dialog-surface,
+html[data-inv-reduce-motion='true'] .cdk-overlay-pane:is(.inv-standard-modal, .inv-seven-modal):has(app-modal-shell),
+html[data-inv-reduce-motion='true'] .cdk-overlay-pane:is(.inv-standard-modal, .inv-seven-modal):has(app-modal-shell) .mat-mdc-dialog-container,
+html[data-inv-reduce-motion='true'] .cdk-overlay-pane:is(.inv-standard-modal, .inv-seven-modal):has(app-modal-shell) .mat-mdc-dialog-surface,
+html[data-inv-reduce-motion='true'] dialog.inv-submodal-dialog,
+html[data-inv-reduce-motion='true'] .cdk-overlay-backdrop.inv-submodal-backdrop,
+html[data-inv-reduce-motion='true'] .inv-standard-select-panel.mdc-menu-surface--open,
+html[data-inv-reduce-motion='true'] .inv-standard-select-panel.mdc-menu-surface--animating-closed,
+html[data-inv-reduce-motion='true'] .inv-standard-autocomplete-panel.mat-mdc-autocomplete-visible,
+html[data-inv-reduce-motion='true'] .inv-standard-autocomplete-panel.mat-mdc-autocomplete-hidden {
+  animation: none;
+  transition: none;
+}
+
+html[data-inv-reduce-motion='true'] .cdk-overlay-pane.inv-standard-modal {
+  --mat-dialog-transition-duration: 0ms;
+  animation: none;
+  transition: none;
+}
+
+html[data-inv-reduce-motion='true'] .omni-splash,
+html[data-inv-reduce-motion='true'] .omni-splash__pulse-ring,
+html[data-inv-reduce-motion='true'] .omni-splash__halo,
+html[data-inv-reduce-motion='true'] .omni-splash__center,
+html[data-inv-reduce-motion='true'] .omni-splash__icon {
+  animation: none;
+  transition: none;
+}

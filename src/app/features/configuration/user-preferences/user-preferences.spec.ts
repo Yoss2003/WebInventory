@@ -33,7 +33,8 @@ describe('UserPreferencesComponent', () => {
       themeId: 2,
       notificationId: null,
       showThumbnails: true,
-      compactView: false
+      compactView: false,
+      reduceMotion: false
     },
     languages: [],
     themes: [],
@@ -159,9 +160,10 @@ describe('UserPreferencesComponent', () => {
     expect(fixture.componentInstance.companySettings?.companyId).toBe(7);
     expect(fixture.nativeElement.querySelector('.preferences-loader')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Configuración empresarial');
-    expect(fixture.nativeElement.querySelector('.preferences-sections-grid')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.preferences-section--wide')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.company-settings-grid')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.preferences-personal-grid')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.display-preferences-grid')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.company-settings-grid')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.company-settings-subsection--wide')).toBeNull();
   });
 
   it('generates a local QR preview from the configured wallet content', () => {

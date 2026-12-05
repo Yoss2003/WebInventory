@@ -351,6 +351,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     this.preferences.compactView = checked;
   }
 
+  onReduceMotionChange(checked: boolean): void {
+    this.preferences.reduceMotion = checked;
+  }
+
   save(): void {
     if (!this.canSave) return;
 
@@ -544,7 +548,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       themeId: null,
       notificationId: null,
       showThumbnails: true,
-      compactView: false
+      compactView: false,
+      reduceMotion: false
     };
   }
 }

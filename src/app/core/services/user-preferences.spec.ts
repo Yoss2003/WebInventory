@@ -36,7 +36,8 @@ describe('UserPreferencesService', () => {
     themeId: 1,
     notificationId: null,
     showThumbnails: true,
-    compactView: false
+    compactView: false,
+    reduceMotion: false
   };
 
   it('reads only the authenticated user preference endpoint', () => {
@@ -45,7 +46,7 @@ describe('UserPreferencesService', () => {
     expect(request.request.method).toBe('GET');
     request.flush(preferences);
     expect(themeSpy.setAppearance).toHaveBeenCalledWith('light');
-    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(true, false);
+    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(true, false, false);
   });
 
   it('persists the full personal preference contract and applies its appearance', () => {
@@ -55,7 +56,7 @@ describe('UserPreferencesService', () => {
     expect(request.request.body).toEqual(preferences);
     request.flush(null);
     expect(themeSpy.setAppearance).toHaveBeenCalledWith('light');
-    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(true, false);
+    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(true, false, false);
   });
 
   it('uses the dark default for an unset or unknown theme id', () => {
@@ -65,8 +66,8 @@ describe('UserPreferencesService', () => {
     expect(themeSpy.setAppearance).toHaveBeenCalledTimes(2);
   });
 
-  it('applies compact and thumbnail preferences as shared document attributes', () => {
-    service.applyPreferences({ ...preferences, showThumbnails: false, compactView: true });
-    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(false, true);
+  it('applies compact and thumbnail preferences as shared document attributes, including reduced motion', () => {
+    service.applyPreferences({ ...preferences, showThumbnails: false, compactView: true, reduceMotion: true });
+    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(false, true, true);
   });
 });

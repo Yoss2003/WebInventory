@@ -10,6 +10,7 @@ export interface UserPreferences {
   notificationId: number | null;
   showThumbnails: boolean;
   compactView: boolean;
+  reduceMotion: boolean;
 }
 
 export interface LanguageOption {
@@ -65,7 +66,11 @@ export class UserPreferencesService {
   applyPreferences(preferences: UserPreferences): void {
     this.currentPreferences.set({ ...preferences });
     this.applyTheme(preferences.themeId);
-    this.companyTheme.setDisplayPreferences(preferences.showThumbnails, preferences.compactView);
+    this.companyTheme.setDisplayPreferences(
+      preferences.showThumbnails,
+      preferences.compactView,
+      preferences.reduceMotion
+    );
   }
 
   applyTheme(themeId: number | null): void {
