@@ -65,7 +65,7 @@
         placeholder="Buscar artículo, código o modelo" label="Buscar en entradas" />
     </div>
     <app-ui-table-panel class="inv-page-table-panel entries-table-panel"
-      mode="fill" [loading]="loading && !hasLoaded" label="artículos">
+      *ngIf="loading || hasLoaded" mode="fill" [loading]="loading && !hasLoaded" label="artículos">
       <div uiTablePanelContent class="entries-table inv-core-table-wrap" appUiTablePaging="entries-articles">
         <table>
           <thead><tr><th>Código</th><th>Artículo</th><th>Modelo</th><th>Stock</th><th>Unidad</th><th>Costo</th><th>Precio</th><th>Acciones</th></tr></thead>
@@ -80,7 +80,7 @@
                 <button type="button" class="danger" (click)="deleteArticle(a,$event)" aria-label="Dar de baja artículo" appUiTableAction="danger"><mat-icon>delete_outline</mat-icon></button>
               </td>
             </tr>
-            <tr appUiTableEmptyRow *ngIf="!items.length && !loading" [colspan]="8"
+            <tr appUiTableEmptyRow *ngIf="hasLoaded && !items.length && !loading && !error" [colspan]="8"
               icon="inventory_2"
               [message]="search ? 'No hay artículos que coincidan con la búsqueda.' : 'No hay artículos registrados en esta categoría.'" />
           </tbody>
