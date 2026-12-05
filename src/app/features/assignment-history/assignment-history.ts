@@ -17,12 +17,14 @@ import { UiSearchComponent } from '../../shared/ui/components/ui-search.componen
 import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
+import { ToastService } from '../../shared/toast/toast.service';
 
 @Component({selector:'app-assignment-history',standalone:true,
   imports:[CompanyDatePipe, UiButtonDirective, UiEmptyStateComponent, UiPageHeadingComponent, CleanArticleNamePipe, CommonModule,FormsModule,MatIconModule,MatTooltipModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
   templateUrl:'./assignment-history.html',styleUrl:'./assignment-history.scss'})
 export class AssignmentHistoryComponent implements OnInit {
   private readonly api=inject(AssignmentService);
+  private readonly toast=inject(ToastService);
   private readonly dialog=inject(MatDialog);
   private readonly modalStandards = inject(ModalStandardService);
   private readonly cdr=inject(ChangeDetectorRef);
@@ -53,6 +55,7 @@ export class AssignmentHistoryComponent implements OnInit {
       },error:err=>{
         this.loading=false;this.hasLoaded=true;
         this.errorMessage=String(err?.error?.error??'No se pudieron actualizar las asignaciones. Los datos anteriores pueden estar desactualizados.');
+        this.toast.error(this.errorMessage, 'Historial de asignaciones');
         this.cdr.markForCheck();
       }
     });

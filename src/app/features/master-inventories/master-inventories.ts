@@ -78,10 +78,11 @@ export class MasterInventoriesComponent implements OnInit {
         this.companyId = info.companyId;
         this.cdr.markForCheck();
         if (this.isDeveloper) this.load();
-        else this.error = 'Inventarios maestros es una vista exclusiva del desarrollador.';
+        else { this.error = 'Inventarios maestros es una vista exclusiva del desarrollador.'; this.toast.error(this.error); }
       },
       error: () => {
         this.error = 'No se pudieron comprobar los permisos de la sesión.';
+        this.toast.error(this.error);
         this.cdr.markForCheck();
       }
     });
@@ -95,7 +96,7 @@ export class MasterInventoriesComponent implements OnInit {
     this.inventoryService.getMasters().subscribe({
       next: items => {
         this.masters = Array.isArray(items) ? items as MasterInventory[] : [];
-        if (!Array.isArray(items)) this.error = 'La API devolvió un listado con formato inesperado.';
+        if (!Array.isArray(items)) { this.error = 'La API devolvió un listado con formato inesperado.'; this.toast.error(this.error); }
         this.loading = false;
         this.hasLoaded = true;
         this.cdr.markForCheck();

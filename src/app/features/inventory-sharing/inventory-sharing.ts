@@ -99,6 +99,7 @@ export class InventorySharingComponent implements OnInit {
       },
       error: () => {
         this.error = 'No se pudieron verificar los permisos de la sesión.';
+        this.toast.error(this.error);
         this.cdr.markForCheck();
       }
     });
@@ -140,6 +141,7 @@ export class InventorySharingComponent implements OnInit {
         this.error = err?.name === 'TimeoutError'
           ? 'La consulta de inventarios tardó demasiado. Intenta actualizar nuevamente.'
           : String(err?.error?.error || 'No se pudieron consultar los inventarios. Los datos anteriores pueden estar desactualizados.');
+        this.toast.error(this.error, 'Compartir inventario');
       }
     });
   }
@@ -187,6 +189,7 @@ export class InventorySharingComponent implements OnInit {
         this.sharesError = err?.name === 'TimeoutError'
           ? 'La consulta de colaboradores tardó demasiado. Actualiza para volver a intentarlo.'
           : String(err?.error?.error || 'No se pudieron consultar los permisos de este inventario.');
+        this.toast.error(this.sharesError, 'Compartir inventario');
         this.cdr.markForCheck();
       }
     });

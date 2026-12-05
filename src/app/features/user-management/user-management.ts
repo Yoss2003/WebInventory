@@ -75,6 +75,7 @@ export class UserManagementComponent implements OnInit {
       },
       error: () => {
         this.error = 'No se pudieron comprobar los permisos de la sesión.';
+        this.toast.error(this.error);
         this.cdr.markForCheck();
       }
     });
@@ -98,6 +99,7 @@ export class UserManagementComponent implements OnInit {
         this.hasLoaded = true;
         this.error = String(error?.error?.error ||
           'No se pudieron cargar los usuarios y roles de esta empresa.');
+        this.toast.error(this.error);
         this.cdr.markForCheck();
       }
     });

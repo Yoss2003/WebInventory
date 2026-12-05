@@ -88,6 +88,7 @@ export class CategoryParentFormComponent implements OnInit {
       error: () => {
         this.loadingInventories = false;
         this.saveError = 'No se pudieron consultar los inventarios. Comprueba la conexión con la API.';
+        this.toast.error(this.saveError);
         this.cdr.markForCheck();
       }
     });
@@ -121,6 +122,7 @@ export class CategoryParentFormComponent implements OnInit {
     if (!inventoryId) {
       this.isSaving = false;
       this.saveError = 'Selecciona tu inventario de trabajo.';
+      this.toast.warning(this.saveError);
       return;
     }
     const payload: Category = this.isEdit && this.data

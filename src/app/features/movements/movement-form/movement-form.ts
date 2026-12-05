@@ -127,7 +127,7 @@ export class MovementForm implements OnInit {
     this.form.controls.articleId.valueChanges.subscribe(() => this.syncSelectedArticle());
     this.articlesApi.getArticles().subscribe({
       next: values => {this.articles = values.filter(a => a.isActive); this.loading = false; this.cdr.markForCheck();},
-      error: () => {this.error = 'No se pudo consultar el almacén.'; this.loading = false; this.cdr.markForCheck();}
+      error: () => {this.error = 'No se pudo consultar el almacén.'; this.toast.error(this.error); this.loading = false; this.cdr.markForCheck();}
     });
   }
   /** Los ingresos discrecionales deben avisar al teclear y conservar el foco. */
@@ -182,6 +182,7 @@ export class MovementForm implements OnInit {
       error: e => {
         this.saving = false;
         this.error = String(e?.error?.error ?? 'No se pudo guardar el movimiento.');
+        this.toast.error(this.error);
         this.cdr.markForCheck();
       }
     });
