@@ -68,7 +68,7 @@
 .user-dialog__flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .user-dialog__flags label{display:flex;align-items:center;gap:9px;border:1px solid var(--inv-border);
   background:var(--inv-panel);padding:12px;border-radius:9px;cursor:pointer}
-.user-dialog__flags input{width:16px;height:16px;flex:none;accent-color:var(--inv-brand-ink)}
+.user-dialog__flags input{width:16px;height:16px;flex:none;accent-color:var(--inv-company-accent)}
 .user-dialog__security-note{display:flex;gap:11px;background:var(--inv-panel-raised);border:1px solid var(--inv-border);
   border-radius:11px;padding:15px;line-height:1.5}
 .user-dialog__security-note>mat-icon{color:var(--inv-brand-ink);flex:none}
