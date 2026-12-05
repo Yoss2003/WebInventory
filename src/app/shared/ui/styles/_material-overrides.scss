@@ -11,9 +11,9 @@
   color-scheme: var(--inv-color-scheme, dark);
   --mat-option-label-text-color: var(--inv-text);
   --mat-option-selected-state-label-text-color: var(--inv-brand-ink);
-  --mat-option-hover-state-layer-color: color-mix(in srgb, var(--inv-brand) 14%, transparent);
-  --mat-option-focus-state-layer-color: color-mix(in srgb, var(--inv-brand) 14%, transparent);
-  --mat-option-selected-state-layer-color: color-mix(in srgb, var(--inv-brand) 20%, transparent);
+  --mat-option-hover-state-layer-color: var(--inv-interactive-hover-bg);
+  --mat-option-focus-state-layer-color: var(--inv-interactive-hover-bg);
+  --mat-option-selected-state-layer-color: var(--inv-interactive-selected-bg);
 
   .mat-mdc-option.mdc-list-item {
     color: var(--inv-text);
@@ -22,11 +22,16 @@
     margin: 2px 0;
     border-bottom: 1px solid var(--inv-line);
 
-    &:hover:not(.mdc-list-item--disabled),
-    &.mdc-list-item--selected:not(.mdc-list-item--disabled),
-    &.mdc-list-item--activated:not(.mdc-list-item--disabled) {
-      background: var(--inv-brand-soft);
+    &:hover:not(.mdc-list-item--disabled):not(.mdc-list-item--selected),
+    &.mdc-list-item--activated:not(.mdc-list-item--disabled):not(.mdc-list-item--selected) {
+      background: var(--inv-interactive-hover-bg);
+      color: var(--inv-text);
+    }
+
+    &.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+      background: var(--inv-interactive-selected-bg);
       color: var(--inv-brand-ink);
+      border-color: var(--inv-brand-border);
     }
   }
 
@@ -77,7 +82,7 @@ app-main-layout .sidenav .mat-mdc-list-item .mdc-list-item__content { white-spac
 app-main-layout .sidenav .mat-mdc-list-item .mdc-list-item__primary-text { color: inherit; }
 app-main-layout .sidenav .mat-mdc-list-item mat-icon { color: var(--inv-muted-strong); }
 app-main-layout .sidenav .mat-mdc-list-item.active-link {
-  background: var(--inv-brand-soft);
+  background: var(--inv-interactive-selected-bg);
   color: var(--inv-brand-ink);
 }
 app-main-layout .sidenav .mat-mdc-list-item.active-link mat-icon { color: var(--inv-brand-ink); }
