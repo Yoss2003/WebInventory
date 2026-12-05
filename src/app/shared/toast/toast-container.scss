@@ -115,7 +115,7 @@ button.toast-close.ui-v2-button:focus-visible {
   bottom: 0;
   left: 0;
   height: 4px;
-  background: rgba(255, 255, 255, .075);
+  background: color-mix(in srgb, var(--inv-text) 7.5%, transparent);
 }
 
 .toast-progress {
