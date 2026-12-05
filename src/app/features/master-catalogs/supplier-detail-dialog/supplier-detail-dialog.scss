@@ -185,11 +185,11 @@ app-modal-shell {
 }
 
 .detail-contact-buttons a:hover {
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-border);
 }
 
 .detail-contact-buttons a:focus-visible {
-  outline: 2px solid var(--inv-company-accent, #a2d149);
+  outline: 2px solid var(--inv-brand-focus);
   outline-offset: 2px;
 }
 
