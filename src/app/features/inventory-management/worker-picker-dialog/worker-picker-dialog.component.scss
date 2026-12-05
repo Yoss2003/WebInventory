@@ -7,7 +7,7 @@
   box-sizing: border-box;
   width: min(780px, 96vw);
   min-height: 0;
-  background: #141f29;
+  background: var(--inv-panel);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -20,8 +20,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 11px 16px;
-  background: #1d2c38;
-  border-bottom: 1px solid #364958;
+  background: var(--inv-panel-head);
+  border-bottom: 1px solid var(--inv-line);
   flex: none;
 }
 
@@ -71,15 +71,15 @@
   align-items: center;
   gap: 12px;
   padding: 12px 20px;
-  background: #182633;
-  border-bottom: 1px solid #2d4150;
+  background: var(--inv-panel);
+  border-bottom: 1px solid var(--inv-line);
   flex: none;
 }
 
 .search-input-wrap { min-width:0; }
 .search-count {
   font-size: 11px;
-  color: #9ab0bf;
+  color: var(--inv-muted);
   white-space: nowrap;
   flex: none;
 }
@@ -111,9 +111,9 @@
     top: 0;
     z-index: 2;
     padding: 10px 14px;
-    background: #1c2c3a;
-    border-bottom: 1px solid #384e60;
-    color: #c9dbe7;
+    background: var(--inv-panel-head);
+    border-bottom: 1px solid var(--inv-line);
+    color: var(--inv-muted-strong);
     font-size: 11px;
     font-weight: 700;
     text-align: left;
@@ -121,8 +121,8 @@
 
   td {
     padding: 10px 14px;
-    border-bottom: 1px solid #283a48;
-    color: #e5f1f9;
+    border-bottom: 1px solid var(--inv-line);
+    color: var(--inv-text);
     font-size: 12px;
     vertical-align: middle;
   }
@@ -148,9 +148,9 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #253949;
-  border: 1px solid #486277;
-  color: #a5d3f8;
+  background: var(--inv-button-secondary-bg);
+  border: 1px solid var(--inv-border-strong);
+  color: var(--inv-info);
   font-weight: 750;
   font-size: 13px;
   flex: none;
@@ -170,12 +170,12 @@
   min-width: 0;
 
   strong {
-    color: #f1f7fc;
+    color: var(--inv-text);
     font-size: 12px;
   }
 
   small {
-    color: #8fa5b6;
+    color: var(--inv-muted);
     font-size: 10px;
   }
 }
@@ -184,9 +184,9 @@
   display: inline-block;
   padding: 3px 7px;
   border-radius: 6px;
-  background: #1d2d3a;
-  border: 1px solid #3d5467;
-  color: #c3d7e5;
+  background: var(--inv-panel-head);
+  border: 1px solid var(--inv-border);
+  color: var(--inv-muted-strong);
   font-size: 11px;
   font-family: monospace;
 }
@@ -197,8 +197,8 @@
   gap: 5px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #182833;
-  color: #8da4b5;
+  background: var(--inv-panel);
+  color: var(--inv-muted);
   font-size: 11px;
 
   mat-icon {
@@ -222,9 +222,9 @@
   font-weight: 700;
 
   &.status-active {
-    background: rgba(46, 125, 50, 0.2);
-    border: 1px solid #3e8843;
-    color: #a9e8ad;
+    background: var(--inv-success-bg);
+    border: 1px solid var(--inv-success-border);
+    color: var(--inv-success);
   }
 }
 
@@ -253,7 +253,7 @@
     font-size: 36px;
     width: 36px;
     height: 36px;
-    color: #556c7d;
+    color: var(--inv-muted);
   }
 
   strong {
@@ -273,9 +273,9 @@
   gap: 10px;
   padding: 12px 16px;
   border-radius: 9px;
-  background: rgba(220, 53, 69, 0.15);
-  border: 1px solid rgba(220, 53, 69, 0.35);
-  color: #ff9da7;
+  background: var(--inv-danger-bg);
+  border: 1px solid var(--inv-danger-border);
+  color: var(--inv-danger);
   font-size: 12px;
 }
 
@@ -285,8 +285,8 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 10px 16px;
-  background: #192732;
-  border-top: 1px solid #314453;
+  background: var(--inv-panel);
+  border-top: 1px solid var(--inv-line);
   flex: none;
   margin: 0;
 }
@@ -326,9 +326,9 @@
 
   background: linear-gradient(
     90deg,
-    #1c2e39 20%,
-    #2c4351 45%,
-    #1c2e39 70%
+    var(--inv-skeleton-start) 20%,
+    var(--inv-skeleton-mid) 45%,
+    var(--inv-skeleton-start) 70%
   );
 
   background-size: 220% 100%;
@@ -347,4 +347,4 @@
   width: 82%;
 }
 @keyframes worker-picker-shimmer { to { background-position: -220% 0; } }
-@media (prefers-reduced-motion: reduce) { .worker-picker-skeleton span { animation: none; background: #263b48; } }
+@media (prefers-reduced-motion: reduce) { .worker-picker-skeleton span { animation: none; background: var(--inv-skeleton-static); } }
