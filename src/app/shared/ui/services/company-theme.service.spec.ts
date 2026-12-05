@@ -31,7 +31,7 @@ describe('CompanyThemeService', () => {
       .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
     expect(ink).toMatch(/^#[0-9A-F]{6}$/);
     expect(ink).not.toBe('#A2D149');
-    expect(contrastRatio(ink, mixHex('#A2D149', '#DDE5E9', 0.26))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink, mixHex('#A2D149', '#E5EEF2', 0.26))).toBeGreaterThanOrEqual(4.5);
 
     const darkInk = root.style.setProperty.mock.calls
       .find(([property]) => property === '--inv-company-accent-ink-dark')?.[1] as string;
@@ -59,7 +59,7 @@ describe('CompanyThemeService', () => {
     expect(root.style.setProperty).toHaveBeenCalledWith('--inv-company-accent', '#A2D149');
     const ink = root.style.setProperty.mock.calls
       .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
-    expect(contrastRatio(ink, mixHex('#A2D149', '#FFFFFF', 0.12))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink, mixHex('#A2D149', '#E5EEF2', 0.26))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('continues to apply appearance and display preferences through root attributes', () => {

@@ -120,27 +120,27 @@
      continue to use --inv-company-accent and --inv-company-on-accent. */
   --inv-brand-ink: var(--inv-company-accent-ink);
   /* Hover/selection surfaces stay visibly tinted instead of turning white. */
-  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 26%, #DDE5E9);
-  --inv-interactive-hover-bg: color-mix(in srgb, var(--inv-company-accent) 16%, #E3E9ED);
-  --inv-interactive-selected-bg: color-mix(in srgb, var(--inv-company-accent) 27%, #DCE4E8);
-  --inv-interactive-pressed-bg: color-mix(in srgb, var(--inv-company-accent) 34%, #D5DFE4);
+  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 26%, var(--inv-panel));
+  --inv-interactive-hover-bg: color-mix(in srgb, var(--inv-company-accent) 16%, var(--inv-panel-raised));
+  --inv-interactive-selected-bg: color-mix(in srgb, var(--inv-company-accent) 27%, var(--inv-panel));
+  --inv-interactive-pressed-bg: color-mix(in srgb, var(--inv-company-accent) 34%, var(--inv-bg));
   /* Override the base theme with a stronger company tint on light surfaces. */
   --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 52%, #aebbc6);
   --inv-brand-focus: color-mix(in srgb, var(--inv-brand-ink) 78%, #b9c6d1);
 
-  --inv-bg: #f0f3f6;
-  --inv-surface: #ffffff;
-  --inv-panel: #ffffff;
-  --inv-panel-raised: #ffffff;
-  --inv-panel-subtle: #f7f9fb;
-  --inv-panel-head: #eaf0f5;
-  --inv-panel-hover: color-mix(in srgb, var(--inv-company-accent) 8%, #E5EAEE);
+  --inv-bg: #D4E0E6;
+  --inv-surface: #DDE8ED;
+  --inv-panel: #E5EEF2;
+  --inv-panel-raised: #EDF3F6;
+  --inv-panel-subtle: #D7E3E9;
+  --inv-panel-head: #EAF2F5;
+  --inv-panel-hover: color-mix(in srgb, var(--inv-company-accent) 8%, var(--inv-panel-raised));
   --inv-section-icon-text: var(--inv-brand-ink);
-  --inv-section-icon-bg: color-mix(in srgb, var(--inv-company-accent) 24%, #DDE5E9);
-  --inv-input-bg: #ffffff;
-  --inv-border: #c2ced8;
-  --inv-border-strong: #a8b7c3;
-  --inv-line: #dce4ea;
+  --inv-section-icon-bg: color-mix(in srgb, var(--inv-company-accent) 24%, var(--inv-panel));
+  --inv-input-bg: #EEF4F6;
+  --inv-border: #B7C9D2;
+  --inv-border-strong: #9FB4C0;
+  --inv-line: #C9D8DF;
 
   --inv-text-strong: #14212b;
   --inv-text: #1d2b38;
@@ -192,14 +192,14 @@
   --inv-plan-max-text: #624492;
   --inv-shadow-modal: 0 25px 90px rgba(24, 43, 60, 0.22);
 
-  --inv-shadow-panel: 0 7px 20px rgba(24, 43, 60, 0.07);
-  --inv-shadow-overlay: 0 18px 42px rgba(24, 43, 60, 0.2);
+  --inv-shadow-panel: 0 9px 24px rgba(24, 43, 60, 0.11);
+  --inv-shadow-overlay: 0 20px 46px rgba(24, 43, 60, 0.24);
   --inv-backdrop: rgba(25, 40, 54, 0.42);
-  --inv-row-alternate: rgba(37, 65, 88, 0.045);
-  --inv-skeleton-start: #e8edf2;
-  --inv-skeleton-mid: #d7e0e8;
-  --inv-skeleton-end: #e8edf2;
-  --inv-skeleton-static: #e1e8ee;
+  --inv-row-alternate: rgba(37, 65, 88, 0.065);
+  --inv-skeleton-start: #D8E4E9;
+  --inv-skeleton-mid: #C7D7DF;
+  --inv-skeleton-end: #D8E4E9;
+  --inv-skeleton-static: #D0DEE5;
 }
 
 :root[data-inv-compact-view='true'] {

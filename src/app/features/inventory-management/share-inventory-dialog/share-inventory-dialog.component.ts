@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { InventoryDialogMotionDirective } from '../../../shared/ui/directives/inv-dialog-motion.directive';
 import { InventoryService, InventorySummary, InventoryShare, InventoryShareRecipient } from '../../../core/services/inventories';
+import { AccessService } from '../../../core/services/access';
 import { ManagedUser } from '../../../core/services/user-management';
 import { InventorySharesDialogComponent } from '../inventory-shares-dialog/inventory-shares-dialog.component';
 import { ToastService } from '../../../shared/toast/toast.service';
@@ -42,6 +43,7 @@ export class ShareInventoryDialogComponent implements OnInit {
   readonly data: ShareInventoryDialogData = inject(MAT_DIALOG_DATA);
   private readonly modalStandards = inject(ModalStandardService);
   private readonly api = inject(InventoryService);
+  private readonly access = inject(AccessService);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -51,6 +53,7 @@ export class ShareInventoryDialogComponent implements OnInit {
   accessLevel: 1 | 2 = 1;
   submitting = false;
   error = '';
+  canManageAccess = false;
 
   shares: InventoryShare[] = [];
   sharesPage = 1;
@@ -77,7 +80,20 @@ export class ShareInventoryDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadShares();
+    this.access.me().subscribe({
+      next: snapshot => {
+        this.canManageAccess = (snapshot.permissions || []).includes('MANAGE_INVENTORY_ACCESS');
+        if (this.canManageAccess) this.loadShares();
+        else {
+          this.sharesError = 'Tu rol no tiene permiso para consultar o administrar los accesos compartidos.';
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        this.sharesError = 'No se pudieron verificar los permisos de la sesión.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   displayEmployee(employee: InventoryShareRecipient): string {
@@ -118,6 +134,7 @@ export class ShareInventoryDialogComponent implements OnInit {
   }
 
   loadShares(fromRefresh = false): void {
+    if (!this.canManageAccess) return;
     if (this.loadingShares || this.refreshingShares || !this.selectedInventoryId) return;
 
     const requestId = ++this.sharesRequestId;
@@ -234,6 +251,7 @@ export class ShareInventoryDialogComponent implements OnInit {
   }
 
   submitShare(): void {
+    if (!this.canManageAccess) return;
     const guestUserId = this.selectedEmployee?.userId;
     if (!this.isStep1Valid || !guestUserId || this.submitting) return;
     this.submitting = true;
