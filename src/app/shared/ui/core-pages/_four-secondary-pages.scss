@@ -281,7 +281,7 @@
 .fx-history-modal .fx-history-dialog {padding:18px;min-width:0;max-height:calc(100dvh - 48px);overflow:auto;box-sizing:border-box;}
 .fx-history-modal .fx-modal-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
 .fx-history-modal .fx-modal-head h2 {margin:0;color:var(--inv-text-strong);font-size:19px;}
-.fx-history-modal .fx-close-button {display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #647c8b;border-radius:9px;background:var(--inv-button-close-bg);color:var(--inv-button-close-text);cursor:pointer;}
+.fx-history-modal .fx-close-button {display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--inv-button-close-border);border-radius:9px;background:var(--inv-button-close-bg);color:var(--inv-button-close-text);cursor:pointer;}
 .fx-history-modal .fx-close-button mat-icon {font-size:19px;width:19px;height:19px;}
 .fx-history-modal .fx-history-filters h3 {margin:0 0 13px;color:var(--inv-muted-strong);font-size:13px;}
 .fx-history-modal .fx-history-controls > button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:7px 12px;border:1px solid var(--inv-company-accent,#A2D149);border-radius:9px;background:var(--inv-company-accent,#A2D149);color:var(--inv-company-on-accent,#12202B);font-weight:700;cursor:pointer;}
