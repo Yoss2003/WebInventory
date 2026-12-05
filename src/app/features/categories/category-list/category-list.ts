@@ -24,11 +24,12 @@ import { AuthService } from '../../../core/services/auth.service';
 
 import { UiSearchComponent } from '../../../shared/ui/components/ui-search.component';
 import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
 import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
 
 @Component({
   selector:'app-category-list',standalone:true,
-  imports:[UiEmptyStateComponent, UiStatusComponent, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, MatTableModule,MatCardModule,MatButtonModule,MatIconModule,MatInputModule,MatCheckboxModule,FormsModule,CommonModule,UiSearchComponent,UiTablePanelComponent,UiPaginationComponent],
+  imports:[UiEmptyStateComponent, UiStatusComponent, UiTableActionDirective, UiButtonDirective, UiPageHeadingComponent, MatTableModule,MatCardModule,MatButtonModule,MatIconModule,MatInputModule,MatCheckboxModule,FormsModule,CommonModule,UiSearchComponent,UiTablePanelComponent,UiPaginationComponent,UiTableEmptyRowComponent],
   templateUrl:'./category-list.html',styleUrl:'./category-list.scss',
   animations:[trigger('detailExpand',[
     state('collapsed,void',style({height:'0px',minHeight:'0'})),
