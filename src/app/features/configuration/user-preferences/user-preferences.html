@@ -64,8 +64,7 @@
       <button *ngIf="error || companyError" type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
 
       <ng-container *ngIf="!error">
-        <div class="preferences-sections-grid">
-        <section class="preferences-section" aria-labelledby="preferences-personal-title">
+        <section class="preferences-section preferences-personal-section" aria-labelledby="preferences-personal-title">
           <header class="preferences-section__heading">
             <div class="preferences-section__icon" aria-hidden="true">
               <mat-icon>person</mat-icon>
@@ -76,7 +75,7 @@
             </div>
           </header>
 
-          <div class="preferences-grid">
+          <div class="preferences-grid preferences-personal-grid">
             <div class="preferences-field">
               <label for="preferences-language">Idioma</label>
               <app-ui-select
@@ -114,43 +113,66 @@
           </div>
         </section>
 
-        <section class="preferences-section" aria-labelledby="preferences-display-title">
+        <section class="preferences-section display-section" aria-labelledby="preferences-display-title">
           <header class="preferences-section__heading">
             <div class="preferences-section__icon" aria-hidden="true">
-              <mat-icon>view_compact</mat-icon>
+              <mat-icon>display_settings</mat-icon>
             </div>
             <div>
               <h2 id="preferences-display-title">Visualización del inventario</h2>
-              <p>Personaliza la cantidad de información que se muestra en tus listados.</p>
+              <p>Personaliza cómo se presentan los artículos y cómo se mueve la interfaz mientras trabajas.</p>
             </div>
           </header>
 
-          <div class="preferences-toggles">
-            <label class="preferences-toggle">
+          <div class="display-preferences-grid">
+            <label class="display-preference-card preferences-toggle">
               <input
                 type="checkbox"
                 [checked]="preferences.showThumbnails"
                 (change)="onShowThumbnailsChange($any($event.target).checked)" />
               <span class="preferences-toggle__copy">
-                <strong>Mostrar miniaturas</strong>
-                <small>Incluye la imagen del artículo en los listados que admiten vista previa.</small>
+                <strong>Miniaturas de artículos</strong>
+                <small>Muestra imágenes en los listados que admiten vista previa para reconocer los artículos más rápido.</small>
               </span>
             </label>
 
-            <label class="preferences-toggle">
+            <div class="display-preference-card display-preference-card--density">
+              <div class="display-preference-card__copy">
+                <strong>Densidad de los listados</strong>
+                <small>Elige cuánto espacio ocupa cada fila en las tablas y paneles compatibles.</small>
+              </div>
+              <div class="display-density-control" role="group" aria-label="Densidad de los listados">
+                <button type="button" class="display-density-choice"
+                  [class.is-active]="!preferences.compactView"
+                  [attr.aria-pressed]="!preferences.compactView"
+                  (click)="onCompactViewChange(false)">
+                  <mat-icon aria-hidden="true">format_line_spacing</mat-icon>
+                  Cómoda
+                </button>
+                <button type="button" class="display-density-choice"
+                  [class.is-active]="preferences.compactView"
+                  [attr.aria-pressed]="preferences.compactView"
+                  (click)="onCompactViewChange(true)">
+                  <mat-icon aria-hidden="true">density_small</mat-icon>
+                  Compacta
+                </button>
+              </div>
+            </div>
+
+            <label class="display-preference-card preferences-toggle">
               <input
                 type="checkbox"
-                [checked]="preferences.compactView"
-                (change)="onCompactViewChange($any($event.target).checked)" />
+                [checked]="preferences.reduceMotion"
+                (change)="preferences.reduceMotion = $any($event.target).checked" />
               <span class="preferences-toggle__copy">
-                <strong>Vista compacta</strong>
-                <small>Reduce el espacio entre los elementos de las vistas que admiten esta preferencia.</small>
+                <strong>Reducir animaciones</strong>
+                <small>Reduce transiciones de navegación, apertura de ventanas y menús. Útil si prefieres una interfaz con menos movimiento.</small>
               </span>
             </label>
           </div>
         </section>
 
-        <section class="preferences-section security-section preferences-section--wide" aria-labelledby="preferences-security-title">
+        <section class="preferences-section security-section" aria-labelledby="preferences-security-title">
           <header class="preferences-section__heading">
             <div class="preferences-section__icon" aria-hidden="true">
               <mat-icon>verified_user</mat-icon>
@@ -192,35 +214,42 @@
           </div>
 
           <div *ngIf="twoFactorSetup as setup" class="security-setup">
-            <div class="security-setup__instructions">
-              <strong>1. Registra tu cuenta en la aplicación autenticadora</strong>
-              <span>Escanea este código QR. Si no puedes escanearlo, introduce manualmente la clave que aparece debajo.</span>
-            </div>
-            <div class="security-qr" *ngIf="setup.qrDataUrl">
-              <img [src]="setup.qrDataUrl" alt="Código QR para configurar la verificación en dos pasos" />
-            </div>
-            <div class="security-secret">
-              <span>Clave de configuración manual</span>
-              <code>{{ setup.secret }}</code>
-            </div>
-            <div class="security-form">
-              <div class="preferences-field">
-                <label for="security-enable-code">2. Introduce el código de 6 dígitos para confirmar</label>
-                <input appUiControl id="security-enable-code" type="text" inputmode="numeric"
-                  autocomplete="one-time-code" maxlength="6" placeholder="000000"
-                  [value]="activationCode"
-                  (input)="onActivationCodeChange($any($event.target).value)"
-                  [disabled]="securityBusy" />
+            <div class="security-setup-layout">
+              <div class="security-setup__content">
+                <div class="security-setup__instructions">
+                  <strong>1. Registra tu cuenta en la aplicación autenticadora</strong>
+                  <span>Escanea el QR. También puedes introducir manualmente la clave de configuración.</span>
+                </div>
+                <div class="security-secret">
+                  <span>Clave de configuración manual</span>
+                  <code>{{ setup.secret }}</code>
+                </div>
+                <div class="security-form">
+                  <div class="preferences-field">
+                    <label for="security-enable-code">2. Introduce el código de 6 dígitos para confirmar</label>
+                    <input appUiControl id="security-enable-code" type="text" inputmode="numeric"
+                      autocomplete="one-time-code" maxlength="6" placeholder="000000"
+                      [value]="activationCode"
+                      (input)="onActivationCodeChange($any($event.target).value)"
+                      [disabled]="securityBusy" />
+                  </div>
+                  <div class="security-form__actions">
+                    <button type="button" appUiButton="secondary" (click)="twoFactorSetup = null; activationCode = ''"
+                      [disabled]="securityBusy">Cancelar</button>
+                    <button type="button" appUiButton="primary" (click)="enableTwoFactor()"
+                      [disabled]="!canEnableTwoFactor"
+                      [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Verificando...'">
+                      Confirmar y activar
+                    </button>
+                  </div>
+                </div>
               </div>
-              <div class="security-form__actions">
-                <button type="button" appUiButton="secondary" (click)="twoFactorSetup = null; activationCode = ''"
-                  [disabled]="securityBusy">Cancelar</button>
-                <button type="button" appUiButton="primary" (click)="enableTwoFactor()"
-                  [disabled]="!canEnableTwoFactor"
-                  [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Verificando...'">
-                  Confirmar y activar
-                </button>
-              </div>
+              <aside class="security-qr-panel" *ngIf="setup.qrDataUrl">
+                <div class="security-qr">
+                  <img [src]="setup.qrDataUrl" alt="Código QR para configurar la verificación en dos pasos" />
+                </div>
+                <span>Escanea este código con tu aplicación autenticadora</span>
+              </aside>
             </div>
           </div>
 
@@ -253,9 +282,8 @@
             </div>
           </div>
 
-          
+
         </section>
-        </div>
 
         <p class="preferences-change-hint" *ngIf="hasChanges">
           Tienes cambios sin guardar.
@@ -276,7 +304,6 @@
         <button *ngIf="companyError" type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
 
         <ng-container *ngIf="!companyError">
-          <div class="company-settings-grid">
           <section class="company-settings-subsection" aria-labelledby="company-finance-title">
             <h3 id="company-finance-title">Reglas financieras</h3>
             <label class="preferences-toggle">
@@ -334,7 +361,7 @@
             </div>
           </section>
 
-          <section class="company-settings-subsection company-settings-subsection--wide" aria-labelledby="company-qr-title">
+          <section class="company-settings-subsection" aria-labelledby="company-qr-title">
             <h3 id="company-qr-title">Código QR de billetera</h3>
             <div class="company-qr-layout">
               <div class="preferences-field company-qr-editor">
@@ -364,8 +391,7 @@
             </div>
           </section>
 
-          
-          </div>
+
 
           <footer class="company-settings-footer">
             <span class="preferences-change-hint" *ngIf="companyHasChanges">Tienes cambios empresariales sin guardar.</span>
