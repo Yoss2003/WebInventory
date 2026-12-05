@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 import { MoneyPipe } from '../../../shared/money.pipe';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { forkJoin, filter, take } from 'rxjs';
+import { forkJoin, filter, take, catchError, of } from 'rxjs';
 import { ConfirmationDialogService } from '../../../shared/confirm-dialog/confirmation-dialog.service';
 import { ArticleService } from '../../../core/services/articles';
 import { InventoryContextService } from '../../../core/services/inventory-context';
@@ -146,13 +146,48 @@ export class ArticleListComponent implements OnInit, OnDestroy {
     this.loading=true;
     this.error='';
     this.cdr.markForCheck();
-    forkJoin({articles:this.articles.getArticles(),categories:this.categories.getCategories(),brands:this.brands.getBrands()}).subscribe({
-      next:({articles,categories,brands})=>{
-        const cm=new Map(categories.map(c=>[c.id,c.name]));
-        const bm=new Map(brands.map(b=>[b.id,b.name]));
-        this.dataSource=articles.filter(a=>a.inventoryId===this.inventoryContext.activeInventoryId).map(a=>({...a,categoryName:cm.get(a.categoryId)||`#${a.categoryId}`,brandName:bm.get(Number(a.brandId))||'—'}));
-        this.loading=false;this.hasLoaded=true;this.loadVisibleThumbnails();this.cdr.markForCheck();
-      },error:err=>{this.loading=false;this.hasLoaded=true;this.clearThumbnailResources();this.error=String(err?.error?.error??'No se pudo cargar el catálogo. Los datos anteriores pueden estar desactualizados.');this.toast.error(this.error, 'Catálogo de artículos');this.cdr.markForCheck();}
+    let categoriesUnavailable = false;
+    let brandsUnavailable = false;
+    forkJoin({
+      articles: this.articles.getArticles(),
+      categories: this.categories.getCategories().pipe(catchError(() => {
+        categoriesUnavailable = true;
+        return of([]);
+      })),
+      brands: this.brands.getBrands().pipe(catchError(() => {
+        brandsUnavailable = true;
+        return of([]);
+      }))
+    }).subscribe({
+      next: ({ articles, categories, brands }) => {
+        const categoryNames = new Map(categories.map(c => [c.id, c.name]));
+        const brandNames = new Map(brands.map(b => [b.id, b.name]));
+        this.dataSource = articles
+          .filter(article => article.inventoryId === this.inventoryContext.activeInventoryId)
+          .map(article => ({
+            ...article,
+            categoryName: categoryNames.get(article.categoryId) || `#${article.categoryId}`,
+            brandName: brandNames.get(Number(article.brandId)) || '—'
+          }));
+        this.loading = false;
+        this.hasLoaded = true;
+        this.loadVisibleThumbnails();
+        if (categoriesUnavailable || brandsUnavailable) {
+          this.toast.warning(
+            'Los artículos se cargaron, pero no fue posible consultar todos los catálogos de referencia. Algunos nombres pueden mostrarse como identificadores.',
+            'Catálogos incompletos'
+          );
+        }
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        this.loading = false;
+        this.hasLoaded = true;
+        this.clearThumbnailResources();
+        this.error = String(err?.error?.error || 'No se pudieron cargar los artículos del inventario.');
+        this.toast.error(this.error, 'Catálogo de artículos');
+        this.cdr.markForCheck();
+      }
     });
   }
   downloadTemplate(): void {
