@@ -109,6 +109,7 @@ export class InventorySharesDialogComponent implements OnInit {
         this.error = err?.name === 'TimeoutError'
           ? 'La consulta de personas con acceso tardó demasiado. Puedes volver a intentarlo.'
           : String(err?.error?.error || 'No se pudieron consultar las personas con acceso.');
+        this.toast.error(this.error, 'Accesos al inventario');
         this.cdr.markForCheck();
       }
     });

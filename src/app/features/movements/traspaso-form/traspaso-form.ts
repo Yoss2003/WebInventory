@@ -130,6 +130,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
     const expectedLength = type === 'DNI' ? 8 : 11;
     if (document.length !== expectedLength || !/^[0-9]+$/.test(document) || this.recipientLookupLoading) {
       this.recipientLookupError = type + ' debe contener ' + expectedLength + ' dígitos.';
+      this.toast.warning(this.recipientLookupError, 'Documento del destinatario');
       return;
     }
 
@@ -141,6 +142,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
       this.recipientLookupLoading = false;
       this.recipientLookupError = String(error?.error?.error ||
         (error?.status === 0 ? 'No se pudo conectar con la API.' : 'No fue posible consultar el ' + type + '.'));
+      this.toast.error(this.recipientLookupError, 'Consulta de identidad');
     };
 
     if (type === 'DNI') {
@@ -151,6 +153,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
             .map(value => String(value ?? '').trim()).filter(Boolean).join(' ');
           if (!fullName) {
             this.recipientLookupError = 'RENIEC no devolvió un nombre completo. Puedes ingresarlo manualmente.';
+            this.toast.warning(this.recipientLookupError, 'Consulta RENIEC');
             return;
           }
           this.form.controls.recipientUserId.setValue(null);
@@ -166,6 +169,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
           const businessName = String(result.businessName ?? '').trim();
           if (!businessName) {
             this.recipientLookupError = 'SUNAT no devolvió una razón social. Puedes ingresarla manualmente.';
+            this.toast.warning(this.recipientLookupError, 'Consulta SUNAT');
             return;
           }
           this.form.controls.recipientUserId.setValue(null);
@@ -282,7 +286,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.articlesApi.getArticles().subscribe({
       next: data => this.articles = data.filter(a => a.isActive && Number(a.stock) > 0),
-      error: () => this.loadingError = 'No se pudieron consultar los artículos.'
+      error: () => { this.loadingError = 'No se pudieron consultar los artículos.'; this.toast.error(this.loadingError, 'Registrar operación'); }
     });
     this.recipientsLoading = true;
     this.assignmentsApi.recipients().subscribe({
@@ -293,6 +297,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
       error: () => {
         this.recipientsLoading = false;
         this.recipientsError = 'No se pudo cargar la lista de usuarios de la empresa.';
+        this.toast.error(this.recipientsError, 'Destinatarios');
       }
     });
     this.form.controls.articleId.valueChanges.subscribe(id => {
@@ -315,6 +320,7 @@ export class TraspasoFormComponent implements OnInit, OnDestroy {
             if (Number(this.form.controls.articleId.value) !== article.id) return;
             this.serialUnitsLoading = false;
             this.serialError = 'No se pudieron cargar las series disponibles.';
+            this.toast.error(this.serialError, 'Unidades serializadas');
           }
         });
       }

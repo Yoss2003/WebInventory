@@ -143,6 +143,7 @@ export class ArticleDetailDialogComponent implements OnInit, OnDestroy {
       error: err => {
         this.loading = false;
         this.error = String(err?.error?.error ?? 'No se pudo consultar el artículo.');
+        this.toast.error(this.error, 'Detalle del artículo');
         this.refreshView();
       }
     });

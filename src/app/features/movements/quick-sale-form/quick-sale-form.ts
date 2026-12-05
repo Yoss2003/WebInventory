@@ -400,6 +400,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
             this.walletQrError = error instanceof Error
               ? error.message
               : 'No se pudo generar el QR configurado por la empresa.';
+            this.toast.warning(this.walletQrError, 'QR de pago');
           }
         }
         this.cdr.markForCheck();
@@ -407,6 +408,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       error: () => {
         this.walletQrLoading = false;
         this.walletQrError = 'No se pudo cargar el QR de la empresa. Puedes reintentar o continuar con la verificación manual del pago.';
+        this.toast.warning(this.walletQrError, 'QR de pago');
         this.cdr.markForCheck();
       }
     });
@@ -622,6 +624,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       error: () => {
         this.customersLoading = false;
         this.customerLookupError = 'No tienes acceso al directorio de clientes. Puedes continuar con un comprador manual.';
+        this.toast.warning(this.customerLookupError, 'Directorio de clientes');
         this.cdr.markForCheck();
       }
     });
@@ -675,6 +678,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
             if (Number(this.form.controls.articleId.value) === article.id) {
               this.serialUnitsLoading = false;
               this.serialError = 'No se pudieron cargar las unidades disponibles.';
+              this.toast.error(this.serialError, 'Unidades serializadas');
               this.cdr.markForCheck();
             }
           }
@@ -712,6 +716,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       error: () => {
         this.customerBenefitsLoading = false;
         this.customerLookupError = 'No se pudieron consultar los beneficios del cliente.';
+        this.toast.error(this.customerLookupError, 'Beneficios del cliente');
         this.cdr.markForCheck();
       }
     });
@@ -807,6 +812,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     if (this.loadingRuc) return;
     if (!new RegExp('^\\d{' + this.documentLength + '}$').test(document)) {
       this.sunatError = 'El ' + type + ' debe contener ' + this.documentLength + ' dígitos.';
+      this.toast.warning(this.sunatError, 'Documento del comprador');
       this.cdr.markForCheck();
       return;
     }
@@ -819,6 +825,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       this.loadingRuc = false;
       this.sunatError = String(err?.error?.error ||
         (err?.status === 0 ? 'No se pudo conectar con la API.' : 'No fue posible consultar el ' + type + '.'));
+      this.toast.error(this.sunatError, 'Consulta de identidad');
       this.cdr.markForCheck();
     };
     if (type === 'RUC') {
@@ -839,7 +846,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
           const name = [result.first_name, result.first_last_name, result.second_last_name]
             .map(p => String(p ?? '').trim()).filter(Boolean).join(' ');
           if (name) this.setBuyerNameFromLookup(name);
-          else this.sunatError = 'RENIEC no devolvió un nombre completo. Puedes ingresarlo manualmente.';
+          else { this.sunatError = 'RENIEC no devolvió un nombre completo. Puedes ingresarlo manualmente.'; this.toast.warning(this.sunatError, 'Consulta RENIEC'); }
           this.cdr.markForCheck();
         },
         error: onFailure
