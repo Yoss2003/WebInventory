@@ -34,7 +34,7 @@ export class UserSecurityService {
   enableTwoFactor(userId: number, code: string): Observable<{ mensaje: string }> {
     return this.http.post<{ mensaje: string }>(
       `${this.usersUrl}/${userId}/enable-2fa`,
-      code,
+      { code },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   }
