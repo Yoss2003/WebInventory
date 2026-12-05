@@ -43,8 +43,8 @@
 .role-option-head { display:flex; align-items:center; gap:7px; color:var(--inv-text); font-size:13px; }
 .role-option-head mat-icon { width:18px; height:18px; color:var(--inv-brand-ink); font-size:18px; }
 .role-option-body p { margin:0; color:var(--inv-muted); font-size:11px; line-height:1.45; }
-.role-option-card:hover { border-color:var(--inv-border-strong); background:var(--inv-panel-head); }
-.role-option-card.is-selected { border-color:var(--inv-brand-border); background:color-mix(in srgb,var(--inv-company-accent,#a2d149) 9%,var(--inv-panel)); }
+.role-option-card:hover { border-color:var(--inv-brand-border); background:var(--inv-interactive-hover-bg); }
+.role-option-card.is-selected { border-color:var(--inv-brand-border); background:var(--inv-interactive-selected-bg); }
 .role-option-card.is-selected .role-option-head { color:var(--inv-text); }
 .role-option-card:focus-within { outline:2px solid var(--inv-brand-focus); outline-offset:2px; }
 .summary-card { display:grid; gap:14px; padding:16px; border:1px solid var(--inv-border); border-radius:12px; background:var(--inv-panel); }
@@ -248,7 +248,7 @@
 .current-access-role.editor,
 .current-access-role.owner {
   border-color: var(--inv-brand-border);
-  background: var(--inv-brand-soft);
+  background: var(--inv-interactive-selected-bg);
   color: var(--inv-brand);
 }
 
