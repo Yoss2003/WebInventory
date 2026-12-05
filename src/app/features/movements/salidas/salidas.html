@@ -33,7 +33,7 @@
                 </tr>
                 <tr appUiTableEmptyRow *ngIf="hasLoaded && !filteredTransfers.length && !loading && !error" [colspan]="8"
                   icon="history"
-                  [message]="search ? 'Sin coincidencias en salidas.' : 'No hay movimientos de salida.'" />
+                  [message]="search ? 'Sin coincidencias en salidas.' : 'No hay movimientos de salida.'"></tr>
               </tbody>
             </table>
           </div>
@@ -65,7 +65,7 @@
                 </tr>
                 <tr appUiTableEmptyRow *ngIf="hasLoaded && !filteredSales.length && !loading && !error" [colspan]="10"
                   icon="point_of_sale"
-                  [message]="search ? 'Sin coincidencias en ventas.' : 'Todavía no hay ventas.'" />
+                  [message]="search ? 'Sin coincidencias en ventas.' : 'Todavía no hay ventas.'"></tr>
               </tbody>
             </table>
           </div>
