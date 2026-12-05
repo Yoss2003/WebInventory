@@ -27,7 +27,7 @@
   border: 1px solid var(--inv-border);
   border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 26px 100px rgba(0, 0, 0, .42);
+  box-shadow: var(--inv-shadow-modal);
 }
 .login-side {
   background: linear-gradient(155deg, var(--inv-panel-raised), var(--inv-panel) 82%);
@@ -123,7 +123,7 @@
 :host .login-company-chooser .selected-company {background:var(--inv-brand-soft);border-color:var(--inv-brand-border);}
 :host .login-page button.login-submit {
   background: var(--company-accent);
-  color: var(--company-on-accent, #0f190c);
+  color: var(--inv-company-on-accent, #12202B);
 }
 :host .login-page button.login-submit.is-mismatch:disabled {
   background: var(--inv-danger-bg);
