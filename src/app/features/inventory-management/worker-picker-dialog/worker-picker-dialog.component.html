@@ -23,7 +23,7 @@
     </div>
     <div class="worker-dialog-content">
       <button *ngIf="error" type="button" appUiButton="secondary" (click)="refresh()">Reintentar</button>
-      <app-ui-table-panel class="worker-table-panel" *ngIf="loading || (!error && filteredEmployees.length)"
+      <app-ui-table-panel class="worker-table-panel" *ngIf="loading || hasLoadedOnce"
         mode="content" [loading]="loading && !hasLoadedOnce" label="empleados">
       <div uiTablePanelContent class="inv-core-table-wrap worker-table-wrap" appUiTablePaging="worker-picker" [uiTablePagingLoading]="loading">
         <table class="worker-table">
@@ -35,15 +35,17 @@
               <td><span class="user-chip">{{ employee.username || 'Usuario vinculado' }}</span></td>
               <td class="action-col"><button type="button" appUiButton="primary" class="select-btn" (click)="select(employee)" [attr.aria-label]="'Seleccionar a ' + employee.firstName"><mat-icon aria-hidden="true">check</mat-icon> Seleccionar</button></td>
             </tr>
+            <tr appUiTableEmptyRow *ngIf="!loading && !error && !filteredEmployees.length"
+              [colspan]="4" icon="person_search"
+              [message]="search ? 'No hay resultados que coincidan con tu búsqueda.' : 'No se encontraron destinatarios.'"
+              [hint]="search ? 'Prueba con otro término de búsqueda.' : 'No tienes empleados activos vinculados a cuentas disponibles para este inventario.'" />
           </tbody>
         </table>
       </div>
         <app-ui-pagination *ngIf="filteredEmployees.length" [totalItems]="filteredEmployees.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="empleados" loadingId="worker-picker" />
       </app-ui-table-panel>
 
-      <app-ui-empty-state *ngIf="!loading && !error && !filteredEmployees.length"
-        icon="person_search" message="No se encontraron destinatarios"
-        [hint]="search ? 'No hay resultados que coincidan con tu búsqueda.' : 'No tienes empleados activos vinculados a cuentas disponibles para este inventario.'" />
+
     </div>
   </div>
 </app-modal-shell>
