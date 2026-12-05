@@ -73,7 +73,7 @@ app-modal-shell {
   padding: 11px 13px;
   border-radius: 9px;
   background: var(--inv-panel-head);
-  border: 1px solid #4d6d88;
+  border: 1px solid var(--inv-info-border);
   color: var(--inv-muted-strong);
   font-size: 12px;
   display: flex;
@@ -234,7 +234,7 @@ app-modal-shell {
   z-index: 2;
   display: grid;
   place-items: center;
-  background: rgba(14, 25, 35, 0.78);
+  background: var(--inv-backdrop);
   border-radius: inherit;
 }
 
@@ -297,9 +297,9 @@ app-modal-shell {
   gap: 7px;
   min-height: 38px;
   padding: 8px 13px;
-  background: #243340;
+  background: var(--inv-button-secondary-bg);
   color: var(--inv-text);
-  border: 1px solid #607586;
+  border: 1px solid var(--inv-button-secondary-border);
   border-radius: 9px;
   font-size: 12px;
   font-weight: 650;
@@ -323,7 +323,7 @@ app-modal-shell {
 }
 
 .evidence-status {
-  color: #aebfd0;
+  color: var(--inv-muted);
   background: var(--inv-panel);
   border: 1px dashed var(--inv-border);
   border-radius: 8px;
@@ -407,7 +407,7 @@ app-modal-shell {
 
 .custody-timeline-content p {
   margin: 6px 0 0;
-  color: #c4d2df;
+  color: var(--inv-muted-strong);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -437,7 +437,7 @@ app-modal-shell {
   align-items: center;
   padding: 8px;
   background: var(--inv-panel-raised);
-  border: 1px solid #577184;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 8px;
 }
 
@@ -458,7 +458,7 @@ app-modal-shell {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  color: #bdcbd8;
+  color: var(--inv-muted-strong);
   font-size: 11px;
   font-weight: 650;
 }
@@ -468,7 +468,7 @@ app-modal-shell {
   min-width: 0;
   height: 42px;
   padding: 10px 12px;
-  border: 1px solid #62788b;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 8px;
   background: var(--inv-panel-subtle);
   color: var(--inv-text);
