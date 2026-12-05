@@ -43,7 +43,7 @@
               <td>S/ {{ installment.amount | number:'1.2-2' }}</td>
             </tr>
             <tr appUiTableEmptyRow *ngIf="!paginatedSchedule?.length" [colspan]="3"
-              icon="event_busy" message="No hay cuotas programadas para mostrar." />
+              icon="event_busy" message="No hay cuotas programadas para mostrar."></tr>
           </tbody>
         </table>
       </div>
