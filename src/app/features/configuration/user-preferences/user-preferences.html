@@ -65,196 +65,196 @@
 
       <ng-container *ngIf="!error">
         <div class="preferences-sections-grid">
-          <section class="preferences-section preferences-section--personal" aria-labelledby="preferences-personal-title">
-            <header class="preferences-section__heading">
-              <div class="preferences-section__icon" aria-hidden="true">
-                <mat-icon>person</mat-icon>
-              </div>
-              <div>
-                <h2 id="preferences-personal-title">Preferencias personales</h2>
-                <p>Estas opciones se guardan en tu cuenta y se aplican cuando vuelves a iniciar sesión.</p>
-              </div>
-            </header>
+        <section class="preferences-section preferences-section--personal" aria-labelledby="preferences-personal-title">
+          <header class="preferences-section__heading">
+            <div class="preferences-section__icon" aria-hidden="true">
+              <mat-icon>person</mat-icon>
+            </div>
+            <div>
+              <h2 id="preferences-personal-title">Preferencias personales</h2>
+              <p>Estas opciones se guardan en tu cuenta y se aplican cuando vuelves a iniciar sesión.</p>
+            </div>
+          </header>
 
-            <div class="preferences-grid">
+          <div class="preferences-grid">
+            <div class="preferences-field">
+              <label for="preferences-language">Idioma</label>
+              <app-ui-select
+                id="preferences-language"
+                [value]="preferences.languageId"
+                [options]="languageOptions"
+                placeholder="Selecciona un idioma"
+                ariaLabel="Idioma de la cuenta"
+                (valueChange)="onLanguageChange($event)" />
+            </div>
+
+            <div class="preferences-field">
+              <label for="preferences-theme">Tema de la interfaz</label>
+              <app-ui-select
+                id="preferences-theme"
+                [value]="preferences.themeId"
+                [options]="themeOptions"
+                placeholder="Selecciona un tema"
+                ariaLabel="Tema de la interfaz"
+                (valueChange)="onThemeChange($event)" />
+            </div>
+
+            <div class="preferences-field">
+              <label for="preferences-notification">Canal de notificaciones</label>
+              <app-ui-select
+                id="preferences-notification"
+                [value]="preferences.notificationId"
+                [options]="notificationOptions"
+                [allowEmpty]="true"
+                emptyLabel="Sin canal seleccionado"
+                placeholder="Selecciona un canal"
+                ariaLabel="Canal de notificaciones"
+                (valueChange)="onNotificationChange($event)" />
+            </div>
+          </div>
+        </section>
+
+        <section class="preferences-section preferences-section--display" aria-labelledby="preferences-display-title">
+          <header class="preferences-section__heading">
+            <div class="preferences-section__icon" aria-hidden="true">
+              <mat-icon>view_compact</mat-icon>
+            </div>
+            <div>
+              <h2 id="preferences-display-title">Visualización del inventario</h2>
+              <p>Personaliza la cantidad de información que se muestra en tus listados.</p>
+            </div>
+          </header>
+
+          <div class="preferences-toggles">
+            <label class="preferences-toggle">
+              <input
+                type="checkbox"
+                [checked]="preferences.showThumbnails"
+                (change)="onShowThumbnailsChange($any($event.target).checked)" />
+              <span class="preferences-toggle__copy">
+                <strong>Mostrar miniaturas</strong>
+                <small>Incluye la imagen del artículo en los listados que admiten vista previa.</small>
+              </span>
+            </label>
+
+            <label class="preferences-toggle">
+              <input
+                type="checkbox"
+                [checked]="preferences.compactView"
+                (change)="onCompactViewChange($any($event.target).checked)" />
+              <span class="preferences-toggle__copy">
+                <strong>Vista compacta</strong>
+                <small>Reduce el espacio entre los elementos de las vistas que admiten esta preferencia.</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="preferences-section security-section preferences-section--wide" aria-labelledby="preferences-security-title">
+          <header class="preferences-section__heading">
+            <div class="preferences-section__icon" aria-hidden="true">
+              <mat-icon>verified_user</mat-icon>
+            </div>
+            <div>
+              <h2 id="preferences-security-title">Seguridad de la cuenta</h2>
+              <p>Protege el acceso a OmniStock solicitando un código temporal además de tu contraseña.</p>
+            </div>
+          </header>
+
+          <div *ngIf="securityLoading" class="security-status" role="status">
+            Consultando el estado de la verificación en dos pasos...
+          </div>
+
+          <div *ngIf="!securityLoading && twoFactorEnabled" class="security-status security-status--enabled" role="status">
+            <mat-icon aria-hidden="true">shield</mat-icon>
+            <div>
+              <strong>Verificación en dos pasos activada</strong>
+              <span>Tu cuenta solicita un código de autenticación al iniciar sesión.</span>
+            </div>
+          </div>
+
+          <div *ngIf="!securityLoading && !twoFactorEnabled && !twoFactorSetup" class="security-actions">
+            <p>Activa una capa adicional de protección con una aplicación compatible con códigos TOTP, como Google Authenticator o Microsoft Authenticator.</p>
+            <div class="security-form">
               <div class="preferences-field">
-                <label for="preferences-language">Idioma</label>
-                <app-ui-select
-                  id="preferences-language"
-                  [value]="preferences.languageId"
-                  [options]="languageOptions"
-                  placeholder="Selecciona un idioma"
-                  ariaLabel="Idioma de la cuenta"
-                  (valueChange)="onLanguageChange($event)" />
+                <label for="security-generate-password">Confirma tu contraseña actual</label>
+                <input appUiControl id="security-generate-password" type="password"
+                  autocomplete="current-password" [value]="securityPassword"
+                  (input)="securityPassword = $any($event.target).value"
+                  [disabled]="securityBusy" />
               </div>
+              <button type="button" appUiButton="primary" (click)="generateTwoFactor()"
+                [disabled]="securityBusy || !securityPassword.trim()"
+                [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Generando...'">
+                Generar código QR
+              </button>
+            </div>
+          </div>
 
+          <div *ngIf="twoFactorSetup as setup" class="security-setup">
+            <div class="security-setup__instructions">
+              <strong>1. Registra tu cuenta en la aplicación autenticadora</strong>
+              <span>Escanea este código QR. Si no puedes escanearlo, introduce manualmente la clave que aparece debajo.</span>
+            </div>
+            <div class="security-qr" *ngIf="setup.qrDataUrl">
+              <img [src]="setup.qrDataUrl" alt="Código QR para configurar la verificación en dos pasos" />
+            </div>
+            <div class="security-secret">
+              <span>Clave de configuración manual</span>
+              <code>{{ setup.secret }}</code>
+            </div>
+            <div class="security-form">
               <div class="preferences-field">
-                <label for="preferences-theme">Tema de la interfaz</label>
-                <app-ui-select
-                  id="preferences-theme"
-                  [value]="preferences.themeId"
-                  [options]="themeOptions"
-                  placeholder="Selecciona un tema"
-                  ariaLabel="Tema de la interfaz"
-                  (valueChange)="onThemeChange($event)" />
+                <label for="security-enable-code">2. Introduce el código de 6 dígitos para confirmar</label>
+                <input appUiControl id="security-enable-code" type="text" inputmode="numeric"
+                  autocomplete="one-time-code" maxlength="6" placeholder="000000"
+                  [value]="activationCode"
+                  (input)="onActivationCodeChange($any($event.target).value)"
+                  [disabled]="securityBusy" />
               </div>
-
-              <div class="preferences-field">
-                <label for="preferences-notification">Canal de notificaciones</label>
-                <app-ui-select
-                  id="preferences-notification"
-                  [value]="preferences.notificationId"
-                  [options]="notificationOptions"
-                  [allowEmpty]="true"
-                  emptyLabel="Sin canal seleccionado"
-                  placeholder="Selecciona un canal"
-                  ariaLabel="Canal de notificaciones"
-                  (valueChange)="onNotificationChange($event)" />
-              </div>
-            </div>
-          </section>
-
-          <section class="preferences-section preferences-section--display" aria-labelledby="preferences-display-title">
-            <header class="preferences-section__heading">
-              <div class="preferences-section__icon" aria-hidden="true">
-                <mat-icon>view_compact</mat-icon>
-              </div>
-              <div>
-                <h2 id="preferences-display-title">Visualización del inventario</h2>
-                <p>Personaliza la cantidad de información que se muestra en tus listados.</p>
-              </div>
-            </header>
-
-            <div class="preferences-toggles">
-              <label class="preferences-toggle">
-                <input
-                  type="checkbox"
-                  [checked]="preferences.showThumbnails"
-                  (change)="onShowThumbnailsChange($any($event.target).checked)" />
-                <span class="preferences-toggle__copy">
-                  <strong>Mostrar miniaturas</strong>
-                  <small>Incluye la imagen del artículo en los listados que admiten vista previa.</small>
-                </span>
-              </label>
-
-              <label class="preferences-toggle">
-                <input
-                  type="checkbox"
-                  [checked]="preferences.compactView"
-                  (change)="onCompactViewChange($any($event.target).checked)" />
-                <span class="preferences-toggle__copy">
-                  <strong>Vista compacta</strong>
-                  <small>Reduce el espacio entre los elementos de las vistas que admiten esta preferencia.</small>
-                </span>
-              </label>
-            </div>
-          </section>
-
-          <section class="preferences-section security-section preferences-section--wide" aria-labelledby="preferences-security-title">
-            <header class="preferences-section__heading">
-              <div class="preferences-section__icon" aria-hidden="true">
-                <mat-icon>verified_user</mat-icon>
-              </div>
-              <div>
-                <h2 id="preferences-security-title">Seguridad de la cuenta</h2>
-                <p>Protege el acceso a OmniStock solicitando un código temporal además de tu contraseña.</p>
-              </div>
-            </header>
-
-            <div *ngIf="securityLoading" class="security-status" role="status">
-              Consultando el estado de la verificación en dos pasos...
-            </div>
-
-            <div *ngIf="!securityLoading && twoFactorEnabled" class="security-status security-status--enabled" role="status">
-              <mat-icon aria-hidden="true">shield</mat-icon>
-              <div>
-                <strong>Verificación en dos pasos activada</strong>
-                <span>Tu cuenta solicita un código de autenticación al iniciar sesión.</span>
-              </div>
-            </div>
-
-            <div *ngIf="!securityLoading && !twoFactorEnabled && !twoFactorSetup" class="security-actions">
-              <p>Activa una capa adicional de protección con una aplicación compatible con códigos TOTP, como Google Authenticator o Microsoft Authenticator.</p>
-              <div class="security-form">
-                <div class="preferences-field">
-                  <label for="security-generate-password">Confirma tu contraseña actual</label>
-                  <input appUiControl id="security-generate-password" type="password"
-                    autocomplete="current-password" [value]="securityPassword"
-                    (input)="securityPassword = $any($event.target).value"
-                    [disabled]="securityBusy" />
-                </div>
-                <button type="button" appUiButton="primary" (click)="generateTwoFactor()"
-                  [disabled]="securityBusy || !securityPassword.trim()"
-                  [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Generando...'">
-                  Generar código QR
+              <div class="security-form__actions">
+                <button type="button" appUiButton="secondary" (click)="twoFactorSetup = null; activationCode = ''"
+                  [disabled]="securityBusy">Cancelar</button>
+                <button type="button" appUiButton="primary" (click)="enableTwoFactor()"
+                  [disabled]="!canEnableTwoFactor"
+                  [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Verificando...'">
+                  Confirmar y activar
                 </button>
               </div>
             </div>
+          </div>
 
-            <div *ngIf="twoFactorSetup as setup" class="security-setup">
-              <div class="security-setup__instructions">
-                <strong>1. Registra tu cuenta en la aplicación autenticadora</strong>
-                <span>Escanea este código QR. Si no puedes escanearlo, introduce manualmente la clave que aparece debajo.</span>
+          <div *ngIf="!securityLoading && twoFactorEnabled" class="security-disable">
+            <strong>Desactivar verificación en dos pasos</strong>
+            <span>Para retirar esta protección debes confirmar tu contraseña y un código vigente de tu autenticador.</span>
+            <div class="security-form">
+              <div class="preferences-field">
+                <label for="security-disable-password">Contraseña actual</label>
+                <input appUiControl id="security-disable-password" type="password"
+                  autocomplete="current-password" [value]="disablePassword"
+                  (input)="disablePassword = $any($event.target).value"
+                  [disabled]="securityBusy" />
               </div>
-              <div class="security-qr" *ngIf="setup.qrDataUrl">
-                <img [src]="setup.qrDataUrl" alt="Código QR para configurar la verificación en dos pasos" />
+              <div class="preferences-field">
+                <label for="security-disable-code">Código de autenticación</label>
+                <input appUiControl id="security-disable-code" type="text" inputmode="numeric"
+                  autocomplete="one-time-code" maxlength="6" placeholder="000000"
+                  [value]="disableCode"
+                  (input)="onDisableCodeChange($any($event.target).value)"
+                  [disabled]="securityBusy" />
               </div>
-              <div class="security-secret">
-                <span>Clave de configuración manual</span>
-                <code>{{ setup.secret }}</code>
-              </div>
-              <div class="security-form">
-                <div class="preferences-field">
-                  <label for="security-enable-code">2. Introduce el código de 6 dígitos para confirmar</label>
-                  <input appUiControl id="security-enable-code" type="text" inputmode="numeric"
-                    autocomplete="one-time-code" maxlength="6" placeholder="000000"
-                    [value]="activationCode"
-                    (input)="onActivationCodeChange($any($event.target).value)"
-                    [disabled]="securityBusy" />
-                </div>
-                <div class="security-form__actions">
-                  <button type="button" appUiButton="secondary" (click)="twoFactorSetup = null; activationCode = ''"
-                    [disabled]="securityBusy">Cancelar</button>
-                  <button type="button" appUiButton="primary" (click)="enableTwoFactor()"
-                    [disabled]="!canEnableTwoFactor"
-                    [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Verificando...'">
-                    Confirmar y activar
-                  </button>
-                </div>
+              <div class="security-form__actions">
+                <button type="button" appUiButton="danger" (click)="disableTwoFactor()"
+                  [disabled]="!canDisableTwoFactor"
+                  [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Desactivando...'">
+                  Desactivar 2FA
+                </button>
               </div>
             </div>
+          </div>
 
-            <div *ngIf="!securityLoading && twoFactorEnabled" class="security-disable">
-              <strong>Desactivar verificación en dos pasos</strong>
-              <span>Para retirar esta protección debes confirmar tu contraseña y un código vigente de tu autenticador.</span>
-              <div class="security-form">
-                <div class="preferences-field">
-                  <label for="security-disable-password">Contraseña actual</label>
-                  <input appUiControl id="security-disable-password" type="password"
-                    autocomplete="current-password" [value]="disablePassword"
-                    (input)="disablePassword = $any($event.target).value"
-                    [disabled]="securityBusy" />
-                </div>
-                <div class="preferences-field">
-                  <label for="security-disable-code">Código de autenticación</label>
-                  <input appUiControl id="security-disable-code" type="text" inputmode="numeric"
-                    autocomplete="one-time-code" maxlength="6" placeholder="000000"
-                    [value]="disableCode"
-                    (input)="onDisableCodeChange($any($event.target).value)"
-                    [disabled]="securityBusy" />
-                </div>
-                <div class="security-form__actions">
-                  <button type="button" appUiButton="danger" (click)="disableTwoFactor()"
-                    [disabled]="!canDisableTwoFactor"
-                    [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Desactivando...'">
-                    Desactivar 2FA
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            
-          </section>
+          
+        </section>
         </div>
 
         <p class="preferences-change-hint" *ngIf="hasChanges">
@@ -277,94 +277,94 @@
 
         <ng-container *ngIf="!companyError">
           <div class="company-settings-grid">
-            <section class="company-settings-subsection" aria-labelledby="company-finance-title">
-              <h3 id="company-finance-title">Reglas financieras</h3>
-              <label class="preferences-toggle">
-                <input type="checkbox" [checked]="companyForm.applyLateFee"
-                  (change)="companyForm.applyLateFee = $any($event.target).checked" />
-                <span class="preferences-toggle__copy">
-                  <strong>Aplicar mora a cuotas vencidas</strong>
-                  <small>Activa el cálculo de mora según el porcentaje diario y los días de gracia.</small>
-                </span>
-              </label>
-              <div class="preferences-grid company-fields-grid">
-                <div class="preferences-field">
-                  <label for="company-late-fee">Porcentaje diario de mora (%)</label>
-                  <input appUiControl id="company-late-fee" class="company-settings-input" type="number" min="0" step="0.01"
-                    [value]="companyForm.lateFeePercentage ?? ''"
-                    (input)="onLateFeePercentageChange($any($event.target).value)" />
-                </div>
-                <div class="preferences-field">
-                  <label for="company-grace-days">Días de gracia</label>
-                  <input appUiControl id="company-grace-days" class="company-settings-input" type="number" min="0" step="1"
-                    [value]="companyForm.graceDays ?? 0"
-                    (input)="onGraceDaysChange($any($event.target).value)" />
-                </div>
+          <section class="company-settings-subsection" aria-labelledby="company-finance-title">
+            <h3 id="company-finance-title">Reglas financieras</h3>
+            <label class="preferences-toggle">
+              <input type="checkbox" [checked]="companyForm.applyLateFee"
+                (change)="companyForm.applyLateFee = $any($event.target).checked" />
+              <span class="preferences-toggle__copy">
+                <strong>Aplicar mora a cuotas vencidas</strong>
+                <small>Activa el cálculo de mora según el porcentaje diario y los días de gracia.</small>
+              </span>
+            </label>
+            <div class="preferences-grid company-fields-grid">
+              <div class="preferences-field">
+                <label for="company-late-fee">Porcentaje diario de mora (%)</label>
+                <input appUiControl id="company-late-fee" class="company-settings-input" type="number" min="0" step="0.01"
+                  [value]="companyForm.lateFeePercentage ?? ''"
+                  (input)="onLateFeePercentageChange($any($event.target).value)" />
               </div>
-            </section>
-
-            <section class="company-settings-subsection" aria-labelledby="company-regional-title">
-              <h3 id="company-regional-title">Formato regional</h3>
-              <p>Estos valores se comparten con todos los usuarios de la empresa.</p>
-              <div class="preferences-grid company-fields-grid">
-                <div class="preferences-field">
-                  <label for="company-date-format">Formato de fecha</label>
-                  <app-ui-select
-                    id="company-date-format"
-                    [value]="companyForm.dateFormatId"
-                    [options]="dateFormatOptions"
-                    [allowEmpty]="true"
-                    emptyLabel="Formato predeterminado"
-                    placeholder="Selecciona un formato"
-                    ariaLabel="Formato de fecha empresarial"
-                    (valueChange)="onCompanyDateFormatChange($event)" />
-                </div>
-                <div class="preferences-field">
-                  <label for="company-time-zone">Zona horaria</label>
-                  <app-ui-select
-                    id="company-time-zone"
-                    [value]="companyForm.timeZoneId"
-                    [options]="timeZoneOptions"
-                    [allowEmpty]="true"
-                    emptyLabel="Zona horaria predeterminada"
-                    placeholder="Selecciona una zona horaria"
-                    ariaLabel="Zona horaria empresarial"
-                    (valueChange)="onCompanyTimeZoneChange($event)" />
-                </div>
+              <div class="preferences-field">
+                <label for="company-grace-days">Días de gracia</label>
+                <input appUiControl id="company-grace-days" class="company-settings-input" type="number" min="0" step="1"
+                  [value]="companyForm.graceDays ?? 0"
+                  (input)="onGraceDaysChange($any($event.target).value)" />
               </div>
-            </section>
+            </div>
+          </section>
 
-            <section class="company-settings-subsection company-settings-subsection--wide" aria-labelledby="company-qr-title">
-              <h3 id="company-qr-title">Código QR de billetera</h3>
-              <div class="company-qr-layout">
-                <div class="preferences-field company-qr-editor">
-                  <label for="company-wallet-qr">URL o contenido del QR</label>
-                  <textarea appUiControl id="company-wallet-qr" class="company-settings-input company-qr-input" rows="4"
-                    maxlength="2048"
-                    [value]="companyForm.qrBilletera"
-                    (input)="onQrBilleteraChange($any($event.target).value)"
-                    aria-describedby="company-wallet-qr-help"></textarea>
-                  <small id="company-wallet-qr-help" class="company-qr-help">
-                    Pega el enlace o texto que deben leer las billeteras. La vista previa se genera localmente; el contenido no se envía a servicios externos.
-                  </small>
+          <section class="company-settings-subsection" aria-labelledby="company-regional-title">
+            <h3 id="company-regional-title">Formato regional</h3>
+            <p>Estos valores se comparten con todos los usuarios de la empresa.</p>
+            <div class="preferences-grid company-fields-grid">
+              <div class="preferences-field">
+                <label for="company-date-format">Formato de fecha</label>
+                <app-ui-select
+                  id="company-date-format"
+                  [value]="companyForm.dateFormatId"
+                  [options]="dateFormatOptions"
+                  [allowEmpty]="true"
+                  emptyLabel="Formato predeterminado"
+                  placeholder="Selecciona un formato"
+                  ariaLabel="Formato de fecha empresarial"
+                  (valueChange)="onCompanyDateFormatChange($event)" />
+              </div>
+              <div class="preferences-field">
+                <label for="company-time-zone">Zona horaria</label>
+                <app-ui-select
+                  id="company-time-zone"
+                  [value]="companyForm.timeZoneId"
+                  [options]="timeZoneOptions"
+                  [allowEmpty]="true"
+                  emptyLabel="Zona horaria predeterminada"
+                  placeholder="Selecciona una zona horaria"
+                  ariaLabel="Zona horaria empresarial"
+                  (valueChange)="onCompanyTimeZoneChange($event)" />
+              </div>
+            </div>
+          </section>
+
+          <section class="company-settings-subsection company-settings-subsection--wide" aria-labelledby="company-qr-title">
+            <h3 id="company-qr-title">Código QR de billetera</h3>
+            <div class="company-qr-layout">
+              <div class="preferences-field company-qr-editor">
+                <label for="company-wallet-qr">URL o contenido del QR</label>
+                <textarea appUiControl id="company-wallet-qr" class="company-settings-input company-qr-input" rows="4"
+                  maxlength="2048"
+                  [value]="companyForm.qrBilletera"
+                  (input)="onQrBilleteraChange($any($event.target).value)"
+                  aria-describedby="company-wallet-qr-help"></textarea>
+                <small id="company-wallet-qr-help" class="company-qr-help">
+                  Pega el enlace o texto que deben leer las billeteras. La vista previa se genera localmente; el contenido no se envía a servicios externos.
+                </small>
+              </div>
+              <div class="company-qr-preview" aria-live="polite">
+                <div *ngIf="qrPreviewDataUrl; else qrEmptyState" class="company-qr-preview__image">
+                  <img [src]="qrPreviewDataUrl" alt="Vista previa del código QR de la billetera" />
                 </div>
-                <div class="company-qr-preview" aria-live="polite">
-                  <div *ngIf="qrPreviewDataUrl; else qrEmptyState" class="company-qr-preview__image">
-                    <img [src]="qrPreviewDataUrl" alt="Vista previa del código QR de la billetera" />
+                <ng-template #qrEmptyState>
+                  <div class="company-qr-preview__empty">
+                    <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+                    <span>La vista previa del QR aparecerá aquí.</span>
                   </div>
-                  <ng-template #qrEmptyState>
-                    <div class="company-qr-preview__empty">
-                      <mat-icon aria-hidden="true">qr_code_2</mat-icon>
-                      <span>La vista previa del QR aparecerá aquí.</span>
-                    </div>
-                  </ng-template>
-                  
-                  <span class="company-qr-preview__caption" *ngIf="qrPreviewDataUrl">Vista previa del contenido configurado</span>
-                </div>
+                </ng-template>
+                
+                <span class="company-qr-preview__caption" *ngIf="qrPreviewDataUrl">Vista previa del contenido configurado</span>
               </div>
-            </section>
+            </div>
+          </section>
 
-            
+          
           </div>
 
           <footer class="company-settings-footer">
