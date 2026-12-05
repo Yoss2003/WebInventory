@@ -16,7 +16,7 @@
       </div>
 
       <app-ui-table-panel class="catalog-table-panel supplier-table-panel"
-        mode="fill" [loading]="initialLoading" label="proveedores">
+        *ngIf="initialLoading || hasLoaded" mode="fill" [loading]="initialLoading" label="proveedores">
         <div uiTablePanelContent class="supplier-table-viewport inv-core-table-wrap"
           appUiTablePaging="master-suppliers">
           <table class="supplier-table" [class.supplier-table-readonly]="!canManage">
@@ -61,7 +61,7 @@
                   </div>
                 </td>
               </tr>
-              <tr appUiTableEmptyRow *ngIf="!initialLoading && !filteredSuppliers.length"
+              <tr appUiTableEmptyRow *ngIf="!initialLoading && !supplierLoadError && !filteredSuppliers.length"
                 [colspan]="canManage ? 4 : 3" icon="inventory_2"
                 [message]="supplierSearch ? 'Sin coincidencias' : 'Aún no hay proveedores registrados'"
                 [hint]="supplierSearch ? 'Prueba otra búsqueda de proveedor o RUC.' : 'Consulta un RUC y registra tu primer proveedor desde el formulario.'" />
@@ -102,7 +102,7 @@
       </div>
 
       <app-ui-table-panel class="catalog-table-panel parameter-table-panel"
-        mode="fill" [loading]="initialLoading" label="parámetros generales">
+        *ngIf="initialLoading || hasLoaded" mode="fill" [loading]="initialLoading" label="parámetros generales">
         <div uiTablePanelContent class="parameter-table-viewport inv-core-table-wrap"
           appUiTablePaging="master-parameters">
           <table>
@@ -130,7 +130,7 @@
                   </button>
                 </td>
               </tr>
-              <tr appUiTableEmptyRow *ngIf="!initialLoading && !filteredParameters.length"
+              <tr appUiTableEmptyRow *ngIf="!initialLoading && !parameterLoadError && !filteredParameters.length"
                 [colspan]="canManage ? 4 : 3" icon="tune"
                 [message]="parameterSearch ? 'Sin resultados para la búsqueda.' : 'Sin parámetros generales visibles.'" />
             </tbody>
