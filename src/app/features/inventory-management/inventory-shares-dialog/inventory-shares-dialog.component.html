@@ -63,6 +63,9 @@
               </button>
             </td>
           </tr>
+          <tr appUiTableEmptyRow *ngIf="!loading && !error && !shares.length"
+            [colspan]="4" icon="group_off" message="No hay personas con acceso"
+            hint="Este inventario todavía no tiene colaboradores autorizados." />
         </tbody>
       </table>
     </div>
@@ -70,10 +73,6 @@
     </app-ui-table-panel>
 
 
-    <div class="shares-dialog-empty" *ngIf="!loading && !error && !shares.length">
-      <mat-icon aria-hidden="true">group_off</mat-icon>
-      <strong>No hay personas con acceso</strong>
-      <p>Este inventario todavía no tiene colaboradores autorizados.</p>
-    </div>
+
   </div>
 </app-modal-shell>
