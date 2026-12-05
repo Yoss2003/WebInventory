@@ -64,7 +64,7 @@
             </tr>
             <tr appUiTableEmptyRow *ngIf="!loading && !benefits.length"
               [colspan]="data.canManage ? 5 : 4" icon="loyalty"
-              message="Este cliente aún no tiene beneficios configurados." />
+              message="Este cliente aún no tiene beneficios configurados."></tr>
           </tbody>
         </table>
       </div>
@@ -103,7 +103,7 @@
             </tr>
             <tr appUiTableEmptyRow *ngIf="!loading && !history.length"
               [colspan]="7" icon="receipt_long"
-              message="Todavía no hay ventas vinculadas a este cliente." />
+              message="Todavía no hay ventas vinculadas a este cliente."></tr>
           </tbody>
         </table>
       </div>
