@@ -1,6 +1,6 @@
-$bg: #111820;
-$panel: #19232e;
-$line: #344556;
+$bg: var(--inv-panel-subtle);
+$panel: var(--inv-panel-raised);
+$line: var(--inv-line);
 $accent: var(--inv-company-accent, #a2d149);
 $on-accent: var(--inv-company-on-accent, #12202b);
 $muted: #a8b5c2;
@@ -13,7 +13,7 @@ $muted: #a8b5c2;
   min-height: 0;
   max-height: calc(100dvh - 28px);
   overflow: hidden;
-  color: #e8eef5;
+  color: var(--inv-text);
   font-family: Roboto, 'Segoe UI', sans-serif;
 }
 
@@ -32,7 +32,7 @@ $muted: #a8b5c2;
   max-height: none;
   overflow: hidden;
   border-radius: 17px;
-  color: #e8eef5;
+  color: var(--inv-text);
 
   &.ui-v2-dialog--special {
     border: 0;
@@ -78,7 +78,7 @@ $muted: #a8b5c2;
 
 .category-stepper {
   background: transparent;
-  color: #e8eef5;
+  color: var(--inv-text);
 }
 
 :host ::ng-deep .category-modal .category-stepper .mat-horizontal-stepper-header-container {
@@ -109,11 +109,11 @@ $muted: #a8b5c2;
 }
 
 .section-card {
-  border: 1px solid #516173;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 13px;
   padding: 19px 21px;
   min-width: 0;
-  background: linear-gradient(140deg, #19232e, #151e27);
+  background: linear-gradient(140deg, var(--inv-panel-raised), #151e27);
 }
 
 .section-heading {
@@ -290,7 +290,7 @@ $muted: #a8b5c2;
   border: 1px solid #6c8094;
   border-radius: 8px;
   background: #111922;
-  color: #f2f8fc;
+  color: var(--inv-text-strong);
   cursor: pointer;
   text-align: left;
 
@@ -331,21 +331,21 @@ $muted: #a8b5c2;
   line-height: 1.4;
 
   &--error {
-    color: #ff9c9c;
+    color: var(--inv-danger);
   }
 }
 
 :host ::ng-deep .category-modal .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox__background {
-  background-color: var(--inv-company-accent, #a2d149);
-  border-color: var(--inv-company-accent, #a2d149);
+  background-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-ink);
 }
 
 .category-modal .mat-mdc-slide-toggle {
-  --mdc-switch-selected-handle-color: var(--inv-company-accent, #a2d149);
-  --mdc-switch-selected-track-color: color-mix(in srgb, var(--inv-company-accent, #a2d149) 52%, #17222d);
-  --mdc-switch-selected-focus-handle-color: var(--inv-company-accent, #a2d149);
-  --mdc-switch-selected-hover-handle-color: var(--inv-company-accent, #a2d149);
-  --mdc-switch-selected-pressed-handle-color: var(--inv-company-accent, #a2d149);
+  --mdc-switch-selected-handle-color: var(--inv-brand-ink);
+  --mdc-switch-selected-track-color: color-mix(in srgb, var(--inv-company-accent, #a2d149) 52%, var(--inv-panel));
+  --mdc-switch-selected-focus-handle-color: var(--inv-brand-ink);
+  --mdc-switch-selected-hover-handle-color: var(--inv-brand-ink);
+  --mdc-switch-selected-pressed-handle-color: var(--inv-brand-ink);
 }
 
 .attributes-layout {
@@ -461,10 +461,10 @@ $muted: #a8b5c2;
 
 .tag-btn {
   appearance: none;
-  border: 1px solid #536272;
+  border: 1px solid var(--inv-border-strong);
   background: #131d26;
   border-radius: 30px;
-  color: #c5d1dc;
+  color: var(--inv-muted-strong);
   font-size: 11px;
   font-weight: 650;
   min-height: 31px;
@@ -478,14 +478,14 @@ $muted: #a8b5c2;
 
   &.active {
     border-color: $accent;
-    background: color-mix(in srgb, $accent 23%, #121b25);
+    background: color-mix(in srgb, $accent 23%, var(--inv-panel-subtle));
     color: $accent;
   }
 
   &.warning {
-    border-color: #e8b55a;
-    background: #60431b;
-    color: #ffebb8;
+    border-color: var(--inv-warning);
+    background: var(--inv-warning-bg);
+    color: var(--inv-warning);
   }
 
   &:disabled,
@@ -635,7 +635,7 @@ $muted: #a8b5c2;
   padding: 14px 16px;
   border-radius: 10px;
   border: 1px dashed color-mix(in srgb, $accent 50%, #516271);
-  background: #0d151d;
+  background: var(--inv-panel-subtle);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -664,7 +664,7 @@ $muted: #a8b5c2;
   justify-content: space-between;
   gap: 12px;
   padding: 12px 20px;
-  background: #17222d;
+  background: var(--inv-panel);
   border-top: 1px solid $line;
 
   span {
