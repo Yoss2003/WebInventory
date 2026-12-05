@@ -6,7 +6,7 @@
   min-height: 0;
   max-height: calc(100dvh - 28px);
   overflow: hidden;
-  color: #edf4fc;
+  color: var(--inv-text);
 }
 
 .sale-dialog {
@@ -90,7 +90,7 @@
   box-sizing: content-box;
   padding: 9px;
   border-radius: 9px;
-  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 12%, #19232e);
+  background: color-mix(in srgb, var(--inv-company-accent, #a2d149) 12%, var(--inv-panel));
   color: var(--inv-brand-ink);
 }
 
