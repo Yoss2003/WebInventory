@@ -1,9 +1,10 @@
-$bg: #11161d;
-$panel: #19232e;
-$line: #334353;
-$text: #edf1f5;
-$muted: #a4afbe;
+$bg: var(--inv-bg);
+$panel: var(--inv-panel);
+$line: var(--inv-line);
+$text: var(--inv-text);
+$muted: var(--inv-muted);
 $lime: var(--inv-company-accent, #a2d149);
+$brand-ink: var(--inv-brand-ink);
 
 :host {
   display: block;
@@ -98,8 +99,8 @@ $lime: var(--inv-company-accent, #a2d149);
     text-align: left;
     border-radius: 9px;
     border: 1px solid transparent;
-    background: #18212b;
-    color: #c1cbd8;
+    background: var(--inv-panel);
+    color: var(--inv-muted-strong);
     font: inherit;
     font-size: 12px;
     font-weight: 650;
@@ -113,19 +114,19 @@ $lime: var(--inv-company-accent, #a2d149);
     }
 
     &:hover {
-      background: #23303b;
+      background: var(--inv-panel-hover);
     }
 
     &.active {
       background: var(--inv-brand-soft);
-      color: $lime;
-      border-color: $lime;
+      color: $brand-ink;
+      border-color: $brand-ink;
     }
   }
 
   .sidebar-tip {
     margin: 15px 6px 0;
-    color: #8997a8;
+    color: var(--inv-muted);
     font-size: 11px;
     line-height: 1.45;
   }
@@ -144,19 +145,19 @@ $lime: var(--inv-company-accent, #a2d149);
 .field-tile label,
 .finance-label label,
 .media-label {
-  color: #d9e2ed;
+  color: var(--inv-muted-strong);
   font-size: 12px;
   font-weight: 650;
   line-height: 1.35;
 }
 
 .required {
-  color: $lime;
+  color: $brand-ink;
 }
 
 .error-text {
   font-size: 11px;
-  color: #ff9c9c;
+  color: var(--inv-danger);
 }
 
 .form-grid .form-group > label,
@@ -187,7 +188,7 @@ $lime: var(--inv-company-accent, #a2d149);
   margin-left: auto;
   min-width: 0;
   max-width: 56%;
-  color: #a9bdcb;
+  color: var(--inv-muted);
   font-size: 10px;
   line-height: 1.3;
   font-weight: 500;
@@ -197,7 +198,7 @@ $lime: var(--inv-company-accent, #a2d149);
   overflow: hidden;
 
   &.is-error {
-    color: #ff929b;
+    color: var(--inv-danger);
   }
 
   .catalog-retry {
@@ -215,7 +216,7 @@ $lime: var(--inv-company-accent, #a2d149);
   padding-top: 16px;
 
   label {
-    color: $lime;
+    color: $brand-ink;
   }
 }
 
@@ -230,7 +231,7 @@ $lime: var(--inv-company-accent, #a2d149);
     position: absolute;
     right: 13px;
     top: 11px;
-    color: #8997a8;
+    color: var(--inv-muted);
     width: 19px;
     height: 19px;
     font-size: 19px;
@@ -261,7 +262,7 @@ button[appUiButton].article-icon-btn {
 }
 
 .media-label {
-  color: $lime;
+  color: $brand-ink;
 }
 
 .upload-box,
@@ -270,8 +271,8 @@ button[appUiButton].article-icon-btn {
   width: 100%;
   height: 255px;
   border-radius: 10px;
-  background: #151e28;
-  border: 1px dashed #637384;
+  background: var(--inv-panel);
+  border: 1px dashed var(--inv-border-strong);
   overflow: hidden;
 }
 
@@ -286,7 +287,7 @@ button[appUiButton].article-icon-btn {
   font: inherit;
 
   mat-icon {
-    color: #c6d1df;
+    color: var(--inv-muted-strong);
     width: 32px;
     height: 32px;
     font-size: 32px;
@@ -302,8 +303,8 @@ button[appUiButton].article-icon-btn {
   }
 
   &:hover {
-    border-color: $lime;
-    background: #202d31;
+    border-color: $brand-ink;
+    background: var(--inv-success-bg);
   }
 }
 
@@ -328,8 +329,8 @@ button[appUiButton].article-icon-btn {
   display: grid;
   place-items: center;
   border-style: solid;
-  border-color: #52697c;
-  background: #101820;
+  border-color: var(--inv-border);
+  background: var(--inv-panel-subtle);
 
   img {
     width: 100%;
@@ -350,8 +351,8 @@ button[appUiButton].article-icon-btn {
   padding: 5px 9px;
   border: 1px solid #5a6c7e;
   border-radius: 7px;
-  background: #223140;
-  color: #edf4fb;
+  background: var(--inv-panel-head);
+  color: var(--inv-text);
   font: inherit;
   font-size: 11px;
   font-weight: 650;
@@ -367,13 +368,13 @@ button[appUiButton].article-icon-btn {
   }
 
   &:hover:not(:disabled) {
-    background: #35495c;
-    border-color: $lime;
+    background: var(--inv-button-secondary-hover-bg);
+    border-color: $brand-ink;
   }
 
   &.primary {
     background: $lime;
-    border-color: $lime;
+    border-color: $brand-ink;
     color: var(--inv-company-on-accent, #12202b);
 
     &:hover:not(:disabled) {
@@ -382,12 +383,12 @@ button[appUiButton].article-icon-btn {
   }
 
   &.danger {
-    background: #3e2229;
-    color: #ffb3b3;
-    border-color: #85565d;
+    background: var(--inv-danger-bg);
+    color: var(--inv-danger);
+    border-color: var(--inv-danger-border);
 
     &:hover:not(:disabled) {
-      background: #62303a;
+      background: var(--inv-button-danger-hover-bg);
     }
   }
 
@@ -405,7 +406,7 @@ button[appUiButton].article-icon-btn {
   overflow: hidden;
   border: 1px solid #87ad41;
   border-radius: 10px;
-  background: #080e14;
+  background: var(--inv-panel-subtle);
 }
 
 .camera-video {
@@ -452,7 +453,7 @@ button[appUiButton].article-icon-btn {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 10px;
-  color: #b6c5d2;
+  color: var(--inv-muted);
 }
 
 .preview-expand {
@@ -464,8 +465,8 @@ button[appUiButton].article-icon-btn {
   align-items: center;
   gap: 5px;
   padding: 6px 9px;
-  color: #f6fbff;
-  background: rgba(15, 24, 35, 0.92);
+  color: var(--inv-text-strong);
+  background: color-mix(in srgb, var(--inv-panel) 92%, transparent);
   border: 1px solid rgba(174, 195, 216, 0.75);
   border-radius: 8px;
   font: inherit;
@@ -481,8 +482,8 @@ button[appUiButton].article-icon-btn {
 
   &:hover,
   &:focus-visible {
-    border-color: $lime;
-    background: #263849;
+    border-color: $brand-ink;
+    background: var(--inv-button-secondary-bg);
   }
 }
 
@@ -519,9 +520,9 @@ button[appUiButton].article-icon-btn {
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  border: 1px solid #3f5265;
+  border: 1px solid var(--inv-border);
   border-radius: 10px;
-  background: rgba(12, 20, 28, 0.28);
+  background: color-mix(in srgb, var(--inv-panel) 28%, transparent);
 
   .error-text {
     font-size: 10px;
@@ -529,8 +530,8 @@ button[appUiButton].article-icon-btn {
   }
 
   .custom-input[readonly] {
-    background: #202d3a;
-    color: #d4e9f7;
+    background: var(--inv-panel-head);
+    color: var(--inv-muted-strong);
     cursor: default;
   }
 }
@@ -544,7 +545,7 @@ button[appUiButton].article-icon-btn {
   flex-wrap: nowrap;
 
   mat-icon {
-    color: $lime;
+    color: $brand-ink;
     flex: none;
     width: 20px;
     height: 20px;
@@ -561,7 +562,7 @@ button[appUiButton].article-icon-btn {
 
   .unit-lock {
     margin-left: auto;
-    color: #c8d8e6;
+    color: var(--inv-muted-strong);
     font-size: 17px;
     width: 17px;
     height: 17px;
@@ -570,13 +571,13 @@ button[appUiButton].article-icon-btn {
 
 .fixed-factor {
   font-size: 10px;
-  color: #b3c9d8;
+  color: var(--inv-muted);
   margin-left: 5px;
   white-space: nowrap;
 }
 
 .units-load-error {
-  color: #ffaaaa;
+  color: var(--inv-danger);
   font-size: 11px;
 }
 
@@ -614,9 +615,9 @@ button[appUiButton].article-icon-btn {
   align-items: center;
   gap: 14px;
   padding: 14px;
-  border: 1px solid #3f5265;
+  border: 1px solid var(--inv-border);
   border-radius: 9px;
-  background: rgba(12, 20, 28, 0.28);
+  background: color-mix(in srgb, var(--inv-panel) 28%, transparent);
 }
 
 .finance-label {
@@ -626,7 +627,7 @@ button[appUiButton].article-icon-btn {
   min-width: 0;
 
   mat-icon {
-    color: $lime;
+    color: $brand-ink;
     flex: none;
     width: 20px;
     height: 20px;
@@ -651,26 +652,26 @@ button[appUiButton].article-icon-btn {
   margin-top: 0;
   min-width: 0;
   border-radius: 11px;
-  border: 1px solid color-mix(in srgb, $lime 45%, #4c6071);
-  background: linear-gradient(130deg, #1b2b2c, #172530);
+  border: 1px solid color-mix(in srgb, $lime 45%, var(--inv-border-strong));
+  background: linear-gradient(130deg, var(--inv-success-bg), var(--inv-panel));
   overflow: hidden;
 
   .dash-header strong {
-    color: #eff8fc;
+    color: var(--inv-text);
   }
 
   &:not(.is-loss) .metric .value {
-    color: $lime;
+    color: $brand-ink;
   }
 
   &.is-loss {
-    border-color: #9d5253;
-    background: linear-gradient(120deg, #352128, #281d22);
+    border-color: var(--inv-danger-border);
+    background: linear-gradient(120deg, var(--inv-danger-bg), var(--inv-danger-bg));
 
     .dash-header mat-icon,
     .metric mat-icon,
     .metric .value {
-      color: #ffaaaa;
+      color: var(--inv-danger);
     }
   }
 }
@@ -683,7 +684,7 @@ button[appUiButton].article-icon-btn {
   border-bottom: 1px solid rgba(224, 240, 197, 0.16);
 
   > mat-icon {
-    color: $lime;
+    color: $brand-ink;
     width: 22px;
     height: 22px;
     font-size: 22px;
@@ -696,13 +697,13 @@ button[appUiButton].article-icon-btn {
   }
 
   strong {
-    color: #e5f0d4;
+    color: var(--inv-success);
     font-size: 13px;
   }
 
   p {
     font-size: 11px;
-    color: #b5c6b4;
+    color: var(--inv-muted);
     margin: 3px 0 0;
     line-height: 1.35;
   }
@@ -728,14 +729,14 @@ button[appUiButton].article-icon-btn {
   }
 
   mat-icon {
-    color: $lime;
+    color: $brand-ink;
     width: 21px;
     height: 21px;
     font-size: 21px;
   }
 
   .label {
-    color: #d6e4cf;
+    color: var(--inv-success);
     font-size: 11px;
     line-height: 1.25;
   }
@@ -754,11 +755,11 @@ button[appUiButton].article-icon-btn {
   gap: 8px;
   margin: 7px 12px 0;
   font-size: 11px;
-  color: #d0e0ef;
+  color: var(--inv-muted-strong);
   cursor: pointer;
 
   input {
-    accent-color: $lime;
+    accent-color: $brand-ink;
     width: 15px;
     height: 15px;
   }
@@ -770,7 +771,7 @@ button[appUiButton].article-icon-btn {
   gap: 6px 12px;
   margin: 0 11px 10px;
   padding-top: 8px;
-  border-top: 1px solid #496052;
+  border-top: 1px solid var(--inv-success-border);
 
   > div {
     display: flex;
@@ -783,17 +784,17 @@ button[appUiButton].article-icon-btn {
   }
 
   span {
-    color: #b8c9bc;
+    color: var(--inv-muted);
   }
 
   strong {
-    color: #eff8e9;
+    color: var(--inv-text);
     white-space: nowrap;
   }
 
   .igv-total {
     grid-column: 1 / -1;
-    border-top: 1px solid #496052;
+    border-top: 1px solid var(--inv-success-border);
     padding-top: 7px;
   }
 }
@@ -807,7 +808,7 @@ button[appUiButton].article-icon-btn {
   gap: 10px;
   margin-top: 12px;
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, $lime 38%, #40566a);
+  border: 1px solid color-mix(in srgb, $lime 38%, var(--inv-border));
   border-radius: 10px;
   background: linear-gradient(115deg, rgba(24, 43, 54, 0.94), rgba(17, 31, 43, 0.92));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
@@ -817,7 +818,7 @@ button[appUiButton].article-icon-btn {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #dce8f1;
+  color: var(--inv-muted-strong);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.35;
@@ -826,7 +827,7 @@ button[appUiButton].article-icon-btn {
     flex: 0 0 18px;
     width: 18px;
     height: 18px;
-    color: $lime;
+    color: $brand-ink;
     font-size: 18px;
   }
 }
@@ -845,12 +846,12 @@ button[appUiButton].article-icon-btn {
     border: 1px solid #3a5265;
     border-radius: 7px;
     background: rgba(7, 17, 27, 0.42);
-    color: #aebfce;
+    color: var(--inv-muted);
     font-size: 11px;
   }
 
   strong {
-    color: #f0f6fb;
+    color: var(--inv-text);
     font-size: 11px;
     font-variant-numeric: tabular-nums;
   }
@@ -858,14 +859,14 @@ button[appUiButton].article-icon-btn {
 
 .exchange-rate-note {
   margin: 10px 0 0;
-  color: #a9c3d0;
+  color: var(--inv-muted);
   font-size: 11px;
   line-height: 1.5;
 }
 
 .exchange-rate-warning {
   margin: 8px 0 0;
-  color: #f0c47c;
+  color: var(--inv-warning);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -895,8 +896,8 @@ button[appUiButton].article-icon-btn {
 }
 
 .scanner-container {
-  background: #151e28;
-  border: 1px solid #3f5265;
+  background: var(--inv-panel);
+  border: 1px solid var(--inv-border);
   border-radius: 12px;
   width: 100%;
   max-width: 480px;
@@ -908,8 +909,8 @@ button[appUiButton].article-icon-btn {
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
-    background: #1a2530;
-    border-bottom: 1px solid #2a3746;
+    background: var(--inv-panel);
+    border-bottom: 1px solid var(--inv-line);
 
     h4 {
       margin: 0;
@@ -969,10 +970,10 @@ button[appUiButton].article-icon-btn {
   max-width: calc(100vw - 28px);
   max-height: calc(100dvh - 28px);
   margin: auto;
-  border: 1px solid #62768c;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 16px;
-  background: #121b25;
-  color: #eaf1f7;
+  background: var(--inv-panel-subtle);
+  color: var(--inv-text);
   box-shadow: 0 20px 80px rgba(0, 0, 0, 0.68);
   overflow: hidden;
   font-family: Roboto, 'Segoe UI', sans-serif;
@@ -998,8 +999,8 @@ button[appUiButton].article-icon-btn {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  border-bottom: 1px solid #33485e;
-  background: #202f3e;
+  border-bottom: 1px solid var(--inv-line);
+  background: var(--inv-panel-head);
 }
 
 .media-lightbox-heading {
@@ -1009,7 +1010,7 @@ button[appUiButton].article-icon-btn {
   min-width: 0;
 
   > mat-icon {
-    color: $lime;
+    color: $brand-ink;
     flex: none;
   }
 
@@ -1022,7 +1023,7 @@ button[appUiButton].article-icon-btn {
   p {
     margin: 3px 0 0;
     font-size: 11px;
-    color: #b8c6d4;
+    color: var(--inv-muted);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -1040,10 +1041,10 @@ button[appUiButton].article-icon-btn {
 .media-viewer-control {
   display: inline-grid;
   place-items: center;
-  border: 1px solid #62778a;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 7px;
-  background: #263849;
-  color: #f4f8fc;
+  background: var(--inv-button-secondary-bg);
+  color: var(--inv-text);
   width: 34px;
   height: 34px;
   cursor: pointer;
@@ -1056,7 +1057,7 @@ button[appUiButton].article-icon-btn {
 
   &:hover:not(:disabled),
   &:focus-visible {
-    border-color: $lime;
+    border-color: $brand-ink;
   }
 
   &:disabled {
@@ -1065,8 +1066,8 @@ button[appUiButton].article-icon-btn {
   }
 
   &.close-viewer {
-    background: #3c252c;
-    border-color: #8b5965;
+    background: var(--inv-danger-bg);
+    border-color: var(--inv-danger-border);
   }
 }
 
@@ -1076,15 +1077,15 @@ button[appUiButton].article-icon-btn {
   justify-content: center;
   gap: 1px;
   padding: 0 5px;
-  border: 1px solid #62778a;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 7px;
-  background: #172633;
-  color: #f4f8fc;
+  background: var(--inv-panel);
+  color: var(--inv-text);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 
   &:focus-within {
-    border-color: $lime;
+    border-color: $brand-ink;
   }
 
   input {
@@ -1112,7 +1113,7 @@ button[appUiButton].article-icon-btn {
   flex: 1;
   min-height: 0;
   min-width: 0;
-  background: #071019;
+  background: var(--inv-panel-subtle);
   overflow: auto;
 
   &.is-image {
@@ -1159,8 +1160,8 @@ button[appUiButton].article-icon-btn {
   padding: 7px 14px;
   text-align: center;
   color: #aab9c9;
-  border-top: 1px solid #33485e;
-  background: #172430;
+  border-top: 1px solid var(--inv-line);
+  background: var(--inv-panel);
   font-size: 11px;
   line-height: 1.4;
 }
@@ -1211,7 +1212,7 @@ button[appUiButton].article-icon-btn {
 .multi-scanner-modal {
   width: min(760px, calc(100vw - 28px));
   height: min(640px, calc(100dvh - 28px));
-  border: 1px solid color-mix(in srgb, $lime 54%, #6c8292);
+  border: 1px solid color-mix(in srgb, $lime 54%, var(--inv-border-strong));
   border-radius: 17px;
   box-shadow:
     0 20px 60px rgba(0, 0, 0, 0.72),
@@ -1237,7 +1238,7 @@ button[appUiButton].article-icon-btn {
 
 .multi-scanner-body {
   padding: 20px;
-  background: #071019;
+  background: var(--inv-panel-subtle);
   overflow-y: auto;
 }
 
@@ -1255,14 +1256,14 @@ button[appUiButton].article-icon-btn {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #121b25;
+  background: var(--inv-panel-subtle);
   padding: 10px 14px;
-  border: 1px solid #33485e;
+  border: 1px solid var(--inv-line);
   border-radius: 8px;
 
   .entry-label {
     font-weight: 700;
-    color: $lime;
+    color: $brand-ink;
     min-width: 100px;
   }
 
@@ -1339,8 +1340,8 @@ button[appUiButton].article-icon-btn {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 3px solid color-mix(in srgb, $lime 22%, #2a3948);
-  border-top-color: $lime;
+  border: 3px solid color-mix(in srgb, $lime 22%, var(--inv-border-strong));
+  border-top-color: $brand-ink;
   animation: edit-spin 750ms linear infinite;
 }
 
