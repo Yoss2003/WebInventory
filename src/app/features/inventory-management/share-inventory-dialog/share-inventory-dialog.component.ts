@@ -149,6 +149,7 @@ export class ShareInventoryDialogComponent implements OnInit {
           ? 'La consulta de accesos tardó demasiado. Puedes volver a intentarlo.'
           : String(err?.error?.error || 'No se pudieron consultar las personas con acceso a este inventario.');
         this.toast.error(this.sharesError, 'Compartir inventario');
+        this.toast.error(this.sharesError, 'Compartir inventario');
         this.cdr.markForCheck();
       }
     });
@@ -254,6 +255,7 @@ export class ShareInventoryDialogComponent implements OnInit {
         this.error = err?.name === 'TimeoutError'
           ? 'La autorización tardó demasiado en responder. Comprueba el acceso antes de volver a intentarlo.'
           : String(err?.error?.error || 'No se pudo compartir el inventario.');
+        this.toast.error(this.error, 'Compartir inventario');
         this.toast.error(this.error, 'Compartir inventario');
         this.cdr.markForCheck();
       }
