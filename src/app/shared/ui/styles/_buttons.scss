@@ -56,6 +56,18 @@
   background: var(--inv-company-accent);
   border-color: var(--inv-company-accent);
   color: var(--inv-company-on-accent);
+
+  &:hover:not(:disabled) {
+    background: var(--inv-company-accent);
+    border-color: var(--inv-company-accent);
+    filter: brightness(.94);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--inv-company-accent);
+    border-color: var(--inv-company-accent);
+    filter: brightness(.88);
+  }
 }
 
 .ui-v2-button--secondary,
