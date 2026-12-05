@@ -21,7 +21,7 @@
     <app-ui-table-panel class="inv-page-table-panel history-table-panel" *ngIf="!error" mode="fill" [loading]="loading && !hasLoaded" label="movimientos">
       <div uiTablePanelContent class="table-wrapper inv-core-table-wrap"
         appUiTablePaging="master-history">
-        <table *ngIf="items.length">
+        <table>
           <thead><tr><th>Fecha</th><th>Tipo</th><th>Inventario</th><th>Propietario</th><th>Responsable</th><th>Artículo</th><th>Cantidad</th><th>Observación</th></tr></thead>
           <tbody><tr *ngFor="let row of items">
             <td>{{row.movementDate | companyDate:'datetime'}}</td>
@@ -32,9 +32,11 @@
             <td>{{row.articleName | cleanArticleName}} <small>{{row.articleCode}}</small></td>
             <td>{{row.amount ?? '—'}}</td>
             <td>{{row.observation || '—'}}</td>
-          </tr></tbody>
+          </tr>
+          <tr appUiTableEmptyRow *ngIf="!items.length && !loading" [colspan]="8"
+            icon="history" message="No existen movimientos para estos filtros." />
+        </tbody>
         </table>
-        <app-ui-empty-state *ngIf="!items.length && !loading" icon="history" message="No existen movimientos para estos filtros." />
       </div>
       <app-ui-pagination [totalItems]="total" [page]="page" [pageSize]="pageSize" (pageChange)="changePage($event)" (pageSizeChange)="changePageSize($event)" label="movimientos" loadingId="master-history" />
     </app-ui-table-panel>
