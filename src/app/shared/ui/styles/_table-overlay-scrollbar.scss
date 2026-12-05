@@ -17,7 +17,7 @@
   padding: 0;
   overflow: hidden;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--inv-panel) 82%, transparent);
+  background: var(--inv-scroll-track-bg);
   touch-action: none;
   cursor: pointer;
   user-select: none;
@@ -38,7 +38,7 @@
   outline-offset: 2px;
 }
 .inv-table-scroll-track:hover .inv-table-scroll-thumb {
-  background: var(--inv-company-accent);
+  background: var(--inv-scroll-thumb-hover-bg);
 }
 @media (prefers-reduced-motion: reduce) {
   .inv-table-scroll-track, .inv-table-scroll-thumb { transition: none; }

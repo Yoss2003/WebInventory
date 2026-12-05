@@ -13,6 +13,43 @@
   --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 55%, var(--inv-border));
   --inv-brand-focus: color-mix(in srgb, var(--inv-company-accent) 72%, var(--inv-border));
 
+  /* Roles específicos de componentes: conservan los valores oscuros históricos. */
+  --inv-search-bg: #101a24;
+  --inv-search-border: #60788a;
+  --inv-search-icon: #a6bac9;
+  --inv-search-hover-border: #91a8b7;
+  --inv-search-focus-border: var(--inv-company-accent);
+  --inv-search-focus-shadow: color-mix(in srgb, var(--inv-company-accent) 13%, transparent);
+  --inv-workspace-border: #4f697b;
+  --inv-workspace-bg: #172630;
+  --inv-workspace-text: #e7f1f9;
+  --inv-workspace-label: #c8d9e8;
+  --inv-workspace-input-border: #5b7588;
+  --inv-workspace-input-text: #eff6fb;
+  --inv-catalog-match-bg: #17232f;
+  --inv-catalog-match-text: #eef5fa;
+  --inv-catalog-match-border: #425464;
+  --inv-catalog-match-meta: #b6c6d4;
+  --inv-category-empty-text: #a3b9ca;
+  --inv-master-inactive-border: #925764;
+  --inv-master-inactive-bg: #493038;
+  --inv-master-inactive-text: #ffbdc4;
+  --inv-scroll-track-bg: color-mix(in srgb, #273947 82%, transparent);
+  --inv-scroll-thumb-hover-bg: color-mix(in srgb, var(--inv-company-accent, #9226e8) 82%, white);
+  --inv-modal-brand-outline: color-mix(in srgb, var(--inv-brand) 75%, white);
+  --inv-modal-action-outline: color-mix(in srgb, var(--inv-brand) 80%, white);
+  --inv-table-skeleton-overlay: color-mix(in srgb, var(--inv-panel-bg, #111a23) 88%, transparent);
+  --inv-outputs-hint-border: #405669;
+  --inv-outputs-hint-bg: #142430;
+  --inv-outputs-hint-text: #aebfce;
+  --inv-loading-text: var(--inv-text-secondary, #c6d8e8);
+  --inv-loading-track: rgba(163, 189, 215, 0.4);
+  --inv-category-toggle-enabled-border: color-mix(in srgb, var(--inv-company-accent, #a2d149) 55%, var(--inv-border));
+  --inv-category-toggle-enabled-bg: color-mix(in srgb, var(--inv-company-accent, #a2d149) 10%, var(--inv-panel-subtle));
+  --inv-category-switch-track-selected: color-mix(in srgb, var(--inv-company-accent, #a2d149) 52%, var(--inv-panel));
+  --inv-category-chip-active-border: var(--inv-brand-ink);
+  --inv-category-chip-active-bg: color-mix(in srgb, var(--inv-company-accent, #a2d149) 23%, var(--inv-panel-subtle));
+
   /* Paleta base OmniStock. El tema claro deriva estos mismos tonos; no introduce
      una identidad cromática alternativa. */
   --inv-base-bg: #11161d;
@@ -212,6 +249,43 @@
   --inv-skeleton-mid: #B8C9D3;
   --inv-skeleton-end: #CBD8E0;
   --inv-skeleton-static: #C5D4DE;
+
+  /* Adaptaciones de los componentes compartidos, sin alterar sus estilos oscuros. */
+  --inv-search-bg: var(--inv-input-bg);
+  --inv-search-border: var(--inv-border);
+  --inv-search-icon: var(--inv-muted);
+  --inv-search-hover-border: var(--inv-border-strong);
+  --inv-search-focus-border: var(--inv-brand-focus);
+  --inv-search-focus-shadow: color-mix(in srgb, var(--inv-brand-focus) 20%, transparent);
+  --inv-workspace-border: var(--inv-border);
+  --inv-workspace-bg: var(--inv-panel);
+  --inv-workspace-text: var(--inv-text);
+  --inv-workspace-label: var(--inv-muted-strong);
+  --inv-workspace-input-border: var(--inv-border-strong);
+  --inv-workspace-input-text: var(--inv-text);
+  --inv-catalog-match-bg: var(--inv-panel);
+  --inv-catalog-match-text: var(--inv-text);
+  --inv-catalog-match-border: var(--inv-line);
+  --inv-catalog-match-meta: var(--inv-muted);
+  --inv-category-empty-text: var(--inv-muted);
+  --inv-master-inactive-border: var(--inv-neutral-border);
+  --inv-master-inactive-bg: var(--inv-neutral-bg);
+  --inv-master-inactive-text: var(--inv-neutral);
+  --inv-scroll-track-bg: color-mix(in srgb, var(--inv-panel) 82%, transparent);
+  --inv-scroll-thumb-hover-bg: var(--inv-company-accent);
+  --inv-modal-brand-outline: var(--inv-brand-border);
+  --inv-modal-action-outline: var(--inv-brand-border);
+  --inv-table-skeleton-overlay: color-mix(in srgb, var(--inv-panel) 88%, transparent);
+  --inv-outputs-hint-border: var(--inv-border);
+  --inv-outputs-hint-bg: var(--inv-panel-subtle);
+  --inv-outputs-hint-text: var(--inv-muted-strong);
+  --inv-loading-text: var(--inv-muted-strong);
+  --inv-loading-track: color-mix(in srgb, var(--inv-border-strong) 55%, transparent);
+  --inv-category-toggle-enabled-border: var(--inv-brand-border);
+  --inv-category-toggle-enabled-bg: var(--inv-interactive-selected-bg);
+  --inv-category-switch-track-selected: var(--inv-interactive-selected-bg);
+  --inv-category-chip-active-border: var(--inv-brand-border);
+  --inv-category-chip-active-bg: var(--inv-interactive-selected-bg);
 }
 
 :root[data-inv-compact-view='true'] {

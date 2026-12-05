@@ -50,6 +50,6 @@
   display: grid;
   grid-template-rows: repeat(6, minmax(42px, 1fr));
   overflow: hidden;
-  background: color-mix(in srgb, var(--inv-panel) 88%, transparent);
+  background: var(--inv-table-skeleton-overlay);
   pointer-events: none;
 }

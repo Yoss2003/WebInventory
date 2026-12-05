@@ -9,10 +9,10 @@
   min-height: 0;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--core-border, var(--inv-border));
+  border: 1px solid var(--core-border, var(--inv-workspace-border));
   border-radius: 15px;
-  background: var(--core-bg, var(--inv-panel));
-  color: #e7f1f9;
+  background: var(--core-bg, var(--inv-workspace-bg));
+  color: var(--inv-workspace-text);
 }
 
 .inv-page-workspace--flush {
@@ -183,7 +183,7 @@
   align-items: center;
   gap: 5px;
   min-height: 20px;
-  color: #c8d9e8;
+  color: var(--inv-workspace-label);
   font-size: 12px;
 }
 
@@ -195,9 +195,9 @@
 .cdk-overlay-pane:is(.catalog-supplier-form-modal, .catalog-parameter-form-modal) .catalog-form-modal .supplier-ruc-control input {
   height: 39px;
   padding: 8px 11px;
-  border: 1px solid #5b7588;
+  border: 1px solid var(--inv-workspace-input-border);
   background: var(--secondary-input);
-  color: #eff6fb;
+  color: var(--inv-workspace-input-text);
 }
 
 .cdk-overlay-pane:is(.catalog-supplier-form-modal, .catalog-parameter-form-modal) .catalog-form-modal .supplier-ruc-control button {
@@ -217,7 +217,7 @@
   align-items: stretch;
   gap: 5px;
   min-width: 0;
-  color: #c8d9e8;
+  color: var(--inv-workspace-label);
   font-size: 12px;
 }
 
@@ -240,7 +240,7 @@
   flex-direction: column;
   gap: 5px;
   min-width: 0;
-  color: #c8d9e8;
+  color: var(--inv-workspace-label);
   font-size: 12px;
 }
 

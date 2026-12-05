@@ -244,8 +244,8 @@ $muted: var(--inv-muted);
   border-radius: 9px;
 
   &.enabled {
-    border-color: var(--inv-brand-border);
-    background: var(--inv-interactive-selected-bg);
+    border-color: var(--inv-category-toggle-enabled-border);
+    background: var(--inv-category-toggle-enabled-bg);
   }
 
   mat-slide-toggle {
@@ -343,7 +343,7 @@ $muted: var(--inv-muted);
 
 .category-modal .mat-mdc-slide-toggle {
   --mdc-switch-selected-handle-color: var(--inv-brand-ink);
-  --mdc-switch-selected-track-color: var(--inv-interactive-selected-bg);
+  --mdc-switch-selected-track-color: var(--inv-category-switch-track-selected);
   --mdc-switch-selected-focus-handle-color: var(--inv-brand-ink);
   --mdc-switch-selected-hover-handle-color: var(--inv-brand-ink);
   --mdc-switch-selected-pressed-handle-color: var(--inv-brand-ink);
@@ -478,8 +478,8 @@ $muted: var(--inv-muted);
   }
 
   &.active {
-    border-color: var(--inv-brand-border);
-    background: var(--inv-interactive-selected-bg);
+    border-color: var(--inv-category-chip-active-border);
+    background: var(--inv-category-chip-active-bg);
     color: $accent-ink;
   }
 

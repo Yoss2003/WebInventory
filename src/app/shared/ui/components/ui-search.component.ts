@@ -29,13 +29,13 @@ import { MatIconModule } from '@angular/material/icon';
     .ui-search-box { display:flex; align-items:center; gap:9px; width:100%;
       min-width:0; height:var(--inv-control-height,43px);
       box-sizing:border-box; padding:0 12px;
-      background:var(--inv-input-bg);
-      border:1px solid var(--inv-border);
-      border-radius:var(--inv-radius-control,9px); color:var(--inv-muted);
+      background:var(--inv-search-bg);
+      border:1px solid var(--inv-search-border);
+      border-radius:var(--inv-radius-control,9px); color:var(--inv-search-icon);
       transition:border-color .15s, box-shadow .15s; }
-    .ui-search-box:hover { border-color:var(--inv-border-strong); }
-    .ui-search-box:focus-within { border-color:var(--inv-brand-focus);
-      box-shadow:0 0 0 2px color-mix(in srgb, var(--inv-brand-focus) 20%, transparent); }
+    .ui-search-box:hover { border-color:var(--inv-search-hover-border); }
+    .ui-search-box:focus-within { border-color:var(--inv-search-focus-border);
+      box-shadow:0 0 0 2px var(--inv-search-focus-shadow); }
     mat-icon { width:19px; height:19px; font-size:19px; flex:none; }
     input { flex:1; min-width:0; width:100%; height:100%;
       border:0; outline:0; box-shadow:none; background:transparent;
