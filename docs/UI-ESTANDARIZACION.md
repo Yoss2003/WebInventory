@@ -62,11 +62,19 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - Estados vacíos utilizan `app-ui-empty-state`; estados de registro utilizan `app-ui-status`.
 - Las cargas iniciales de tablas utilizan el skeleton del panel cuando corresponda; las recargas conservan el contenido y muestran el indicador dentro de la acción de actualización.
 
-## 7. Colores y movimiento
+## 7. Colores, temas y movimiento
 
-- Los colores de interfaz derivan de los tokens `--inv-*` y del tema de empresa.
+- Todo color de interfaz utiliza tokens semánticos `--inv-*`; los estilos de cada vista no deben introducir fondos, textos, bordes o sombras oscuros fijos que impidan adaptar el modo claro.
+- La identidad de empresa y el tema de apariencia son independientes. `--inv-company-accent` conserva el color original configurado por la empresa y se utiliza en superficies de marca, acciones primarias, selección y elementos que deben representar esa identidad.
+- `--inv-company-on-accent` determina automáticamente el texto de contraste sobre superficies sólidas de marca. No fijar blanco o negro en botones corporativos.
+- El texto e iconografía que usan el acento como color de primer plano deben emplear `--inv-brand-ink`. `CompanyThemeService` calcula sus variantes claras y oscuras para mantener contraste suficiente sin alterar el color corporativo original.
+- Fondos suaves, bordes y foco de marca utilizan `--inv-brand-soft`, `--inv-brand-border` y `--inv-brand-focus`, respectivamente. No reutilizar el token de texto de marca para definir bordes.
+- Las superficies y el contenido neutros utilizan `--inv-bg`, `--inv-surface`, `--inv-panel`, `--inv-panel-raised`, `--inv-panel-subtle`, `--inv-panel-head`, `--inv-input-bg`, `--inv-text`, `--inv-muted`, `--inv-border` y `--inv-line`. Esos tokens cambian con el tema claro/oscuro.
+- Los estados no dependen del color de la empresa: éxito usa `--inv-success`, advertencia `--inv-warning`, error/peligro `--inv-danger` e información `--inv-info`, junto con sus variantes `*-bg` y `*-border`.
+- Botones primarios conservan el color sólido exacto de la empresa; los botones secundarios, ghost, close y danger usan sus tokens de variante para que su jerarquía no desaparezca al activar el tema claro.
+- Los selectores nativos y Angular Material heredan el esquema activo. Las variables `--mat-sys-*` se sincronizan con la paleta corporativa y los tokens semánticos en `src/styles.scss`; no definir paletas Material paralelas dentro de componentes.
 - Los overrides de Angular Material que deban atravesar encapsulación viven en `_material-overrides.scss` y deben estar limitados por un selector raíz de componente. No duplicar esos overrides en SCSS de componentes.
-- Los estados de éxito usan el acento empresarial compartido; no introducir verdes fijos en una vista si el mismo estado puede mostrarse con `app-ui-status`.
+- Los fondos blancos de QR, logotipos, imágenes o visores multimedia pueden conservarse cuando representan un lienzo de imagen o una condición del recurso; no deben usarse como sustitutos de los paneles de interfaz.
 - Las animaciones respetan `prefers-reduced-motion`; las notificaciones también ajustan su ciclo de vida, no solo el CSS.
 - Las transiciones de página, pestaña, modal y selector usan sus mecanismos compartidos. Una vista no declara una segunda animación para un componente que ya está animado globalmente.
 
