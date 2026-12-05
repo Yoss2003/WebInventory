@@ -128,13 +128,16 @@ export class InventorySharingComponent implements OnInit {
           this.sharesError = '';
           this.loadedSharesInventoryId = null;
         }
-        if (this.currentInventoryId) this.loadShares(forceRefresh);
-        else {
+        if (this.currentInventoryId && this.canManageAccess) {
+          this.loadShares(forceRefresh);
+        } else {
           this.requestId++;
           this.shares = [];
           this.loadingShares = false;
           this.sharesLoaded = false;
-          this.sharesError = '';
+          this.sharesError = this.canManageAccess
+            ? ''
+            : 'Tu rol puede consultar sus inventarios, pero no tiene permiso para administrar los accesos compartidos.';
         }
       },
       error: err => {
@@ -147,6 +150,15 @@ export class InventorySharingComponent implements OnInit {
   }
 
   loadShares(forceRefresh = false): void {
+    if (!this.canManageAccess) {
+      this.requestId++;
+      this.shares = [];
+      this.loadingShares = false;
+      this.sharesLoaded = false;
+      this.sharesError = 'Tu rol no tiene permiso para consultar los accesos compartidos.';
+      this.cdr.markForCheck();
+      return;
+    }
     const inventoryId = this.currentInventoryId;
     if (!inventoryId) {
       this.shares = [];
