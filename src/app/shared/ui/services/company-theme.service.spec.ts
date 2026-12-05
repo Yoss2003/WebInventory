@@ -31,11 +31,11 @@ describe('CompanyThemeService', () => {
       .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
     expect(ink).toMatch(/^#[0-9A-F]{6}$/);
     expect(ink).not.toBe('#A2D149');
-    expect(contrastRatio(ink, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink, mixHex('#A2D149', '#FFFFFF', 0.12))).toBeGreaterThanOrEqual(4.5);
 
     const darkInk = root.style.setProperty.mock.calls
       .find(([property]) => property === '--inv-company-accent-ink-dark')?.[1] as string;
-    expect(contrastRatio(darkInk, '#172531')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(darkInk, mixHex('#A2D149', '#172531', 0.17))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps a dark company color unchanged when it already has sufficient contrast on light surfaces', () => {
@@ -59,7 +59,7 @@ describe('CompanyThemeService', () => {
     expect(root.style.setProperty).toHaveBeenCalledWith('--inv-company-accent', '#A2D149');
     const ink = root.style.setProperty.mock.calls
       .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
-    expect(contrastRatio(ink, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink, mixHex('#A2D149', '#FFFFFF', 0.12))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('continues to apply appearance and display preferences through root attributes', () => {
@@ -91,4 +91,13 @@ function relativeLuminance(rgb: number[]): number {
       : Math.pow((normalized + 0.055) / 1.055, 2.4);
   });
   return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+}
+
+
+function mixHex(foreground: string, background: string, weight: number): string {
+  const foregroundRgb = parseHex(foreground);
+  const backgroundRgb = parseHex(background);
+  const mixed = foregroundRgb.map((channel, index) =>
+    Math.round(channel * weight + backgroundRgb[index] * (1 - weight)));
+  return `#${mixed.map(channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }
