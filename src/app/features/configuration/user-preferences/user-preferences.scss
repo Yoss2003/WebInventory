@@ -769,7 +769,8 @@
 }
 
 @media (max-width: 760px) {
-  .security-form {
+  .security-form,
+  .security-setup-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -780,5 +781,10 @@
 
   .security-form__actions {
     flex-direction: column-reverse;
+  }
+
+  .security-qr-panel {
+    width: 100%;
+    justify-self: stretch;
   }
 }
