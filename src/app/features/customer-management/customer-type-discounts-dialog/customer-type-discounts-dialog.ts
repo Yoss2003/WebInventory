@@ -30,6 +30,7 @@ export class CustomerTypeDiscountsDialogComponent implements OnInit {
   loading = false;
   saving = false;
   loaded = false;
+  loadError = false;
 
   get valid(): boolean {
     return this.rows.length > 0 && this.rows.every(row =>
@@ -47,7 +48,7 @@ export class CustomerTypeDiscountsDialogComponent implements OnInit {
   get actions(): ModalFooterAction[] {
     return [
       { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving },
-      { id: 'primary', label: 'Guardar configuración', tone: 'primary', icon: 'save', order: 1, disabled: !this.valid || this.saving || !this.loaded }
+      { id: 'primary', label: 'Guardar configuración', tone: 'primary', icon: 'save', order: 1, disabled: this.saving || !this.loaded }
     ];
   }
 
@@ -59,6 +60,7 @@ export class CustomerTypeDiscountsDialogComponent implements OnInit {
     this.api.getCustomerTypeDiscounts().subscribe({
       next: rows => {
         this.rows = (rows || []).map(row => ({ ...row }));
+        this.loadError = false;
         this.loading = false;
         this.loaded = true;
         this.cdr.markForCheck();
@@ -66,6 +68,7 @@ export class CustomerTypeDiscountsDialogComponent implements OnInit {
       error: error => {
         this.loading = false;
         this.loaded = true;
+        this.loadError = true;
         this.toast.error(String(error?.error?.error || 'No se pudo cargar la configuración de descuentos.'));
         this.cdr.markForCheck();
       }
@@ -90,7 +93,11 @@ export class CustomerTypeDiscountsDialogComponent implements OnInit {
   close(): void { if (!this.saving) this.dialog.close(false); }
 
   save(): void {
-    if (!this.valid || this.saving) return;
+    if (this.saving || !this.loaded) return;
+    if (!this.valid) {
+      this.toast.warning('Revisa los porcentajes (0 a 100, máximo dos decimales) y la vigencia de los descuentos.');
+      return;
+    }
     this.saving = true;
     const input: CustomerTypeDiscountWrite[] = this.rows.map(row => ({
       customerType: row.customerType,

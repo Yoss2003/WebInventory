@@ -8,6 +8,7 @@ import { UiButtonDirective } from '../../../../shared/ui/directives/ui-button.di
 import { ModalShellComponent } from '../../../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../../../shared/ui/models/modal-standard.model';
 import { UiControlDirective } from '../../../../shared/ui/directives/ui-control.directive';
+import { ToastService } from '../../../../shared/toast/toast.service';
 
 export interface CategoryUnitPickerData {
   units: MeasurementUnit[];
@@ -24,6 +25,7 @@ export interface CategoryUnitPickerData {
 })
 export class CategoryUnitPickerDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<CategoryUnitPickerDialogComponent>);
+  private readonly toast = inject(ToastService);
   private readonly data = inject<CategoryUnitPickerData>(MAT_DIALOG_DATA);
 
   readonly units: MeasurementUnit[] = [...(this.data.units || [])]
@@ -69,7 +71,7 @@ export class CategoryUnitPickerDialogComponent {
   get modalFooterActions(): ModalFooterAction[] {
     return [
       { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0 },
-      { id: 'primary', label: 'Aplicar selección', tone: 'primary', order: 1, disabled: this.selectedCount === 0 }
+      { id: 'primary', label: 'Aplicar selección', tone: 'primary', order: 1 }
     ];
   }
 
@@ -81,7 +83,10 @@ export class CategoryUnitPickerDialogComponent {
   cancel(): void { this.dialogRef.close(); }
 
   apply(): void {
-    if (this.selectedCount === 0) return;
+    if (this.selectedCount === 0) {
+      this.toast.warning('Selecciona al menos una unidad de medida.');
+      return;
+    }
     this.dialogRef.close([...this.selected].sort((a, b) => a - b));
   }
 

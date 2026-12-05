@@ -73,7 +73,7 @@ export class ArticleSupplierDialogComponent {
   get modalFooterActions(): ModalFooterAction[] {
     return [
       { id: 'cancel', label: 'Cancelar', tone: 'secondary', order: 0, disabled: this.saving || this.lookingUpRuc },
-      { id: 'primary', label: this.editing ? 'Guardar cambios' : 'Registrar proveedor', tone: 'primary', order: 1, disabled: this.saving || this.lookingUpRuc || this.form.invalid }
+      { id: 'primary', label: this.editing ? 'Guardar cambios' : 'Registrar proveedor', tone: 'primary', order: 1, disabled: this.saving || this.lookingUpRuc }
     ];
   }
 
@@ -112,7 +112,10 @@ export class ArticleSupplierDialogComponent {
   save(): void {
     if (this.saving || this.lookingUpRuc) return;
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.notify('Revisa los campos obligatorios y el formato del RUC/correo antes de guardar.', 'warning', 'Formulario incompleto', 5000);
+      return;
+    }
     if (!this.editing && this.data.masterInventoryId <= 0) {
       this.notify('No se encontró el inventario maestro de la empresa.', 'warning', 'Inventario maestro', 4500);
       return;
