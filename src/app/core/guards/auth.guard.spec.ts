@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
-import { firstValueFrom, of, Subject, throwError } from 'rxjs';
+import { firstValueFrom, Observable, of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../services/auth.service';
 import { UserPreferencesService } from '../services/user-preferences';
@@ -19,78 +19,77 @@ describe('authGuard theme bootstrap', () => {
     companyId: 20
   };
 
-  let auth: {
-    getSession: ReturnType<typeof vi.fn>;
-    restoreSession: ReturnType<typeof vi.fn>;
-  };
-  let preferences: {
-    getCurrent: ReturnType<typeof vi.fn>;
-    applyTheme: ReturnType<typeof vi.fn>;
-  };
-  let companies: {
-    getActiveCompanies: ReturnType<typeof vi.fn>;
-  };
-  let theme: {
-    apply: ReturnType<typeof vi.fn>;
-  };
+  function createMocks() {
+    return {
+      auth: {
+        getSession: vi.fn(),
+        restoreSession: vi.fn()
+      },
+      preferences: {
+        getCurrent: vi.fn(),
+        applyTheme: vi.fn()
+      },
+      companies: {
+        getActiveCompanies: vi.fn()
+      },
+      theme: {
+        apply: vi.fn()
+      }
+    };
+  }
+
+  let mocks: ReturnType<typeof createMocks>;
   let router: Router;
 
   beforeEach(() => {
-    auth = {
-      getSession: vi.fn(() => null),
-      restoreSession: vi.fn(() => of(activeSession))
-    };
-    preferences = {
-      getCurrent: vi.fn(() => of({
-        languageId: 1,
-        themeId: 1,
-        notificationId: null,
-        showThumbnails: true,
-        compactView: false,
-        reduceMotion: false
-      })),
-      applyTheme: vi.fn()
-    };
-    companies = {
-      getActiveCompanies: vi.fn(() => of([
-        { id: 20, businessName: 'Empresa demo', primaryColorHex: '#234567' }
-      ]))
-    };
-    theme = { apply: vi.fn() };
+    mocks = createMocks();
+    mocks.auth.getSession.mockReturnValue(null);
+    mocks.auth.restoreSession.mockReturnValue(of(activeSession));
+    mocks.preferences.getCurrent.mockReturnValue(of({
+      languageId: 1,
+      themeId: 1,
+      notificationId: null,
+      showThumbnails: true,
+      compactView: false,
+      reduceMotion: false
+    }));
+    mocks.companies.getActiveCompanies.mockReturnValue(of([
+      { id: 20, businessName: 'Empresa demo', primaryColorHex: '#234567' }
+    ]));
 
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: AuthService, useValue: auth },
-        { provide: UserPreferencesService, useValue: preferences },
-        { provide: CompanyPublicService, useValue: companies },
-        { provide: CompanyThemeService, useValue: theme }
+        { provide: AuthService, useValue: mocks.auth },
+        { provide: UserPreferencesService, useValue: mocks.preferences },
+        { provide: CompanyPublicService, useValue: mocks.companies },
+        { provide: CompanyThemeService, useValue: mocks.theme }
       ]
     });
     router = TestBed.inject(Router);
   });
 
-  function runGuard() {
+  function runGuard(): Observable<boolean | UrlTree> {
     return TestBed.runInInjectionContext(() =>
       authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
-    );
+    ) as Observable<boolean | UrlTree>;
   }
 
   it('restores theme and company branding before allowing the protected route', async () => {
-    const result = await firstValueFrom(runGuard() as ReturnType<typeof of>);
+    const result = await firstValueFrom(runGuard());
 
     expect(result).toBe(true);
-    expect(auth.restoreSession).toHaveBeenCalledOnce();
-    expect(preferences.getCurrent).toHaveBeenCalledOnce();
-    expect(companies.getActiveCompanies).toHaveBeenCalledOnce();
-    expect(theme.apply).toHaveBeenCalledWith('#234567');
+    expect(mocks.auth.restoreSession).toHaveBeenCalledOnce();
+    expect(mocks.preferences.getCurrent).toHaveBeenCalledOnce();
+    expect(mocks.companies.getActiveCompanies).toHaveBeenCalledOnce();
+    expect(mocks.theme.apply).toHaveBeenCalledWith('#234567');
   });
 
   it('keeps the splash waiting until the active session preferences are read', () => {
     const pendingPreferences = new Subject<unknown>();
-    preferences.getCurrent.mockReturnValue(pendingPreferences);
+    mocks.preferences.getCurrent.mockReturnValue(pendingPreferences);
 
-    let result: unknown;
+    let result: boolean | UrlTree | undefined;
     runGuard().subscribe(value => { result = value; });
 
     expect(result).toBeUndefined();
@@ -106,27 +105,29 @@ describe('authGuard theme bootstrap', () => {
     pendingPreferences.complete();
 
     expect(result).toBe(true);
-    expect(theme.apply).toHaveBeenCalledWith('#234567');
+    expect(mocks.theme.apply).toHaveBeenCalledWith('#234567');
   });
 
   it('continues into the system using the dark default if preferences cannot be read', async () => {
-    preferences.getCurrent.mockReturnValue(throwError(() => new Error('preferences unavailable')));
+    mocks.preferences.getCurrent.mockReturnValue(
+      throwError(() => new Error('preferences unavailable'))
+    );
 
-    const result = await firstValueFrom(runGuard() as ReturnType<typeof of>);
+    const result = await firstValueFrom(runGuard());
 
     expect(result).toBe(true);
-    expect(preferences.applyTheme).toHaveBeenCalledWith(null);
-    expect(theme.apply).toHaveBeenCalledWith('#234567');
+    expect(mocks.preferences.applyTheme).toHaveBeenCalledWith(null);
+    expect(mocks.theme.apply).toHaveBeenCalledWith('#234567');
   });
 
   it('redirects to login and does not load personal settings without an active session', async () => {
-    auth.restoreSession.mockReturnValue(of(null));
+    mocks.auth.restoreSession.mockReturnValue(of(null));
 
-    const result = await firstValueFrom(runGuard() as ReturnType<typeof of>);
+    const result = await firstValueFrom(runGuard());
 
     expect(result instanceof UrlTree).toBe(true);
     expect(router.serializeUrl(result as UrlTree)).toBe('/login');
-    expect(preferences.getCurrent).not.toHaveBeenCalled();
-    expect(companies.getActiveCompanies).not.toHaveBeenCalled();
+    expect(mocks.preferences.getCurrent).not.toHaveBeenCalled();
+    expect(mocks.companies.getActiveCompanies).not.toHaveBeenCalled();
   });
 });
