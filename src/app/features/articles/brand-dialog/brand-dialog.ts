@@ -168,9 +168,12 @@ export class BrandDialogComponent implements OnInit {
     this.successMessage = '';
     if (this.isSaving) return;
     this.brandForm.markAllAsTouched();
-    if (this.brandForm.invalid) return;
+    if (this.brandForm.invalid) {
+      this.toast.warning('Ingresa un nombre de marca válido antes de guardar.');
+      return;
+    }
     const name = this.brandForm.controls.name.value.trim();
-    if (!name) return;
+    if (!name) { this.toast.warning('Ingresa el nombre de la marca.'); return; }
     if (this.editingBrand && !this.canManage) { this.toast.warning('Solo un administrador puede editar marcas.'); return; }
     if (!this.editingBrand && !(Number(this.data.inventoryId) > 0)) {
       this.saveError = 'No se encontró el inventario de esta categoría.';
@@ -261,6 +264,7 @@ export class BrandDialogComponent implements OnInit {
         error: (error: HttpErrorResponse) => {
           this.isSaving = false;
           this.saveError = this.formatHttpError(error, 'eliminar');
+          this.toast.error(this.saveError);
           this.toast.error(this.saveError);
           this.cdr.markForCheck();
         }

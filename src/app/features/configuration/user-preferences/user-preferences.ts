@@ -80,6 +80,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   companyVisible = false;
   readonly companySaving = signal(false);
   companyError = '';
+  private legacyWarningShown = false;
   companySettings: CompanySettings | null = null;
   companyForm: CompanySettingsForm = this.defaultCompanyForm();
   private companyOriginalSnapshot = '';
@@ -212,6 +213,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
 
   private applyCompanySettings(settings: CompanySettings): void {
     this.companySettings = settings;
+    if (settings.requiresLegacyReview && !this.legacyWarningShown) {
+      this.legacyWarningShown = true;
+      this.toast.warning(
+        `Se encontraron ${settings.legacyProfileCount ?? 0} perfiles antiguos. Revisa y guarda aquí los valores empresariales correctos.`,
+        'Revisión de configuración heredada'
+      );
+    }
     this.companyForm = {
       applyLateFee: settings.applyLateFee,
       lateFeePercentage: settings.lateFeePercentage,
