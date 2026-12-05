@@ -11,7 +11,7 @@
 .modal-shell {
   overflow: hidden;
   border-radius: inherit;
-  background: var(--inv-panel-bg, #111a23);
+  background: var(--inv-panel-subtle);
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -116,10 +116,10 @@
   flex: 0 0 auto;
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid #34495c;
+  border: 1px solid var(--inv-line);
   border-radius: 10px;
-  background: rgba(13, 25, 37, .58);
-  color: #b9c7d5;
+  background: color-mix(in srgb, var(--inv-panel-head) 88%, transparent);
+  color: var(--inv-muted);
   font: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -133,9 +133,9 @@
     flex: 0 0 19px;
     width: 19px;
     height: 19px;
-    border: 1px solid #52677b;
+    border: 1px solid var(--inv-border);
     border-radius: 50%;
-    color: #c8d5e1;
+    color: var(--inv-muted-strong);
     font-size: 10px;
     line-height: 1;
   }
@@ -150,13 +150,13 @@
 
   &:not(:disabled):hover {
     border-color: var(--inv-brand-border);
-    background: color-mix(in srgb, var(--inv-brand) 10%, #132333);
+    background: color-mix(in srgb, var(--inv-company-accent) 10%, var(--inv-panel));
     color: var(--inv-text);
   }
 
   &.is-active {
     border-color: var(--inv-brand-border);
-    background: color-mix(in srgb, var(--inv-brand) 15%, #142536);
+    background: var(--inv-brand-soft);
     color: var(--inv-text);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--inv-brand) 10%, transparent);
 
@@ -170,9 +170,9 @@
   &:disabled,
   &[aria-disabled="true"] {
     opacity: .42;
-    background: rgba(13, 25, 37, .28);
-    border-color: #2b3b4b;
-    color: #8291a0;
+    background: var(--inv-panel-hover);
+    border-color: var(--inv-line);
+    color: var(--inv-muted);
     cursor: not-allowed;
     pointer-events: none;
     box-shadow: none;
@@ -303,10 +303,10 @@ button.ui-v2-button.modal-shell__section-tab {
   min-height: 36px;
   height: auto;
   padding: 6px 12px;
-  border: 1px solid #34495c;
+  border: 1px solid var(--inv-line);
   border-radius: 10px;
-  background: rgba(13, 25, 37, .58);
-  color: #b9c7d5;
+  background: color-mix(in srgb, var(--inv-panel-head) 88%, transparent);
+  color: var(--inv-muted);
   font: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -315,9 +315,9 @@ button.ui-v2-button.modal-shell__section-tab {
 }
 
 button.ui-v2-button.modal-shell__section-tab:hover:not(:disabled) {
-  border-color: var(--inv-company-accent, #a2d149);
-  background: rgba(34, 52, 67, .9);
-  color: #edf5fc;
+  border-color: var(--inv-brand-border);
+  background: var(--inv-panel-head);
+  color: var(--inv-text);
 }
 
 button.ui-v2-button.modal-shell__section-tab.is-active {
