@@ -28,7 +28,15 @@
   }
 
   &:hover:not(:disabled) {
-    filter: brightness(1.11);
+    background: var(--inv-button-hover-bg);
+    border-color: var(--inv-button-hover-border);
+    filter: none;
+  }
+
+  &:active:not(:disabled) {
+    background: var(--inv-interactive-pressed-bg);
+    border-color: var(--inv-brand-border);
+    filter: none;
   }
 
   &:disabled {
@@ -60,6 +68,11 @@
     background: var(--inv-button-secondary-hover-bg);
     border-color: var(--inv-button-secondary-hover-border);
   }
+
+  &:active:not(:disabled) {
+    background: var(--inv-interactive-pressed-bg);
+    border-color: var(--inv-brand-border);
+  }
 }
 
 .ui-v2-button--danger,
@@ -83,6 +96,11 @@
     background: var(--inv-button-ghost-hover-bg);
     color: var(--inv-button-ghost-hover-text);
   }
+
+  &:active:not(:disabled) {
+    background: var(--inv-interactive-pressed-bg);
+    color: var(--inv-brand-ink);
+  }
 }
 
 .ui-v2-button--close {
@@ -102,7 +120,8 @@
 
   &:hover:not(:disabled) {
     border-color: var(--inv-brand-border);
-    color: var(--inv-button-ghost-hover-text);
+    background: var(--inv-interactive-hover-bg);
+    color: var(--inv-brand-ink);
   }
 
   mat-icon {
