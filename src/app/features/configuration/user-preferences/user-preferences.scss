@@ -285,12 +285,13 @@
 
   &:hover {
     border-color: var(--inv-brand-border);
+    background: var(--inv-interactive-hover-bg);
     color: var(--inv-text);
   }
 
   &.is-active {
     border-color: var(--inv-brand-border);
-    background: var(--inv-brand-soft);
+    background: var(--inv-interactive-selected-bg);
     color: var(--inv-text);
   }
 
