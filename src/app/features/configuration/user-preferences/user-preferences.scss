@@ -109,7 +109,7 @@
   border: 1px solid var(--inv-brand-border);
   border-radius: 11px;
   background: var(--inv-brand-soft);
-  color: var(--inv-company-accent);
+  color: var(--inv-brand-ink);
 }
 
 .preferences-section__heading h2 {
@@ -175,7 +175,7 @@
   width: 17px;
   height: 17px;
   margin: 2px 0 0;
-  accent-color: var(--inv-company-accent);
+  accent-color: var(--inv-brand-ink);
 }
 
 .preferences-toggle__copy {
@@ -284,18 +284,18 @@
   }
 
   &:hover {
-    border-color: var(--inv-company-accent);
+    border-color: var(--inv-brand-ink);
     color: var(--inv-text);
   }
 
   &.is-active {
-    border-color: var(--inv-company-accent);
+    border-color: var(--inv-brand-ink);
     background: var(--inv-brand-soft);
     color: var(--inv-text);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--inv-company-accent);
+    outline: 2px solid var(--inv-brand-focus);
     outline-offset: 2px;
   }
 }
@@ -387,7 +387,7 @@
 }
 
 .company-settings-input:focus {
-  border-color: var(--inv-company-accent);
+  border-color: var(--inv-brand-ink);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--inv-company-accent) 18%, transparent);
 }
 
@@ -406,16 +406,16 @@
   align-items: flex-start;
   gap: 11px;
   padding: 13px;
-  border: 1px solid color-mix(in srgb, #d99a28 48%, var(--inv-line));
+  border: 1px solid var(--inv-warning-border);
   border-radius: 10px;
-  background: color-mix(in srgb, #d99a28 10%, var(--inv-surface));
+  background: var(--inv-warning-bg);
   color: var(--inv-text);
   font-size: 12px;
 }
 
 .company-legacy-warning mat-icon {
   flex: 0 0 auto;
-  color: #d99a28;
+  color: var(--inv-warning);
 }
 
 .company-legacy-warning strong {
@@ -437,7 +437,7 @@
 }
 
 .company-status-dot.is-configured {
-  background: #58b982;
+  background: var(--inv-success);
 }
 
 .company-settings-footer {
@@ -603,7 +603,7 @@
 
   mat-icon {
     flex: 0 0 auto;
-    color: var(--inv-company-accent);
+    color: var(--inv-brand-ink);
   }
 
   div {
