@@ -229,7 +229,7 @@
 .current-access-table td small { display: block; min-width: 0; overflow-wrap: anywhere; }
 .current-access-table td strong { font-size: 11px; font-weight: 700; }
 .current-access-table td small { margin-top: 3px; color: var(--inv-muted); font-size: 10px; }
-.current-access-table .owner-access-row td { background: color-mix(in srgb, var(--inv-brand) 5%, var(--inv-panel)); }
+.current-access-table .owner-access-row td { background: var(--inv-interactive-selected-bg); }
 
 .current-access-role {
   display: inline-flex;
