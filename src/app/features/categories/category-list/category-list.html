@@ -36,9 +36,7 @@
       </td></ng-container>
       <ng-container matColumnDef="expandedDetail"><td mat-cell *matCellDef="let element" [attr.colspan]="columnsToDisplay.length" class="expanded-cell">
         <div class="expanded-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'">
-          <app-ui-empty-state *ngIf="!element.subcategorias?.length" icon="category"
-            message="Este grupo todavía no tiene subcategorías." />
-          <div class="subcategories-wrap" *ngIf="element.subcategorias?.length">
+          <div class="subcategories-wrap">
               <app-ui-table-panel class="subcategories-table-panel" mode="content" label="subcategorías">
           <div uiTablePanelContent class="subcategories-table-viewport inv-core-table-wrap">
               <table class="subcategories-table">
@@ -49,7 +47,10 @@
                   <td><app-ui-status [tone]="sub.isActive ? 'success' : 'danger'" [label]="sub.isActive ? 'Activa' : 'Inactiva'"></app-ui-status></td>
                   <td class="inv-core-action-cell"><button type="button" class="row-icon" title="Editar subcategoría" [disabled]="!sub.isActive || !canManage" (click)="nuevaCategoriaHija(sub);$event.stopPropagation()" appUiTableAction="normal"><mat-icon>edit</mat-icon></button>
                   <button type="button" class="row-icon danger" title="Desactivar subcategoría" [disabled]="!sub.isActive || !canManage" (click)="eliminarCategoria(sub.id,$event)" appUiTableAction="danger"><mat-icon>delete_outline</mat-icon></button></td>
-                </tr></tbody>
+                </tr>
+                  <tr appUiTableEmptyRow *ngIf="!element.subcategorias?.length" [colspan]="6"
+                    icon="category" message="Este grupo todavía no tiene subcategorías." />
+                </tbody>
               </table>
             </div>
             <app-ui-pagination
