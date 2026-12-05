@@ -211,14 +211,14 @@
                 <input appUiControl id="security-enable-code" type="text" inputmode="numeric"
                   autocomplete="one-time-code" maxlength="6" placeholder="000000"
                   [value]="activationCode"
-                  (input)="activationCode = $any($event.target).value.replace(/\\D/g, '').slice(0, 6)"
+                  (input)="onActivationCodeChange($any($event.target).value)"
                   [disabled]="securityBusy" />
               </div>
               <div class="security-form__actions">
                 <button type="button" appUiButton="secondary" (click)="twoFactorSetup = null; activationCode = ''"
                   [disabled]="securityBusy">Cancelar</button>
                 <button type="button" appUiButton="primary" (click)="enableTwoFactor()"
-                  [disabled]="securityBusy || !/^\\d{6}$/.test(activationCode)"
+                  [disabled]="!canEnableTwoFactor"
                   [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Verificando...'">
                   Confirmar y activar
                 </button>
@@ -242,12 +242,12 @@
                 <input appUiControl id="security-disable-code" type="text" inputmode="numeric"
                   autocomplete="one-time-code" maxlength="6" placeholder="000000"
                   [value]="disableCode"
-                  (input)="disableCode = $any($event.target).value.replace(/\\D/g, '').slice(0, 6)"
+                  (input)="onDisableCodeChange($any($event.target).value)"
                   [disabled]="securityBusy" />
               </div>
               <div class="security-form__actions">
-                <button type="button" appUiButton="danger" (click)="disableTwoFactor()"
-                  [disabled]="securityBusy || !disablePassword.trim() || !/^\\d{6}$/.test(disableCode)"
+                <button type="button" appUiButton="secondary" (click)="disableTwoFactor()"
+                  [disabled]="!canDisableTwoFactor"
                   [uiButtonLoading]="securityBusy" [uiButtonLoadingText]="'Desactivando...'">
                   Desactivar 2FA
                 </button>
