@@ -18,7 +18,7 @@ export class UserSecurityService {
   private readonly usersUrl = `${API_URL}/Users`;
 
   getTwoFactorStatus(userId: number): Observable<TwoFactorStatus> {
-    return this.http.get<TwoFactorStatus>(`${this.usersUrl}/${userId}`, {
+    return this.http.get<TwoFactorStatus>(`${this.usersUrl}/${userId}/2fa`, {
       headers: { 'Cache-Control': 'no-store' }
     });
   }
