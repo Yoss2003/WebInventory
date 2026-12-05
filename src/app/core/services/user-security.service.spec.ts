@@ -23,6 +23,17 @@ describe('UserSecurityService', () => {
 
   afterEach(() => http.verify());
 
+  it('reads the 2FA state from the active-company endpoint without cache', () => {
+    service.getTwoFactorStatus(42).subscribe(status => {
+      expect(status.isTwoFactorEnabled).toBe(true);
+    });
+
+    const request = http.expectOne(`${API_URL}/Users/42/2fa`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.headers.get('Cache-Control')).toBe('no-store');
+    request.flush({ isTwoFactorEnabled: true });
+  });
+
   it('sends the 2FA activation code as a JSON object', () => {
     service.enableTwoFactor(42, '123456').subscribe();
 
