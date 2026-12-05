@@ -313,7 +313,7 @@ app-modal-shell {
 }
 
 .evidence-update-button:hover:not(:disabled) {
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-border);
   background: var(--inv-panel-head);
 }
 
@@ -478,7 +478,7 @@ app-modal-shell {
 
 .custody-return-grid input:focus {
   outline: none;
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-border);
 }
 
 .custody-return-actions {
