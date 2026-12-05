@@ -293,7 +293,7 @@
           </div>
           
           <app-ui-table-panel class="inv-page-table-panel dev-recovery-table-panel"
-            mode="fill"
+            *ngIf="loadingPending || pendingLoaded" mode="fill"
             [loading]="loadingPending && !pendingLoaded"
             label="solicitudes de recuperación">
             <div uiTablePanelContent class="overflow recovery-table inv-core-table-wrap" appUiTablePaging="dev-pending">
@@ -324,7 +324,7 @@
                       </div>
                     </td>
                   </tr>
-                  <tr appUiTableEmptyRow *ngIf="!pending.length && (!loadingPending || pendingLoaded)"
+                  <tr appUiTableEmptyRow *ngIf="pendingLoaded && !loadingPending && !pendingError && !pending.length"
                     [colspan]="5" icon="task_alt" message="No hay solicitudes de recuperación pendientes."
                     hint="Todo al día." />
                 </tbody>
