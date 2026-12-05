@@ -80,6 +80,10 @@ app-main-layout .sidenav .mat-mdc-list-item {
 }
 app-main-layout .sidenav .mat-mdc-list-item .mdc-list-item__content { white-space: nowrap; }
 app-main-layout .sidenav .mat-mdc-list-item .mdc-list-item__primary-text { color: inherit; }
+app-main-layout .sidenav .mat-mdc-list-item:hover:not(.active-link) {
+  background: var(--inv-interactive-hover-bg);
+  color: var(--inv-text);
+}
 app-main-layout .sidenav .mat-mdc-list-item mat-icon { color: var(--inv-muted-strong); }
 app-main-layout .sidenav .mat-mdc-list-item.active-link {
   background: var(--inv-interactive-selected-bg);
