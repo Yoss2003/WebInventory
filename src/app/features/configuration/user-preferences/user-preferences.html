@@ -64,6 +64,7 @@
       <button *ngIf="error || companyError" type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
 
       <ng-container *ngIf="!error">
+        <div class="preferences-sections-grid">
         <section class="preferences-section" aria-labelledby="preferences-personal-title">
           <header class="preferences-section__heading">
             <div class="preferences-section__icon" aria-hidden="true">
@@ -149,7 +150,7 @@
           </div>
         </section>
 
-        <section class="preferences-section security-section" aria-labelledby="preferences-security-title">
+        <section class="preferences-section security-section preferences-section--wide" aria-labelledby="preferences-security-title">
           <header class="preferences-section__heading">
             <div class="preferences-section__icon" aria-hidden="true">
               <mat-icon>verified_user</mat-icon>
@@ -254,6 +255,7 @@
 
           
         </section>
+        </div>
 
         <p class="preferences-change-hint" *ngIf="hasChanges">
           Tienes cambios sin guardar.
@@ -271,9 +273,10 @@
           </div>
         </header>
 
-        <button type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
+        <button *ngIf="companyError" type="button" appUiButton="secondary" (click)="loadAll()">Reintentar</button>
 
         <ng-container *ngIf="!companyError">
+          <div class="company-settings-grid">
           <section class="company-settings-subsection" aria-labelledby="company-finance-title">
             <h3 id="company-finance-title">Reglas financieras</h3>
             <label class="preferences-toggle">
@@ -331,7 +334,7 @@
             </div>
           </section>
 
-          <section class="company-settings-subsection" aria-labelledby="company-qr-title">
+          <section class="company-settings-subsection company-settings-subsection--wide" aria-labelledby="company-qr-title">
             <h3 id="company-qr-title">Código QR de billetera</h3>
             <div class="company-qr-layout">
               <div class="preferences-field company-qr-editor">
@@ -362,6 +365,8 @@
           </section>
 
           
+          </div>
+
           <footer class="company-settings-footer">
             <span class="preferences-change-hint" *ngIf="companyHasChanges">Tienes cambios empresariales sin guardar.</span>
             <button type="button" appUiButton="primary" (click)="saveCompanySettings()"
