@@ -234,6 +234,10 @@ export class MasterCatalogsComponent implements OnInit {
   initialLoading = false;
   refreshing = false;
   private hasLoadedOnce = false;
+  supplierLoadError = false;
+  parameterLoadError = false;
+
+  get hasLoaded(): boolean { return this.hasLoadedOnce; }
   saving = false;
   lookupRucLoading = false;
   advancedInfo: Partial<SupplierRecord> | null = null;
@@ -276,6 +280,8 @@ export class MasterCatalogsComponent implements OnInit {
     if (this.refreshing) return;
     this.refreshing = true;
     this.initialLoading = !this.hasLoadedOnce;
+    this.supplierLoadError = false;
+    this.parameterLoadError = false;
 
     let suppliersFailed = false;
     let parametersFailed = false;
@@ -299,6 +305,8 @@ export class MasterCatalogsComponent implements OnInit {
       this.hasLoadedOnce = true;
       this.cdr.markForCheck();
     })).subscribe(({ suppliers, parameters }) => {
+      this.supplierLoadError = suppliersFailed;
+      this.parameterLoadError = parametersFailed;
       if (suppliers) this.suppliers = suppliers;
       if (parameters) {
         this.parameters = parameters;
