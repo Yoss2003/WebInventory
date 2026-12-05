@@ -87,7 +87,7 @@ body {
   gap: 14px;
   padding: 24px;
   background:
-    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--inv-brand, #10b981) 14%, transparent), transparent 54%),
+    radial-gradient(circle at 50% 44%, var(--inv-splash-glow, transparent), transparent 54%),
     var(--inv-bg, #0c141c);
   color: var(--inv-text, #eef5fb);
   opacity: 1;

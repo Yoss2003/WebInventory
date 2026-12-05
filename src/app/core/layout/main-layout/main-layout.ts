@@ -18,7 +18,6 @@ import { InventoryContextService } from '../../services/inventory-context';
 import { AccessService } from '../../services/access';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { ApiCacheService } from '../../services/api-cache.service';
-import { UserPreferencesService } from '../../services/user-preferences';
 import { CompanyRegionalSettingsService } from '../../services/company-regional-settings';
 
 interface SidebarGroup {
@@ -51,7 +50,6 @@ export class MainLayoutComponent {
   readonly companyLogoUrl = signal<string | null>(null);
   readonly companyName = signal('');
   private readonly toast=inject(ToastService);
-  private readonly userPreferences=inject(UserPreferencesService);
   private readonly regionalSettings=inject(CompanyRegionalSettingsService);
   permissionCodes:string[]=[];
   inventories: InventorySummary[]=[];
@@ -166,11 +164,7 @@ export class MainLayoutComponent {
   }
   ngOnInit():void {
     const session = this.authService.getSession();
-    this.companyTheme.reset();
     this.regionalSettings.load().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
-    this.userPreferences.getCurrent().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      error: () => this.userPreferences.applyTheme(null)
-    });
     this.accessApi.me().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: access => { this.permissionCodes = access.permissions || []; },
       error: () => { this.permissionCodes = []; }

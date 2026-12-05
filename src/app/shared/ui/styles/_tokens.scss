@@ -5,6 +5,7 @@
   --inv-company-accent-ink-dark: #A2D149;
   --inv-company-on-accent: #12202B;
   --inv-brand: var(--inv-company-accent);
+  --inv-splash-glow: color-mix(in srgb, var(--inv-company-accent) 14%, transparent);
   --inv-brand-ink: var(--inv-company-accent-ink-dark);
   --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 20%, var(--inv-panel));
   --inv-interactive-hover-bg: color-mix(in srgb, var(--inv-company-accent) 14%, var(--inv-panel-head));
@@ -165,6 +166,7 @@
 
 :root[data-inv-theme='light'] {
   color-scheme: light;
+  --inv-splash-glow: color-mix(in srgb, var(--inv-company-accent) 8%, transparent);
   --inv-color-scheme: light;
   --inv-brand-ink: var(--inv-company-accent-ink);
   --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 12%, var(--inv-panel));
