@@ -52,7 +52,7 @@
             <tr appUiTableEmptyRow *ngIf="hasLoaded && !filtered.length && !loading && !error" [colspan]="4"
               icon="inventory_2"
               [message]="masters.length ? 'No hay resultados para ese filtro.' : 'No se encontraron inventarios maestros disponibles.'"
-              [hint]="masters.length ? 'Prueba con otro nombre de empresa o inventario.' : 'Los inventarios generales aparecerán aquí cuando estén registrados.'" />
+              [hint]="masters.length ? 'Prueba con otro nombre de empresa o inventario.' : 'Los inventarios generales aparecerán aquí cuando estén registrados.'"></tr>
           </tbody>
         </table>
       </div>
