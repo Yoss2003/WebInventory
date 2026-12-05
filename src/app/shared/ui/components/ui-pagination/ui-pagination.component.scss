@@ -10,15 +10,15 @@
   min-width: 0;
   margin: 0 auto;
   padding: 9px 12px;
-  border: 1px solid var(--inv-line, #40586a);
+  border: 1px solid var(--inv-line);
   border-radius: 10px;
-  background: var(--inv-panel-bg, #172633);
-  color: var(--inv-muted, #adc0cf);
+  background: var(--inv-panel);
+  color: var(--inv-muted);
   font-size: 11px;
 }
 
 .ui-pagination__summary { font-variant-numeric: tabular-nums; }
-.ui-pagination__summary strong { color: var(--inv-text, #edf5fa); font-weight: 750; }
+.ui-pagination__summary strong { color: var(--inv-text); font-weight: 750; }
 
 .ui-pagination__size {
   display: inline-flex;
@@ -50,22 +50,22 @@
   min-height: 30px;
   padding: 0;
   gap: 0;
-  border: 1px solid #536b7d;
+  border: 1px solid var(--inv-button-secondary-border);
   border-radius: 8px;
-  background: #223746;
-  color: #e5f1f8;
+  background: var(--inv-button-secondary-bg);
+  color: var(--inv-button-secondary-text);
 }
 
 .ui-pagination__controls button[appUiButton="ghost"]:hover:not(:disabled) {
-  border-color: var(--inv-company-accent, #a2d149);
-  background: var(--inv-brand-soft, #2b3e36);
-  color: #fff;
+  border-color: var(--inv-brand-border);
+  background: var(--inv-brand-soft);
+  color: var(--inv-brand-ink);
 }
 
 .ui-pagination__controls button:disabled { opacity: .38; cursor: not-allowed; }
 .ui-pagination__controls mat-icon { width: 18px; height: 18px; font-size: 18px; }
 .ui-pagination__current { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ui-pagination__current strong { color: var(--inv-text, #edf5fa); }
+.ui-pagination__current strong { color: var(--inv-text); }
 
 @media (max-width: 560px) {
   .ui-pagination { justify-content: center; }
