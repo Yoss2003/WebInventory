@@ -28,7 +28,7 @@
     
     <button *ngIf="companiesError" type="button" appUiButton="secondary" (click)="loadCompanies()" [disabled]="loadingCompanies">Reintentar empresas</button>
     <app-ui-table-panel class="dev-companies-table-panel"
-      mode="fill"
+      *ngIf="loadingCompanies || companiesLoaded" mode="fill"
       [loading]="loadingCompanies && !companiesLoaded" label="empresas">
     <div uiTablePanelContent class="overflow companies-table inv-core-table-wrap" appUiTablePaging="dev-companies" [uiTablePagingLoading]="loadingCompanies && !companiesLoaded">
       <table>
