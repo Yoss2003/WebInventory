@@ -31,7 +31,7 @@
                     <button type="button" *ngIf="m.actionId!==3" [disabled]="isCancelled(m)" (click)="cancelMovement(m,$event)" title="Anular movimiento" appUiTableAction="danger"><mat-icon>block</mat-icon></button>
                   </td>
                 </tr>
-                <tr appUiTableEmptyRow *ngIf="!filteredTransfers.length && !loading" [colspan]="8"
+                <tr appUiTableEmptyRow *ngIf="hasLoaded && !filteredTransfers.length && !loading && !error [colspan]="8"
                   icon="history"
                   [message]="search ? 'Sin coincidencias en salidas.' : 'No hay movimientos de salida.'" />
               </tbody>
@@ -63,7 +63,7 @@
                     <button type="button" [disabled]="!saleId(m)||isCancelled(m)" (click)="cancelSale(m,$event)" title="Anular venta" appUiTableAction="danger"><mat-icon>block</mat-icon></button>
                   </td>
                 </tr>
-                <tr appUiTableEmptyRow *ngIf="!filteredSales.length && !loading" [colspan]="10"
+                <tr appUiTableEmptyRow *ngIf="hasLoaded && !filteredSales.length && !loading && !error [colspan]="10"
                   icon="point_of_sale"
                   [message]="search ? 'Sin coincidencias en ventas.' : 'Todavía no hay ventas.'" />
               </tbody>
