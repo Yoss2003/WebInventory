@@ -45,6 +45,8 @@
                 <td>{{row.balance | money:'PEN'}}</td>
                 <td>{{creditStatusLabel(row.status)}}</td>
               </tr>
+              <tr appUiTableEmptyRow *ngIf="!details.installments.length" [colspan]="6"
+                icon="event_busy" message="No hay cuotas registradas para esta venta." />
             </tbody>
           </table>
         </div>
