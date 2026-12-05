@@ -55,7 +55,7 @@
   }
 
   > tbody > tr:nth-child(even) > td {
-    background: rgba(166, 197, 224, 0.035);
+    background: var(--inv-row-alternate);
   }
 
   > tbody > tr:last-child > td {
@@ -102,7 +102,7 @@ button.ui-v2-table-action,
   border-radius: 7px;
   background: transparent;
   box-shadow: none;
-  color: var(--inv-brand);
+  color: var(--inv-brand-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -122,7 +122,7 @@ button.ui-v2-table-action,
   }
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--inv-brand) 14%, transparent);
+    background: var(--inv-brand-soft);
   }
 
   &:disabled {
@@ -146,13 +146,13 @@ button.ui-v2-table-action--danger,
   color: var(--inv-danger);
 
   &:hover:not(:disabled) {
-    background: rgba(251, 133, 133, 0.14);
+    background: var(--inv-danger-bg);
   }
 }
 
 button[appUiTableAction="success"],
 button.ui-v2-table-action--success {
-  color: var(--inv-company-accent);
+  color: var(--inv-success);
 
   &:hover:not(:disabled) {
     background: color-mix(in srgb, var(--inv-company-accent) 14%, transparent);
@@ -166,11 +166,11 @@ button.ui-v2-table-action--success {
 
 .mat-mdc-tab,
 .mat-mdc-tab.mdc-tab--active {
-  --mdc-tab-indicator-active-indicator-color: var(--inv-brand);
+  --mdc-tab-indicator-active-indicator-color: var(--inv-brand-ink);
 }
 
 .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
-  color: var(--inv-brand);
+  color: var(--inv-brand-ink);
 }
 
 app-ui-status .ui-v2-status:not(.ui-v2-status--danger):not(.ui-v2-status--warning):not(.ui-v2-status--neutral),
@@ -179,7 +179,7 @@ app-ui-status .ui-v2-status:not(.ui-v2-status--danger):not(.ui-v2-status--warnin
 .assignment-tag {
   background: var(--inv-brand-soft);
   border-color: var(--inv-brand-border);
-  color: var(--inv-brand);
+  color: var(--inv-brand-ink);
 }
 
 /* Estado de espera para acciones de tabla: sustituye el icono sin cambiar
