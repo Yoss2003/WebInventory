@@ -7,6 +7,11 @@ select:not([multiple]) {
     color: var(--inv-text);
   }
 
+  option:checked {
+    background: var(--inv-interactive-selected-bg);
+    color: var(--inv-brand-ink);
+  }
+
   &:focus-visible {
     outline: 2px solid var(--inv-brand-focus);
     outline-offset: 2px;

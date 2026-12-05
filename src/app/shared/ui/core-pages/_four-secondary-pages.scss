@@ -52,7 +52,7 @@
   background:var(--inv-panel-raised);
 }
 .inv-secondary-page.assignment-page .assignment-stat > span {color:var(--inv-muted-strong);font-size:12px;font-weight:700;}
-.inv-secondary-page.assignment-page .assignment-stat strong {color:var(--core-accent);font-size:29px;line-height:1.15;}
+.inv-secondary-page.assignment-page .assignment-stat strong {color:var(--inv-brand-ink);font-size:29px;line-height:1.15;}
 .inv-secondary-page.assignment-page .assignment-stat small {color:var(--inv-muted);font-size:11px;}
 .inv-secondary-page.assignment-page .assignment-section {display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden;}
 .inv-secondary-page.assignment-page .assignment-search-row {margin:0;padding:14px 16px;}
@@ -66,7 +66,7 @@
 .inv-secondary-page.assignment-page .assignment-table-wrap td strong {display:block;font-weight:700;}
 .inv-secondary-page.assignment-page .assignment-table-wrap td small {display:block;color:var(--inv-muted);margin-top:3px;font-size:11px;}
 .inv-secondary-page.assignment-page .assignment-table__end {text-align:center;}
-.inv-secondary-page.assignment-page .assignment-table__end mat-icon {color:var(--core-accent);}
+.inv-secondary-page.assignment-page .assignment-table__end mat-icon {color:var(--inv-brand-ink);}
 .inv-secondary-page.assignment-page .assignment-tag {
   display:inline-block;border:1px solid var(--inv-border-strong);border-radius:20px;
   padding:5px 9px;color:var(--inv-muted-strong);font-size:11px;white-space:nowrap;
@@ -77,7 +77,7 @@
   border:1px dashed var(--inv-border-strong);border-radius:10px;color:var(--inv-muted);
   text-align:center;font-size:12px;
 }
-.inv-secondary-page.assignment-page .assignment-state mat-icon {color:var(--core-accent);}
+.inv-secondary-page.assignment-page .assignment-state mat-icon {color:var(--inv-brand-ink);}
 .inv-secondary-page.assignment-page .assignment-state--error {color:var(--inv-danger);min-height:52px;}
 .inv-secondary-page.assignment-page .assignment-state strong {color:var(--inv-text-strong);}
 
@@ -152,7 +152,7 @@
 .inv-secondary-page.lookup-page .fx-card-heading {display:flex;align-items:center;gap:10px;}
 .inv-secondary-page.lookup-page .fx-symbol {
   width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;
-  border-radius:10px;background:var(--core-accent-soft);color:var(--core-accent);
+  border-radius:10px;background:var(--core-accent-soft);color:var(--inv-brand-ink);
   border:1px solid var(--inv-brand-border);
   font-size:17px;font-weight:800;
 }
@@ -218,7 +218,7 @@
 .inv-secondary-page.catalog-page .supplier-heading-title p { margin: 0; color: var(--inv-muted); font-size: 11px; }
 .inv-secondary-page.catalog-page .supplier-heading-icon {
   width: 36px; height: 36px; display: grid; place-items: center; flex: 0 0 36px;
-  border-radius: 9px; background: var(--inv-brand-soft); color: var(--inv-brand);
+  border-radius: 9px; background: var(--inv-brand-soft); color: var(--inv-brand-ink);
 }
 .inv-secondary-page.catalog-page .supplier-heading-icon mat-icon { width: 20px; height: 20px; font-size: 20px; }
 .inv-secondary-page.catalog-page .supplier-list > .inv-core-toolbar { margin: 0 0 12px; padding: 0; }

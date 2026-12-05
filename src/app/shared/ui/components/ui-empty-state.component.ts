@@ -26,20 +26,20 @@ import { MatIconModule } from '@angular/material/icon';
       min-height:95px;
       margin:12px auto;
       padding:16px;
-      border:1px dashed #4c6375;
+      border:1px dashed var(--inv-border-strong);
       border-radius:10px;
-      background:rgba(17,35,48,.28);
-      color:#b7c9d8;
+      background:var(--inv-panel-hover);
+      color:var(--inv-muted);
       text-align:center;
     }
     mat-icon {
       width:26px;
       height:26px;
       font-size:26px;
-      color:var(--inv-company-accent, #A2D149);
+      color:var(--inv-brand-ink);
     }
-    strong {font-size:13px;color:#e9f4fc;}
-    p {font-size:11px;line-height:1.5;margin:0;color:#b7c9d8;}
+    strong {font-size:13px;color:var(--inv-text);}
+    p {font-size:11px;line-height:1.5;margin:0;color:var(--inv-muted);}
   `]
 })
 export class UiEmptyStateComponent {

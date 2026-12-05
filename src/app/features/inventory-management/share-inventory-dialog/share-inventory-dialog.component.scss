@@ -30,7 +30,7 @@
   padding:9px 12px; border:1px solid var(--inv-brand-border);
   border-radius:9px; background:var(--inv-brand-soft); color:var(--inv-text);
 }
-.employee-selected-summary > mat-icon { flex:none; color:var(--inv-brand); }
+.employee-selected-summary > mat-icon { flex:none; color:var(--inv-brand-ink); }
 .employee-selected-summary span { display:grid; gap:3px; min-width:0; }
 .employee-selected-summary strong { overflow-wrap:anywhere; font-size:12px; }
 .employee-selected-summary small { color:var(--inv-muted); font-size:10px; overflow-wrap:anywhere; }
@@ -43,8 +43,8 @@
 .role-option-head { display:flex; align-items:center; gap:7px; color:var(--inv-text); font-size:13px; }
 .role-option-head mat-icon { width:18px; height:18px; color:var(--inv-brand-ink); font-size:18px; }
 .role-option-body p { margin:0; color:var(--inv-muted); font-size:11px; line-height:1.45; }
-.role-option-card:hover { border-color:var(--inv-border-strong); background:var(--inv-panel-head); }
-.role-option-card.is-selected { border-color:var(--inv-brand-border); background:color-mix(in srgb,var(--inv-company-accent,#a2d149) 9%,var(--inv-panel)); }
+.role-option-card:hover { border-color:var(--inv-brand-border); background:var(--inv-interactive-hover-bg); }
+.role-option-card.is-selected { border-color:var(--inv-brand-border); background:var(--inv-interactive-selected-bg); }
 .role-option-card.is-selected .role-option-head { color:var(--inv-text); }
 .role-option-card:focus-within { outline:2px solid var(--inv-brand-focus); outline-offset:2px; }
 .summary-card { display:grid; gap:14px; padding:16px; border:1px solid var(--inv-border); border-radius:12px; background:var(--inv-panel); }
@@ -134,7 +134,7 @@
   border: 1px solid var(--inv-brand-border);
   border-radius: 18px;
   background: var(--inv-brand-soft);
-  color: var(--inv-brand);
+  color: var(--inv-brand-ink);
   font-size: 10px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -229,7 +229,7 @@
 .current-access-table td small { display: block; min-width: 0; overflow-wrap: anywhere; }
 .current-access-table td strong { font-size: 11px; font-weight: 700; }
 .current-access-table td small { margin-top: 3px; color: var(--inv-muted); font-size: 10px; }
-.current-access-table .owner-access-row td { background: color-mix(in srgb, var(--inv-brand) 5%, var(--inv-panel)); }
+.current-access-table .owner-access-row td { background: var(--inv-interactive-selected-bg); }
 
 .current-access-role {
   display: inline-flex;
@@ -248,8 +248,8 @@
 .current-access-role.editor,
 .current-access-role.owner {
   border-color: var(--inv-brand-border);
-  background: var(--inv-brand-soft);
-  color: var(--inv-brand);
+  background: var(--inv-interactive-selected-bg);
+  color: var(--inv-brand-ink);
 }
 
 .current-access-role mat-icon { width: 13px; height: 13px; font-size: 13px; }

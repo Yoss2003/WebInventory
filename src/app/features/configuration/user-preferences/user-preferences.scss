@@ -168,6 +168,17 @@
   border-radius: 11px;
   background: var(--inv-panel);
   cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.preferences-toggle:hover {
+  background: var(--inv-interactive-hover-bg);
+  border-color: var(--inv-brand-border);
+}
+
+.preferences-toggle:has(input:checked) {
+  background: var(--inv-interactive-selected-bg);
+  border-color: var(--inv-brand-border);
 }
 
 .preferences-toggle input {
@@ -285,12 +296,13 @@
 
   &:hover {
     border-color: var(--inv-brand-border);
+    background: var(--inv-interactive-hover-bg);
     color: var(--inv-text);
   }
 
   &.is-active {
     border-color: var(--inv-brand-border);
-    background: var(--inv-brand-soft);
+    background: var(--inv-interactive-selected-bg);
     color: var(--inv-text);
   }
 

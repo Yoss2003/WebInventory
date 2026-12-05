@@ -31,11 +31,11 @@ describe('CompanyThemeService', () => {
       .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
     expect(ink).toMatch(/^#[0-9A-F]{6}$/);
     expect(ink).not.toBe('#A2D149');
-    expect(contrastRatio(ink, mixHex('#A2D149', '#FFFFFF', 0.12))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink, mixHex('#A2D149', '#DDE5E9', 0.26))).toBeGreaterThanOrEqual(4.5);
 
     const darkInk = root.style.setProperty.mock.calls
       .find(([property]) => property === '--inv-company-accent-ink-dark')?.[1] as string;
-    expect(contrastRatio(darkInk, mixHex('#A2D149', '#172531', 0.17))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(darkInk, mixHex('#A2D149', '#172531', 0.20))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps a dark company color unchanged when it already has sufficient contrast on light surfaces', () => {

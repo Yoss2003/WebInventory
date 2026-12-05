@@ -28,7 +28,15 @@
   }
 
   &:hover:not(:disabled) {
-    filter: brightness(1.11);
+    background: var(--inv-button-hover-bg);
+    border-color: var(--inv-button-hover-border);
+    filter: none;
+  }
+
+  &:active:not(:disabled) {
+    background: var(--inv-interactive-pressed-bg);
+    border-color: var(--inv-brand-border);
+    filter: none;
   }
 
   &:disabled {
@@ -48,6 +56,18 @@
   background: var(--inv-company-accent);
   border-color: var(--inv-company-accent);
   color: var(--inv-company-on-accent);
+
+  &:hover:not(:disabled) {
+    background: var(--inv-company-accent);
+    border-color: var(--inv-company-accent);
+    filter: brightness(.94);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--inv-company-accent);
+    border-color: var(--inv-company-accent);
+    filter: brightness(.88);
+  }
 }
 
 .ui-v2-button--secondary,
@@ -59,6 +79,11 @@
   &:hover:not(:disabled) {
     background: var(--inv-button-secondary-hover-bg);
     border-color: var(--inv-button-secondary-hover-border);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--inv-interactive-pressed-bg);
+    border-color: var(--inv-brand-border);
   }
 }
 
@@ -83,6 +108,11 @@
     background: var(--inv-button-ghost-hover-bg);
     color: var(--inv-button-ghost-hover-text);
   }
+
+  &:active:not(:disabled) {
+    background: var(--inv-interactive-pressed-bg);
+    color: var(--inv-brand-ink);
+  }
 }
 
 .ui-v2-button--close {
@@ -102,7 +132,8 @@
 
   &:hover:not(:disabled) {
     border-color: var(--inv-brand-border);
-    color: var(--inv-button-ghost-hover-text);
+    background: var(--inv-interactive-hover-bg);
+    color: var(--inv-brand-ink);
   }
 
   mat-icon {
@@ -299,7 +330,7 @@ button.ui-v2-button--ghost.ui-v2-button--loading {
   padding:7px 12px;
 }
 .ui-v2-segmented-control > button[aria-pressed="true"] {
-  background:var(--inv-brand-soft);
+  background:var(--inv-interactive-selected-bg);
   border-color:var(--inv-brand-border);
   color:var(--inv-brand-ink);
   font-weight:750;
