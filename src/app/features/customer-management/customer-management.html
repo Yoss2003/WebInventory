@@ -27,7 +27,7 @@
     </div>
     
 
-    <app-ui-table-panel mode="fill"
+    <app-ui-table-panel *ngIf="loading || hasLoaded" mode="fill"
       [loading]="loading && !hasLoaded" label="clientes">
       <div uiTablePanelContent class="inv-core-table-wrap customers-table" appUiTablePaging="customer-directory">
         <table>
