@@ -34,7 +34,7 @@
             <td>{{row.observation || '—'}}</td>
           </tr>
           <tr appUiTableEmptyRow *ngIf="hasLoaded && !items.length && !loading && !error" [colspan]="8"
-            icon="history" message="No existen movimientos para estos filtros." />
+            icon="history" message="No existen movimientos para estos filtros."></tr>
         </tbody>
         </table>
       </div>
