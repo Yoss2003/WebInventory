@@ -45,6 +45,9 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 ## 5. Tablas y paginación
 
 - Las tablas de listados se presentan dentro de `app-ui-table-panel`.
+- Una tabla vacía conserva su elemento `<table>` y las cabeceras. En tablas HTML nativas, el mensaje utiliza `tr[appUiTableEmptyRow]` dentro de `<tbody>` con el `colspan` igual al número real de columnas visibles. No se reemplaza la tabla por un estado vacío externo.
+- En tablas Angular Material, el estado vacío se declara con `*matNoDataRow` y una celda que abarque las columnas visibles; debe mantener la misma presentación visual y permanecer dentro de la propia tabla.
+- El panel de tabla de un listado no se condiciona a que existan registros: permanece montado después de la carga inicial, incluso cuando la búsqueda o los filtros no devuelven resultados. El mensaje vacío solo se muestra cuando la carga terminó y no existe un error de consulta.
 - La paginación visible utiliza `app-ui-pagination`; no crear paginadores locales por vista.
 - Listados jerárquicos pueden paginar cada nivel con instancias del mismo componente.
 - El viewport de tabla gestiona el scroll; los encabezados permanecen visibles cuando el panel lo permite.
