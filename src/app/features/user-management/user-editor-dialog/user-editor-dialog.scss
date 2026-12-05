@@ -23,10 +23,10 @@
 .user-dialog__steps button.completed .user-dialog__number{
   background:color-mix(in srgb,var(--inv-company-accent,#a2d149) 18%,var(--inv-panel-head));
   color:var(--inv-brand-ink);
-  border-color:var(--inv-brand-ink)}
+  border-color:var(--inv-brand-border)}
 .user-dialog__connector{width:24px;height:1px;background:var(--inv-border-strong);flex:none}
 .user-dialog__body{flex:0 1 auto;min-height:0;padding:21px 23px;overflow-y:hidden;overflow-x:hidden}
-.user-dialog__panel{padding:18px;border:1px solid var(--inv-border);border-radius:14px;background:linear-gradient(145deg,var(--inv-panel-raised),#14222d);box-shadow:inset 0 1px 0 transparent;animation:user-dialog-panel-enter 250ms cubic-bezier(.22,1,.36,1) both}
+.user-dialog__panel{padding:18px;border:1px solid var(--inv-border);border-radius:14px;background:linear-gradient(145deg,var(--inv-panel-raised),var(--inv-panel));box-shadow:inset 0 1px 0 transparent;animation:user-dialog-panel-enter 250ms cubic-bezier(.22,1,.36,1) both}
 @media(max-width:520px){.user-dialog__panel{padding:13px}}
 @keyframes user-dialog-panel-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .user-dialog__section-title{display:flex;align-items:center;gap:11px;margin:0 0 19px}
