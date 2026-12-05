@@ -38,9 +38,6 @@
           <input appUiControl id="parent-category-name" class="parent-input" type="text" formControlName="name"
                  maxlength="255" placeholder="Ej. Abarrotes"
                  [class.invalid]="parentForm.get('name')?.invalid && parentForm.get('name')?.touched" />
-          <small class="field-error" *ngIf="parentForm.get('name')?.hasError('required') && parentForm.get('name')?.touched">
-            Escribe el nombre del grupo.
-          </small>
         </div>
 
         <div class="field">
