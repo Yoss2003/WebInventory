@@ -56,7 +56,7 @@ describe('UserPreferencesService', () => {
     expect(request.request.body).toEqual(preferences);
     request.flush(null);
     expect(themeSpy.setAppearance).toHaveBeenCalledWith('light');
-    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(true, false);
+    expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(true, false, false);
   });
 
   it('uses the dark default for an unset or unknown theme id', () => {
@@ -67,7 +67,7 @@ describe('UserPreferencesService', () => {
   });
 
   it('applies compact and thumbnail preferences as shared document attributes, including reduced motion', () => {
-    service.applyPreferences({ ...preferences, showThumbnails: false, compactView: true });
+    service.applyPreferences({ ...preferences, showThumbnails: false, compactView: true, reduceMotion: true });
     expect(themeSpy.setDisplayPreferences).toHaveBeenCalledWith(false, true, true);
   });
 });
