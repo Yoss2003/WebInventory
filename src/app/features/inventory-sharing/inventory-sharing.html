@@ -64,7 +64,7 @@
       <button type="button" appUiButton="secondary" (click)="loadShares()">Reintentar</button>
 
       <app-ui-table-panel class="sharing-table-panel"
-        mode="fill" [loading]="loadingShares && !sharesLoaded" label="colaboradores">
+        *ngIf="loadingShares || sharesLoaded" mode="fill" [loading]="loadingShares && !sharesLoaded" label="colaboradores">
         <div uiTablePanelContent class="sharing-table-wrap inv-core-table-wrap" appUiTablePaging="inventory-shares" [uiTablePagingLoading]="loadingShares && !sharesLoaded">
           <table>
             <thead>
