@@ -11,6 +11,8 @@ export class CompanyThemeService {
   private readonly white = '#FFFFFF';
   private readonly lightSurface = '#FFFFFF';
   private readonly darkSurface = '#172531';
+  private readonly lightBrandMix = 0.12;
+  private readonly darkBrandMix = 0.17;
   private readonly minimumTextContrast = 4.5;
 
   apply(input?: string | null): void {
@@ -20,6 +22,8 @@ export class CompanyThemeService {
     const rgb = this.parseHex(color);
     const darkTextRgb = this.parseHex(this.darkText);
     const whiteRgb = this.parseHex(this.white);
+    const lightBrandSurface = this.mixColors(rgb, this.parseHex(this.lightSurface), this.lightBrandMix);
+    const darkBrandSurface = this.mixColors(rgb, this.parseHex(this.darkSurface), this.darkBrandMix);
     const style = this.document.documentElement.style;
 
     style.setProperty('--inv-company-accent', color);
@@ -27,9 +31,9 @@ export class CompanyThemeService {
       this.contrastRatio(rgb, darkTextRgb) >= this.contrastRatio(rgb, whiteRgb)
         ? this.darkText : this.white);
     style.setProperty('--inv-company-accent-ink',
-      this.getReadableInk(color, this.lightSurface, this.darkText));
+      this.getReadableInk(rgb, lightBrandSurface, darkTextRgb));
     style.setProperty('--inv-company-accent-ink-dark',
-      this.getReadableInk(color, this.darkSurface, this.white));
+      this.getReadableInk(rgb, darkBrandSurface, whiteRgb));
   }
 
   setDisplayPreferences(showThumbnails: boolean, compactView: boolean, reduceMotion: boolean): void {
@@ -51,23 +55,25 @@ export class CompanyThemeService {
     this.setDisplayPreferences(true, false, false);
   }
 
-  /** Deriva una variante del color de marca que alcanza contraste sobre la superficie del tema. */
-  private getReadableInk(color: string, surface: string, target: string): string {
-    const source = this.parseHex(color);
-    const surfaceRgb = this.parseHex(surface);
-    if (this.contrastRatio(source, surfaceRgb) >= this.minimumTextContrast) return color;
+  /** Deriva una variante de marca con contraste suficiente sobre el fondo tintado del tema. */
+  private getReadableInk(color: number[], surface: number[], target: number[]): string {
+    if (this.contrastRatio(color, surface) >= this.minimumTextContrast) return this.toHex(color);
 
-    const targetRgb = this.parseHex(target);
     for (let step = 1; step <= 100; step++) {
       const amount = step / 100;
-      const candidate = source.map((channel, index) =>
-        Math.round(channel + (targetRgb[index] - channel) * amount));
-      if (this.contrastRatio(candidate, surfaceRgb) >= this.minimumTextContrast) {
+      const candidate = color.map((channel, index) =>
+        Math.round(channel + (target[index] - channel) * amount));
+      if (this.contrastRatio(candidate, surface) >= this.minimumTextContrast) {
         return this.toHex(candidate);
       }
     }
 
-    return target;
+    return this.toHex(target);
+  }
+
+  private mixColors(foreground: number[], background: number[], weight: number): number[] {
+    return foreground.map((channel, index) =>
+      Math.round(channel * weight + background[index] * (1 - weight)));
   }
 
   private parseHex(color: string): number[] {
