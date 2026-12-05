@@ -13,21 +13,35 @@
   --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 55%, var(--inv-border));
   --inv-brand-focus: color-mix(in srgb, var(--inv-company-accent) 72%, var(--inv-border));
 
+  /* Paleta base OmniStock. El tema claro deriva estos mismos tonos; no introduce
+     una identidad cromática alternativa. */
+  --inv-base-bg: #11161d;
+  --inv-base-surface: #14212b;
+  --inv-base-panel: #172531;
+  --inv-base-panel-raised: #1c2c39;
+  --inv-base-panel-subtle: #111922;
+  --inv-base-panel-head: #203342;
+  --inv-base-input: #111922;
+  --inv-base-border: #51697c;
+  --inv-base-border-strong: #667f90;
+  --inv-base-line: #344556;
+  --inv-base-button: #263b4a;
+
   /* Superficies y contenido del tema oscuro. */
   --inv-color-scheme: dark;
-  --inv-bg: #11161d;
-  --inv-surface: #14212b;
-  --inv-panel: #172531;
-  --inv-panel-raised: #1c2c39;
-  --inv-panel-subtle: #111922;
-  --inv-panel-head: #203342;
+  --inv-bg: var(--inv-base-bg);
+  --inv-surface: var(--inv-base-surface);
+  --inv-panel: var(--inv-base-panel);
+  --inv-panel-raised: var(--inv-base-panel-raised);
+  --inv-panel-subtle: var(--inv-base-panel-subtle);
+  --inv-panel-head: var(--inv-base-panel-head);
   --inv-panel-hover: var(--inv-interactive-hover-bg);
   --inv-section-icon-text: var(--inv-brand-ink);
   --inv-section-icon-bg: var(--inv-brand-soft);
-  --inv-input-bg: #111922;
-  --inv-border: #51697c;
-  --inv-border-strong: #667f90;
-  --inv-line: #344556;
+  --inv-input-bg: var(--inv-base-input);
+  --inv-border: var(--inv-base-border);
+  --inv-border-strong: var(--inv-base-border-strong);
+  --inv-line: var(--inv-base-line);
 
   --inv-text-strong: #f8fbff;
   --inv-text: #edf5fc;
@@ -128,67 +142,68 @@
   --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 52%, #aebbc6);
   --inv-brand-focus: color-mix(in srgb, var(--inv-brand-ink) 78%, #b9c6d1);
 
-  --inv-bg: #D4E0E6;
-  --inv-surface: #DDE8ED;
-  --inv-panel: #E5EEF2;
-  --inv-panel-raised: #EDF3F6;
-  --inv-panel-subtle: #D7E3E9;
-  --inv-panel-head: #EAF2F5;
+  /* Cada superficie conserva el matiz oscuro original y solo aumenta su luminosidad. */
+  --inv-bg: color-mix(in srgb, var(--inv-base-bg) 26%, #ffffff);
+  --inv-surface: color-mix(in srgb, var(--inv-base-surface) 24%, #ffffff);
+  --inv-panel: color-mix(in srgb, var(--inv-base-panel) 22%, #ffffff);
+  --inv-panel-raised: color-mix(in srgb, var(--inv-base-panel-raised) 18%, #ffffff);
+  --inv-panel-subtle: color-mix(in srgb, var(--inv-base-panel-subtle) 28%, #ffffff);
+  --inv-panel-head: color-mix(in srgb, var(--inv-base-panel-head) 16%, #ffffff);
   --inv-panel-hover: color-mix(in srgb, var(--inv-company-accent) 8%, var(--inv-panel-raised));
   --inv-section-icon-text: var(--inv-brand-ink);
   --inv-section-icon-bg: color-mix(in srgb, var(--inv-company-accent) 24%, var(--inv-panel));
-  --inv-input-bg: #EEF4F6;
-  --inv-border: #B7C9D2;
-  --inv-border-strong: #9FB4C0;
-  --inv-line: #C9D8DF;
+  --inv-input-bg: color-mix(in srgb, var(--inv-base-input) 15%, #ffffff);
+  --inv-border: color-mix(in srgb, var(--inv-base-border) 50%, #ffffff);
+  --inv-border-strong: color-mix(in srgb, var(--inv-base-border-strong) 58%, #ffffff);
+  --inv-line: color-mix(in srgb, var(--inv-base-line) 42%, #ffffff);
 
   --inv-text-strong: #14212b;
   --inv-text: #1d2b38;
   --inv-muted-strong: #405261;
   --inv-muted: #5b6c7a;
 
-  --inv-button-bg: #edf2f6;
-  --inv-button-border: #bcc9d3;
+  --inv-button-bg: color-mix(in srgb, var(--inv-base-button) 16%, #ffffff);
+  --inv-button-border: color-mix(in srgb, var(--inv-base-border-strong) 42%, #ffffff);
   --inv-button-text: #263746;
   --inv-button-hover-bg: var(--inv-interactive-hover-bg);
   --inv-button-hover-border: var(--inv-brand-border);
-  --inv-button-secondary-bg: #edf2f6;
-  --inv-button-secondary-border: #bcc9d3;
+  --inv-button-secondary-bg: color-mix(in srgb, var(--inv-base-button) 16%, #ffffff);
+  --inv-button-secondary-border: color-mix(in srgb, var(--inv-base-border-strong) 42%, #ffffff);
   --inv-button-secondary-text: #263746;
   --inv-button-secondary-hover-bg: var(--inv-interactive-hover-bg);
   --inv-button-secondary-hover-border: var(--inv-brand-border);
-  --inv-button-danger-bg: var(--inv-danger-bg);
-  --inv-button-danger-border: var(--inv-danger-border);
+  --inv-button-danger-bg: color-mix(in srgb, #422a31 18%, #ffffff);
+  --inv-button-danger-border: color-mix(in srgb, #84535e 48%, #ffffff);
   --inv-button-danger-text: var(--inv-danger);
-  --inv-button-danger-hover-bg: color-mix(in srgb, var(--inv-danger) 34%, #E7E0E3);
+  --inv-button-danger-hover-bg: color-mix(in srgb, #422a31 26%, #ffffff);
   --inv-button-danger-hover-border: var(--inv-danger-border);
   --inv-button-ghost-text: #617381;
   --inv-button-ghost-hover-bg: var(--inv-interactive-hover-bg);
   --inv-button-ghost-hover-text: #1d2b38;
-  --inv-button-close-bg: #eff3f6;
-  --inv-button-close-border: #bcc9d3;
+  --inv-button-close-bg: color-mix(in srgb, var(--inv-base-panel) 12%, #ffffff);
+  --inv-button-close-border: color-mix(in srgb, var(--inv-base-border-strong) 42%, #ffffff);
   --inv-button-close-text: #405261;
 
   --inv-danger: #a92c3b;
-  --inv-danger-bg: color-mix(in srgb, var(--inv-danger) 23%, #E7E0E3);
-  --inv-danger-border: #e4b7bf;
+  --inv-danger-bg: color-mix(in srgb, #422a31 18%, #ffffff);
+  --inv-danger-border: color-mix(in srgb, #84535e 48%, #ffffff);
   --inv-warning: #80520b;
-  --inv-warning-bg: color-mix(in srgb, var(--inv-warning) 24%, #E9E4D9);
-  --inv-warning-border: #efd49a;
+  --inv-warning-bg: color-mix(in srgb, #443a2b 16%, #ffffff);
+  --inv-warning-border: color-mix(in srgb, #806b4d 40%, #ffffff);
   --inv-info: #145f91;
-  --inv-info-bg: color-mix(in srgb, var(--inv-info) 23%, #DDE6EA);
-  --inv-info-border: #bedbeb;
+  --inv-info-bg: color-mix(in srgb, #203342 14%, #ffffff);
+  --inv-info-border: color-mix(in srgb, #496e83 42%, #ffffff);
   --inv-success: #1f7a46;
-  --inv-success-bg: color-mix(in srgb, var(--inv-success) 24%, #DDE7E0);
-  --inv-success-border: #b9ddc4;
+  --inv-success-bg: color-mix(in srgb, #284b3a 14%, #ffffff);
+  --inv-success-border: color-mix(in srgb, #4d8257 42%, #ffffff);
   --inv-neutral: #526474;
-  --inv-neutral-bg: color-mix(in srgb, var(--inv-neutral) 22%, #DDE4E9);
-  --inv-neutral-border: #c7d2dc;
-  --inv-currency-icon-bg: #d7e9ec;
+  --inv-neutral-bg: color-mix(in srgb, #344556 14%, #ffffff);
+  --inv-neutral-border: color-mix(in srgb, #526879 42%, #ffffff);
+  --inv-currency-icon-bg: color-mix(in srgb, #27404a 16%, #ffffff);
   --inv-currency-icon-text: #176b7c;
-  --inv-currency-icon-border: #b2d7dc;
-  --inv-plan-max-bg: #e1d7ef;
-  --inv-plan-max-border: #c8b6e9;
+  --inv-currency-icon-border: color-mix(in srgb, #4b7280 38%, #ffffff);
+  --inv-plan-max-bg: color-mix(in srgb, #342b47 16%, #ffffff);
+  --inv-plan-max-border: color-mix(in srgb, #7b68a9 38%, #ffffff);
   --inv-plan-max-text: #624492;
   --inv-shadow-modal: 0 25px 90px rgba(24, 43, 60, 0.22);
 
@@ -196,10 +211,10 @@
   --inv-shadow-overlay: 0 20px 46px rgba(24, 43, 60, 0.24);
   --inv-backdrop: rgba(25, 40, 54, 0.42);
   --inv-row-alternate: rgba(37, 65, 88, 0.065);
-  --inv-skeleton-start: #D8E4E9;
-  --inv-skeleton-mid: #C7D7DF;
-  --inv-skeleton-end: #D8E4E9;
-  --inv-skeleton-static: #D0DEE5;
+  --inv-skeleton-start: color-mix(in srgb, var(--inv-base-panel) 18%, #ffffff);
+  --inv-skeleton-mid: color-mix(in srgb, var(--inv-base-panel-head) 30%, #ffffff);
+  --inv-skeleton-end: color-mix(in srgb, var(--inv-base-panel) 18%, #ffffff);
+  --inv-skeleton-static: color-mix(in srgb, var(--inv-base-panel-raised) 22%, #ffffff);
 }
 
 :root[data-inv-compact-view='true'] {
