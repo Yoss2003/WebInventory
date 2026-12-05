@@ -338,7 +338,7 @@ $muted: var(--inv-muted);
 
 :host ::ng-deep .category-modal .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox__background {
   background-color: var(--inv-brand-ink);
-  border-color: var(--inv-brand-ink);
+  border-color: var(--inv-brand-border);
 }
 
 .category-modal .mat-mdc-slide-toggle {
