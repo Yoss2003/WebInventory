@@ -49,7 +49,7 @@
                   <button type="button" class="row-icon danger" title="Desactivar subcategoría" [disabled]="!sub.isActive || !canManage" (click)="eliminarCategoria(sub.id,$event)" appUiTableAction="danger"><mat-icon>delete_outline</mat-icon></button></td>
                 </tr>
                   <tr appUiTableEmptyRow *ngIf="!element.subcategorias?.length" [colspan]="6"
-                    icon="category" message="Este grupo todavía no tiene subcategorías." />
+                    icon="category" message="Este grupo todavía no tiene subcategorías."></tr>
                 </tbody>
               </table>
             </div>
