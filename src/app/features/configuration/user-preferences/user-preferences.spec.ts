@@ -159,6 +159,9 @@ describe('UserPreferencesComponent', () => {
     expect(fixture.componentInstance.companySettings?.companyId).toBe(7);
     expect(fixture.nativeElement.querySelector('.preferences-loader')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Configuración empresarial');
+    expect(fixture.nativeElement.querySelector('.preferences-sections-grid')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.preferences-section--wide')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.company-settings-grid')).not.toBeNull();
   });
 
   it('generates a local QR preview from the configured wallet content', () => {
