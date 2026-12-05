@@ -29,7 +29,7 @@
   background: var(--inv-bg);
   color: var(--inv-text);
   box-shadow:
-    0 18px 70px rgba(0, 0, 0, 0.76),
+    var(--inv-shadow-overlay),
     0 0 24px color-mix(in srgb, var(--inv-brand) 34%, transparent);
   transform-origin: 50% 50%;
   transform: scale(0.82);
@@ -68,12 +68,12 @@
   border: 0;
   box-shadow: none;
   border-radius: 0;
-  background: #111820;
+  background: var(--inv-panel);
   max-height: calc(100dvh - 28px);
 }
 
 .cdk-overlay-backdrop.inv-submodal-backdrop {
-  background: rgba(2, 6, 12, 0.76);
+  background: var(--inv-backdrop);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 240ms ease;
@@ -93,17 +93,17 @@ dialog.inv-submodal-dialog {
   padding: 0;
   margin: auto;
   border-radius: 17px;
-  background: #121b25;
-  color: #e8eef5;
+  background: var(--inv-panel);
+  color: var(--inv-text);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--inv-brand) 62%, #596b7d);
+  border: 1px solid var(--inv-brand-border);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--inv-brand) 26%, transparent),
     0 0 28px color-mix(in srgb, var(--inv-brand) 28%, transparent),
-    0 20px 60px rgba(0, 0, 0, 0.72);
+    0 20px 60px color-mix(in srgb, var(--inv-backdrop) 70%, transparent);
 
   &::backdrop {
-    background: rgba(2, 6, 12, 0.76);
+    background: var(--inv-backdrop);
     backdrop-filter: blur(4px);
   }
 
@@ -176,14 +176,14 @@ dialog.inv-submodal-dialog {
   color: var(--inv-text);
 
   :is(button, input, select, textarea):focus-visible {
-    outline: 2px solid var(--inv-brand);
+    outline: 2px solid var(--inv-brand-focus);
     outline-offset: 2px;
   }
 
   :is(.save-button, .action-next, .button-primary, .confirm):not(:disabled) {
-    background: var(--inv-brand);
+    background: var(--inv-company-accent);
     color: var(--inv-company-on-accent);
-    border-color: var(--inv-brand);
+    border-color: var(--inv-brand-ink);
   }
 }
 
@@ -193,8 +193,8 @@ dialog.inv-submodal-dialog {
   gap: 12px;
   box-sizing: border-box;
   padding: 14px 20px;
-  background: #203342;
-  border-bottom: 1px solid #42586a;
+  background: var(--inv-panel-head);
+  border-bottom: 1px solid var(--inv-border);
 
   h2 {
     font-size: 18px;
@@ -209,8 +209,8 @@ dialog.inv-submodal-dialog {
   justify-content: flex-end;
   gap: 10px;
   padding: 12px 20px;
-  border-top: 1px solid #435a6c;
-  background: #203342;
+  border-top: 1px solid var(--inv-border);
+  background: var(--inv-panel-head);
 
   button {
     border-radius: var(--inv-radius-button);
@@ -233,8 +233,8 @@ dialog.inv-submodal-dialog {
   justify-content: space-between;
   align-items: flex-start;
   padding: 24px 28px 18px;
-  background: linear-gradient(180deg, #121922, var(--inv-bg));
-  border-bottom: 1px solid #293440;
+  background: linear-gradient(180deg, var(--inv-panel-subtle), var(--inv-bg));
+  border-bottom: 1px solid var(--inv-line);
 }
 
 .title-area {
@@ -249,10 +249,10 @@ dialog.inv-submodal-dialog {
     flex: none;
     display: grid;
     place-items: center;
-    border: 1px solid #465769;
-    background: #1d2935;
+    border: 1px solid var(--inv-border);
+    background: var(--inv-panel-head);
     border-radius: 12px;
-    color: #eaf3dc;
+    color: var(--inv-brand-ink);
 
     mat-icon {
       font-size: 27px;
@@ -297,25 +297,25 @@ dialog.inv-submodal-dialog {
     transition: background 0.15s, color 0.15s;
 
     &:hover:not(:disabled) {
-      background: #1f2a35;
+      background: var(--inv-panel-hover);
       color: var(--inv-text);
     }
 
     &.active {
-      background: #263445;
-      border-color: #40566b;
+      background: var(--inv-panel-head);
+      border-color: var(--inv-border-strong);
       color: var(--inv-text);
 
       .step-num {
-        background: var(--inv-brand);
+        background: var(--inv-company-accent);
         color: var(--inv-company-on-accent);
-        border-color: var(--inv-brand);
+        border-color: var(--inv-brand-ink);
       }
     }
 
     &.completed .step-num {
-      background: var(--inv-brand);
-      border-color: var(--inv-brand);
+      background: var(--inv-company-accent);
+      border-color: var(--inv-brand-ink);
       color: var(--inv-company-on-accent);
     }
 
@@ -332,9 +332,9 @@ dialog.inv-submodal-dialog {
     width: 27px;
     height: 27px;
     border-radius: 50%;
-    background: #cbd5e3;
-    border: 1px solid #cbd5e3;
-    color: #11161d;
+    background: var(--inv-neutral-bg);
+    border: 1px solid var(--inv-neutral-border);
+    color: var(--inv-neutral);
     font-size: 13px;
     font-weight: 750;
 
@@ -354,7 +354,7 @@ dialog.inv-submodal-dialog {
     height: 1px;
     flex: 0 1 70px;
     min-width: 16px;
-    background: #55606e;
+    background: var(--inv-border-strong);
   }
 }
 
@@ -369,7 +369,7 @@ dialog.inv-submodal-dialog {
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--inv-brand);
+    background: var(--inv-company-accent);
     border-radius: 8px;
   }
 
@@ -384,14 +384,14 @@ dialog.inv-submodal-dialog {
   align-items: center;
   gap: 12px;
   padding: 16px 28px;
-  background: #151e27;
+  background: var(--inv-panel-subtle);
   border-top: 1px solid var(--inv-line);
 
   .btn-text {
     appearance: none;
     background: transparent;
     border: none;
-    color: #a9bdcb;
+    color: var(--inv-muted);
     font: inherit;
     font-size: 13px;
     font-weight: 650;
@@ -402,14 +402,14 @@ dialog.inv-submodal-dialog {
 
     &:hover {
       color: var(--inv-text);
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--inv-panel-hover);
     }
 
     &.back {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      color: #cbd5e3;
+      color: var(--inv-text);
 
       mat-icon {
         font-size: 20px;
@@ -430,7 +430,7 @@ dialog.inv-submodal-dialog {
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    background: var(--inv-brand);
+    background: var(--inv-company-accent);
     color: var(--inv-company-on-accent);
     border: 1px solid color-mix(in srgb, var(--inv-brand) 80%, white);
 
