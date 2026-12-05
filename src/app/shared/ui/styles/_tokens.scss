@@ -21,7 +21,7 @@
   --inv-panel-raised: #1c2c39;
   --inv-panel-subtle: #111922;
   --inv-panel-head: #203342;
-  --inv-panel-hover: #263b4a;
+  --inv-panel-hover: var(--inv-interactive-hover-bg);
   --inv-section-icon-text: var(--inv-brand-ink);
   --inv-section-icon-bg: var(--inv-brand-soft);
   --inv-input-bg: #111922;
@@ -38,8 +38,8 @@
   --inv-button-bg: #263b4a;
   --inv-button-border: #667f90;
   --inv-button-text: #edf5fb;
-  --inv-button-hover-bg: #314b5d;
-  --inv-button-hover-border: #829cb0;
+  --inv-button-hover-bg: var(--inv-interactive-hover-bg);
+  --inv-button-hover-border: var(--inv-brand-border);
   --inv-button-secondary-bg: #273b49;
   --inv-button-secondary-border: #698092;
   --inv-button-secondary-text: #edf5fd;
@@ -150,8 +150,8 @@
   --inv-button-bg: #edf2f6;
   --inv-button-border: #bcc9d3;
   --inv-button-text: #263746;
-  --inv-button-hover-bg: #e1e9ef;
-  --inv-button-hover-border: #a9b8c4;
+  --inv-button-hover-bg: var(--inv-interactive-hover-bg);
+  --inv-button-hover-border: var(--inv-brand-border);
   --inv-button-secondary-bg: #edf2f6;
   --inv-button-secondary-border: #bcc9d3;
   --inv-button-secondary-text: #263746;
