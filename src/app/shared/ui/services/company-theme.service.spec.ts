@@ -46,7 +46,7 @@ describe('CompanyThemeService', () => {
     const ink = root.style.setProperty.mock.calls
       .find(([property]) => property === '--inv-company-accent-ink')?.[1] as string;
     expect(ink).toMatch(/^#[0-9A-F]{6}$/);
-    expect(contrastRatio(ink, mixHex('#234567', '#CCCFD2', 0.26))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink, mixHex('#234567', '#CEDBE3', 0.12))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('chooses a contrasting foreground for the solid company accent', () => {
