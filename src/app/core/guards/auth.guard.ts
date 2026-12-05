@@ -15,8 +15,9 @@ export const authGuard: CanActivateFn = () => {
   const companiesApi = inject(CompanyPublicService);
   const companyTheme = inject(CompanyThemeService);
 
-  const session$ = authService.getSession()
-    ? of(authService.getSession())
+  const currentSession = authService.getSession();
+  const session$ = currentSession
+    ? of(currentSession)
     : authService.restoreSession();
 
   return session$.pipe(

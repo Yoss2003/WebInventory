@@ -309,3 +309,23 @@ body {
     transform: translate(var(--sx), var(--sy)) scale(1.1);
   }
 }
+
+:root[data-inv-reduce-motion='true'] {
+  .omni-splash,
+  .omni-splash__pulse-ring,
+  .omni-splash__halo,
+  .omni-splash__center,
+  .omni-splash__icon {
+    animation: none;
+    transition: none;
+  }
+
+  .omni-splash__pulse-ring {
+    opacity: 0;
+  }
+
+  .omni-splash__icon {
+    opacity: 0.9;
+    transform: translate(var(--sx), var(--sy)) scale(1.1);
+  }
+}
