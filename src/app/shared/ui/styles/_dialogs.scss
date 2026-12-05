@@ -183,7 +183,7 @@ dialog.inv-submodal-dialog {
   :is(.save-button, .action-next, .button-primary, .confirm):not(:disabled) {
     background: var(--inv-company-accent);
     color: var(--inv-company-on-accent);
-    border-color: var(--inv-brand-ink);
+    border-color: var(--inv-brand-border);
   }
 }
 
@@ -309,13 +309,13 @@ dialog.inv-submodal-dialog {
       .step-num {
         background: var(--inv-company-accent);
         color: var(--inv-company-on-accent);
-        border-color: var(--inv-brand-ink);
+        border-color: var(--inv-brand-border);
       }
     }
 
     &.completed .step-num {
       background: var(--inv-company-accent);
-      border-color: var(--inv-brand-ink);
+      border-color: var(--inv-brand-border);
       color: var(--inv-company-on-accent);
     }
 
