@@ -32,6 +32,10 @@ describe('CompanyThemeService', () => {
     expect(ink).toMatch(/^#[0-9A-F]{6}$/);
     expect(ink).not.toBe('#A2D149');
     expect(contrastRatio(ink, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+
+    const darkInk = root.style.setProperty.mock.calls
+      .find(([property]) => property === '--inv-company-accent-ink-dark')?.[1] as string;
+    expect(contrastRatio(darkInk, '#172531')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps a dark company color unchanged when it already has sufficient contrast on light surfaces', () => {
