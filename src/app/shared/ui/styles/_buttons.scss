@@ -330,7 +330,7 @@ button.ui-v2-button--ghost.ui-v2-button--loading {
   padding:7px 12px;
 }
 .ui-v2-segmented-control > button[aria-pressed="true"] {
-  background:var(--inv-brand-soft);
+  background:var(--inv-interactive-selected-bg);
   border-color:var(--inv-brand-border);
   color:var(--inv-brand-ink);
   font-weight:750;
