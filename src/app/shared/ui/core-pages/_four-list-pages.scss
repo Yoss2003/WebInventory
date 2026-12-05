@@ -9,7 +9,7 @@
   --core-row-height: 57px;
   --core-table-max-height: min(560px, max(140px, calc(100dvh - var(--ui-table-reserved-height, 390px))));
   --core-accent: var(--inv-company-accent, #a2d149);
-  --core-accent-text: var(--inv-company-on-accent, #12202b);
+  --core-accent-text: var(--inv-brand-ink);
   --core-accent-soft: var(--inv-brand-soft);
 
   display: flex;
