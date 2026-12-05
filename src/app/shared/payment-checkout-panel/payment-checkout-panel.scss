@@ -126,7 +126,7 @@
 .payment-checkout__spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid var(--inv-border, #536779);
+  border: 2px solid var(--inv-border-strong);
   border-top-color: var(--inv-success);
   border-radius: 50%;
   animation: payment-checkout-spin .8s linear infinite;
