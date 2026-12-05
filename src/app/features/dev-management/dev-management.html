@@ -83,7 +83,7 @@
           <tr appUiTableEmptyRow *ngIf="companiesLoaded && !loadingCompanies && !filteredCompanies.length && !companiesError"
             [colspan]="7" icon="apartment"
             [message]="companies.length ? 'Sin resultados' : 'Aún no hay empresas disponibles'"
-            [hint]="companies.length ? 'Prueba con otro nombre, RUC o tipo de licencia.' : ''" />
+            [hint]="companies.length ? 'Prueba con otro nombre, RUC o tipo de licencia.' : ''"></tr>
         </tbody>
       </table>
     </div>
@@ -326,7 +326,7 @@
                   </tr>
                   <tr appUiTableEmptyRow *ngIf="pendingLoaded && !loadingPending && !pendingError && !pending.length"
                     [colspan]="5" icon="task_alt" message="No hay solicitudes de recuperación pendientes."
-                    hint="Todo al día." />
+                    hint="Todo al día."></tr>
                 </tbody>
               </table>
             </div>
