@@ -13,6 +13,7 @@ import { UiEmptyStateComponent } from '../../../shared/ui/components/ui-empty-st
 import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 import { finalize, timeout } from 'rxjs';
 import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
 import { ToastService } from '../../../shared/toast/toast.service';
 
 export interface WorkerPickerDialogData {
@@ -23,7 +24,7 @@ export interface WorkerPickerDialogData {
 @Component({
   selector: 'app-worker-picker-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, MatTooltipModule, UiButtonDirective, UiControlDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent, UiTablePanelComponent],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, MatTooltipModule, UiButtonDirective, UiControlDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
   templateUrl: './worker-picker-dialog.component.html',
   styleUrl: './worker-picker-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
