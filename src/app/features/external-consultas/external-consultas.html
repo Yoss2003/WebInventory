@@ -129,7 +129,6 @@
           <footer class="fx-date">Fecha informada: {{eur?.date ? (eur.date.slice(0,10) | companyDate) : '—'}}</footer>
         </article>
       </div>
-      <p *ngIf="usdError || eurError" class="error">{{usdError}} {{eurError}}</p>
       <ng-template #fxHistoryDialog>
         <app-modal-shell
           type="filters"

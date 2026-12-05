@@ -44,7 +44,7 @@
           <strong>Series de la operación</strong>
           <small>{{!isSerialized ? 'No aplica a este artículo.' : serialUnitsLoading ? 'Cargando series disponibles...' : selectedSerialIds.length + ' seleccionadas · ' + availableSerials.length + ' disponibles'}}</small>
           <small class="serial-selection-card__status" role="status">
-            {{serialError || (isSerialized && operationType==='Baja' ? 'Para artículos serializados usa Asignación de custodia.' : isSerialized && !serialUnitsLoading && !availableSerials.length ? 'No hay series disponibles.' : 'La selección se administra en una ventana independiente.')}}
+            {{isSerialized && operationType==='Baja' ? 'Para artículos serializados usa Asignación de custodia.' : isSerialized && !serialUnitsLoading && !availableSerials.length ? 'No hay series disponibles.' : 'La selección se administra en una ventana independiente.'}}
           </small>
         </div>
         <button type="button" appUiButton="secondary" (click)="openSerialPicker()"
@@ -74,7 +74,6 @@
             </app-ui-select>
           <small *ngIf="recipientsLoading">Cargando usuarios de la empresa...</small>
           <small *ngIf="!recipientsLoading && recipients.length===0">No hay usuarios disponibles. Puedes registrar un destinatario externo.</small>
-          <small *ngIf="recipientsError" class="transfer-error">{{recipientsError}}</small>
         </div>
         <ng-container *ngIf="operationType==='Asignar' && recipientMode==='external'">
           <div class="field wide">

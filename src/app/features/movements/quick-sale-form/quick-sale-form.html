@@ -100,7 +100,7 @@
             {{selectedSerialIds.length}} seleccionadas · {{availableSerials.length}} disponibles
           </small>
           <small class="serial-picker-card__status" role="status">
-            {{serialError || (isSerialized && !serialUnitsLoading && !availableSerials.length ? 'No hay series disponibles para este artículo.' : 'La cantidad se calcula automáticamente con las series seleccionadas.')}}
+            {{isSerialized && !serialUnitsLoading && !availableSerials.length ? 'No hay series disponibles para este artículo.' : 'La cantidad se calcula automáticamente con las series seleccionadas.'}}
           </small>
         </div>
         <button type="button" appUiButton="secondary" (click)="openSerialPicker()"
@@ -186,7 +186,6 @@
             </option>
           </select>
           <small class="sale-ruc-note" *ngIf="customersLoading">Cargando clientes registrados...</small>
-          <small class="sale-ruc-note" *ngIf="customerLookupError">{{customerLookupError}}</small>
         </div>
 
         <div class="sale-field wide" *ngIf="selectedCustomer && (customerBenefits.length || selectedCustomerTypeDiscount)">

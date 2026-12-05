@@ -111,8 +111,7 @@
           </thead>
           <tbody>
             <tr *ngIf="!loadingShares && sharesError" class="current-access-state-row">
-              <td colspan="3">
-                <span>No se pudieron cargar los accesos.</span>
+              <td colspan="3" class="current-access-retry">
                 <button type="button" appUiButton="secondary" (click)="loadShares()"
                   [disabled]="loadingShares || refreshingShares">Reintentar</button>
               </td>
