@@ -32,7 +32,7 @@
     
 
     <app-ui-table-panel class="inv-page-table-panel article-table-panel"
-      *ngIf="hasOperationalInventory && (loading || filtered.length > 0 || (error && dataSource.length > 0))"
+      *ngIf="hasOperationalInventory"
       mode="fill" [loading]="loading && !hasLoaded" label="artículos">
       <div uiTablePanelContent class="inv-core-table-wrap catalog-table-wrap" appUiTablePaging="articles-main">
         <table>
@@ -51,13 +51,17 @@
             <td>{{a.code}}</td><td><strong>{{a.name}}</strong></td><td>{{a.categoryName}}</td><td>{{a.brandName}}</td><td>{{a.model}}</td>
             <td>{{a.stock | number:'1.0-2'}}</td><td>{{a.measurementUnit}}</td><td>{{(a.salePrice ?? 0) | money:a.saleCurrency}}</td><td><app-ui-status [tone]="a.isActive ? 'success' : 'danger'" [label]="a.isActive ? 'Activo' : 'Inactivo'"></app-ui-status></td>
             <td class="inv-core-action-cell"><button type="button" title="Editar artículo" [disabled]="!a.isActive" (click)="edit(a,$event)" appUiTableAction="normal"><mat-icon>edit</mat-icon></button><button type="button" class="danger" title="Dar de baja artículo" [disabled]="!a.isActive" (click)="delete(a,$event)" appUiTableAction="danger"><mat-icon>delete_outline</mat-icon></button></td>
-          </tr></tbody>
+          </tr>
+          <tr appUiTableEmptyRow *ngIf="!filtered.length && !loading && !error"
+            [colspan]="showThumbnails ? 12 : 11"
+            [message]="search ? 'No hay registros que coincidan con los filtros.' : 'Todavía no hay artículos registrados.'"
+            [hint]="search ? 'Prueba cambiando el texto o los filtros.' : 'Los artículos registrados aparecerán aquí.'"
+            icon="inventory_2" />
+        </tbody>
         </table>
       </div>
       <app-ui-pagination [totalItems]="filtered.length" [page]="page" [pageSize]="pageSize" (pageChange)="changePage($event)" (pageSizeChange)="changePageSize($event)" label="artículos" loadingId="articles-main" />
     </app-ui-table-panel>
 
-    <app-ui-empty-state *ngIf="hasOperationalInventory && hasLoaded && !loading && !error && filtered.length===0"
-      message="No hay registros que coincidan con los filtros." />
   </section>
 </section>
