@@ -44,7 +44,7 @@
                 </tr>
                 <tr appUiTableEmptyRow *ngIf="hasLoaded && !filteredMovements.length && !loading && !error" [colspan]="5"
                   icon="history"
-                  [message]="search ? 'No hay movimientos que coincidan con la búsqueda.' : 'Todavía no hay ingresos registrados.'" />
+                  [message]="search ? 'No hay movimientos que coincidan con la búsqueda.' : 'Todavía no hay ingresos registrados.'"></tr>
               </tbody>
             </table>
           </div>
@@ -82,7 +82,7 @@
             </tr>
             <tr appUiTableEmptyRow *ngIf="hasLoaded && !items.length && !loading && !error" [colspan]="8"
               icon="inventory_2"
-              [message]="search ? 'No hay artículos que coincidan con la búsqueda.' : 'No hay artículos registrados en esta categoría.'" />
+              [message]="search ? 'No hay artículos que coincidan con la búsqueda.' : 'No hay artículos registrados en esta categoría.'"></tr>
           </tbody>
         </table>
       </div>
