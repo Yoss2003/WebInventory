@@ -73,7 +73,7 @@
             <tr appUiTableEmptyRow *ngIf="hasLoaded && !loading && !filtered.length && !error"
               [colspan]="5" [icon]="customers.length ? 'search_off' : 'groups'"
               [message]="customers.length ? 'No se encontraron clientes.' : 'Aún no hay clientes registrados.'"
-              [hint]="customers.length ? 'Prueba con otro nombre, documento, teléfono o tipo de cliente.' : 'Registra clientes para asociarlos a ventas y configurar condiciones comerciales.'" />
+              [hint]="customers.length ? 'Prueba con otro nombre, documento, teléfono o tipo de cliente.' : 'Registra clientes para asociarlos a ventas y configurar condiciones comerciales.'"></tr>
           </tbody>
         </table>
       </div>
