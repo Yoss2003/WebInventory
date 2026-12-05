@@ -17,15 +17,15 @@
 }
 
 .field label {
-  color: #d1e2ee;
+  color: var(--inv-muted-strong);
   font-size: 12px;
   font-weight: 650;
   line-height: 1.35;
 }
 
-.field .required { color: var(--inv-company-accent, #a2d149); }
-.field .optional { color: #8fa5b6; font-size: 11px; font-weight: 400; }
-.field-hint { color: #849cae; font-size: 11px; line-height: 1.4; }
+.field .required { color: var(--inv-brand-ink); }
+.field .optional { color: var(--inv-muted); font-size: 11px; font-weight: 400; }
+.field-hint { color: var(--inv-muted); font-size: 11px; line-height: 1.4; }
 
 .warning-notice,
 .error-notice {
@@ -40,15 +40,15 @@
 }
 
 .warning-notice {
-  border: 1px solid rgba(234, 179, 8, .4);
-  background: rgba(234, 179, 8, .12);
-  color: #fde047;
+  border: 1px solid var(--inv-warning-border);
+  background: var(--inv-warning-bg);
+  color: var(--inv-warning);
 }
 
 .error-notice {
-  border: 1px solid rgba(239, 68, 68, .4);
-  background: rgba(239, 68, 68, .12);
-  color: #fca5a5;
+  border: 1px solid var(--inv-danger-border);
+  background: var(--inv-danger-bg);
+  color: var(--inv-danger);
 }
 
 .warning-notice mat-icon,
