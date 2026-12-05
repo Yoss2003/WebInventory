@@ -24,7 +24,7 @@
         label="Buscar usuarios" />
     </div>
     
-    <app-ui-table-panel mode="fill" [loading]="loading && !hasLoaded" label="usuarios">
+    <app-ui-table-panel *ngIf="loading || hasLoaded" mode="fill" [loading]="loading && !hasLoaded" label="usuarios">
       <div uiTablePanelContent class="inv-core-table-wrap users-table" appUiTablePaging="user-directory">
       <table>
         <thead><tr>
@@ -60,7 +60,7 @@
               </button>
             </td>
           </tr>
-          <tr appUiTableEmptyRow *ngIf="!filtered.length && !loading" [colspan]="5"
+          <tr appUiTableEmptyRow *ngIf="hasLoaded && !filtered.length && !loading && !error" [colspan]="5"
             icon="group"
             [message]="users.length ? 'Sin resultados para tu búsqueda.' : 'Aún no hay usuarios registrados.'"
             [hint]="users.length ? 'Prueba con otro nombre de usuario o correo.' : 'Crea el primer administrador desde Gestión Dev.'" />
