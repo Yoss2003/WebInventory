@@ -596,7 +596,7 @@
     0 0 24px color-mix(in srgb, var(--inv-company-accent, #a2d149) 22%, transparent);
 
   &::backdrop {
-    background: rgba(5, 10, 15, 0.82);
+    background: var(--inv-backdrop);
     backdrop-filter: blur(4px);
   }
 }
@@ -680,7 +680,7 @@
 
     &:hover {
       background: var(--inv-danger-bg);
-      color: #fff;
+      color: var(--inv-danger);
     }
   }
 }
