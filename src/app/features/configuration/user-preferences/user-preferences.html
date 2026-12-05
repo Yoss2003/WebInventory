@@ -149,7 +149,7 @@
                   <mat-icon aria-hidden="true">format_line_spacing</mat-icon>
                   Cómoda
                 </button>
-                <button type="button" class="display-density-choice"
+                <button type="button" appUiButton="secondary" class="display-density-choice"
                   [class.is-active]="preferences.compactView"
                   [attr.aria-pressed]="preferences.compactView"
                   (click)="onCompactViewChange(true)">
