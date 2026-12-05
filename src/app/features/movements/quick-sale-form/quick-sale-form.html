@@ -164,9 +164,7 @@
           </button>
         </div>
 
-        <p class="sale-ruc-error" *ngIf="sunatError" role="alert">
-          {{ sunatError }}
-        </p>
+        
 
         <small class="sale-ruc-note">
           El RUC es opcional. Para ventas en cuotas, debes
@@ -304,12 +302,9 @@
             La empresa todavía no ha configurado un QR. Puedes continuar y registrar el pago mediante verificación manual.
           </p>
 
-          <div class="sale-wallet-qr__error" *ngIf="walletQrError" role="alert">
-            <span>{{ walletQrError }}</span>
-            <button type="button" appUiButton="secondary" (click)="retryWalletQr()" [disabled]="walletQrLoading">
+          <button type="button" appUiButton="secondary" (click)="retryWalletQr()" [disabled]="walletQrLoading">
               Reintentar
             </button>
-          </div>
 
           <p class="sale-wallet-qr__notice">
             Antes de confirmar la venta, verifica en tu aplicación que el dinero haya sido recibido y que el destinatario corresponda a la empresa.

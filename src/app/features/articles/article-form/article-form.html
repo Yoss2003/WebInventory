@@ -362,7 +362,7 @@
                 (focus)="resetFieldMessage('logistics','stock')" (input)="onUnitQuantityInput('stock')" (blur)="onUnitQuantityBlur('stock', $event)" />              
             </div>
           </div>
-          <p class="units-load-error" *ngIf="unitLoadError" role="alert">{{unitLoadError}}</p>
+          
 
           <div class="article-parameter-grid">
             <div class="field-tile">
@@ -387,7 +387,7 @@
                 </app-ui-select>
             </div>
           </div>
-          <p class="units-load-error" *ngIf="parameterError" role="alert">{{parameterError}}</p>
+          
         </form>
       </div>
     </section>
@@ -432,8 +432,8 @@
               </div>
             </div>
             <p class="exchange-rate-note" *ngIf="exchangeRateNotice">{{exchangeRateNotice}}</p>
-            <p class="units-load-error" *ngIf="currencyError" role="alert">{{currencyError}}</p>
-            <p class="exchange-rate-warning" *ngIf="currencyRateWarning" role="alert">{{currencyRateWarning}}</p>
+            
+            
           </div>
 
           <div class="profitability-dashboard" [class.is-loss]="isLoss && hasFinancialEstimate">

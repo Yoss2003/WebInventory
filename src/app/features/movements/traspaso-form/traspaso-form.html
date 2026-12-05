@@ -19,7 +19,7 @@
   <div class="transfer-dialog">
   <div class="transfer-body" [formGroup]="form">
 
-    <div *ngIf="loadingError" class="transfer-error" role="alert">{{loadingError}}</div>
+    
     <section class="form-card wizard-page" *ngIf="step===1">
       <div class="card-heading"><mat-icon>inventory_2</mat-icon><div><strong>Datos de la operación</strong><small>Elige un artículo y la cantidad que saldrá del almacén.</small></div></div>
       <div class="form-grid">
@@ -105,7 +105,7 @@
                 {{recipientLookupLoading ? 'Consultando...' : 'Consultar'}}
               </button>
             </div>
-            <p class="transfer-error" *ngIf="recipientLookupError" role="alert">{{recipientLookupError}}</p>
+            
           </div>
         </ng-container>
         <div class="field wide" *ngIf="operationType==='Baja'">

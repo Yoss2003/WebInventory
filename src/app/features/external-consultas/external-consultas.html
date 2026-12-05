@@ -28,7 +28,7 @@
           <mat-icon>close</mat-icon><span>Limpiar</span>
         </button>
       </div>
-      <p *ngIf="error" class="error" role="alert">{{error}}</p>
+      
 
       <div *ngIf="sunat" class="ui-v2-detail-summary ruc-result">
         <div class="ui-v2-detail-summary__identity">
@@ -206,12 +206,7 @@
                 </button>
               </div>
 
-              <p
-                *ngIf="historyError"
-                class="error"
-                role="alert">
-                {{ historyError }}
-              </p>
+              
 
               <app-ui-table-panel class="fx-history-table-panel"
                 *ngIf="loadingHistory || (historyRequested && !historyError && historyRates.length)"

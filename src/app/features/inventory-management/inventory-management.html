@@ -24,10 +24,7 @@
       </a>
     </div>
 
-    <p *ngIf="error && !loading" class="inv-manage-error" role="alert">
-      <mat-icon aria-hidden="true">error_outline</mat-icon>
-      <span>{{ error }}</span>
-    </p>
+    
 
     <app-ui-table-panel class="inv-page-table-panel inv-manage-table-panel"
       *ngIf="loading || operational.length > 0" mode="fill"
