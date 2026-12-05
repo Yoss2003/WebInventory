@@ -46,7 +46,7 @@
 .ui-v2-button--primary,
 .ui-button--primary {
   background: var(--inv-company-accent);
-  border-color: var(--inv-company-accent);
+  border-color: var(--inv-brand-border);
   color: var(--inv-company-on-accent);
 }
 
@@ -101,7 +101,7 @@
   color: var(--inv-button-close-text);
 
   &:hover:not(:disabled) {
-    border-color: var(--inv-company-accent);
+    border-color: var(--inv-brand-border);
     color: var(--inv-button-ghost-hover-text);
   }
 
