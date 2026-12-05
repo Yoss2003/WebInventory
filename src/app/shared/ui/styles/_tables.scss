@@ -155,7 +155,7 @@ button.ui-v2-table-action--success {
   color: var(--inv-success);
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--inv-company-accent) 14%, transparent);
+    background: var(--inv-success-bg);
   }
 }
 
@@ -173,7 +173,7 @@ button.ui-v2-table-action--success {
   color: var(--inv-brand-ink);
 }
 
-app-ui-status .ui-v2-status:not(.ui-v2-status--danger):not(.ui-v2-status--warning):not(.ui-v2-status--neutral),
+app-ui-status .ui-v2-status:not(.ui-v2-status--success):not(.ui-v2-status--danger):not(.ui-v2-status--warning):not(.ui-v2-status--neutral),
 .state-pill:not(.inactive),
 .status:not(.inactive):not(.cancelled),
 .assignment-tag {
