@@ -98,7 +98,7 @@
   min-height: 46px;
   gap: 12px;
   padding: 0 12px;
-  border: 1px solid #465e70;
+  border: 1px solid var(--inv-border-strong);
   border-radius: 9px;
   background: var(--inv-panel-head);
   color: var(--inv-muted-strong);
@@ -210,7 +210,7 @@ button.sidebar-group-trigger.ui-v2-button:hover:not(:disabled) {
   padding: 0 22px;
   background: var(--inv-panel);
   color: var(--inv-text);
-  box-shadow: inset 0 -1px #37495a;
+  box-shadow: inset 0 -1px var(--inv-line);
 }
 .spacer { flex: 1 1 auto; }
 .current-title {
