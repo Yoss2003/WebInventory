@@ -26,10 +26,11 @@ import { AccessService } from '../../core/services/access';
 import { LoadingIndicatorComponent } from '../../shared/loading/loading-indicator';
 import { finalize, timeout } from 'rxjs';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
 
 @Component({
   selector: 'app-inventory-sharing', standalone: true,
-  imports: [CompanyDatePipe, UiSelectComponent, UiEmptyStateComponent, UiControlDirective, UiPageHeadingComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, LoadingIndicatorComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent],
+  imports: [CompanyDatePipe, UiSelectComponent, UiEmptyStateComponent, UiControlDirective, UiPageHeadingComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, LoadingIndicatorComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
   templateUrl: './inventory-sharing.html', styleUrl: './inventory-sharing.scss'
 })
 export class InventorySharingComponent implements OnInit {
