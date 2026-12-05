@@ -40,10 +40,10 @@ export type CatalogSimilarChoice = { action: 'reuse'; id: number } | { action: '
     </app-modal-shell>
   `,
   styles: [`
-    .catalog-similar-dialog { background:#17232f; color:#eef5fa; padding:14px 18px; min-width:min(340px,85vw); }
+    .catalog-similar-dialog { background:var(--inv-panel); color:var(--inv-text); padding:14px 18px; min-width:min(340px,85vw); }
     p { font-size:13px; line-height:1.6; }
-    .match { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid #425464; }
-    small { color:#b6c6d4; margin-left:6px; }
+    .match { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid var(--inv-line); }
+    small { color:var(--inv-muted); margin-left:6px; }
   `]
 })
 export class CatalogSimilarDialogComponent {

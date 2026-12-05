@@ -24,7 +24,7 @@
 .cdk-overlay-pane:has(app-category-child-form) .mat-mdc-dialog-container .mat-mdc-dialog-surface {
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--inv-brand) 75%, white);
+  border: 1px solid var(--inv-brand-border);
   border-radius: var(--inv-radius-modal);
   background: var(--inv-bg);
   color: var(--inv-text);
@@ -432,7 +432,7 @@ dialog.inv-submodal-dialog {
     cursor: pointer;
     background: var(--inv-company-accent);
     color: var(--inv-company-on-accent);
-    border: 1px solid color-mix(in srgb, var(--inv-brand) 80%, white);
+    border: 1px solid var(--inv-brand-border);
 
     mat-icon {
       font-size: 18px;

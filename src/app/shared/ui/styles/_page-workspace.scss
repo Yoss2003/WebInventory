@@ -9,9 +9,9 @@
   min-height: 0;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--core-border, #4f697b);
+  border: 1px solid var(--core-border, var(--inv-border));
   border-radius: 15px;
-  background: var(--core-bg, #172630);
+  background: var(--core-bg, var(--inv-panel));
   color: #e7f1f9;
 }
 

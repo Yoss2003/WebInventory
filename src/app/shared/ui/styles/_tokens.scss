@@ -129,92 +129,89 @@
 :root[data-inv-theme='light'] {
   color-scheme: light;
   --inv-color-scheme: light;
-
-  /* Brand ink is contrast-adjusted by CompanyThemeService; solid brand surfaces
-     continue to use --inv-company-accent and --inv-company-on-accent. */
   --inv-brand-ink: var(--inv-company-accent-ink);
-  /* Hover/selection surfaces stay visibly tinted instead of turning white. */
-  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 26%, var(--inv-panel));
-  --inv-interactive-hover-bg: color-mix(in srgb, var(--inv-company-accent) 16%, var(--inv-panel-raised));
-  --inv-interactive-selected-bg: color-mix(in srgb, var(--inv-company-accent) 27%, var(--inv-panel));
-  --inv-interactive-pressed-bg: color-mix(in srgb, var(--inv-company-accent) 34%, var(--inv-bg));
-  /* Override the base theme with a stronger company tint on light surfaces. */
-  --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 52%, #aebbc6);
-  --inv-brand-focus: color-mix(in srgb, var(--inv-brand-ink) 78%, #b9c6d1);
+  --inv-brand-soft: color-mix(in srgb, var(--inv-company-accent) 12%, var(--inv-panel));
+  --inv-interactive-hover-bg: color-mix(in srgb, var(--inv-company-accent) 8%, var(--inv-panel-raised));
+  --inv-interactive-selected-bg: color-mix(in srgb, var(--inv-company-accent) 14%, var(--inv-panel));
+  --inv-interactive-pressed-bg: color-mix(in srgb, var(--inv-company-accent) 18%, var(--inv-bg));
+  --inv-brand-border: color-mix(in srgb, var(--inv-company-accent) 35%, var(--inv-border));
+  --inv-brand-focus: color-mix(in srgb, var(--inv-company-accent) 55%, var(--inv-border-strong));
 
-  /* Cada superficie conserva el matiz oscuro original y solo aumenta su luminosidad. */
-  --inv-bg: color-mix(in srgb, var(--inv-base-bg) 26%, #ffffff);
-  --inv-surface: color-mix(in srgb, var(--inv-base-surface) 24%, #ffffff);
-  --inv-panel: color-mix(in srgb, var(--inv-base-panel) 22%, #ffffff);
-  --inv-panel-raised: color-mix(in srgb, var(--inv-base-panel-raised) 18%, #ffffff);
-  --inv-panel-subtle: color-mix(in srgb, var(--inv-base-panel-subtle) 28%, #ffffff);
-  --inv-panel-head: color-mix(in srgb, var(--inv-base-panel-head) 16%, #ffffff);
-  --inv-panel-hover: color-mix(in srgb, var(--inv-company-accent) 8%, var(--inv-panel-raised));
+  /* Paleta clara azul/gris derivada de OmniStock: conserva capas y profundidad. */
+  --inv-bg: #DCE5EB;
+  --inv-surface: #D5E0E7;
+  --inv-panel: #CEDBE3;
+  --inv-panel-raised: #C5D4DE;
+  --inv-panel-subtle: #D3DFE6;
+  --inv-panel-head: #C3D3DD;
+  --inv-panel-hover: var(--inv-interactive-hover-bg);
   --inv-section-icon-text: var(--inv-brand-ink);
-  --inv-section-icon-bg: color-mix(in srgb, var(--inv-company-accent) 24%, var(--inv-panel));
-  --inv-input-bg: color-mix(in srgb, var(--inv-base-input) 15%, #ffffff);
-  --inv-border: color-mix(in srgb, var(--inv-base-border) 50%, #ffffff);
-  --inv-border-strong: color-mix(in srgb, var(--inv-base-border-strong) 58%, #ffffff);
-  --inv-line: color-mix(in srgb, var(--inv-base-line) 42%, #ffffff);
+  --inv-section-icon-bg: var(--inv-brand-soft);
+  --inv-input-bg: #E5ECF1;
+  --inv-border: #A5B7C4;
+  --inv-border-strong: #879DAD;
+  --inv-line: #BAC8D2;
 
-  --inv-text-strong: #14212b;
-  --inv-text: #1d2b38;
-  --inv-muted-strong: #405261;
-  --inv-muted: #5b6c7a;
+  --inv-text-strong: #14212B;
+  --inv-text: #223442;
+  --inv-muted-strong: #3D5260;
+  --inv-muted: #4A5A67;
 
-  --inv-button-bg: color-mix(in srgb, var(--inv-base-button) 16%, #ffffff);
-  --inv-button-border: color-mix(in srgb, var(--inv-base-border-strong) 42%, #ffffff);
-  --inv-button-text: #263746;
+  --inv-button-bg: #C3D3DD;
+  --inv-button-border: #879DAD;
+  --inv-button-text: #223442;
   --inv-button-hover-bg: var(--inv-interactive-hover-bg);
   --inv-button-hover-border: var(--inv-brand-border);
-  --inv-button-secondary-bg: color-mix(in srgb, var(--inv-base-button) 16%, #ffffff);
-  --inv-button-secondary-border: color-mix(in srgb, var(--inv-base-border-strong) 42%, #ffffff);
-  --inv-button-secondary-text: #263746;
+  --inv-button-secondary-bg: #C3D3DD;
+  --inv-button-secondary-border: #879DAD;
+  --inv-button-secondary-text: #223442;
   --inv-button-secondary-hover-bg: var(--inv-interactive-hover-bg);
   --inv-button-secondary-hover-border: var(--inv-brand-border);
-  --inv-button-danger-bg: color-mix(in srgb, #422a31 18%, #ffffff);
-  --inv-button-danger-border: color-mix(in srgb, #84535e 48%, #ffffff);
-  --inv-button-danger-text: var(--inv-danger);
-  --inv-button-danger-hover-bg: color-mix(in srgb, #422a31 26%, #ffffff);
-  --inv-button-danger-hover-border: var(--inv-danger-border);
-  --inv-button-ghost-text: #617381;
+  --inv-button-danger-bg: #F1DFE2;
+  --inv-button-danger-border: #D9ABB3;
+  --inv-button-danger-text: #9E2938;
+  --inv-button-danger-hover-bg: color-mix(in srgb, var(--inv-danger) 10%, var(--inv-danger-bg));
+  --inv-button-danger-hover-border: color-mix(in srgb, var(--inv-danger) 24%, var(--inv-danger-border));
+  --inv-button-ghost-text: #4A5A67;
   --inv-button-ghost-hover-bg: var(--inv-interactive-hover-bg);
-  --inv-button-ghost-hover-text: #1d2b38;
-  --inv-button-close-bg: color-mix(in srgb, var(--inv-base-panel) 12%, #ffffff);
-  --inv-button-close-border: color-mix(in srgb, var(--inv-base-border-strong) 42%, #ffffff);
-  --inv-button-close-text: #405261;
+  --inv-button-ghost-hover-text: #14212B;
+  --inv-button-close-bg: #D5E0E7;
+  --inv-button-close-border: #A5B7C4;
+  --inv-button-close-text: #3D5260;
 
-  --inv-danger: #a92c3b;
-  --inv-danger-bg: color-mix(in srgb, #422a31 18%, #ffffff);
-  --inv-danger-border: color-mix(in srgb, #84535e 48%, #ffffff);
-  --inv-warning: #80520b;
-  --inv-warning-bg: color-mix(in srgb, #443a2b 16%, #ffffff);
-  --inv-warning-border: color-mix(in srgb, #806b4d 40%, #ffffff);
-  --inv-info: #145f91;
-  --inv-info-bg: color-mix(in srgb, #203342 14%, #ffffff);
-  --inv-info-border: color-mix(in srgb, #496e83 42%, #ffffff);
-  --inv-success: #1f7a46;
-  --inv-success-bg: color-mix(in srgb, #284b3a 14%, #ffffff);
-  --inv-success-border: color-mix(in srgb, #4d8257 42%, #ffffff);
-  --inv-neutral: #526474;
-  --inv-neutral-bg: color-mix(in srgb, #344556 14%, #ffffff);
-  --inv-neutral-border: color-mix(in srgb, #526879 42%, #ffffff);
-  --inv-currency-icon-bg: color-mix(in srgb, #27404a 16%, #ffffff);
-  --inv-currency-icon-text: #176b7c;
-  --inv-currency-icon-border: color-mix(in srgb, #4b7280 38%, #ffffff);
-  --inv-plan-max-bg: color-mix(in srgb, #342b47 16%, #ffffff);
-  --inv-plan-max-border: color-mix(in srgb, #7b68a9 38%, #ffffff);
+  --inv-danger: #9E2938;
+  --inv-danger-bg: #F1DFE2;
+  --inv-danger-border: #D9ABB3;
+  --inv-warning: #754900;
+  --inv-warning-bg: #F3E9D7;
+  --inv-warning-border: #D9C398;
+  --inv-info: #125982;
+  --inv-info-bg: #DFEBF2;
+  --inv-info-border: #ABC6D6;
+  --inv-success: #155F35;
+  --inv-success-bg: #DFECE3;
+  --inv-success-border: #AFCBB8;
+  --inv-neutral: #465766;
+  --inv-neutral-bg: #E3E9ED;
+  --inv-neutral-border: #BBC7CE;
+
+  --inv-currency-icon-bg: #DDE9EC;
+  --inv-currency-icon-text: #125D6C;
+  --inv-currency-icon-border: #B0C7CC;
+  --inv-plan-max-bg: #E8E0F1;
+  --inv-plan-max-border: #C7B7DB;
   --inv-plan-max-text: #624492;
-  --inv-shadow-modal: 0 25px 90px rgba(24, 43, 60, 0.22);
 
-  --inv-shadow-panel: 0 9px 24px rgba(24, 43, 60, 0.11);
-  --inv-shadow-overlay: 0 20px 46px rgba(24, 43, 60, 0.24);
+  --inv-shadow-modal: 0 25px 90px rgba(24, 43, 60, 0.22);
+  --inv-shadow-panel: 0 8px 22px rgba(24, 43, 60, 0.10);
+  --inv-shadow-overlay: 0 18px 40px rgba(24, 43, 60, 0.24);
   --inv-backdrop: rgba(25, 40, 54, 0.42);
-  --inv-row-alternate: rgba(37, 65, 88, 0.065);
-  --inv-skeleton-start: color-mix(in srgb, var(--inv-base-panel) 18%, #ffffff);
-  --inv-skeleton-mid: color-mix(in srgb, var(--inv-base-panel-head) 30%, #ffffff);
-  --inv-skeleton-end: color-mix(in srgb, var(--inv-base-panel) 18%, #ffffff);
-  --inv-skeleton-static: color-mix(in srgb, var(--inv-base-panel-raised) 22%, #ffffff);
+  --inv-row-alternate: rgba(37, 65, 88, 0.045);
+
+  --inv-skeleton-start: #CBD8E0;
+  --inv-skeleton-mid: #B8C9D3;
+  --inv-skeleton-end: #CBD8E0;
+  --inv-skeleton-static: #C5D4DE;
 }
 
 :root[data-inv-compact-view='true'] {

@@ -78,9 +78,9 @@
 }
 
 .master-detail-status.inactive {
-  border-color: #925764;
-  background: #493038;
-  color: #ffbdc4;
+  border-color: var(--inv-neutral-border);
+  background: var(--inv-neutral-bg);
+  color: var(--inv-neutral);
 }
 
 .master-detail-link {
