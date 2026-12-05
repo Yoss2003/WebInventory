@@ -86,10 +86,10 @@ function checkTemplate(path, source) {
 
   // Transient feedback belongs to ToastService, never to alert banners embedded in a page/modal.
   // The toast container itself owns the accessible alert/status roles for notifications.
-  const templatePath = relative(root, path).replaceAll('\\\\', '/');
+  const templatePath = relative(root, path).replaceAll('\\', '/');
   const isToastContainer = templatePath === 'src/app/shared/toast/toast-container.html';
   if (!isToastContainer) {
-    const inlineAlert = /<([a-z][\\w:-]*)\\b(?:"[^"]*"|'[^']*'|[^'">])*?\\brole\\s*=\\s*["']alert["'][^>]*>/i.exec(source);
+    const inlineAlert = /<([a-z][\w:-]*)\b(?:\"[^\"]*\"|'[^']*'|[^'\">])*?\brole\s*=\s*[\"']alert[\"'][^>]*>/i.exec(source);
     if (inlineAlert) {
       addError(path, source, inlineAlert.index, 'transient errors and warnings must use ToastService, not inline role="alert" containers.');
     }
