@@ -398,20 +398,20 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   get canEnableTwoFactor(): boolean {
-    return !this.securityBusy && /^\\d{6}$/.test(this.activationCode);
+    return !this.securityBusy && /^\d{6}$/.test(this.activationCode);
   }
 
   get canDisableTwoFactor(): boolean {
     return !this.securityBusy && !!this.disablePassword.trim() &&
-      /^\\d{6}$/.test(this.disableCode);
+      /^\d{6}$/.test(this.disableCode);
   }
 
   onActivationCodeChange(value: string): void {
-    this.activationCode = value.replace(/\\D/g, '').slice(0, 6);
+    this.activationCode = value.replace(/\D/g, '').slice(0, 6);
   }
 
   onDisableCodeChange(value: string): void {
-    this.disableCode = value.replace(/\\D/g, '').slice(0, 6);
+    this.disableCode = value.replace(/\D/g, '').slice(0, 6);
   }
 
   generateTwoFactor(): void {
@@ -451,7 +451,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   enableTwoFactor(): void {
     const userId = this.currentUserId;
     const code = this.activationCode.trim();
-    if (!userId || !/^\\d{6}$/.test(code) || this.securityBusy) return;
+    if (!userId || !/^\d{6}$/.test(code) || this.securityBusy) return;
 
     this.securityBusy = true;
     this.securityError = '';
@@ -479,7 +479,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     const userId = this.currentUserId;
     const password = this.disablePassword;
     const code = this.disableCode.trim();
-    if (!userId || !password.trim() || !/^\\d{6}$/.test(code) || this.securityBusy) return;
+    if (!userId || !password.trim() || !/^\d{6}$/.test(code) || this.securityBusy) return;
 
     this.securityBusy = true;
     this.securityError = '';
