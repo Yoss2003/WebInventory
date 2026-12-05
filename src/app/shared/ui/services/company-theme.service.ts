@@ -20,11 +20,12 @@ export class CompanyThemeService {
     style.setProperty('--inv-company-on-accent', brightness > .179 ? '#12202B' : '#FFFFFF');
   }
 
-  setDisplayPreferences(showThumbnails: boolean, compactView: boolean): void {
+  setDisplayPreferences(showThumbnails: boolean, compactView: boolean, reduceMotion: boolean): void {
     if (!isPlatformBrowser(this.platformId)) return;
     const root = this.document.documentElement;
     root.setAttribute('data-inv-show-thumbnails', String(showThumbnails));
     root.setAttribute('data-inv-compact-view', String(compactView));
+    root.setAttribute('data-inv-reduce-motion', String(reduceMotion));
   }
 
   setAppearance(appearance: 'light' | 'dark' | null): void {
@@ -35,6 +36,6 @@ export class CompanyThemeService {
   reset(): void {
     this.apply(null);
     this.setAppearance('dark');
-    this.setDisplayPreferences(true, false);
+    this.setDisplayPreferences(true, false, false);
   }
 }
