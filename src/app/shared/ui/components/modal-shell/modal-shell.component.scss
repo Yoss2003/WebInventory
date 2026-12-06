@@ -239,16 +239,97 @@
 }
 
 @media (max-width: 760px) {
-  .modal-shell__header { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .modal-shell__header-actions { justify-content: space-between; max-width: 100%; }
-  .modal-shell__sections { justify-content: flex-start; flex-wrap: wrap; max-width: 100%; overflow-x: hidden; }
+  .modal-shell__header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    padding: 11px 13px;
+  }
+  .modal-shell__identity { width: 100%; }
+  .modal-shell__header-actions {
+    justify-content: flex-start;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .modal-shell__sections {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px 5px;
+    scrollbar-width: thin;
+  }
+  .modal-shell__section-tab {
+    min-height: 40px;
+    padding-inline: 11px;
+  }
 }
 
-@media (max-width: 480px) {
-  .modal-shell__footer { flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .modal-shell__header { padding: 9px 10px; gap: 7px; }
+  .modal-shell__identity { gap: 8px; }
+  .modal-shell__icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+  .modal-shell__icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
+  .modal-shell__header .modal-shell__title { font-size: 16px; }
+  .modal-shell__section-tab { min-height: 38px; padding: 6px 9px; }
+  .modal-shell__content { overscroll-behavior-y: contain; }
+  .modal-shell__footer {
+    min-height: 54px;
+    gap: 7px;
+    padding: 8px 10px;
+  }
   .modal-shell__footer-left,
-  .modal-shell__footer-right { flex: 1 1 auto; }
-  .modal-shell__footer-right { justify-content: flex-end; }
+  .modal-shell__footer-right { gap: 6px; }
+  .modal-shell__footer button {
+    min-width: 0;
+    min-height: 40px;
+    padding-inline: 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .modal-shell__footer-left { flex: 0 0 auto; }
+  .modal-shell__footer-right {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  .modal-shell__header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+  }
+  .modal-shell__identity { gap: 7px; }
+  .modal-shell__icon {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+  .modal-shell__icon mat-icon { width: 18px; height: 18px; font-size: 18px; }
+  .modal-shell__header .modal-shell__title { font-size: 15px; }
+  .modal-shell__header-actions { justify-content: flex-end; }
+  .modal-shell__sections {
+    max-width: min(56vw, 620px);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0 2px 3px;
+  }
+  .modal-shell__section-tab { min-height: 34px; padding: 4px 8px; font-size: 10px; }
+  .modal-shell__content { min-height: 0; overflow-y: auto; }
+  .modal-shell__footer {
+    min-height: 46px;
+    gap: 7px;
+    padding: 5px 12px;
+  }
+  .modal-shell__footer button { min-height: 34px; padding-block: 5px; font-size: 11px; }
 }
 
 /* Formularios guiados adaptativos: crecen con el contenido de la etapa,
