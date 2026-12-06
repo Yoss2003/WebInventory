@@ -1,10 +1,3 @@
- :host {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-}
-
 .ui-pagination {
   display: flex;
   align-items: center;
@@ -12,7 +5,7 @@
   flex-wrap: wrap;
   gap: 10px 14px;
   box-sizing: border-box;
-  width: 100%;
+  width: fit-content;
   max-width: 100%;
   min-width: 0;
   margin: 0 auto;
@@ -30,15 +23,13 @@
 .ui-pagination__size {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  min-width: 0;
   white-space: nowrap;
 }
 
 .ui-pagination__select {
   display: block;
-  flex: 0 0 72px;
+  flex: 0 0 auto;
   width: 72px;
   min-width: 72px;
 }
@@ -46,9 +37,7 @@
 .ui-pagination__controls {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  min-width: 0;
 }
 
 .ui-pagination__controls button[appUiButton="ghost"] {
@@ -79,29 +68,11 @@
 .ui-pagination__current strong { color: var(--inv-text); }
 
 @media (max-width: 560px) {
-  .ui-pagination {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 7px;
-    padding: 8px 6px;
-  }
-  .ui-pagination__summary {
-    width: 100%;
-    min-width: 0;
-    text-align: center;
-    white-space: normal;
-    line-height: 1.35;
-  }
-  .ui-pagination__size {
-    max-width: 100%;
-    margin: 0 auto;
-  }
-  .ui-pagination__controls {
-    width: 100%;
-    gap: 10px;
-  }
+  .ui-pagination { justify-content: center; }
+  .ui-pagination__summary { flex: 1 1 100%; text-align: center; }
+  .ui-pagination__size { margin-inline: auto; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .ui-pagination__controls button { transition: none; }
 }
