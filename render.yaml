@@ -1,0 +1,10 @@
+# Render infrastructure organization for OmniStock.
+# Services and the managed PostgreSQL database will be added after their
+# production configuration and required secrets have been reviewed.
+previews:
+  generation: off
+
+projects:
+  - name: OmniStock
+    environments:
+      - name: Production
