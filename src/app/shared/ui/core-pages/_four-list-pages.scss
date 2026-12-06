@@ -356,3 +356,26 @@ html.inv-movement-tab-transition::view-transition-new(root) {
   flex: 0 0 auto;
   margin-bottom: 12px;
 }
+
+/* Mobile portrait: keep view title and actions in a compact, wrapping header. */
+@media (max-width: 560px) {
+  .inv-core-page > .inv-core-header {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    min-height: 0;
+    gap: 6px 8px;
+    padding-bottom: 7px;
+  }
+  .inv-core-page .inv-core-header > app-ui-page-heading {
+    flex: 1 1 155px;
+    min-width: 0;
+  }
+  .inv-core-page .inv-core-header-actions {
+    display: flex;
+    flex: 0 1 auto;
+    width: auto;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+}
