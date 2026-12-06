@@ -127,3 +127,14 @@ Los overrides globales de Angular Material que se migren deben ubicarse en `shar
 - Los controles interactivos deben seguir siendo accesibles mediante toque, teclado y lector de pantalla. No reducir el tamaño de los controles compartidos para ganar espacio.
 - Toda adaptación debe respetar tokens `--inv-*`, temas claro/oscuro, color corporativo, transiciones existentes y `prefers-reduced-motion`.
 - Validar como mínimo escritorio, teléfono vertical, teléfono horizontal y un ancho intermedio antes de fusionar.
+
+
+### 9.1. Comportamiento responsive de modales y vistas
+
+- Todo modal que utilice `ModalStandardService` y `app-modal-shell` debe respetar el viewport visible en portrait y landscape. No se permiten anchos fijos que provoquen recorte; los límites de ancho/alto se aplican en el overlay compartido.
+- En portrait, el encabezado del modal se apila, la navegación de secciones permanece en una banda horizontal desplazable, el cuerpo concentra el scroll vertical y el footer mantiene el orden estándar: acción anterior a la izquierda y cancelar/acción principal a la derecha.
+- En landscape de poca altura, encabezado, navegación y footer se compactan; el contenido conserva el espacio restante y puede desplazarse verticalmente. No se ocultan campos, secciones ni acciones para ganar altura.
+- Los formularios con grids de dos columnas pasan a una columna en teléfono vertical. En landscape pueden mantener dos columnas cuando el ancho lo permite, sin imponer un mínimo que desborde.
+- Las vistas apilan encabezados, acciones y búsqueda en portrait; en landscape mantienen una composición horizontal compacta. Los paneles y tablas nunca fuerzan el ancho del documento.
+- Las tablas conservan todas sus columnas e información. Si no caben, el desplazamiento horizontal debe quedar dentro del contenedor de tabla correspondiente, nunca en la página completa.
+- Los cambios responsive deben mantener los tokens, tooltips, skeletons, estados de carga, paginación, tamaños táctiles, tema claro/oscuro, color de empresa y duraciones del catálogo de modales.
