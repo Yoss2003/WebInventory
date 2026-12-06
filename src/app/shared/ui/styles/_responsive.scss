@@ -28,6 +28,7 @@
     --inv-header-icon-size: 36px;
   }
   .inv-page-workspace { gap: 8px; padding: 9px; border-radius: 11px; }
+  .inv-page-workspace.inv-page-workspace--flush { padding: 0; }
   .ui-v2-screen { padding: 9px; border-radius: 11px; }
   .ui-v2-screen > header.ui-v2-page-header {
     gap: 8px; margin-bottom: 10px; padding-bottom: 10px; min-height: 0;
