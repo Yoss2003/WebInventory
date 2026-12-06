@@ -484,10 +484,8 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
 }
 
 @media (max-width: 760px) {
-  .toolbar-divider,
-  .toolbar-company {
-    display: none;
-  }
+  .toolbar-divider { display: none; }
+  .toolbar-company { display: block; }
 }
 
 /* Responsive shell: en viewports compactos el menú pasa a overlay para no
@@ -551,9 +549,9 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
   .top-toolbar,
   .top-toolbar.mat-toolbar {
     box-sizing: border-box;
-    flex: 0 0 46px;
-    height: 46px;
-    min-height: 46px;
+    flex: 0 0 52px;
+    height: 52px;
+    min-height: 52px;
     padding-inline: 6px;
     gap: 5px;
   }
@@ -573,23 +571,33 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
     gap: 4px;
   }
   .current-title {
-    font-size: 11px;
-    line-height: 1.15;
-    letter-spacing: -.02em;
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.2;
+    letter-spacing: -.01em;
   }
+  .toolbar-company {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .toolbar-heading { gap: 5px; }
   app-ui-select.active-inventory-select {
-    flex: 0 1 94px;
-    width: 94px;
-    max-width: 25vw;
-    min-width: 70px;
-    font-size: 11px;
+    flex: 0 1 108px;
+    width: 108px;
+    max-width: 30vw;
+    min-width: 78px;
+    font-size: 12px;
   }
   .main-content {
     flex: 1 1 0;
+    min-width: 0;
     min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
+    overflow: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     padding: 7px;
   }
@@ -611,5 +619,50 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
   .sidenav-container.sidebar-expanded .main-content *::-webkit-scrollbar {
     width: 0;
     height: 0;
+  }
+}
+
+
+/* Mobile: the main workspace scrolls in both axes when content exceeds the viewport. */
+@media (max-width: 900px) {
+  .main-content {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .main-content .route-transition-host {
+    display: block;
+    width: 100%;
+    min-width: max-content;
+    min-height: 100%;
+    height: auto;
+  }
+}
+@media (max-width: 560px) {
+  .top-toolbar,
+  .top-toolbar.mat-toolbar {
+    flex-basis: 52px;
+    height: 52px;
+    min-height: 52px;
+  }
+  .toolbar-heading {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+  .toolbar-company {
+    display: block;
+    max-width: 30vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  app-ui-select.active-inventory-select {
+    flex-basis: 108px;
+    width: 108px;
+    max-width: 30vw;
+    min-width: 78px;
   }
 }
