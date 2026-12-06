@@ -14,7 +14,11 @@ const app = express();
 app.get('/health/live', (_req, res) => {
   res.status(200).json({ status: 'healthy' });
 });
-const angularApp = new AngularNodeAppEngine();
+const angularApp = new AngularNodeAppEngine({
+  // Render is the trusted reverse proxy and validates/overwrites these headers.
+  // Trust only the forwarded host and protocol used to construct the external SSR URL.
+  trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto'],
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.
