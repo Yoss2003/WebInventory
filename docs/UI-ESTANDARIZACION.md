@@ -8,9 +8,8 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - El encabezado utiliza `app-ui-page-heading`; las acciones quedan en la vista que las ejecuta.
 - Los paneles de trabajo reutilizan `inv-page-workspace`. El modificador `inv-page-workspace--flush` se reserva para diseños que necesitan llegar hasta el borde del panel.
 - La navegación principal anima solo el contenido del Router. El menú lateral, la barra superior y las notificaciones permanecen estables.
-- En escritorio, la vista completa no introduce scroll de página por tablas o listas: el scroll vertical pertenece al viewport de tabla o al cuerpo del modal.
-- En teléfonos y viewports compactos, la vista puede crecer con su contenido y el shell gestiona el scroll vertical (y el horizontal solo cuando sea contenido de página que realmente lo requiera). Las tablas conservan su ancho mínimo y desplazan horizontalmente dentro de su propio viewport; no deben forzar el ancho del documento.
-- El shell principal usa una composición flex con altura limitada: barra superior fija y contenido de ruta ocupando el espacio restante. En móvil, el contenido de ruta puede crecer y desplazarse sin quedar recortado por una altura fija.
+- La vista completa no debe introducir scroll de página por tablas o listas. El scroll vertical pertenece al viewport de tabla o al cuerpo del modal que contiene el contenido.
+- El shell principal usa una composición flex con altura limitada: barra superior fija y contenido de ruta ocupando el espacio restante. El contenedor de ruta no debe generar un segundo scroll de página.
 - El ancho del menú lateral se administra desde Angular Material; al cambiarlo dinámicamente, el contenedor debe recalcular los márgenes del contenido. No fijar esos márgenes con selectores CSS forzados.
 
 ## 2. Botones y acciones
@@ -51,8 +50,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - El panel de tabla de un listado no se condiciona a que existan registros: permanece montado después de la carga inicial, incluso cuando la búsqueda o los filtros no devuelven resultados. El mensaje vacío solo se muestra cuando la carga terminó y no existe un error de consulta.
 - La paginación visible utiliza `app-ui-pagination`; no crear paginadores locales por vista.
 - Listados jerárquicos pueden paginar cada nivel con instancias del mismo componente.
-- En escritorio, el viewport de tabla gestiona el scroll vertical y horizontal; los encabezados permanecen visibles cuando el panel lo permite.
-- En móvil, el viewport de tabla gestiona el desplazamiento horizontal, mientras que el scroll vertical de listados corresponde a la vista completa. Los paneles `mode="content"` conservan su altura y scroll internos documentados (por ejemplo, subcategorías).
+- El viewport de tabla gestiona el scroll; los encabezados permanecen visibles cuando el panel lo permite.
 - Los estilos de encabezados, filas, acciones, bordes y estados se heredan de `_tables.scss` y del panel compartido. La vista solo define requisitos específicos como ancho mínimo de columnas o contenido particular.
 - El espacio de paginación se reserva desde el host compartido (`_table-pagination.scss`), no mediante márgenes locales en cada vista. El scroll de datos vive en el viewport proyectado; la paginación permanece fuera de ese scroll.
 

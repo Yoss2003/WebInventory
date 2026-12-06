@@ -489,22 +489,3 @@
     max-width: 100%;
   }
 }
-
-
-/* En viewports compactos el workspace no debe repartir una altura fija entre
-   filtros y tabla. La página crece y el shell gestiona el scroll vertical. */
-@media (max-width: 900px) {
-  .inv-page-workspace {
-    flex: 0 0 auto;
-    min-height: 0;
-    overflow: visible;
-  }
-
-  .inv-page-workspace > app-ui-table-panel,
-  .inv-page-workspace .inv-page-table-panel,
-  .inv-page-workspace .ui-table-panel,
-  .history-workspace .history-table-panel {
-    flex: 0 0 auto;
-    min-height: 0;
-  }
-}

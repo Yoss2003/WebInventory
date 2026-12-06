@@ -18,11 +18,9 @@ export class InvInfoTooltipDirective {
   }
 
   @HostListener('click')
-  showTooltip(): void {
+  toggleTooltip(): void {
     if (!this.tooltip.disabled) {
-      // Tap is an explicit request for information. Calling show() avoids
-      // relying on MatTooltip's long-press gesture or an out-of-sync toggle.
-      this.tooltip.show(0);
+      this.tooltip.toggle();
     }
   }
 
