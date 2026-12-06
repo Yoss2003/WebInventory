@@ -531,3 +531,15 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
 @media (prefers-reduced-motion: reduce) {
   .sidenav-container > mat-sidenav-content { transition: none; }
 }
+
+
+/* Compacta la cabecera global en móvil sin reducir las áreas táctiles. */
+@media (max-width: 560px) {
+  .top-toolbar { flex-basis: 52px; height: 52px; min-height: 52px; }
+  .current-title { font-size: 12px; line-height: 1.15; }
+  .toolbar-heading { gap: 7px; }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  .top-toolbar { flex-basis: 44px; height: 44px; min-height: 44px; }
+  .current-title { font-size: 13px; }
+}
