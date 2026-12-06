@@ -1,0 +1,51 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+
+const rawOrigin = process.env['OMNISTOCK_API_ORIGIN'];
+
+if (!rawOrigin) {
+  console.error('Falta OMNISTOCK_API_ORIGIN. Configura la URL HTTPS pública de InventoryAPI en Render.');
+  process.exit(1);
+}
+
+let apiOrigin;
+try {
+  const parsed = new URL(rawOrigin);
+  if (
+    parsed.protocol !== 'https:' ||
+    parsed.username ||
+    parsed.password ||
+    (parsed.pathname !== '/' && parsed.pathname !== '') ||
+    parsed.search ||
+    parsed.hash
+  ) {
+    throw new Error('La URL debe ser un origen HTTPS, sin ruta, credenciales, query ni fragmento.');
+  }
+  apiOrigin = parsed.origin;
+} catch (error) {
+  console.error(`OMNISTOCK_API_ORIGIN no es válida: ${error.message}`);
+  process.exit(1);
+}
+
+const angularCli = fileURLToPath(
+  new URL('../node_modules/@angular/cli/bin/ng.js', import.meta.url),
+);
+const result = spawnSync(
+  process.execPath,
+  [
+    angularCli,
+    'build',
+    '--configuration',
+    'production',
+    '--define',
+    `__OMNISTOCK_API_ORIGIN__=${JSON.stringify(apiOrigin)}`,
+  ],
+  { stdio: 'inherit' },
+);
+
+if (result.error) {
+  console.error(result.error);
+  process.exit(1);
+}
+process.exit(result.status ?? 1);

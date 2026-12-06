@@ -10,7 +10,8 @@
     "test:ci": "ng test --watch=false",
     "serve:ssr:omnistock-web": "node dist/omnistock-web/server/server.mjs",
     "check:ui-standardization": "node scripts/check-ui-standardization.mjs",
-    "check:css-baseline": "node scripts/check-css-baseline.mjs"
+    "check:css-baseline": "node scripts/check-css-baseline.mjs",
+    "build:render": "node scripts/build-render.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.0",
