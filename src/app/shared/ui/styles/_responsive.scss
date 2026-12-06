@@ -110,6 +110,28 @@
   .ui-v2-dialog :is(.fields-grid, .form-grid, .fields, .ui-v3-two-column) {
     grid-template-columns: minmax(0, 1fr);
   }
+  .ui-v2-dialog .identity-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .ui-v2-dialog .sidebar-menu {
+    flex-direction: row;
+    gap: 6px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+  .ui-v2-dialog .sidebar-menu .menu-item {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  .ui-v2-dialog .media-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .ui-v2-dialog :is(.upload-box, .preview-box) { height: 190px; }
   .ui-v2-dialog :is(.fields-grid, .form-grid, .fields, .ui-v3-two-column) > .wide {
     grid-column: auto;
   }
@@ -126,11 +148,6 @@
 }
 
 @media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
-  .ui-v2-screen {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
   .ui-v2-screen > header.ui-v2-page-header {
     flex-direction: row;
     align-items: center;
@@ -174,4 +191,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 10px;
   }
+  .ui-v2-dialog .identity-layout {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .ui-v2-dialog .sidebar-menu { flex-direction: column; overflow: visible; }
+  .ui-v2-dialog .sidebar-menu .menu-item {
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .ui-v2-dialog .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-v2-dialog :is(.upload-box, .preview-box) { height: 145px; }
 }
