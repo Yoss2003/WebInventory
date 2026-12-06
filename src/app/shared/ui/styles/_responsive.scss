@@ -349,3 +349,106 @@
     gap: 8px 10px;
   }
 }
+
+
+/* Compacta la cabecera propia de cada vista sin apilarla innecesariamente. */
+@media (max-width: 900px) {
+  .inv-core-page > .inv-core-header,
+  .ui-v2-screen > header.ui-v2-page-header {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px 10px;
+    min-height: 0;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+  .inv-core-page > .inv-core-header > app-ui-page-heading,
+  .ui-v2-screen > header.ui-v2-page-header > app-ui-page-heading {
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .inv-core-page .inv-core-header-actions,
+  .ui-v2-screen .ui-v2-header-actions {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .inv-core-page .inv-core-header app-ui-page-heading .ui-page-heading__icon,
+  .ui-v2-screen > header.ui-v2-page-header app-ui-page-heading .ui-page-heading__icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .inv-core-page .inv-core-header app-ui-page-heading .ui-page-heading__copy h1,
+  .ui-v2-screen > header.ui-v2-page-header app-ui-page-heading .ui-page-heading__copy h1 {
+    font-size: 17px;
+    line-height: 1.2;
+  }
+  .inv-core-page .inv-core-header app-ui-page-heading .ui-page-heading__copy,
+  .ui-v2-screen > header.ui-v2-page-header app-ui-page-heading .ui-page-heading__copy {
+    min-width: 0;
+  }
+}
+@media (max-width: 560px) {
+  .inv-core-page,
+  .ui-v2-screen,
+  .inv-page-workspace {
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+  .inv-core-page > .inv-core-header,
+  .ui-v2-screen > header.ui-v2-page-header {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-bottom: 7px;
+    padding-bottom: 7px;
+  }
+  .inv-core-page > .inv-core-header > app-ui-page-heading,
+  .ui-v2-screen > header.ui-v2-page-header > app-ui-page-heading {
+    flex: 1 1 155px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .inv-core-page .inv-core-header-actions,
+  .ui-v2-screen .ui-v2-header-actions {
+    flex: 0 1 auto;
+    width: auto;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .inv-core-page .inv-core-header-actions > *,
+  .ui-v2-screen .ui-v2-header-actions > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .inv-core-page .inv-core-header app-ui-page-heading .ui-page-heading__icon,
+  .ui-v2-screen > header.ui-v2-page-header app-ui-page-heading .ui-page-heading__icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+  .inv-core-page .inv-core-header app-ui-page-heading .ui-page-heading__copy h1,
+  .ui-v2-screen > header.ui-v2-page-header app-ui-page-heading .ui-page-heading__copy h1 {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .inv-core-page .inv-core-header app-ui-page-heading .ui-page-heading__copy p,
+  .ui-v2-screen > header.ui-v2-page-header app-ui-page-heading .ui-page-heading__copy p {
+    margin-block: 2px 0;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .inv-core-page .inv-core-header-actions button,
+  .ui-v2-screen .ui-v2-header-actions button {
+    min-height: 34px;
+  }
+  .inv-page-workspace { width: max-content; min-width: 100%; max-width: none; }
+}
