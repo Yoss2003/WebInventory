@@ -1,0 +1,43 @@
+/* Reglas responsive transversales. Las vistas no duplican breakpoints. */
+@media (max-width: 900px) {
+  :root {
+    --inv-page-viewport-inset: 10px;
+    --inv-card-padding: 12px;
+    --inv-section-gap: 10px;
+    --inv-header-icon-size: 40px;
+    --inv-title-size: 19px;
+  }
+  app-main-layout .main-content, .inv-core-page, .ui-v2-screen,
+  .inv-page-workspace, app-ui-table-panel, .ui-table-panel {
+    min-width: 0; max-width: 100%;
+  }
+  .inv-page-workspace { gap: 10px; padding: 12px; }
+  .inv-page-workspace--flush { padding: 0; }
+  .ui-pagination { gap: 8px 10px; padding: 8px; }
+  .ui-pagination__controls { gap: 6px; }
+  .ui-pagination__controls button[appUiButton="ghost"] {
+    width: 34px; height: 34px; min-width: 34px; min-height: 34px;
+  }
+}
+@media (max-width: 560px) {
+  :root {
+    --inv-page-viewport-inset: 7px;
+    --inv-card-padding: 10px;
+    --inv-section-gap: 8px;
+    --inv-title-size: 17px;
+    --inv-header-icon-size: 36px;
+  }
+  .inv-page-workspace { gap: 8px; padding: 9px; border-radius: 11px; }
+  .inv-page-workspace.inv-page-workspace--flush { padding: 0; }
+  .ui-v2-screen { padding: 9px; border-radius: 11px; }
+  .ui-v2-screen > header.ui-v2-page-header {
+    gap: 8px; margin-bottom: 10px; padding-bottom: 10px; min-height: 0;
+  }
+  .ui-v2-screen .ui-v2-header-actions { gap: 6px; }
+  .ui-pagination { width: 100%; box-sizing: border-box; gap: 7px; }
+  .ui-pagination__summary { flex-basis: 100%; }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  :root { --inv-page-viewport-inset: 6px; --inv-card-padding: 9px; --inv-section-gap: 7px; }
+  .inv-page-workspace { gap: 7px; padding: 8px; }
+}
