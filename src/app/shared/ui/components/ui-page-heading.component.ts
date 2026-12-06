@@ -30,8 +30,8 @@ import { MatIconModule } from '@angular/material/icon';
       font-size:21px; font-weight:750; line-height:1.2; }
     .ui-page-heading__copy p { margin:0; color:var(--inv-muted,#a9bac8);
       font-size:12px; line-height:1.45; }
-    @media(max-width:600px) { .ui-page-heading__icon {width:40px;height:40px;}
-      .ui-page-heading__copy h1 {font-size:19px;} }
+    @media(max-width:600px) { .ui-page-heading {gap:9px;} .ui-page-heading__icon {width:34px;height:34px;border-radius:9px;}
+      .ui-page-heading__icon mat-icon {width:19px;height:19px;font-size:19px;} .ui-page-heading__copy h1 {font-size:16px;line-height:1.2;margin-bottom:3px;} .ui-page-heading__copy p {font-size:11px;line-height:1.35;} }
   `]
 })
 export class UiPageHeadingComponent {
