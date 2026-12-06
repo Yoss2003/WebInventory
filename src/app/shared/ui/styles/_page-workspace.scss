@@ -477,3 +477,18 @@
     max-width: 100%;
   }
 }
+
+
+/* El workspace raíz llena el alto disponible; en móvil puede crecer con
+   su contenido sin perder el mínimo equivalente a la pantalla. */
+.route-transition-host .inv-page-workspace {
+  flex: 1 1 auto;
+  min-height: 100%;
+}
+@media (max-width: 900px) {
+  .route-transition-host .inv-page-workspace {
+    flex: 1 0 auto;
+    min-height: 100%;
+    height: auto;
+  }
+}
