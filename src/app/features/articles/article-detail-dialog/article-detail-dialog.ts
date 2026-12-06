@@ -17,6 +17,7 @@ import { BarcodeFormat, BrowserMultiFormatReader } from '@zxing/browser';
 import { DecodeHintType } from '@zxing/library';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../../shared/ui/directives/inv-info-tooltip.directive';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 
@@ -29,7 +30,7 @@ interface SerialUnitDraft {
   standalone: true,
   imports: [
     MoneyPipe, CommonModule, FormsModule, MatDialogModule, MatIconModule,
-    MatTooltipModule, LoadingIndicatorComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, UiControlDirective
+    MatTooltipModule, InvInfoTooltipDirective, LoadingIndicatorComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, UiControlDirective
   ],
   templateUrl: './article-detail-dialog.html',
   styleUrl: './article-detail-dialog.scss'
