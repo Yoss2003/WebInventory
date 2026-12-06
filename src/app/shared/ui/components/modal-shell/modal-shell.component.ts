@@ -16,6 +16,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialogTitle } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../directives/inv-info-tooltip.directive';
 import { UiButtonDirective } from '../../directives/ui-button.directive';
 import { LoadingIndicatorComponent } from '../../../loading/loading-indicator';
 import { ModalStandardService } from '../../services/modal-standard.service';
@@ -30,7 +31,7 @@ import type {
 @Component({
   selector: 'app-modal-shell',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatTooltipModule, MatDialogTitle, UiButtonDirective, LoadingIndicatorComponent],
+  imports: [CommonModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, MatDialogTitle, UiButtonDirective, LoadingIndicatorComponent],
   templateUrl: './modal-shell.component.html',
   styleUrl: './modal-shell.component.scss'
 })
