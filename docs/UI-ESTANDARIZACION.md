@@ -138,3 +138,26 @@ Los overrides globales de Angular Material que se migren deben ubicarse en `shar
 - Las vistas apilan encabezados, acciones y búsqueda en portrait; en landscape mantienen una composición horizontal compacta. Los paneles y tablas nunca fuerzan el ancho del documento.
 - Las tablas conservan todas sus columnas e información. Si no caben, el desplazamiento horizontal debe quedar dentro del contenedor de tabla correspondiente, nunca en la página completa.
 - Los cambios responsive deben mantener los tokens, tooltips, skeletons, estados de carga, paginación, tamaños táctiles, tema claro/oscuro, color de empresa y duraciones del catálogo de modales.
+
+
+### 9.2. Checklist de auditoría móvil por familias de vistas
+
+La adaptación transversal debe cubrir tanto páginas basadas en `ui-v2-screen` como las vistas que aún usan `inv-core-page` o `inv-secondary-page`. Antes de cerrar una adaptación móvil, revisar estas familias:
+
+- **Inventario y artículos:** Maestro de artículos, artículos, categorías/subcategorías, marcas, proveedores, artículos fuera de stock/asignados y directorio de maestros.
+- **Movimientos:** entradas, salidas/ventas, traspasos, asignaciones y sus historiales/detalles.
+- **Administración:** gestión de usuarios, personal, clientes, inventarios, inventarios maestros, compartir inventario y gestión Dev.
+- **Catálogos y consultas:** catálogo general, parámetros, consultas SUNAT/RUC/tipo de cambio e historial general.
+- **Configuración y acceso:** configuración empresarial, preferencias, login y recuperación de cuenta.
+
+Para cada familia y sus modales se verifica en portrait y landscape:
+
+1. Sin desbordamiento horizontal del documento ni recorte de encabezados, acciones o campos.
+2. En portrait, búsqueda/filtros y formularios se reorganizan sin ocultar controles; grids de varias columnas se apilan.
+3. En landscape de poca altura, el contenido del modal puede desplazarse verticalmente dentro del cuerpo y encabezado/footer mantienen accesibilidad.
+4. Las tablas conservan columnas y acciones; el desplazamiento horizontal se limita a su viewport. Paginación y tamaño de página siguen accesibles.
+5. Imágenes, previews, selectores, listas jerárquicas, pestañas y botones conservan sus flujos y no exceden el ancho del contenedor.
+6. Se mantienen tema claro/oscuro, tokens corporativos, estados de skeleton/loading/empty/error, foco de teclado, áreas táctiles y movimiento reducido.
+7. La revisión incluye ancho intermedio y escritorio para detectar regresiones de distribución.
+
+Los estilos añadidos a `_responsive.scss` son una red de seguridad compartida para estructuras comunes, no sustituyen la revisión visual real de cada pantalla. Si un módulo utiliza una estructura singular, debe corregirse en su componente o en un componente compartido existente, evitando nuevos estilos duplicados por vista. No se declara validación visual física del dispositivo sin evidencia de prueba en el POCO X7 Pro.
