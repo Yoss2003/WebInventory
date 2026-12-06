@@ -379,3 +379,17 @@ html.inv-movement-tab-transition::view-transition-new(root) {
     gap: 5px;
   }
 }
+
+
+/* Altura mínima uniforme para el contenedor raíz de las vistas core. */
+.route-transition-host .inv-core-page {
+  flex: 1 1 auto;
+  min-height: 100%;
+}
+@media (max-width: 900px) {
+  .route-transition-host .inv-core-page {
+    flex: 1 0 auto;
+    min-height: 100%;
+    height: auto;
+  }
+}
