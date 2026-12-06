@@ -917,3 +917,14 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
 @media (max-width: 480px) {
   .cdk-overlay-pane.dev-company-editor-modal .dev-ruc-inline { grid-template-columns: 1fr; }
 }
+/* Historial general: preservar legibilidad de tabla con scroll interno y filtros
+   compactos, en lugar de comprimir ocho columnas en la anchura del móvil. */
+@media (max-width: 560px) {
+  .inv-admin-page.master-history .history-workspace { min-width: 0; }
+  .inv-admin-page.master-history .history-workspace .table-wrapper { width: 100%; max-width: 100%; overflow-x: auto; }
+  .inv-admin-page.master-history .history-workspace .table-wrapper > table { min-width: 900px; }
+  .inv-admin-page.master-history .history-workspace .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 360px) {
+  .inv-admin-page.master-history .history-workspace .filters { grid-template-columns: minmax(0,1fr); }
+}
