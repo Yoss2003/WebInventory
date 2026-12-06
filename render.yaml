@@ -22,6 +22,14 @@ projects:
             envVars:
               - key: Jwt__Key
                 generateValue: true
+              - key: ConnectionStrings__DefaultConnection
+                sync: false
+              - key: Supabase__Url
+                sync: false
+              - key: Supabase__SecretKey
+                sync: false
+              - key: Supabase__Bucket
+                value: Images_Inventory
               - key: Cors__AllowedOrigins__0
                 fromService:
                   name: omnistock-web
