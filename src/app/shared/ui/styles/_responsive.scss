@@ -41,3 +41,137 @@
   :root { --inv-page-viewport-inset: 6px; --inv-card-padding: 9px; --inv-section-gap: 7px; }
   .inv-page-workspace { gap: 7px; padding: 8px; }
 }
+
+
+/* Vistas: el espacio horizontal se convierte en prioridad en portrait,
+   mientras que landscape prioriza altura útil y densidad sin ocultar contenido. */
+@media (max-width: 900px) {
+  .ui-v2-screen > header.ui-v2-page-header {
+    align-items: flex-start;
+    gap: 9px 12px;
+  }
+  .ui-v2-screen > header.ui-v2-page-header app-ui-page-heading {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .ui-v2-screen .ui-v2-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+  .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) {
+    align-items: stretch;
+    gap: 9px;
+  }
+  .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) > app-ui-search {
+    flex: 1 1 260px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) > :is(button, app-ui-select) {
+    max-width: 100%;
+  }
+  .ui-v2-dialog :is(.fields-grid, .form-grid, .fields, .ui-v3-two-column) {
+    min-width: 0;
+  }
+  .ui-v2-dialog :is(.fields-grid, .form-grid, .fields, .ui-v3-two-column) > * {
+    min-width: 0;
+  }
+  .ui-v2-dialog :is(.fields-grid, .form-grid, .fields, .ui-v3-two-column) :is(input, select, textarea, app-ui-select) {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  .ui-v2-screen > header.ui-v2-page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ui-v2-screen .ui-v2-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .ui-v2-screen .ui-v2-header-actions > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) > app-ui-search {
+    flex: 1 1 auto;
+  }
+  .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) > label:has(input[type=checkbox]) {
+    margin-left: 0;
+  }
+  .ui-v2-dialog :is(.fields-grid, .form-grid, .fields, .ui-v3-two-column) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-v2-dialog :is(.fields-grid, .form-grid, .fields, .ui-v3-two-column) > .wide {
+    grid-column: auto;
+  }
+  .ui-v2-dialog :is(.ui-v2-detail-summary, .ui-v2-definition-list) {
+    min-width: 0;
+  }
+  .ui-v2-detail-summary { padding: 10px; }
+  .ui-table-panel__pagination { padding: 4px 2px; }
+  .ui-pagination {
+    gap: 6px 8px;
+    padding: 7px;
+    border-radius: 9px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  .ui-v2-screen {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ui-v2-screen > header.ui-v2-page-header {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 0;
+    margin-bottom: 6px;
+    padding-bottom: 7px;
+  }
+  .ui-v2-screen > header.ui-v2-page-header app-ui-page-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .ui-v2-screen .ui-v2-header-actions {
+    flex: 0 1 auto;
+    width: auto;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-block: 6px;
+  }
+  .ui-v2-screen :is(.ui-table-toolbar, .ui-v2-table-toolbar) > app-ui-search {
+    flex: 0 1 240px;
+    width: min(240px, 35vw);
+  }
+  .ui-v2-screen .ui-v2-header-actions button,
+  .ui-v2-screen .ui-table-toolbar button,
+  .ui-v2-screen .ui-v2-table-toolbar button {
+    min-height: 34px;
+  }
+  .inv-page-workspace { min-height: 0; }
+  .ui-table-panel__pagination { padding-block: 3px; }
+  .ui-pagination { gap: 6px 9px; padding: 5px 8px; }
+  .ui-v2-dialog :is(.fields-grid, .form-grid, .fields, .ui-v3-two-column) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+  }
+}
