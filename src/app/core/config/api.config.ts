@@ -5,5 +5,5 @@ const configuredApiOrigin =
     ? 'https://localhost:7295'
     : __OMNISTOCK_API_ORIGIN__;
 
-export const API_ORIGIN = configuredApiOrigin.replace(/\\/+$/, '');
+export const API_ORIGIN = configuredApiOrigin.replace(/\/+$/, '');
 export const API_URL = `${API_ORIGIN}/api`;
