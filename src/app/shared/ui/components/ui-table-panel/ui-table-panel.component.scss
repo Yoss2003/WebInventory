@@ -35,7 +35,11 @@
   overflow: hidden;
 }
 
-.ui-table-panel--fill { height: 100%; }
+.ui-table-panel--fill {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
 .ui-table-panel--content { flex: 0 0 auto; height: auto; min-height: auto; }
 .ui-table-panel--content .ui-table-panel__viewport { flex: 0 0 auto; min-height: auto; }
 
