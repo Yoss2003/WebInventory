@@ -22,16 +22,11 @@ projects:
             envVars:
               - key: Jwt__Key
                 generateValue: true
-              - key: API_PUBLIC_HOST
-                fromService:
-                  name: omnistock-api
-                  type: web
-                  envVarKey: RENDER_EXTERNAL_HOSTNAME
               - key: Cors__AllowedOrigins__0
                 fromService:
                   name: omnistock-web
                   type: web
-                  envVarKey: WEB_PUBLIC_HOST
+                  envVarKey: RENDER_EXTERNAL_URL
 
           - type: web
             name: omnistock-web
@@ -45,13 +40,8 @@ projects:
             healthCheckPath: /health/live
             autoDeployTrigger: off
             envVars:
-              - key: WEB_PUBLIC_HOST
-                fromService:
-                  name: omnistock-web
-                  type: web
-                  envVarKey: RENDER_EXTERNAL_HOSTNAME
               - key: OMNISTOCK_API_ORIGIN
                 fromService:
                   name: omnistock-api
                   type: web
-                  envVarKey: API_PUBLIC_HOST
+                  envVarKey: RENDER_EXTERNAL_URL
