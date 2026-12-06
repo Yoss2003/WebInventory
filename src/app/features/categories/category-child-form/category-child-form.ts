@@ -12,6 +12,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../../shared/ui/directives/inv-info-tooltip.directive';
 import { MatDialogRef, MatDialogModule, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ModalStandardService } from '../../../shared/ui/services/modal-standard.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -35,7 +36,7 @@ import { UiControlDirective } from '../../../shared/ui/directives/ui-control.dir
         UiButtonDirective, UiControlDirective, ModalShellComponent,
         ReactiveFormsModule, MatInputModule, MatButtonModule, MatDialogModule,
         MatSelectModule, MatStepperModule, MatSlideToggleModule, MatCheckboxModule,
-        MatIconModule, MatTooltipModule, CommonModule, InventoryDialogMotionDirective
+        MatIconModule, MatTooltipModule, InvInfoTooltipDirective, CommonModule, InventoryDialogMotionDirective
     ],
     templateUrl: './category-child-form.html',
     styleUrl: './category-child-form.scss'

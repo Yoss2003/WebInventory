@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../../shared/ui/directives/inv-info-tooltip.directive';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Article } from '../../../core/models/article.model';
@@ -55,7 +56,7 @@ export interface CustomerBenefitEditorDialogData {
     CommonModule,
     FormsModule,
     MatIconModule,
-    MatTooltipModule,
+    MatTooltipModule, InvInfoTooltipDirective,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,

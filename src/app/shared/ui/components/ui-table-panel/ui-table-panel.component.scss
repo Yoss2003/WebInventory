@@ -12,7 +12,7 @@
 
 .ui-table-panel {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   align-self: stretch;
   box-sizing: border-box;
@@ -38,6 +38,7 @@
 .ui-table-panel--fill {
   flex: 1 1 0;
   height: auto;
+  min-width: 0;
   min-height: 0;
 }
 .ui-table-panel--content { flex: 0 0 auto; height: auto; min-height: auto; }
@@ -72,7 +73,7 @@
 }
 
 /* En pantallas estrechas, la tabla conserva un ancho legible y el scroll queda
-   confinado al viewport; la paginación no se comprime horizontalmente. */
+   confinado al viewport; la paginación mantiene el ancho del panel. */
 @media (max-width: 560px) {
   .ui-table-panel__viewport { min-width: 0; overflow: hidden; }
   .ui-table-panel__pagination { width: 100%; max-width: 100%; overflow: hidden; }

@@ -18,6 +18,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../shared/ui/directives/inv-info-tooltip.directive';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ConfirmationDialogService } from '../../shared/confirm-dialog/confirmation-dialog.service';
 import { MatSelectModule } from '@angular/material/select';
@@ -30,7 +31,7 @@ import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-em
 
 @Component({
   selector: 'app-inventory-sharing', standalone: true,
-  imports: [CompanyDatePipe, UiSelectComponent, UiEmptyStateComponent, UiControlDirective, UiPageHeadingComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, LoadingIndicatorComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
+  imports: [CompanyDatePipe, UiSelectComponent, UiEmptyStateComponent, UiControlDirective, UiPageHeadingComponent, UiButtonDirective, UiTableActionDirective, ModalShellComponent, CommonModule, FormsModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, MatSelectModule, LoadingIndicatorComponent, UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
   templateUrl: './inventory-sharing.html', styleUrl: './inventory-sharing.scss'
 })
 export class InventorySharingComponent implements OnInit {

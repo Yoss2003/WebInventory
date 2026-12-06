@@ -30,19 +30,28 @@
 .inv-page-table-panel,
 .inv-page-workspace > app-ui-table-panel {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  align-self: stretch;
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: 0;
 }
 
 .inv-page-workspace .inv-page-table-panel {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: 0;
 }
 
 .inv-page-workspace .ui-table-panel {
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: 0;
 }
@@ -454,7 +463,10 @@
   .inv-page-workspace > app-ui-table-panel,
   .inv-page-workspace .inv-page-table-panel,
   .inv-page-workspace .ui-table-panel {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 0;
   }
   .inv-page-workspace .ui-table-panel__viewport {

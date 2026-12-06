@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../../shared/ui/directives/inv-info-tooltip.directive';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { InventoryService, InventoryShareRecipient } from '../../../core/services/inventories';
@@ -24,7 +25,7 @@ export interface WorkerPickerDialogData {
 @Component({
   selector: 'app-worker-picker-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, MatTooltipModule, UiButtonDirective, UiControlDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, UiButtonDirective, UiControlDirective, ModalShellComponent, UiTablePagingDirective, UiPaginationComponent, UiEmptyStateComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
   templateUrl: './worker-picker-dialog.component.html',
   styleUrl: './worker-picker-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
