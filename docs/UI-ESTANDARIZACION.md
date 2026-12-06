@@ -114,3 +114,16 @@ Este control es un baseline de no-regresión, no una aprobación automática de 
 Se reserva el orden de cascada `tokens, material, base, components, pages` en `src/styles.scss`. La declaración de orden no implica que todas las reglas existentes ya estén dentro de capas. Los estilos actuales permanecen sin capa mientras se migra cada grupo de forma controlada, porque los estilos normales no encapsulados tienen prioridad sobre las reglas normales dentro de capas y los estilos encapsulados de Angular/Material requieren validación específica.
 
 Los overrides globales de Angular Material que se migren deben ubicarse en `shared/ui/styles/_material-overrides.scss`, preservando el orden de emisión y comprobando los overlays reales antes de eliminar las reglas originales.
+
+
+## 9. Adaptación responsive
+
+- La experiencia de escritorio es la referencia funcional y no debe cambiar su distribución por los ajustes móviles.
+- El shell usa un menú lateral superpuesto (`over`) hasta 900 px; en escritorio conserva el menú lateral permanente (`side`). En móvil, navegar a una opción cierra el menú y el contenido utiliza todo el ancho disponible.
+- Los ajustes se organizan en estilos compartidos y tokens. No duplicar breakpoints ni crear reglas específicas en cada vista cuando el componente compartido puede resolver el comportamiento.
+- Los breakpoints base son 900 px (navegación compacta/tablet), 560 px (teléfono) y orientación horizontal con altura máxima de 520 px (teléfono apaisado).
+- El contenido de página debe mantener `min-width: 0`; el scroll horizontal, cuando una tabla lo necesita, pertenece a su viewport/panel y nunca al documento completo.
+- Formularios y paneles deben reorganizarse sin ocultar campos, acciones ni información funcional. Los modales conservan `ModalStandardService`, `app-modal-shell`, los límites del viewport y el orden estándar de acciones.
+- Los controles interactivos deben seguir siendo accesibles mediante toque, teclado y lector de pantalla. No reducir el tamaño de los controles compartidos para ganar espacio.
+- Toda adaptación debe respetar tokens `--inv-*`, temas claro/oscuro, color corporativo, transiciones existentes y `prefers-reduced-motion`.
+- Validar como mínimo escritorio, teléfono vertical, teléfono horizontal y un ancho intermedio antes de fusionar.
