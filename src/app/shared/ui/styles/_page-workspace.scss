@@ -427,3 +427,14 @@
   }
   .inv-admin-page.master-history .history-workspace { gap: 7px; }
 }
+
+/* Contrato móvil para paneles de tabla: evita columnas aplastadas y mantiene
+   el desplazamiento horizontal dentro de la tabla, nunca en toda la página. */
+@media (max-width: 560px) {
+  .inv-page-workspace { gap: 9px; padding: 9px; }
+  .inv-page-workspace--flush { padding: 0; }
+  .inv-page-workspace .inv-core-table-wrap > table { min-width: 680px; }
+  .inv-admin-page.master-history .history-workspace { gap: 9px; padding: 9px; }
+  .inv-admin-page.master-history .history-workspace .table-wrapper > table { min-width: 900px; }
+  .inv-admin-page.master-history .history-workspace .filters { gap: 7px; padding: 9px; }
+}

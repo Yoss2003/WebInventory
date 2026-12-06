@@ -561,3 +561,28 @@ html.inv-catalog-tab-transition::view-transition-new(root) {
     grid-column: 1 / -1;
   }
 }
+/* Consultas SUNAT / tipo de cambio: composición compacta en portrait,
+   sin dejar columnas estrechas ni hacer crecer el encabezado. */
+@media (max-width: 560px) {
+  .inv-secondary-page.lookup-page { gap: 9px; }
+  .inv-secondary-page.lookup-page .inv-core-header { align-items: center; gap: 8px; }
+  .inv-secondary-page.lookup-page .inv-core-header-actions { flex-wrap: wrap; gap: 6px; }
+  .inv-secondary-page.lookup-page .inv-core-header-actions button { min-height: 34px; padding: 6px 8px; font-size: 11px; }
+  .inv-secondary-page.lookup-page .lookup-grid { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .inv-secondary-page.lookup-page .lookup-grid > section { padding: 10px; }
+  .inv-secondary-page.lookup-page .lookup-inline { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px; }
+  .inv-secondary-page.lookup-page .lookup-inline > input { grid-column: 1 / -1; width: 100%; min-width: 0; box-sizing: border-box; }
+  .inv-secondary-page.lookup-page .lookup-inline button { min-width: 0; padding-inline: 8px; }
+  .inv-secondary-page.lookup-page .fx-heading { align-items: flex-start; gap: 8px; }
+  .inv-secondary-page.lookup-page .fx-heading h2 { font-size: 15px; }
+  .inv-secondary-page.lookup-page .fx-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .inv-secondary-page.lookup-page .fx-card { padding: 9px; gap: 7px; }
+  .inv-secondary-page.lookup-page .fx-symbol { width: 32px; height: 32px; flex-basis: 32px; }
+  .inv-secondary-page.lookup-page .fx-title strong { font-size: 11px; }
+  .inv-secondary-page.lookup-page .fx-prices { gap: 5px; }
+  .inv-secondary-page.lookup-page .fx-prices > div { padding: 7px; }
+  .inv-secondary-page.lookup-page .fx-prices strong { font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .inv-secondary-page.lookup-page .fx-grid { grid-template-columns: minmax(0,1fr); }
+}

@@ -53,3 +53,10 @@
   background: var(--inv-table-skeleton-overlay);
   pointer-events: none;
 }
+
+/* En pantallas estrechas, la tabla conserva un ancho legible y el scroll queda
+   confinado al viewport; la paginación no se comprime horizontalmente. */
+@media (max-width: 560px) {
+  .ui-table-panel__viewport { min-width: 0; overflow: hidden; }
+  .ui-table-panel__pagination { width: 100%; max-width: 100%; overflow-x: auto; }
+}
