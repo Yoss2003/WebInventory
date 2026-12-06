@@ -17,7 +17,7 @@
     
     <app-ui-table-panel class="inv-page-table-panel category-table-panel"
       *ngIf="loading || (hasLoaded && (!error || rawDataCount))"
-      mode="content" [loading]="loading && !hasLoaded" label="categorías">
+      mode="fill" [loading]="loading && !hasLoaded" label="categorías">
       <div uiTablePanelContent class="inv-core-table-wrap category-overview__table-wrap">
     <table mat-table [dataSource]="paginatedParents" multiTemplateDataRows class="category-table">
       <ng-container matColumnDef="expand"><th mat-header-cell *matHeaderCellDef class="expand-col"></th>
