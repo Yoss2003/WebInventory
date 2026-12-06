@@ -462,8 +462,9 @@
     min-height: 0;
   }
   .inv-page-workspace .ui-table-panel__pagination {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
+    width: 100%;
     padding: 8px 4px;
     gap: 6px;
   }
