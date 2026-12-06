@@ -1,4 +1,5 @@
 import { Component, DestroyRef, PLATFORM_ID, inject, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { UiSelectComponent } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
@@ -61,6 +62,8 @@ export class MainLayoutComponent {
     return !this.loadingInventories && !this.inventoryLoadFailed && this.inventories.length === 0;
   }
   private readonly platform=inject(PLATFORM_ID);
+  private readonly breakpointObserver = inject(BreakpointObserver);
+  readonly isMobileViewport = signal(false);
   get isDeveloper(): boolean { return Number(this.authService.getSession()?.roleId) === 1; }
   get isAdmin(): boolean { return [1, 2].includes(Number(this.authService.getSession()?.roleId)); }
   canPermission(code: string): boolean {
@@ -153,6 +156,13 @@ export class MainLayoutComponent {
 
   readonly currentTitle=signal(this.resolveTitle(this.router.url));
   constructor(){
+    this.breakpointObserver.observe('(max-width: 900px)')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(result => {
+        this.isMobileViewport.set(result.matches);
+        if (!result.matches) this.isSidebarOpen.set(false);
+      });
+
     this.router.events.pipe(filter((event):event is NavigationEnd=>event instanceof NavigationEnd),takeUntilDestroyed(this.destroyRef))
     .subscribe(event => {
       this.currentTitle.set(this.resolveTitle(event.urlAfterRedirects));
@@ -160,6 +170,7 @@ export class MainLayoutComponent {
       const group = this.groupForRoute(event.urlAfterRedirects);
       this.activeGroup.set(group);
       this.expandedGroup.set(group);
+      if (this.isMobileViewport()) this.isSidebarOpen.set(false);
     });
   }
   ngOnInit():void {
@@ -219,6 +230,9 @@ export class MainLayoutComponent {
     return titles[segment] ?? 'Panel de gestión';
   }
   toggleSidebar():void {this.isSidebarOpen.update(open=>!open);}
+  onSidebarClosed():void {
+    if (this.isMobileViewport()) this.isSidebarOpen.set(false);
+  }
   logout():void {
     this.companyLogoUrl.set(null);
     this.companyTheme.reset();
