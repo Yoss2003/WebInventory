@@ -59,8 +59,3 @@
 @media (max-width: 680px) {
   .users-panel__head { align-items: stretch; }
 }
-
-:host .users-page .users-panel .users-table > table {
-  width: max-content;
-  min-width: max(100%, 700px);
-}

@@ -145,14 +145,3 @@
     padding: 12px;
   }
 }
-
-/* La tabla aprovecha el ancho del panel y conserva el ancho intrínseco de sus columnas. */
-:host .inventory-manage-page .inv-manage-table {
-  flex: 1 1 0;
-  min-height: 0;
-  max-height: none;
-}
-:host .inventory-manage-page .inv-manage-table > table {
-  width: max-content;
-  min-width: max(100%, 610px);
-}
