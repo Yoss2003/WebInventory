@@ -489,3 +489,32 @@
     max-width: 100%;
   }
 }
+
+
+/* Tablas de las cinco vistas administrativas: ajustar el panel al contenido,
+   limitar su altura y conservar el scroll dentro de la tabla. */
+.inv-core-page > .inv-page-workspace > app-ui-table-panel .ui-table-panel__viewport {
+  max-height: var(--core-table-max-height, 560px);
+}
+.inv-core-page > .inv-page-workspace > app-ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: var(--core-table-max-height, 560px);
+  overflow: auto;
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  .inventory-manage-page > .inv-manage-card,
+  .users-page > .users-panel,
+  .catalog-page > .article-workspace,
+  .category-overview > .category-workspace,
+  .master-history > .history-workspace {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+}
