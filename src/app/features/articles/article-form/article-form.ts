@@ -32,6 +32,7 @@ import {
 } from '../../../core/services/article-reference-data';
 import { DecodeHintType } from '@zxing/library';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../../shared/ui/directives/inv-info-tooltip.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../shared/ui/models/modal-standard.model';
@@ -46,7 +47,7 @@ interface AttributeField {
   standalone: true,
   imports: [
     UiButtonDirective, UiSelectComponent, UiControlDirective, CommonModule, ReactiveFormsModule, MatDialogModule,
-    MatIconModule, MatSelectModule, MatTooltipModule,
+    MatIconModule, MatSelectModule, MatTooltipModule, InvInfoTooltipDirective,
     InventoryDialogMotionDirective, ModalShellComponent
   ],
   templateUrl: './article-form.html',
