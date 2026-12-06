@@ -489,3 +489,45 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
     display: none;
   }
 }
+
+/* Responsive shell: en viewports compactos el menú pasa a overlay para no
+   reservar ancho permanente ni alterar la distribución de escritorio. */
+@media (max-width: 900px) {
+  .sidenav { width: min(280px, 78vw); }
+  .sidenav.expanded { width: min(280px, 78vw); }
+  .top-toolbar { gap: 9px; padding-inline: 12px; }
+  .toolbar-heading { flex: 1 1 auto; max-width: min(42vw, 260px); }
+  .current-title {
+    flex: 1 1 auto; min-width: 0; overflow: hidden;
+    font-size: 15px; text-overflow: ellipsis;
+  }
+  .active-inventory-label { display: none; }
+  app-ui-select.active-inventory-select {
+    flex: 0 1 132px; width: min(132px, 29vw);
+    max-width: 29vw; min-width: 86px;
+  }
+  .main-content { padding: 10px; }
+}
+@media (max-width: 560px) {
+  .top-toolbar { flex-basis: 56px; height: 56px; min-height: 56px; gap: 7px; padding-inline: 8px; }
+  button.menu-trigger.ui-v2-button, button.logout-button.ui-v2-button {
+    flex-basis: 36px; width: 36px; min-width: 36px; height: 36px; min-height: 36px;
+  }
+  .toolbar-heading { max-width: none; }
+  .current-title { font-size: 13px; }
+  app-ui-select.active-inventory-select {
+    flex-basis: 108px; width: 108px; max-width: 30vw; min-width: 78px;
+  }
+  .main-content { padding: 7px; }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  .top-toolbar { flex-basis: 48px; height: 48px; min-height: 48px; }
+  .main-content { padding: 6px; }
+  .sidenav .logo-container { min-height: 54px; padding-block: 8px; }
+  .sidebar-groups { padding-block: 6px; }
+  .sidebar-group { margin-bottom: 2px; }
+  .sidebar-group-trigger, button.sidebar-group-trigger.ui-v2-button { height: 40px; min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidenav-container > mat-sidenav-content { transition: none; }
+}
