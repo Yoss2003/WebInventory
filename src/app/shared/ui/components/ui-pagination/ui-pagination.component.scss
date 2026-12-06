@@ -1,11 +1,20 @@
+:host {
+  display: block;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
 .ui-pagination {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px 14px;
   box-sizing: border-box;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   min-width: 0;
   margin: 0 auto;
@@ -17,11 +26,19 @@
   font-size: 11px;
 }
 
-.ui-pagination__summary { font-variant-numeric: tabular-nums; }
+.ui-pagination__summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .ui-pagination__summary strong { color: var(--inv-text); font-weight: 750; }
 
 .ui-pagination__size {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
@@ -36,6 +53,7 @@
 
 .ui-pagination__controls {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 8px;
 }
@@ -68,9 +86,20 @@
 .ui-pagination__current strong { color: var(--inv-text); }
 
 @media (max-width: 560px) {
-  .ui-pagination { justify-content: center; }
-  .ui-pagination__summary { flex: 1 1 100%; text-align: center; }
-  .ui-pagination__size { margin-inline: auto; }
+  .ui-pagination {
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .ui-pagination__size { gap: 4px; }
+  .ui-pagination__controls { gap: 5px; }
+  .ui-pagination__controls button[appUiButton="ghost"] {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
