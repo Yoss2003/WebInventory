@@ -214,9 +214,7 @@ export class TableOverlayScrollbarService {
 
     // No mostrar scrollbars de la pagina cuando un dialogo esta por encima.
     const modalOpen = Boolean(this.doc.querySelector('.cdk-overlay-container .mat-mdc-dialog-container'));
-    const mobileDrawerOpen = view.innerWidth <= 900 &&
-      Boolean(this.doc.querySelector('.sidenav-container.sidebar-expanded'));
-    if ((modalOpen && !target.closest('.cdk-overlay-container')) || mobileDrawerOpen) {
+    if (modalOpen && !target.closest('.cdk-overlay-container')) {
       this.hide(record);
       return;
     }

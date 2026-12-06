@@ -450,38 +450,18 @@
   .ui-v2-screen .ui-v2-header-actions button {
     min-height: 34px;
   }
-  .inv-page-workspace { width: 100%; min-width: 0; max-width: 100%; }
+  .inv-page-workspace { width: max-content; min-width: 100%; max-width: none; }
 }
 
 
-/* En móvil las páginas crecen según su contenido. El shell proporciona el
-   scroll vertical; la tabla conserva su propio scroll horizontal. */
-@media (max-width: 900px) {
-  .route-transition-host,
-  .route-transition-host > :not(router-outlet) {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    height: auto;
-    min-height: 0;
-    flex: 0 0 auto;
-  }
-
+/* En portrait, el contenedor de cada vista ocupa el alto disponible.
+   El workspace de tabla crece dentro de la vista sin alterar su ancho ni su diseño. */
+@media (max-width: 560px) and (orientation: portrait) {
   .route-transition-host :is(.inv-core-page, .ui-v2-screen, .inv-secondary-page, .inv-admin-page) {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    height: auto;
-    min-height: 0;
-    flex: 0 0 auto;
+    min-height: 100%;
   }
-
   .route-transition-host .inv-page-workspace {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    height: auto;
-    min-height: 0;
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-height: 100%;
   }
 }

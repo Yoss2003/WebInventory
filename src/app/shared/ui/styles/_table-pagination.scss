@@ -99,35 +99,3 @@
     background: var(--inv-skeleton-static);
   }
 }
-
-
-/* En móvil, el cuerpo de la tabla conserva su altura natural. Solo el eje X
-   se desplaza dentro de la tabla; el eje Y queda a cargo del shell de página.
-   Los paneles mode=content (p. ej. subcategorías) conservan su viewport propio. */
-@media (max-width: 900px) {
-  .ui-table-panel--fill .ui-table-panel__viewport {
-    flex: 0 0 auto;
-    min-height: 0;
-    overflow: visible;
-  }
-
-  .ui-table-panel--fill .ui-table-panel__viewport > [uiTablePanelContent] {
-    display: block;
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 0;
-    overflow-x: auto;
-    overflow-y: visible;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .ui-table-panel--fill .ui-table-panel__pagination {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 100%;
-    overflow: visible;
-  }
-}
