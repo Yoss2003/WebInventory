@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../../shared/ui/directives/inv-info-tooltip.directive';
 import { Subscription, timeout } from 'rxjs';
 import { CUSTOMER_TYPE_OPTIONS, Customer, CustomerType, CustomerWrite } from '../../../core/models/customer.model';
 import { CustomerService } from '../../../core/services/customers';
@@ -24,7 +25,7 @@ export interface CustomerEditorDialogData { customer?: Customer; }
     CommonModule,
     FormsModule,
     MatIconModule,
-    MatTooltipModule,
+    MatTooltipModule, InvInfoTooltipDirective,
     ModalShellComponent,
     UiControlDirective,
     UiSelectComponent,
