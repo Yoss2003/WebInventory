@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../shared/ui/directives/inv-info-tooltip.directive';
 import { forkJoin } from 'rxjs';
 import { AssignmentService, AssignedArticle } from '../../core/services/assignments';
 import { AssignmentHistoryDialogComponent } from '../assignment-history-dialog/assignment-history-dialog';
@@ -21,7 +22,7 @@ import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-pagi
 import { ToastService } from '../../shared/toast/toast.service';
 
 @Component({selector:'app-assignment-history',standalone:true,
-  imports:[CompanyDatePipe, UiButtonDirective, UiEmptyStateComponent, UiPageHeadingComponent, CleanArticleNamePipe, CommonModule,FormsModule,MatIconModule,MatTooltipModule,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
+  imports:[CompanyDatePipe, UiButtonDirective, UiEmptyStateComponent, UiPageHeadingComponent, CleanArticleNamePipe, CommonModule,FormsModule,MatIconModule,MatTooltipModule, InvInfoTooltipDirective,UiSearchComponent,UiTablePagingDirective, UiPaginationComponent, UiTablePanelComponent, UiTableEmptyRowComponent],
   templateUrl:'./assignment-history.html',styleUrl:'./assignment-history.scss'})
 export class AssignmentHistoryComponent implements OnInit {
   private readonly api=inject(AssignmentService);
