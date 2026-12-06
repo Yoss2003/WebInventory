@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { InvInfoTooltipDirective } from '../../shared/ui/directives/inv-info-tooltip.directive';
 import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import type { ModalActionId, ModalFooterAction } from '../../shared/ui/models/modal-standard.model';
@@ -88,7 +89,7 @@ interface ParameterRecord {
     CommonModule,
     FormsModule,
     MatIconModule,
-    MatTooltipModule,
+    MatTooltipModule, InvInfoTooltipDirective,
     UiSearchComponent,
     UiTablePagingDirective, UiPaginationComponent
   ],
