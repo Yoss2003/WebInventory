@@ -1,17 +1,17 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
 
 const rawOrigin = process.env['OMNISTOCK_API_ORIGIN'];
 
 if (!rawOrigin) {
-  console.error('Falta OMNISTOCK_API_ORIGIN. Configura la URL HTTPS pública de InventoryAPI en Render.');
+  console.error('Falta OMNISTOCK_API_ORIGIN. Debe apuntar al host público de InventoryAPI en Render.');
   process.exit(1);
 }
 
 let apiOrigin;
 try {
-  const parsed = new URL(rawOrigin);
+  const candidate = rawOrigin.includes('://') ? rawOrigin : `https://${rawOrigin}`;
+  const parsed = new URL(candidate);
   if (
     parsed.protocol !== 'https:' ||
     parsed.username ||
