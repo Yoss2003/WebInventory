@@ -18,7 +18,7 @@
     
     
 
-    <app-ui-table-panel class="inv-page-table-panel history-table-panel" *ngIf="!error && (loading || hasLoaded)" mode="content" [loading]="loading && !hasLoaded" label="movimientos">
+    <app-ui-table-panel class="inv-page-table-panel history-table-panel" *ngIf="!error && (loading || hasLoaded)" mode="fill" [loading]="loading && !hasLoaded" label="movimientos">
       <div uiTablePanelContent class="table-wrapper inv-core-table-wrap"
         appUiTablePaging="master-history">
         <table>

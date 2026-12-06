@@ -465,3 +465,53 @@
     min-height: 100%;
   }
 }
+
+/* Estas cinco páginas deben conservar el ancho del shell en móvil.
+   El ancho extra pertenece al viewport de la tabla, no a la ruta ni al workspace. */
+@media (max-width: 900px) {
+  .route-transition-host:has(
+    .inventory-manage-page,
+    .users-page,
+    .article-table-panel,
+    .category-table-panel,
+    .history-table-panel
+  ) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .route-transition-host:has(
+    .inventory-manage-page,
+    .users-page,
+    .article-table-panel,
+    .category-table-panel,
+    .history-table-panel
+  ) :is(.inventory-manage-page, .users-page, .catalog-page, .category-overview, .master-history, .inv-page-workspace) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .route-transition-host:has(
+    .inventory-manage-page,
+    .users-page,
+    .article-table-panel,
+    .category-table-panel,
+    .history-table-panel
+  ) .ui-table-panel__viewport {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  .route-transition-host:has(
+    .inventory-manage-page,
+    .users-page,
+    .article-table-panel,
+    .category-table-panel,
+    .history-table-panel
+  ) .inv-page-workspace {
+    min-height: 0;
+  }
+}
