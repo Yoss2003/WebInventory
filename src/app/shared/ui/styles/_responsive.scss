@@ -204,3 +204,148 @@
   .ui-v2-dialog .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui-v2-dialog :is(.upload-box, .preview-box) { height: 145px; }
 }
+
+
+/* Auditoría transversal de módulos legacy y especializados: mantiene el
+   responsive dentro de sus paneles y evita que contenido largo ensanche el shell. */
+@media (max-width: 900px) {
+  :is(.inv-core-page, .inv-secondary-page, .inv-page-workspace, .ui-v2-screen,
+      .inv-modal-content, .ui-v2-dialog, .custom-modal, .modal-content) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen) :is(
+    .page-header, .inv-core-header, .section-header, .toolbar, .table-toolbar,
+    .filters-row, .search-row, .actions-row
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen) :is(
+    .search-container, .search-box, .filter-group, .filters, .toolbar-search
+  ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .form-row, .form-group, .form-section, .details-grid, .info-grid,
+    .grid-form, .two-column-form, .modal-body, .dialog-content
+  ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    input, select, textarea, app-ui-select, app-ui-search, mat-form-field
+  ) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    img, video, canvas, .media-preview, .image-preview, .logo-preview
+  ) {
+    max-width: 100%;
+  }
+
+  /* Column actions remain reachable; only the table viewport scrolls. */
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .table-wrapper, .table-responsive, .table-container, .inv-core-table-wrap,
+    .ui-table-panel__viewport, .mat-mdc-table-container
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen) :is(
+    .page-header, .inv-core-header, .section-header
+  ) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen) :is(
+    .toolbar, .table-toolbar, .filters-row, .search-row
+  ) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen) :is(
+    .toolbar, .table-toolbar, .filters-row, .search-row
+  ) > * {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .form-grid, .fields-grid, .details-grid, .info-grid, .grid-form,
+    .two-column-form, .form-row--columns, .modal-form-grid
+  ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .form-grid, .fields-grid, .details-grid, .info-grid, .grid-form,
+    .two-column-form, .form-row--columns, .modal-form-grid
+  ) > * {
+    grid-column: auto;
+    min-width: 0;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .actions, .button-group, .modal-actions, .dialog-actions, .form-actions
+  ) {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .actions, .button-group, .modal-actions, .dialog-actions, .form-actions
+  ) > button {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .ui-v2-definition-list { grid-template-columns: minmax(0, 1fr); }
+  .ui-v2-definition-list > .is-wide { grid-column: auto; }
+}
+
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen) :is(
+    .page-header, .inv-core-header, .section-header, .toolbar, .table-toolbar
+  ) {
+    min-height: 0;
+    margin-block: 5px;
+    padding-block: 5px;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-dialog) :is(
+    .modal-body, .dialog-content, .form-content, .content-body
+  ) {
+    min-height: 0;
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .form-grid, .fields-grid, .details-grid, .info-grid, .grid-form,
+    .two-column-form, .modal-form-grid
+  ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+  }
+}
