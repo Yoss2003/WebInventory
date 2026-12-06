@@ -10,6 +10,10 @@ import { join } from 'node:path';
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
+
+app.get('/health/live', (_req, res) => {
+  res.status(200).json({ status: 'healthy' });
+});
 const angularApp = new AngularNodeAppEngine();
 
 /**
