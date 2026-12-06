@@ -635,7 +635,7 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
   .main-content .route-transition-host {
     display: block;
     width: 100%;
-    min-width: max-content;
+    min-width: 0;
     min-height: 100%;
     height: auto;
   }
