@@ -2,7 +2,7 @@
    exclusivamente a este contenedor y no a la página completa. */
 .ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent] {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
