@@ -30,6 +30,18 @@ projects:
                 sync: false
               - key: Supabase__Bucket
                 value: Images_Inventory
+              - key: Bootstrap__Developer__Enabled
+                sync: false
+              - key: Bootstrap__Developer__Username
+                sync: false
+              - key: Bootstrap__Developer__Email
+                sync: false
+              - key: Bootstrap__Developer__FirstName
+                sync: false
+              - key: Bootstrap__Developer__LastName
+                sync: false
+              - key: Bootstrap__Developer__Password
+                sync: false
               - key: Cors__AllowedOrigins__0
                 fromService:
                   name: omnistock-web
