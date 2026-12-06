@@ -4,7 +4,7 @@
 
 La aplicación usa Angular 22 con renderizado del lado del servidor. Debe publicarse como **Web Service Node**, no como Static Site.
 
-- Runtime: Node.js 22 LTS (versión fijada en .node-version).
+- Runtime: Node.js 22.22.3 o superior dentro de la rama 22 (versión fijada en .node-version), requisito mínimo de Angular CLI 22.
 - Build command: `npm ci && npm run build:render`
 - Start command: `npm run serve:ssr:omnistock-web`
 - Health check path: `/health/live`
