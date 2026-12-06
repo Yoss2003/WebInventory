@@ -161,7 +161,9 @@
   color: var(--inv-muted);
   text-transform: none;
   letter-spacing: normal;
-  cursor: help;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
   transition: color 150ms ease, background-color 150ms ease;
 
   mat-icon {
