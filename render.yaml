@@ -25,7 +25,7 @@ projects:
               - key: ConnectionStrings__DefaultConnection
                 sync: false
               - key: Supabase__Url
-                sync: false
+                value: https://esncwiolnpdazqbkwqok.supabase.co
               - key: Supabase__SecretKey
                 sync: false
               - key: Supabase__Bucket
