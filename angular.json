@@ -34,7 +34,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": []
+              "allowedHosts": ["omnistock-web-quo5.onrender.com"]
             },
             "ssr": {
               "entry": "src/server.ts"
