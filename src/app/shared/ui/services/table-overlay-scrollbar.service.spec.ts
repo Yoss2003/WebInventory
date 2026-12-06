@@ -28,6 +28,34 @@ describe('TableOverlayScrollbarService', () => {
     expect(document.querySelectorAll('.inv-table-scroll-track')).toHaveLength(2);
   });
 
+  it('oculta los indicadores flotantes cuando se abre el menú lateral móvil', () => {
+    (service as any).scan();
+
+    const record = (service as any).records.get(target);
+    const rect = new DOMRect(10, 10, 300, 200);
+    vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(rect);
+    vi.spyOn(target, 'getClientRects').mockReturnValue([rect] as any);
+
+    const previousWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    const drawer = document.createElement('div');
+    drawer.className = 'sidenav-container sidebar-expanded';
+    document.body.appendChild(drawer);
+
+    try {
+      record.horizontal.track.style.display = 'block';
+      record.vertical.track.style.display = 'block';
+      (service as any).render(record);
+
+      expect(record.horizontal.track.style.display).toBe('none');
+      expect(record.vertical.track.style.display).toBe('none');
+    } finally {
+      drawer.remove();
+      if (previousWidth) Object.defineProperty(window, 'innerWidth', previousWidth);
+      else delete (window as any).innerWidth;
+    }
+  });
+
   it('retira los indicadores y restaura el scroll nativo cuando deja de ser desplazable', () => {
     (service as any).scan();
     target.style.overflowX = 'hidden';
