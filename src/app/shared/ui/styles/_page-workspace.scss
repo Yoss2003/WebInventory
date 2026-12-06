@@ -438,3 +438,42 @@
   .inv-admin-page.master-history .history-workspace .table-wrapper > table { min-width: 900px; }
   .inv-admin-page.master-history .history-workspace .filters { gap: 7px; padding: 9px; }
 }
+
+
+/* En portrait, las páginas principales pueden crecer verticalmente dentro
+   del scroll del shell; no recortar secciones por altura fija del viewport. */
+@media (max-width: 560px) and (orientation: portrait) {
+  .inv-page-workspace:not(.inv-page-workspace--flush) {
+    flex: 0 0 auto;
+    min-height: auto;
+  }
+  .inv-page-workspace--flush {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+  .inv-page-workspace > app-ui-table-panel,
+  .inv-page-workspace .inv-page-table-panel {
+    flex: 0 0 auto;
+    min-height: 220px;
+  }
+  .inv-page-workspace .ui-table-panel,
+  .inv-page-workspace .ui-table-panel__viewport {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+  .inv-page-workspace .ui-table-panel__pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px 4px;
+    gap: 6px;
+  }
+  .inv-page-workspace .inv-core-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .inv-page-workspace .inv-core-toolbar > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

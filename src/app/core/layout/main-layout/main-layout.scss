@@ -543,3 +543,73 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
   .top-toolbar { flex-basis: 44px; height: 44px; min-height: 44px; }
   .current-title { font-size: 13px; }
 }
+
+
+/* Ajuste de composición para móvil vertical: toolbar verdaderamente compacto,
+   y scroll principal permitido para contenido que excede el viewport. */
+@media (max-width: 560px) and (orientation: portrait) {
+  .top-toolbar,
+  .top-toolbar.mat-toolbar {
+    box-sizing: border-box;
+    flex: 0 0 46px;
+    height: 46px;
+    min-height: 46px;
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  button.menu-trigger.ui-v2-button,
+  button.logout-button.ui-v2-button {
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+  }
+  .toolbar-heading {
+    flex: 1 1 0;
+    max-width: none;
+    min-width: 0;
+    gap: 4px;
+  }
+  .current-title {
+    font-size: 11px;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+  }
+  app-ui-select.active-inventory-select {
+    flex: 0 1 94px;
+    width: 94px;
+    max-width: 25vw;
+    min-width: 70px;
+    font-size: 11px;
+  }
+  .main-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 7px;
+  }
+  .main-content .route-transition-host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    height: auto;
+  }
+}
+/* Los scrollbars horizontales/verticales de tablas no deben pintar encima
+   del drawer abierto en modo overlay. El contenido sigue desplazable al cerrar. */
+@media (max-width: 900px) {
+  .sidenav-container.sidebar-expanded .main-content,
+  .sidenav-container.sidebar-expanded .main-content * {
+    scrollbar-width: none;
+  }
+  .sidenav-container.sidebar-expanded .main-content *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
