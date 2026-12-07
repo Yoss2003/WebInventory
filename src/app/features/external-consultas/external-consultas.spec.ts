@@ -30,14 +30,12 @@ describe('Exchange rate partial results',()=>{
     expect(failed==='USD'?page.usdError:page.eurError).toBeTruthy();
     expect(page.loadingRates).toBe(false);
   });
-  it('classifies calendar dates using Lima even after UTC midnight',()=>{
+  it('keeps every valid published quote classified as historical',()=>{
     TestBed.configureTestingModule({providers:[{provide:ExternalConsultasService,useValue:{}}]});
     const page=TestBed.createComponent(ExternalConsultasComponent).componentInstance;
-    const now=new Date('2026-11-07T02:00:00Z');
-    expect(page.rateStatus(quote(),now)).toBe('Actual según fecha de API');
-    expect(page.rateStatus(quote('2026-11-05'),now)).toBe('Histórico');
-    expect(page.rateStatus(quote('2026-11-07'),now)).toContain('futura');
-    expect(page.rateStatus(quote('2026-02-30'),now)).toContain('no verificable');
+    expect(page.rateStatus(quote())).toBe('Histórico');
+    expect(page.rateStatus(quote('2026-11-07'))).toBe('Histórico');
+    expect(page.rateStatus(quote('2026-02-30'))).toContain('no verificable');
   });
   it('blocks overlapping refreshes and clears previous results',()=>{
     let calls=0;const response=new Subject<ExchangeRate>();

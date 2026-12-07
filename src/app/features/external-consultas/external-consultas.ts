@@ -232,13 +232,9 @@ export class ExternalConsultasComponent implements OnInit {
     });
   }
 
-  rateStatus(rate:ExchangeRate,now=new Date()):string {
-    // La API entrega una fecha civil, no una hora que deba convertirse de zona.
+  rateStatus(rate:ExchangeRate):string {
     const date=rate.date?.slice(0,10);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date)return 'Fecha no verificable';
-    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
-    const part=(name:string)=>parts.find(item=>item.type===name)?.value;
-    const today=`${part('year')}-${part('month')}-${part('day')}`;
-    return date===today?'Actual según fecha de API':date<today?'Histórico':'Fecha futura: verificar';
+    return 'Histórico';
   }
 }
