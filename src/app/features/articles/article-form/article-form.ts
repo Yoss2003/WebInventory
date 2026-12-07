@@ -593,8 +593,8 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
         if (kind === 'PEN') return { ...currency, rate: 1, rateDate: null };
         return {
           ...currency,
-          rate: quotation && Number(kind === 'EUR' ? quotation.accountingPrice : quotation.sellPrice) > 0
-            ? Number(kind === 'EUR' ? quotation.accountingPrice : quotation.sellPrice)
+          rate: quotation && Number(quotation.sellPrice) > 0
+            ? Number(quotation.sellPrice)
             : null,
           rateDate: quotation?.date ?? null
         };
@@ -605,7 +605,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
         this.exchangeRatesInfo = {
           date: (usd?.date || eur?.date || '').slice(0, 10),
           usd: Number(usd?.sellPrice) || 0,
-          eur: Number(eur?.accountingPrice) || 0
+          eur: Number(eur?.sellPrice) || 0
         };
       }
 
