@@ -4,7 +4,7 @@ import { ExternalConsultasComponent } from './external-consultas';
 import { ExternalConsultasService, ExchangeRate, SunatRuc } from '../../core/services/external-consultas';
 import { ToastService } from '../../shared/toast/toast.service';
 
-const quote=(date='2026-11-06'):ExchangeRate=>({id:1,date,baseCurrency:'EUR',quoteCurrency:'PEN',buyPrice:null,sellPrice:null,accountingPrice:4.05});
+const quote=(date='2026-11-06'):ExchangeRate=>({id:1,date,baseCurrency:'EUR',quoteCurrency:'PEN',buyPrice:4.01,sellPrice:4.09,accountingPrice:null});
 
 describe('Exchange rate partial results',()=>{
   it.each(['USD','EUR'])('retains the successful currency when %s fails',failed=>{
