@@ -93,13 +93,15 @@
 
     <section class="fx-dashboard" aria-labelledby="fx-heading">
       <div class="fx-heading">
-        <div><h2 id="fx-heading">Tipo de cambio referencial</h2><p>Última cotización verificada y consulta histórica</p></div>
-        <button type="button" appUiButton="secondary" class="fx-accounting-toggle" (click)="toggleAccountingRates()">
-          <mat-icon>swap_horiz</mat-icon>{{showAccountingRates ? 'Ver compra y venta' : 'Ver cotización contable'}}
-        </button>
-        <button type="button" appUiButton="secondary" class="fx-advanced-trigger" (click)="openAdvancedFilters()">
-          <mat-icon>tune</mat-icon>Filtro avanzado
-        </button>
+        <div><h2 id="fx-heading">Tipo de cambio referencial</h2><p>Histórico de cotizaciones</p></div>
+        <div class="fx-heading-actions">
+          <button type="button" appUiButton="secondary" class="fx-accounting-toggle" (click)="toggleAccountingRates()">
+            <mat-icon>swap_horiz</mat-icon>{{showAccountingRates ? 'Ver compra y venta' : 'Ver cotización contable'}}
+          </button>
+          <button type="button" appUiButton="secondary" class="fx-advanced-trigger" (click)="openAdvancedFilters()">
+            <mat-icon>tune</mat-icon>Filtro avanzado
+          </button>
+        </div>
       </div>
       <div class="fx-grid">
         <article class="fx-card">
@@ -107,9 +109,7 @@
             <div class="fx-symbol">$</div>
             <div class="fx-title"><strong>Dólar estadounidense</strong><small>USD / PEN</small></div>
           </header>
-          <span class="fx-status" [class.fx-historical]="usd && usdStatus !== 'Actual según fecha de API'">
-            {{usdStatus || (loadingRates ? 'Consultando...' : 'No disponible')}}
-          </span>
+          <span class="fx-status" [class.fx-historical]="!!usd">{{usd ? 'Histórico' : (loadingRates ? 'Consultando...' : 'No disponible')}}</span>
           <div class="fx-prices" *ngIf="!showAccountingRates">
             <div><span>Compra</span><strong>{{usd?.buyPrice != null ? ('S/ ' + (usd.buyPrice | number:'1.3-3')) : '—'}}</strong></div>
             <div><span>Venta</span><strong>{{usd?.sellPrice != null ? ('S/ ' + (usd.sellPrice | number:'1.3-3')) : '—'}}</strong></div>
@@ -125,9 +125,7 @@
             <div class="fx-symbol fx-euro">€</div>
             <div class="fx-title"><strong>Euro</strong><small>EUR / PEN</small></div>
           </header>
-          <span class="fx-status" [class.fx-historical]="eur && eurStatus !== 'Actual según fecha de API'">
-            {{eurStatus || (loadingRates ? 'Consultando...' : 'No disponible')}}
-          </span>
+          <span class="fx-status" [class.fx-historical]="!!eur">{{eur ? 'Histórico' : (loadingRates ? 'Consultando...' : 'No disponible')}}</span>
           <div class="fx-prices" *ngIf="!showAccountingRates">
             <div><span>Compra</span><strong>{{eur?.buyPrice != null ? ('S/ ' + (eur.buyPrice | number:'1.3-3')) : '—'}}</strong></div>
             <div><span>Venta</span><strong>{{eur?.sellPrice != null ? ('S/ ' + (eur.sellPrice | number:'1.3-3')) : '—'}}</strong></div>
