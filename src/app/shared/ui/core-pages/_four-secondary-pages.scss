@@ -166,6 +166,7 @@
 }
 .inv-secondary-page.lookup-page .fx-status.fx-historical {background:var(--inv-warning-bg);border-color:var(--inv-warning-border);color:var(--inv-warning);}
 .inv-secondary-page.lookup-page .fx-prices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+.inv-secondary-page.lookup-page .fx-prices.fx-accounting-price {grid-template-columns:minmax(0,1fr);}
 .inv-secondary-page.lookup-page .fx-prices > div {padding:11px;border:1px solid var(--inv-border);border-radius:9px;background:var(--inv-panel-subtle);min-width:0;}
 .inv-secondary-page.lookup-page .fx-prices span {display:block;margin-bottom:5px;color:var(--inv-muted);font-size:11px;}
 .inv-secondary-page.lookup-page .fx-prices strong {font-size:clamp(14px,1.2vw,21px);font-variant-numeric:tabular-nums;color:var(--inv-text-strong);overflow-wrap:anywhere;}

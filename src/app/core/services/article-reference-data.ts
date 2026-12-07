@@ -45,8 +45,9 @@ export interface ExchangeRateReference {
   id: number;
   baseCurrency: string;
   quoteCurrency: string;
-  buyPrice: number;
-  sellPrice: number;
+  buyPrice: number | null;
+  sellPrice: number | null;
+  accountingPrice: number | null;
   date: string;
 }
 
