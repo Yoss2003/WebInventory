@@ -122,8 +122,9 @@
           <span class="fx-status" [class.fx-historical]="eur && eurStatus !== 'Actual según fecha de API'">
             {{eurStatus || (loadingRates ? 'Consultando...' : 'No disponible')}}
           </span>
-          <div class="fx-prices fx-accounting-price">
-            <div><span>Cotización contable</span><strong>{{eur?.accountingPrice != null ? ('S/ ' + (eur.accountingPrice | number:'1.3-3')) : '—'}}</strong></div>
+          <div class="fx-prices">
+            <div><span>Compra</span><strong>{{eur?.buyPrice != null ? ('S/ ' + (eur.buyPrice | number:'1.3-3')) : '—'}}</strong></div>
+            <div><span>Venta</span><strong>{{eur?.sellPrice != null ? ('S/ ' + (eur.sellPrice | number:'1.3-3')) : '—'}}</strong></div>
           </div>
           <footer class="fx-date">Fecha informada: {{eur?.date ? (eur.date.slice(0,10) | companyDate) : '—'}}</footer>
         </article>
@@ -219,7 +220,7 @@
                       <th>Moneda</th>
                       <th>Compra</th>
                       <th>Venta</th>
-                      <th>Cotización contable</th>
+                      <th>Cotización contable (registros anteriores)</th>
                     </tr>
                   </thead>
 
