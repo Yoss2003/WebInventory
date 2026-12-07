@@ -40,7 +40,15 @@ export interface SupplierContact {
   email?: string | null;
   isActive: boolean;
 }
-export interface ExchangeRate { id: number; date: string; baseCurrency: string; quoteCurrency: string; buyPrice: number; sellPrice: number; }
+export interface ExchangeRate {
+  id: number;
+  date: string;
+  baseCurrency: string;
+  quoteCurrency: string;
+  buyPrice: number | null;
+  sellPrice: number | null;
+  accountingPrice: number | null;
+}
 @Injectable({providedIn:'root'})
 export class ExternalConsultasService {
   private readonly http=inject(HttpClient);
