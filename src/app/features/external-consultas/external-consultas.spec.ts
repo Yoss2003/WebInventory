@@ -35,7 +35,7 @@ describe('Exchange rate partial results',()=>{
     const page=TestBed.createComponent(ExternalConsultasComponent).componentInstance;
     expect(page.rateStatus(quote())).toBe('Histórico');
     expect(page.rateStatus(quote('2026-11-07'))).toBe('Histórico');
-    expect(page.rateStatus(quote('2026-02-30')).toContain('no verificable');
+    expect(page.rateStatus(quote('2026-02-30'))).toContain('no verificable');
   });
   it('blocks overlapping refreshes and clears previous results',()=>{
     let calls=0;const response=new Subject<ExchangeRate>();
