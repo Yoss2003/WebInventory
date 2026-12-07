@@ -36,20 +36,27 @@ export class ExternalConsultasComponent implements OnInit {
   private readonly toast=inject(ToastService); // UX_FINAL_TOAST_CONSULTAS
   ruc=''; sunat:SunatRuc|null=null; usd:ExchangeRate|null=null; eur:ExchangeRate|null=null;
   usdStatus='';eurStatus='';
+  showAccountingRates = false;
   error=''; usdError=''; eurError=''; loadingRuc=false; loadingRates=false;
   private pendingRates=0;
   ratesFrom=''; ratesTo=''; loadingHistory=false; historyRequested=false; historyHasLoaded=false;
   historyError=''; historyRates:ExchangeRate[]=[];
   historyPage = 1; historyPageSize = 10;
   get paginatedHistoryRates(): ExchangeRate[] { const start = (this.historyPage - 1) * this.historyPageSize; return this.historyRates.slice(start, start + this.historyPageSize); }
+  toggleAccountingRates(): void {
+    this.showAccountingRates = !this.showAccountingRates;
+  }
+
   openAdvancedFilters():void {
     if (!this.fxHistoryTemplate || this.fxHistoryRef) return;
+    this.initializeHistoryRange();
     const ref=this.modalStandards.openTemplate(this.fxHistoryTemplate,'filters',{
       panelClass:['fx-history-modal'],
       width:'min(620px, calc(100vw - 24px))',maxWidth:'calc(100vw - 24px)',
       maxHeight:'calc(100dvh - 24px)',autoFocus:false,restoreFocus:true
     });
     this.fxHistoryRef=ref;
+    this.loadHistoryRates();
     ref.afterClosed().subscribe(()=>{if(this.fxHistoryRef===ref)this.fxHistoryRef=undefined;});
   }
   get filterModalActions(): ModalFooterAction[] {
@@ -61,6 +68,13 @@ export class ExternalConsultasComponent implements OnInit {
   closeAdvancedFilters():void {this.fxHistoryRef?.close();}
   /* Última cotización verificada al entrar a la vista. */
   ngOnInit():void { this.loadRates(); }
+  private initializeHistoryRange(): void {
+    const today = new Date();
+    const from = new Date(today);
+    from.setDate(from.getDate() - 30);
+    if (!this.ratesFrom) this.ratesFrom = this.dateOnly(from);
+    if (!this.ratesTo) this.ratesTo = this.dateOnly(today);
+  }
   get ratesFromDate():Date|null { return this.ratesFrom ? new Date(this.ratesFrom+'T12:00:00') : null; }
   get ratesToDate():Date|null { return this.ratesTo ? new Date(this.ratesTo+'T12:00:00') : null; }
   setRatesFrom(date:Date|null):void { this.ratesFrom=this.dateOnly(date); }

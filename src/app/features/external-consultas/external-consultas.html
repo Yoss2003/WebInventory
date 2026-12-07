@@ -94,6 +94,9 @@
     <section class="fx-dashboard" aria-labelledby="fx-heading">
       <div class="fx-heading">
         <div><h2 id="fx-heading">Tipo de cambio referencial</h2><p>Última cotización verificada y consulta histórica</p></div>
+        <button type="button" appUiButton="secondary" class="fx-accounting-toggle" (click)="toggleAccountingRates()">
+          <mat-icon>swap_horiz</mat-icon>{{showAccountingRates ? 'Ver compra y venta' : 'Ver cotización contable'}}
+        </button>
         <button type="button" appUiButton="secondary" class="fx-advanced-trigger" (click)="openAdvancedFilters()">
           <mat-icon>tune</mat-icon>Filtro avanzado
         </button>
@@ -107,9 +110,12 @@
           <span class="fx-status" [class.fx-historical]="usd && usdStatus !== 'Actual según fecha de API'">
             {{usdStatus || (loadingRates ? 'Consultando...' : 'No disponible')}}
           </span>
-          <div class="fx-prices">
+          <div class="fx-prices" *ngIf="!showAccountingRates">
             <div><span>Compra</span><strong>{{usd?.buyPrice != null ? ('S/ ' + (usd.buyPrice | number:'1.3-3')) : '—'}}</strong></div>
             <div><span>Venta</span><strong>{{usd?.sellPrice != null ? ('S/ ' + (usd.sellPrice | number:'1.3-3')) : '—'}}</strong></div>
+          </div>
+          <div class="fx-prices fx-accounting-price" *ngIf="showAccountingRates">
+            <div><span>Contable SBS</span><strong>{{usd?.accountingPrice != null ? ('S/ ' + (usd.accountingPrice | number:'1.3-3')) : '—'}}</strong></div>
           </div>
           <footer class="fx-date">Fecha informada: {{usd?.date ? (usd.date.slice(0,10) | companyDate) : '—'}}</footer>
         </article>
@@ -122,9 +128,12 @@
           <span class="fx-status" [class.fx-historical]="eur && eurStatus !== 'Actual según fecha de API'">
             {{eurStatus || (loadingRates ? 'Consultando...' : 'No disponible')}}
           </span>
-          <div class="fx-prices">
+          <div class="fx-prices" *ngIf="!showAccountingRates">
             <div><span>Compra</span><strong>{{eur?.buyPrice != null ? ('S/ ' + (eur.buyPrice | number:'1.3-3')) : '—'}}</strong></div>
             <div><span>Venta</span><strong>{{eur?.sellPrice != null ? ('S/ ' + (eur.sellPrice | number:'1.3-3')) : '—'}}</strong></div>
+          </div>
+          <div class="fx-prices fx-accounting-price" *ngIf="showAccountingRates">
+            <div><span>Contable SBS</span><strong>{{eur?.accountingPrice != null ? ('S/ ' + (eur.accountingPrice | number:'1.3-3')) : '—'}}</strong></div>
           </div>
           <footer class="fx-date">Fecha informada: {{eur?.date ? (eur.date.slice(0,10) | companyDate) : '—'}}</footer>
         </article>
