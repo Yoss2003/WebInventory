@@ -7,6 +7,15 @@ import { ToastService } from '../../shared/toast/toast.service';
 const quote=(date='2026-11-06'):ExchangeRate=>({id:1,date,baseCurrency:'EUR',quoteCurrency:'PEN',buyPrice:4.01,sellPrice:4.09,accountingPrice:null});
 
 describe('Exchange rate partial results',()=>{
+  it('switches the dashboard between purchase/sale and SBS accounting values',()=>{
+    TestBed.configureTestingModule({providers:[{provide:ExternalConsultasService,useValue:{}}]});
+    const page=TestBed.createComponent(ExternalConsultasComponent).componentInstance;
+    expect(page.showAccountingRates).toBe(false);
+    page.toggleAccountingRates();
+    expect(page.showAccountingRates).toBe(true);
+    page.toggleAccountingRates();
+    expect(page.showAccountingRates).toBe(false);
+  });
   it.each(['USD','EUR'])('retains the successful currency when %s fails',failed=>{
     const calls:string[]=[];
     TestBed.configureTestingModule({providers:[{provide:ExternalConsultasService,useValue:{exchangeRate:(code:string)=>{
