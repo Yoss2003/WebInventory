@@ -913,3 +913,60 @@
     overscroll-behavior-y: auto;
   }
 }
+
+
+/* Correcciones puntuales de landscape tras QA:
+   el panel de artículos debe recuperar su altura útil; el detalle de subcategorías
+   necesita un scroll vertical propio cuando la lista expandida excede el espacio. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .route-transition-host .inv-core-page:has(.article-table-panel) .article-workspace {
+    display: flex;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 240px;
+    overflow: visible;
+  }
+
+  .route-transition-host .inv-core-page:has(.article-table-panel) app-ui-table-panel.article-table-panel {
+    display: flex;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 220px;
+    overflow: hidden;
+  }
+
+  .route-transition-host .inv-core-page:has(.article-table-panel) .article-table-panel .ui-table-panel,
+  .route-transition-host .inv-core-page:has(.article-table-panel) .article-table-panel .ui-table-panel__viewport {
+    display: flex;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .route-transition-host .inv-core-page:has(.article-table-panel) .article-table-panel .catalog-table-wrap {
+    display: block;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .route-transition-host .inv-core-page:has(.article-table-panel) .catalog-table-wrap > table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .route-transition-host .category-overview .subcategories-table-viewport {
+    height: min(42dvh, 240px);
+    max-height: min(42dvh, 240px);
+    min-height: 120px;
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
