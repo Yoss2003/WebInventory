@@ -19,7 +19,7 @@ import { MatDialog } from '@angular/material/dialog';
   standalone: true,
   imports: [UiButtonDirective, UiControlDirective, CommonModule, ReactiveFormsModule, MatIconModule, RouterModule, CompanySelectorComponent],
   templateUrl: './login.html',
-  styleUrl: './login.scss'
+  styleUrl: './login.scss',
 })
 export class Login implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -100,6 +100,16 @@ export class Login implements OnInit {
     this.rememberMe = this.authService.getRememberMePreference();
     this.companyTheme.reset();
     this.loadCompanies();
+  }
+
+  cancelTwoFactor(): void {
+    if (this.submitting) return;
+    this.requiresTwoFactor = false;
+    const control = this.loginForm.get('twoFactorCode');
+    control?.reset('');
+    control?.clearValidators();
+    control?.updateValueAndValidity();
+    this.cdr.markForCheck();
   }
 
   onRememberMeChange(checked: boolean): void {

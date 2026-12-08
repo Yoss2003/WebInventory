@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
 @use './app/shared/ui/styles/index.scss';
+@use './app/shared/ui/styles/mobile-table-sizing';
 @use './app/features/articles/brand-dialog/brand-dialog-overlay';
 
 /* Reserved cascade order for the incremental CSS migration.

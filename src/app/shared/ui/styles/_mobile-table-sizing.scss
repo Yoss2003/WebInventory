@@ -1,0 +1,38 @@
+/* Mobile-only table sizing: taller viewports expose more rows without affecting desktop. */
+@media (max-width: 1024px) and (pointer: coarse) and (hover: none) and (orientation: portrait) {
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .inv-core-table-wrap, .catalog-table-wrap, .table-wrapper, .table-responsive,
+    .table-container, .mat-mdc-table-container, .supplier-table-viewport,
+    .parameter-table-viewport, .companies-table, .recovery-table,
+    .entries-table, .outputs-table, .assignment-table-wrap, .sharing-table-wrap,
+    .history-rates-scroll
+  ) {
+    box-sizing: border-box;
+    height: min(62dvh, 540px);
+    min-height: min(52dvh, 360px);
+    max-height: min(68dvh, 580px);
+    overflow: auto;
+    overscroll-behavior: auto;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 1024px) and (pointer: coarse) and (hover: none) and (orientation: landscape) {
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .inv-core-table-wrap, .catalog-table-wrap, .table-wrapper, .table-responsive,
+    .table-container, .mat-mdc-table-container, .supplier-table-viewport,
+    .parameter-table-viewport, .companies-table, .recovery-table,
+    .entries-table, .outputs-table, .assignment-table-wrap, .sharing-table-wrap,
+    .history-rates-scroll
+  ) {
+    box-sizing: border-box;
+    height: min(76dvh, 560px);
+    min-height: min(64dvh, 420px);
+    max-height: min(82dvh, 600px);
+    overflow: auto;
+    overscroll-behavior: auto;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
