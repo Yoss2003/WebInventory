@@ -2,7 +2,8 @@ import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directiv
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { animate, state, style, transition, trigger } from '@angular/animations';
 import { AuthService, PasswordRecoveryBranding } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
 import { CompanyThemeService } from '../../shared/ui/services/company-theme.service';
@@ -25,11 +26,25 @@ import { UiControlDirective } from '../../shared/ui/directives/ui-control.direct
     CompanySelectorComponent
   ],
   templateUrl: './password-recovery.html',
-  styleUrl: './password-recovery.scss'
+  styleUrl: './password-recovery.scss',
+  animations: [
+    trigger('authPanelSize', [
+      state('request', style({ height: '*' })),
+      state('password', style({ height: '*' })),
+      transition('* <=> *', animate('320ms cubic-bezier(0.2, 0, 0, 1)'))
+    ]),
+    trigger('authStep', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(10px)' }),
+        animate('240ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
+      ])
+    ])
+  ]
 })
 export class PasswordRecoveryComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly companiesApi = inject(CompanyPublicService);
   private readonly companyTheme = inject(CompanyThemeService);
   private readonly toast = inject(ToastService);
@@ -45,6 +60,10 @@ export class PasswordRecoveryComponent implements OnInit {
   password = '';
   confirmPassword = '';
   sending = false;
+
+  get recoveryPanelState(): 'request' | 'password' {
+    return this.token ? 'password' : 'request';
+  }
 
   get selectedCompany(): CompanyPublic | null {
     return this.companies.find(company => Number(company.id) === Number(this.companyId)) ?? null;
@@ -173,6 +192,9 @@ export class PasswordRecoveryComponent implements OnInit {
           isReset ? 'Contraseña actualizada' : 'Solicitud enviada'
         );
         this.cdr.markForCheck();
+        if (isReset) {
+          void this.router.navigate(['/login']);
+        }
       },
       error: e => {
         this.sending = false;
