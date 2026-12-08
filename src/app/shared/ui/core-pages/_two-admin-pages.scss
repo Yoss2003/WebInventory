@@ -948,3 +948,43 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
 @media (max-width: 360px) {
   .inv-admin-page.master-history .history-workspace .filters { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Recuperaciones: la fila vacía necesita su propia altura; no debe heredar
+   la altura de una fila de datos ni quedar recortada por el viewport compacto. */
+.cdk-overlay-pane.dev-recovery-modal .recovery-table > table > tbody > tr[appUiTableEmptyRow] {
+  height: auto;
+}
+.cdk-overlay-pane.dev-recovery-modal .recovery-table > table > tbody > tr[appUiTableEmptyRow] > td {
+  height: 108px;
+  padding: 8px 12px;
+  vertical-align: middle;
+}
+.cdk-overlay-pane.dev-recovery-modal .recovery-table > table > tbody > tr[appUiTableEmptyRow] .ui-table-empty {
+  min-height: 88px;
+  height: 100%;
+  padding: 10px 14px;
+  gap: 5px;
+}
+.cdk-overlay-pane.dev-recovery-modal .recovery-table > table > tbody > tr:not([appUiTableEmptyRow]) {
+  height: var(--recovery-row-h, 56px);
+}
+
+/* En horizontal, el modal prioriza la tabla y limita su altura al espacio real. */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 600px) {
+  .cdk-overlay-pane.dev-recovery-modal .modal-shell {
+    max-height: calc(100dvh - 12px);
+  }
+  .cdk-overlay-pane.dev-recovery-modal .modal-shell__header {
+    padding-block: 6px;
+  }
+  .cdk-overlay-pane.dev-recovery-modal .modal-shell__content {
+    padding: 8px 12px;
+  }
+  .cdk-overlay-pane.dev-recovery-modal .dev-modal-toolbar {
+    padding-bottom: 7px;
+  }
+  .cdk-overlay-pane.dev-recovery-modal .recovery-table {
+    max-height: min(42dvh, 230px);
+  }
+}
