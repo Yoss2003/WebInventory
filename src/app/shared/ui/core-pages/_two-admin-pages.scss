@@ -398,7 +398,8 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
   padding-top: 4px;
 }
 
-.cdk-overlay-pane.dev-recovery-modal .modal-shell__content { padding: 16px 20px 20px; }
+ .cdk-overlay-pane.dev-recovery-modal .modal-shell { height: auto; max-height: min(80dvh, calc(100dvh - 24px)); }
+.cdk-overlay-pane.dev-recovery-modal .modal-shell__content { flex: 0 1 auto; padding: 14px 20px 16px; overflow-y: auto; }
 .cdk-overlay-pane.dev-recovery-modal .dev-modal-toolbar {
   display: flex;
   align-items: center;
@@ -409,24 +410,27 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
   border-bottom: 1px solid var(--admin-border);
 }
 .cdk-overlay-pane.dev-recovery-modal .recovery-modal-content {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
 }
 .cdk-overlay-pane.dev-recovery-modal .dev-recovery-table-panel {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
+  height: auto;
   min-width: 0;
-  min-height: 230px;
+  min-height: 0;
 }
+.cdk-overlay-pane.dev-recovery-modal .dev-recovery-table-panel .ui-table-panel,
 .cdk-overlay-pane.dev-recovery-modal .dev-recovery-table-panel .ui-table-panel__viewport {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
+  height: auto;
   min-height: 0;
 }
 .cdk-overlay-pane.dev-recovery-modal .recovery-table {
   --recovery-head-h: 42px;
   --recovery-row-h: 56px;
-  height: calc(var(--recovery-head-h) + var(--recovery-row-h) * 4);
-  max-height: calc(var(--recovery-head-h) + var(--recovery-row-h) * 4);
+  height: calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1));
+  max-height: calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1));
   overflow-y: auto;
   overflow-x: auto;
   scrollbar-width: thin;
