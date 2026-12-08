@@ -748,10 +748,13 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
           this.mainPhotoPreview = url;
         } else {
           this.releaseObjectUrl('voucher');
-          this.voucherObjectUrl = url;
-          this.isVoucherPdf = blob.type === 'application/pdf';
-          this.voucherPreview = url;
-          if (this.isVoucherPdf) this.voucherPdfPreview = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+          this.isVoucherPdf = this.isPdfMedia(blob.type, this.existingArticle?.mainVoucherPath);
+          const previewBlob = this.isVoucherPdf && blob.type.toLowerCase() !== 'application/pdf'
+            ? new Blob([blob], { type: 'application/pdf' })
+            : blob;
+          this.voucherObjectUrl = URL.createObjectURL(previewBlob);
+          this.voucherPreview = this.voucherObjectUrl;
+          if (this.isVoucherPdf) this.voucherPdfPreview = this.sanitizer.bypassSecurityTrustResourceUrl(this.voucherObjectUrl);
         }
         this.cdr.markForCheck();
       },
@@ -1262,7 +1265,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
     if (!file) return;
 
     const isImage = file.type.startsWith('image/');
-    const isPdf = file.type === 'application/pdf';
+    const isPdf = this.isPdfMedia(file.type, file.name);
     if ((type === 'photo' && !isImage) || (type === 'voucher' && !isImage && !isPdf)) {
       this.toast.warning(type === 'photo' ? 'Selecciona un archivo de imagen.' : 'Selecciona una imagen o un PDF.');
       return;
@@ -1283,13 +1286,21 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  private isPdfMedia(contentType: string, fileNameOrPath?: string | null): boolean {
+    const mime = String(contentType || '').split(';', 1)[0].trim().toLowerCase();
+    return mime === 'application/pdf' || /\\.pdf(?:$|[?#])/i.test(String(fileNameOrPath || ''));
+  }
+
   private setVoucherFile(file: File, isPdf: boolean): void {
     if (this.mediaPreviewKind === 'voucher') this.closeMediaPreview();
     this.releaseObjectUrl('voucher');
     this.removedVoucher = false;
     this.voucherFile = file;
     this.isVoucherPdf = isPdf;
-    const objectUrl = URL.createObjectURL(file);
+    const previewBlob = isPdf && file.type.toLowerCase() !== 'application/pdf'
+      ? new Blob([file], { type: 'application/pdf' })
+      : file;
+    const objectUrl = URL.createObjectURL(previewBlob);
     this.voucherObjectUrl = objectUrl;
     this.voucherPreview = objectUrl;
     this.voucherPdfPreview = isPdf
