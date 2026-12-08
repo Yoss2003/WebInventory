@@ -970,3 +970,31 @@
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Standardized landscape table sizing and dual-axis native scroll. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen, .ui-v2-dialog) :is(.inv-core-table-wrap, .catalog-table-wrap, .table-wrapper, .table-responsive, .table-container, .mat-mdc-table-container, .supplier-table-viewport, .parameter-table-viewport, .companies-table, .recovery-table, .entries-table, .outputs-table, .assignment-table-wrap, .sharing-table-wrap, .history-rates-scroll, .subcategories-table-viewport) {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: min(58dvh, 300px);
+    height: min(66dvh, 440px);
+    max-height: min(72dvh, 480px);
+    overflow: auto;
+    overscroll-behavior: auto;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen, .ui-v2-dialog) :is(.inv-core-table-wrap, .catalog-table-wrap, .table-wrapper, .table-responsive, .table-container, .mat-mdc-table-container, .supplier-table-viewport, .parameter-table-viewport, .companies-table, .recovery-table, .entries-table, .outputs-table, .assignment-table-wrap, .sharing-table-wrap, .history-rates-scroll, .subcategories-table-viewport) > table {
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
+  }
+  .route-transition-host .category-overview .subcategories-table-viewport {
+    min-height: min(58dvh, 300px);
+    height: min(66dvh, 440px);
+    max-height: min(72dvh, 480px);
+  }
+}
