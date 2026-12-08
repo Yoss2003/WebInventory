@@ -248,7 +248,7 @@ export class TableOverlayScrollbarService {
     // quede dibujada por debajo del menú expandido.
     const overlayDrawer = target.closest('.sidenav-container.sidebar-expanded')
       ?.querySelector<HTMLElement>('.sidenav');
-    if (overlayDrawer && view.matchMedia('(max-width: 900px)').matches) {
+    if (overlayDrawer && view.matchMedia('(max-width: 1024px)').matches) {
       left = Math.max(left, overlayDrawer.getBoundingClientRect().right + 8);
     }
     const xLeft = left + 2;
