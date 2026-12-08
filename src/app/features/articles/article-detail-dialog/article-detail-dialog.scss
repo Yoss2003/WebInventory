@@ -531,6 +531,11 @@
   }
 }
 
+.media-card--pdf-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
 .media-card--loading {
   position: relative;
   overflow: hidden;

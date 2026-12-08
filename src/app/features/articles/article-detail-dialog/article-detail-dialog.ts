@@ -15,7 +15,6 @@ import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.direc
 import { ToastService } from '../../../shared/toast/toast.service';
 import { BarcodeFormat, BrowserMultiFormatReader } from '@zxing/browser';
 import { DecodeHintType } from '@zxing/library';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { InvInfoTooltipDirective } from '../../../shared/ui/directives/inv-info-tooltip.directive';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
@@ -44,7 +43,6 @@ export class ArticleDetailDialogComponent implements OnInit, OnDestroy {
   private readonly serials = inject(SerialUnitsService);
   private readonly confirms = inject(ConfirmationDialogService);
   private readonly toast = inject(ToastService);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly codeReader = new BrowserMultiFormatReader();
   private scanControls: any = null;
   private dragStartX = 0;
@@ -70,7 +68,6 @@ export class ArticleDetailDialogComponent implements OnInit, OnDestroy {
   photoIsPdf = false;
   voucherIsPdf = false;
   previewMedia: { url: string; title: string; isPdf: boolean } | null = null;
-  previewSafeUrl: SafeResourceUrl | null = null;
   previewZoom = 1;
   previewPanX = 0;
   previewPanY = 0;
@@ -408,10 +405,10 @@ export class ArticleDetailDialogComponent implements OnInit, OnDestroy {
     if (!url) return;
 
     const isPdf = kind === 'photo' ? this.photoIsPdf : this.voucherIsPdf;
+    if (isPdf) return;
     const title = kind === 'photo' ? 'Foto del artículo' : 'Comprobante del artículo';
 
     this.previewMedia = { url, title, isPdf };
-    this.previewSafeUrl = isPdf ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : null;
     this.resetPreviewTransform();
     this.refreshView();
 
@@ -431,7 +428,6 @@ export class ArticleDetailDialogComponent implements OnInit, OnDestroy {
 
   onLightboxNativeClose(): void {
     this.previewMedia = null;
-    this.previewSafeUrl = null;
     this.isDraggingPreview = false;
     this.refreshView();
   }
