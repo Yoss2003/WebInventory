@@ -1,6 +1,6 @@
 <div class="login-page ui-v2-auth" [style.--company-accent]="selectedCompanyAccent" [style.--company-on-accent]="selectedCompanyContrast">
   <div class="login-background-shape shape-one"></div><div class="login-background-shape shape-two"></div>
-  <main class="login-shell">
+  <main class="login-shell" [@authPanelSize]="authPanelState">
     <aside class="login-side"><div class="app-mark"><mat-icon>inventory_2</mat-icon></div><div class="welcome-copy"><span class="eyebrow">OMNISTOCK</span><h1>Controla tu inventario desde un solo lugar.</h1><p>Acceso seguro por empresa. Cada sesión trabaja únicamente con los datos autorizados de la organización seleccionada.</p></div><div class="login-company-chooser">
         <div class="company-field">
           <div class="field-heading"><label for="login-company">Empresa / sucursal <span>*</span></label>
@@ -21,28 +21,29 @@
         </div>
       </div><div class="login-side-footer"><mat-icon>verified_user</mat-icon> Sesión vinculada a la empresa</div></aside>
     <section class="login-panel" aria-label="Inicio de sesión">
-      <header class="panel-header"><span class="small-overline">BIENVENIDO</span>
-        <h2>{{initialPasswordToken ? 'Cambia tu contraseña' : 'Iniciar sesión'}}</h2>
-        <p>{{initialPasswordToken ? 'Por seguridad, sustituye tu contraseña temporal antes de ingresar.' : 'Selecciona tu empresa e ingresa tus credenciales.'}}</p>
+      <header class="panel-header"><span class="small-overline">{{requiresTwoFactor ? 'VERIFICACIÓN DE SEGURIDAD' : 'BIENVENIDO'}}</span>
+        <h2>{{initialPasswordToken ? 'Cambia tu contraseña' : requiresTwoFactor ? 'Ingresa tu código' : 'Iniciar sesión'}}</h2>
+        <p>{{initialPasswordToken ? 'Por seguridad, sustituye tu contraseña temporal antes de ingresar.' : requiresTwoFactor ? 'Confirma tu identidad con el código de seis dígitos de tu aplicación autenticadora.' : 'Selecciona tu empresa e ingresa tus credenciales.'}}</p>
       </header>
-      <form *ngIf="!initialPasswordToken" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" autocomplete="on">
+      <form *ngIf="!initialPasswordToken" [@authStep] [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" autocomplete="on">
         <fieldset class="login-fields" [disabled]="submitting || loadingCompanies" [attr.aria-busy]="submitting">
-        <div class="form-field"><label for="login-username">Usuario <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>person_outline</mat-icon><input id="login-username" type="text" formControlName="username" maxlength="150" autocomplete="username" spellcheck="false" placeholder="Ingresa tu usuario" appUiControl /></div></div>
-        <div class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" appUiControl /><button type="button" class="password-toggle ui-v2-input-action" appUiButton="ghost" [disabled]="rememberMe || submitting || loadingCompanies" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
-        <label class="remember-me">
+        <div *ngIf="!requiresTwoFactor" class="form-field"><label for="login-username">Usuario <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>person_outline</mat-icon><input id="login-username" type="text" formControlName="username" maxlength="150" autocomplete="username" spellcheck="false" placeholder="Ingresa tu usuario" appUiControl /></div></div>
+        <div *ngIf="!requiresTwoFactor" class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" appUiControl /><button type="button" class="password-toggle ui-v2-input-action" appUiButton="ghost" [disabled]="rememberMe || submitting || loadingCompanies" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
+        <label *ngIf="!requiresTwoFactor" class="remember-me">
           <input type="checkbox" [checked]="rememberMe" (change)="onRememberMeChange($any($event.target).checked)" />
           <span>Recuérdame</span>
         </label>
-        <div *ngIf="requiresTwoFactor" class="form-field two-factor-field"><label for="login-2fa">Código de verificación <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>pin</mat-icon><input id="login-2fa" type="text" formControlName="twoFactorCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" appUiControl /></div><small>Introduce los 6 dígitos generados por tu aplicación de autenticación.</small></div>
+        <div *ngIf="requiresTwoFactor" class="form-field two-factor-field" [@authStep]><label for="login-2fa">Código de verificación <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>pin</mat-icon><input id="login-2fa" type="text" formControlName="twoFactorCode" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" appUiControl /></div><small>Introduce los 6 dígitos generados por tu aplicación de autenticación.</small></div>
         <button type="submit" appUiButton="primary" class="login-submit" [uiButtonBlock]="true" uiButtonSize="large" [disabled]="submitting || loadingCompanies || !companies.length || loginForm.invalid">
           <mat-icon *ngIf="submitting" class="spinning" aria-hidden="true">autorenew</mat-icon>
           <mat-icon *ngIf="!submitting" aria-hidden="true">login</mat-icon>
-          <span>{{ submitting ? 'Validando acceso...' : 'Ingresar a mi empresa' }}</span>
+          <span>{{ submitting ? (requiresTwoFactor ? 'Verificando código...' : 'Validando acceso...') : (requiresTwoFactor ? 'Verificar e ingresar' : 'Ingresar a mi empresa') }}</span>
           <mat-icon *ngIf="!submitting" aria-hidden="true">arrow_forward</mat-icon>
         </button>
+        <button *ngIf="requiresTwoFactor" type="button" appUiButton="secondary" class="initial-password-cancel" (click)="cancelTwoFactor()" [disabled]="submitting">Volver a credenciales</button>
         </fieldset>
       </form>
-      <form *ngIf="initialPasswordToken" [formGroup]="initialPasswordForm" (ngSubmit)="completeInitialPassword()"
+      <form *ngIf="initialPasswordToken" [@authStep] [formGroup]="initialPasswordForm" (ngSubmit)="completeInitialPassword()"
             class="login-form initial-password-form" autocomplete="off">
         <p class="initial-password-help">
           La contraseña de bienvenida solo sirve para verificar tu identidad.
@@ -83,7 +84,7 @@
         <button type="button" appUiButton="secondary" class="initial-password-cancel" (click)="cancelInitialPassword()"
                 [disabled]="changingInitialPassword">Volver al inicio de sesión</button>
       </form>
-      <p class="forgot-link"><a routerLink="/forgot-password" [class.is-disabled]="submitting" [attr.aria-disabled]="submitting" [attr.tabindex]="submitting ? -1 : 0" (click)="submitting && $event.preventDefault()">¿Olvidaste tu contraseña? Solicitar recuperación</a></p><footer class="panel-footer"><mat-icon>shield</mat-icon> Tu empresa define el ámbito de datos de la sesión.</footer>
+      <p *ngIf="!requiresTwoFactor && !initialPasswordToken" class="forgot-link"><a routerLink="/forgot-password" [class.is-disabled]="submitting" [attr.aria-disabled]="submitting" [attr.tabindex]="submitting ? -1 : 0" (click)="submitting && $event.preventDefault()">¿Olvidaste tu contraseña? Solicitar recuperación</a></p><footer class="panel-footer"><mat-icon>shield</mat-icon> Tu empresa define el ámbito de datos de la sesión.</footer>
     </section>
   </main>
 </div>
