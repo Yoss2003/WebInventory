@@ -575,9 +575,7 @@
     <div class="media-lightbox-body" [class.is-image]="!(mediaPreviewKind === 'voucher' && isVoucherPdf)" [class.is-dragging]="isMediaDragging" (pointerdown)="onMediaPointerDown($event)" (pointermove)="onMediaPointerMove($event)" (pointerup)="onMediaPointerUp($event)" (pointercancel)="onMediaPointerUp($event)" (lostpointercapture)="onMediaPointerUp($event)">
       <img *ngIf="mediaPreviewKind === 'photo' && mainPhotoPreview" class="media-lightbox-photo" [draggable]="false" [style.transform]="'translate3d(' + mediaPanX + 'px, ' + mediaPanY + 'px, 0) scale(' + mediaPreviewZoom + ')'" [src]="mainPhotoPreview" alt="Foto principal ampliada" />
       <img *ngIf="mediaPreviewKind === 'voucher' && !isVoucherPdf && voucherPreview" class="media-lightbox-photo" [draggable]="false" [style.transform]="'translate3d(' + mediaPanX + 'px, ' + mediaPanY + 'px, 0) scale(' + mediaPreviewZoom + ')'" [src]="voucherPreview" alt="Imagen del comprobante ampliada" />
-      <object *ngIf="mediaPreviewKind === 'voucher' && isVoucherPdf && voucherPdfPreview" class="media-lightbox-pdf" [data]="voucherPdfPreview" type="application/pdf" aria-label="PDF del comprobante ampliado">
-        <a [href]="voucherPreview" target="_blank" rel="noopener" class="pdf-preview-fallback">Abrir documento PDF</a>
-      </object>
+
     </div>
     <p class="media-lightbox-help">{{ mediaPreviewKind === 'voucher' && isVoucherPdf ? 'Utiliza los controles del visor PDF para desplazarte y ampliar.' : 'Arrastra la imagen para moverte. Ajusta el zoom en pasos de 5 % o escribe el porcentaje. Pulsa Esc para cerrar.' }}</p>
   </div>
