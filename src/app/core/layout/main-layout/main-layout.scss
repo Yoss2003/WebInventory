@@ -760,3 +760,15 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
     padding-block: 5px;
   }
 }
+
+
+/* En landscape hay espacio horizontal adicional: el selector de inventario
+   puede crecer sin invadir los botones ni el título de la cabecera. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  app-ui-select.active-inventory-select {
+    flex: 0 1 180px;
+    width: 180px;
+    max-width: 30vw;
+    min-width: 112px;
+  }
+}
