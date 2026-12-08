@@ -490,6 +490,7 @@ button[appUiButton].article-icon-btn {
 .photo-actions-list mat-icon { width: 17px; height: 17px; font-size: 17px; }
 
 .pdf-open-link { text-decoration: none; }
+.pdf-preview-fallback { display: inline-flex; align-items: center; justify-content: center; margin: 12px; padding: 10px 14px; border-radius: 8px; background: var(--inv-button-secondary-bg); color: var(--inv-text); font-size: 12px; text-decoration: none; }
 
 .voucher-pdf-frame {
   display: block;
