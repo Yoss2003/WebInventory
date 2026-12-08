@@ -38,7 +38,7 @@ export class ArticleSupplierDialogComponent {
   fiscalCondition: string | null = null;
 
   readonly form = this.fb.nonNullable.group({
-    ruc: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
+    ruc: ['', [Validators.required, control => /^\d{11}$/.test(String(control.value ?? '').trim()) ? null : { rucFormat: true }]],
     businessName: ['', [Validators.required, Validators.maxLength(250)]],
     contactName: ['', Validators.maxLength(150)],
     phone: ['', Validators.maxLength(50)],
@@ -48,6 +48,7 @@ export class ArticleSupplierDialogComponent {
   });
 
   get editing(): boolean { return !!this.data.supplier?.id; }
+  get canLookupRuc(): boolean { return /^\d{11}$/.test(this.form.controls.ruc.value.trim()); }
 
   private notify(message: string, type: ToastType, title: string, durationMs = 5000): void {
     this.toasts.show(message, type, title, durationMs);
