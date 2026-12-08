@@ -1288,7 +1288,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
 
   private isPdfMedia(contentType: string, fileNameOrPath?: string | null): boolean {
     const mime = String(contentType || '').split(';', 1)[0].trim().toLowerCase();
-    return mime === 'application/pdf' || /\\.pdf(?:$|[?#])/i.test(String(fileNameOrPath || ''));
+    return mime === 'application/pdf' || /\.pdf(?:$|[?#])/i.test(String(fileNameOrPath || ''));
   }
 
   private setVoucherFile(file: File, isPdf: boolean): void {
