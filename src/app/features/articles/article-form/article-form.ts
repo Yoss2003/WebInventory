@@ -12,7 +12,6 @@ import type { Observable } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { ToastService } from '../../../shared/toast/toast.service';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BarcodeFormat, BrowserMultiFormatReader } from '@zxing/browser';
 
 import { CategoryService } from '../../../core/services/category';
@@ -57,7 +56,6 @@ interface AttributeField {
 export class ArticleFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
-  private sanitizer = inject(DomSanitizer);
   private categoryService = inject(CategoryService);
   private brandService = inject(BrandService);
   private articleService = inject(ArticleService);
@@ -124,7 +122,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
   mainPhotoFile: File | null = null;
   voucherPreview: string | null = null;
   voucherFile: File | null = null;
-  voucherPdfPreview: SafeResourceUrl | null = null;
+  voucherActionsOpen = false;
   isVoucherPdf = false;
   isEditLoading = Boolean(this.data?.id);
 
@@ -754,7 +752,6 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
             : blob;
           this.voucherObjectUrl = URL.createObjectURL(previewBlob);
           this.voucherPreview = this.voucherObjectUrl;
-          if (this.isVoucherPdf) this.voucherPdfPreview = this.sanitizer.bypassSecurityTrustResourceUrl(this.voucherObjectUrl);
         }
         this.cdr.markForCheck();
       },
@@ -1168,6 +1165,19 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
 
   togglePhotoActions(): void { this.photoActionsOpen = !this.photoActionsOpen; }
 
+  toggleVoucherActions(): void { this.voucherActionsOpen = !this.voucherActionsOpen; }
+
+  runVoucherAction(action: 'change' | 'remove'): void {
+    this.voucherActionsOpen = false;
+    if (action === 'change') {
+      const input = document.querySelector<HTMLInputElement>('input[type="file"][accept="image/*,application/pdf"]');
+      input?.click();
+    } else {
+      this.removeFile('voucher');
+    }
+    this.cdr.markForCheck();
+  }
+
   runPhotoAction(action: 'camera' | 'change' | 'remove', photoInput: HTMLInputElement): void {
     this.photoActionsOpen = false;
     if (action === 'camera') this.openPhotoCapture(photoInput);
@@ -1177,7 +1187,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
   }
 
   openMediaPreview(kind: 'photo' | 'voucher'): void {
-    const available = kind === 'photo' ? !!this.mainPhotoPreview : !!this.voucherPreview;
+    const available = kind === 'photo' ? !!this.mainPhotoPreview : !!this.voucherPreview && !this.isVoucherPdf;
     if (!available) return;
 
     this.mediaPreviewKind = kind;
@@ -1303,9 +1313,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
     const objectUrl = URL.createObjectURL(previewBlob);
     this.voucherObjectUrl = objectUrl;
     this.voucherPreview = objectUrl;
-    this.voucherPdfPreview = isPdf
-      ? this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl)
-      : null;
+    this.voucherActionsOpen = false;
     this.cdr.markForCheck();
   }
 
@@ -1322,7 +1330,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
       this.voucherFile = null;
       this.voucherPreview = null;
       if (this.existingArticle?.mainVoucherPath) this.removedVoucher = true;
-      this.voucherPdfPreview = null;
+      this.voucherActionsOpen = false;
       this.isVoucherPdf = false;
     }
     this.cdr.markForCheck();
