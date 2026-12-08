@@ -465,6 +465,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       autoFocus: false,
       restoreFocus: true
     });
+    if (!this.pendingLoaded && !this.loadingPending) this.loadPending();
   }
 
   closeRecoveryRequests(): void {
