@@ -440,7 +440,8 @@ button[appUiButton].article-icon-btn {
   justify-content: center;
 }
 
-.photo-actions-menu {
+.photo-actions-menu,
+.voucher-actions-menu {
   position: absolute;
   top: 8px;
   left: 8px;
@@ -489,16 +490,24 @@ button[appUiButton].article-icon-btn {
 
 .photo-actions-list mat-icon { width: 17px; height: 17px; font-size: 17px; }
 
-.pdf-open-link { text-decoration: none; }
-.pdf-preview-fallback { display: inline-flex; align-items: center; justify-content: center; margin: 12px; padding: 10px 14px; border-radius: 8px; background: var(--inv-button-secondary-bg); color: var(--inv-text); font-size: 12px; text-decoration: none; }
-
-.voucher-pdf-frame {
-  display: block;
+.preview-box--pdf { padding: 12px; box-sizing: border-box; }
+.pdf-open-state {
+  display: flex;
   width: 100%;
   height: 100%;
-  border: 0;
-  background: #fff;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--inv-muted-strong);
 }
+.pdf-open-state > mat-icon { width: 42px; height: 42px; font-size: 42px; color: var(--inv-brand); }
+.pdf-open-state > strong { max-width: 100%; overflow-wrap: anywhere; font-size: 12px; }
+.pdf-open-state > small { color: var(--inv-muted); font-size: 10px; }
+.pdf-open-centered { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; text-decoration: none; }
+.voucher-actions-menu .photo-actions-list a { display: flex; justify-content: flex-start; width: 100%; min-height: 36px; padding: 7px 9px; gap: 8px; font-size: 11px; text-decoration: none; }
 
 .media-file-name {
   flex: 1;
