@@ -234,16 +234,23 @@
                   <button type="button" class="preview-expand" appUiButton="secondary" (click)="openMediaPreview('photo')" aria-label="Ampliar foto principal" title="Ver foto ampliada">
                     <mat-icon>open_in_full</mat-icon> Ampliar
                   </button>
-                  <div class="media-toolbar">
-                    <button type="button" appUiButton="secondary" class="media-button" (click)="openPhotoCapture(photoInput)" [disabled]="isOpeningCamera" aria-label="Cambiar foto usando la cámara">
-                      <mat-icon>photo_camera</mat-icon> Cámara
+                  <div class="photo-actions-menu" [class.is-open]="photoActionsOpen">
+                    <button type="button" appUiButton="secondary" class="photo-actions-trigger"
+                      (click)="togglePhotoActions()" [attr.aria-expanded]="photoActionsOpen"
+                      aria-haspopup="menu" aria-label="Acciones de foto principal" title="Acciones de foto principal">
+                      <mat-icon aria-hidden="true">more_vert</mat-icon>
                     </button>
-                    <button type="button" appUiButton="secondary" class="media-button" (click)="photoInput.click()" aria-label="Cambiar foto desde archivos">
-                      <mat-icon>sync</mat-icon> Cambiar
-                    </button>
-                    <button type="button" appUiButton="danger" class="media-button danger" (click)="removeFile('photo')" aria-label="Eliminar fotografía seleccionada">
-                      <mat-icon>delete_outline</mat-icon> Quitar
-                    </button>
+                    <div class="photo-actions-list" *ngIf="photoActionsOpen" role="menu" aria-label="Acciones de foto principal">
+                      <button type="button" appUiButton="secondary" role="menuitem" (click)="runPhotoAction('camera', photoInput)" [disabled]="isOpeningCamera">
+                        <mat-icon aria-hidden="true">photo_camera</mat-icon> Cámara
+                      </button>
+                      <button type="button" appUiButton="secondary" role="menuitem" (click)="runPhotoAction('change', photoInput)">
+                        <mat-icon aria-hidden="true">sync</mat-icon> Cambiar
+                      </button>
+                      <button type="button" appUiButton="danger" role="menuitem" (click)="runPhotoAction('remove', photoInput)">
+                        <mat-icon aria-hidden="true">delete_outline</mat-icon> Quitar
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -531,6 +538,9 @@
             <mat-icon>restart_alt</mat-icon>
           </button>
         </ng-container>
+        <a *ngIf="mediaPreviewKind === 'voucher' && isVoucherPdf && voucherPreview" class="media-viewer-control pdf-open-link" [href]="voucherPreview" target="_blank" rel="noopener" aria-label="Abrir PDF en otra pestaña" title="Abrir PDF en otra pestaña">
+          <mat-icon>open_in_new</mat-icon>
+        </a>
         <button type="button" appUiButton="close" class="media-viewer-control close-viewer" (click)="closeMediaPreview()" aria-label="Cerrar vista ampliada" title="Cerrar vista ampliada">
           <mat-icon>close</mat-icon>
         </button>
