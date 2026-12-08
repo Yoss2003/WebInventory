@@ -134,6 +134,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
   mediaPanX = 0;
   mediaPanY = 0;
   isMediaDragging = false;
+  photoActionsOpen = false;
   private mediaPointerId: number | null = null;
   private mediaDragOriginX = 0;
   private mediaDragOriginY = 0;
@@ -1160,6 +1161,16 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
     if (video) video.srcObject = null;
     this.isCameraOpen = false;
     this.isOpeningCamera = false;
+  }
+
+  togglePhotoActions(): void { this.photoActionsOpen = !this.photoActionsOpen; }
+
+  runPhotoAction(action: 'camera' | 'change' | 'remove', photoInput: HTMLInputElement): void {
+    this.photoActionsOpen = false;
+    if (action === 'camera') this.openPhotoCapture(photoInput);
+    else if (action === 'change') photoInput.click();
+    else this.removeFile('photo');
+    this.cdr.markForCheck();
   }
 
   openMediaPreview(kind: 'photo' | 'voucher'): void {
