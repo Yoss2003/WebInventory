@@ -1,6 +1,6 @@
 <div class="login-page ui-v2-auth" [style.--company-accent]="selectedCompanyAccent" [style.--company-on-accent]="selectedCompanyContrast">
   <div class="login-background-shape shape-one"></div><div class="login-background-shape shape-two"></div>
-  <main class="login-shell" [@authPanelSize]="authPanelState">
+  <main class="login-shell">
     <aside class="login-side"><div class="app-mark"><mat-icon>inventory_2</mat-icon></div><div class="welcome-copy"><span class="eyebrow">OMNISTOCK</span><h1>Controla tu inventario desde un solo lugar.</h1><p>Acceso seguro por empresa. Cada sesión trabaja únicamente con los datos autorizados de la organización seleccionada.</p></div><div class="login-company-chooser">
         <div class="company-field">
           <div class="field-heading"><label for="login-company">Empresa / sucursal <span>*</span></label>
@@ -25,7 +25,7 @@
         <h2>{{initialPasswordToken ? 'Cambia tu contraseña' : requiresTwoFactor ? 'Ingresa tu código' : 'Iniciar sesión'}}</h2>
         <p>{{initialPasswordToken ? 'Por seguridad, sustituye tu contraseña temporal antes de ingresar.' : requiresTwoFactor ? 'Confirma tu identidad con el código de seis dígitos de tu aplicación autenticadora.' : 'Selecciona tu empresa e ingresa tus credenciales.'}}</p>
       </header>
-      <form *ngIf="!initialPasswordToken" [@authStep]="'visible'" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" autocomplete="on">
+      <form *ngIf="!initialPasswordToken" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" autocomplete="on">
         <fieldset class="login-fields" [disabled]="submitting || loadingCompanies" [attr.aria-busy]="submitting">
         <div *ngIf="!requiresTwoFactor" class="form-field"><label for="login-username">Usuario <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>person_outline</mat-icon><input id="login-username" type="text" formControlName="username" maxlength="150" autocomplete="username" spellcheck="false" placeholder="Ingresa tu usuario" appUiControl /></div></div>
         <div *ngIf="!requiresTwoFactor" class="form-field"><label for="login-password">Contraseña <span>*</span></label><div class="input-wrap ui-v2-input-group"><mat-icon>lock_outline</mat-icon><input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" appUiControl /><button type="button" class="password-toggle ui-v2-input-action" appUiButton="ghost" [disabled]="rememberMe || submitting || loadingCompanies" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"><mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></div>
