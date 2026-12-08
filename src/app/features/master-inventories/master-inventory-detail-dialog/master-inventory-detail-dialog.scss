@@ -248,7 +248,7 @@
 @media (max-width: 760px) {
   .master-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .master-detail-summary { align-items: center; flex-direction: row; flex-wrap: wrap; }
-  .master-detail-identity { flex: 1 1 100%; }
+  .master-detail-identity { flex: 1 1 180px; }
   .master-detail-meta { gap: 4px 6px; }
   .master-detail-link { width: auto; max-width: 100%; }
   .master-detail-group { height: 230px; }
