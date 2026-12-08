@@ -741,8 +741,8 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
   private loadExistingMedia(id: number, kind: 'photo' | 'voucher'): void {
     this.articleService.getMedia(id, kind).subscribe({
       next: blob => {
-        const url = URL.createObjectURL(blob);
         if (kind === 'photo') {
+          const url = URL.createObjectURL(blob);
           this.releaseObjectUrl('photo');
           this.photoObjectUrl = url;
           this.mainPhotoPreview = url;
