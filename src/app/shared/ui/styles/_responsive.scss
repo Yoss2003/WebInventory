@@ -882,3 +882,34 @@
     flex-wrap: wrap;
   }
 }
+
+
+/* El scroll de una tabla debe poder continuar hacia su contenedor padre.
+   No se captura el gesto táctil en los límites de la tabla, tampoco si está vacía. */
+@media (max-width: 1024px) {
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen,
+      .ui-v2-dialog, .cdk-overlay-pane) :is(
+    .inv-core-table-wrap, .table-wrapper, .table-responsive, .table-container,
+    .ui-table-panel__viewport, .mat-mdc-table-container, .companies-table,
+    .recovery-table, .supplier-table-viewport, .parameter-table-viewport,
+    .sharing-table-wrap, .entries-table, .outputs-table, .history-rates-scroll,
+    .subcategories-wrap
+  ) {
+    overscroll-behavior-x: auto;
+    overscroll-behavior-y: auto;
+  }
+
+  /* Mismo comportamiento para las vistas con reglas landscape más específicas. */
+  .route-transition-host :is(
+    .inv-secondary-page.catalog-page, .entries-page, .outputs-page,
+    .assignment-page, .master-history, .inventory-manage-page,
+    .sharing-page, .users-page, .master-page
+  ) :is(
+    .inv-core-table-wrap, .supplier-table-viewport, .parameter-table-viewport,
+    .table-wrapper, .table-responsive, .table-container, .companies-table,
+    .outputs-table, .entries-table, .sharing-table-wrap, .mat-mdc-table-container
+  ) {
+    overscroll-behavior-x: auto;
+    overscroll-behavior-y: auto;
+  }
+}
