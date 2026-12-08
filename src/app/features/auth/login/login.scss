@@ -190,3 +190,38 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+
+/* Transiciones visibles entre credenciales, verificación y contraseña inicial. */
+:host .login-shell {
+  animation: auth-route-enter 360ms cubic-bezier(.2, 0, 0, 1) both;
+}
+:host .login-fields.auth-two-factor-step {
+  overflow: hidden;
+  animation: auth-content-expand 360ms cubic-bezier(.2, 0, 0, 1) both;
+}
+:host .initial-password-form {
+  overflow: hidden;
+  animation: auth-content-expand 360ms cubic-bezier(.2, 0, 0, 1) both;
+}
+:host .auth-step-enter {
+  animation: auth-field-enter 300ms cubic-bezier(.2, 0, 0, 1) both;
+}
+@keyframes auth-route-enter {
+  from { opacity: 0; transform: translateY(14px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes auth-content-expand {
+  from { max-height: 0; opacity: 0; transform: translateY(8px); }
+  to { max-height: 900px; opacity: 1; transform: translateY(0); }
+}
+@keyframes auth-field-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host .login-shell,
+  :host .login-fields.auth-two-factor-step,
+  :host .initial-password-form,
+  :host .auth-step-enter { animation: none; }
+}
