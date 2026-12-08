@@ -1,5 +1,5 @@
-<mat-sidenav-container autosize [hasBackdrop]="isMobileViewport()" class="sidenav-container" [class.sidebar-expanded]="isSidebarOpen()" [class.sidebar-collapsed]="!isSidebarOpen()">
-  <mat-sidenav [mode]="isMobileViewport() ? 'over' : 'side'" [opened]="!isMobileViewport() || isSidebarOpen()" (closed)="onSidebarClosed()" class="sidenav" [class.expanded]="isSidebarOpen()" [class.collapsed]="!isSidebarOpen()">
+<mat-sidenav-container [hasBackdrop]="true" class="sidenav-container" [class.sidebar-expanded]="isSidebarOpen()" [class.sidebar-collapsed]="!isSidebarOpen()">
+  <mat-sidenav mode="over" [opened]="isSidebarOpen()" (closed)="onSidebarClosed()" class="sidenav" [class.expanded]="isSidebarOpen()" [class.collapsed]="!isSidebarOpen()">
     <div class="sidebar-shell">
       <div class="logo-container">
         <span class="logo-mark" [class.has-company-logo]="!!companyLogoUrl()" [class.ui-company-logo]="!!companyLogoUrl()">
