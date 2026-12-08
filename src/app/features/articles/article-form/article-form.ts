@@ -31,6 +31,7 @@ import {
 } from '../../../core/services/article-reference-data';
 import { DecodeHintType } from '@zxing/library';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { InvInfoTooltipDirective } from '../../../shared/ui/directives/inv-info-tooltip.directive';
 import { UiControlDirective } from '../../../shared/ui/directives/ui-control.directive';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
@@ -63,6 +64,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
   private dialog = inject(MatDialog);
   private readonly modalStandards = inject(ModalStandardService);
   private readonly toast = inject(ToastService);
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly measurementUnitsService = inject(MeasurementUnitsService);
   private readonly referenceData = inject(ArticleReferenceDataService);
   private readonly access = inject(AccessService);
@@ -128,6 +130,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
 
   @ViewChild('mediaViewer') mediaViewer?: ElementRef<HTMLDialogElement>;
   mediaPreviewKind: 'photo' | 'voucher' | null = null;
+  mediaPreviewPdfUrl: SafeResourceUrl | null = null;
   mediaPreviewZoom = 1;
   mediaPanX = 0;
   mediaPanY = 0;
@@ -1167,9 +1170,11 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
 
   toggleVoucherActions(): void { this.voucherActionsOpen = !this.voucherActionsOpen; }
 
-  runVoucherAction(action: 'change' | 'remove', voucherInput: HTMLInputElement): void {
+  runVoucherAction(action: 'preview' | 'change' | 'remove', voucherInput: HTMLInputElement): void {
     this.voucherActionsOpen = false;
-    if (action === 'change') {
+    if (action === 'preview') {
+      this.openMediaPreview('voucher');
+    } else if (action === 'change') {
       voucherInput.click();
     } else {
       this.removeFile('voucher');
@@ -1186,10 +1191,13 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
   }
 
   openMediaPreview(kind: 'photo' | 'voucher'): void {
-    const available = kind === 'photo' ? !!this.mainPhotoPreview : !!this.voucherPreview && !this.isVoucherPdf;
+    const available = kind === 'photo' ? !!this.mainPhotoPreview : !!this.voucherPreview;
     if (!available) return;
 
     this.mediaPreviewKind = kind;
+    this.mediaPreviewPdfUrl = kind === 'voucher' && this.isVoucherPdf && this.voucherPreview
+      ? this.sanitizer.bypassSecurityTrustResourceUrl(this.voucherPreview)
+      : null;
     this.resetMediaZoom();
     const dialog = this.mediaViewer?.nativeElement;
     if (dialog && !dialog.open) dialog.showModal();
@@ -1199,11 +1207,13 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
     const dialog = this.mediaViewer?.nativeElement;
     if (dialog?.open) dialog.close();
     this.mediaPreviewKind = null;
+    this.mediaPreviewPdfUrl = null;
     this.resetMediaZoom();
   }
 
   onMediaPreviewClosed(): void {
     this.mediaPreviewKind = null;
+    this.mediaPreviewPdfUrl = null;
     this.resetMediaZoom();
   }
 
