@@ -265,9 +265,12 @@
 @media (max-width: 620px) {
   .collaborator-picker-heading { gap: 8px; }
   .employee-picker-trigger { padding-inline: 9px; font-size: 11px; }
-  .current-access-heading { align-items: flex-start; flex-direction: column; }
-  .current-access-actions { width: 100%; justify-content: stretch; }
-  .current-access-actions button { flex: 1 1 auto; }
+  .current-access-heading { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 9px; }
+  .current-access-title { width: 100%; flex: 0 1 auto; }
+  .current-access-title-line { flex-wrap: nowrap; }
+  .current-access-title h3 { min-width: 0; overflow-wrap: break-word; }
+  .current-access-actions { display: flex; width: 100%; justify-content: stretch; flex-wrap: nowrap; gap: 6px; }
+  .current-access-actions button { flex: 1 1 0; min-width: 0; padding-inline: 8px; font-size: 11px; }
   .current-access-table-wrap { height: 130px; min-height: 130px; max-height: 130px; }
 }
 
