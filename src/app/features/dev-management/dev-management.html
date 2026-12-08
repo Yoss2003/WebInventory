@@ -324,9 +324,10 @@
                       </div>
                     </td>
                   </tr>
-                  <tr appUiTableEmptyRow *ngIf="pendingLoaded && !loadingPending && !pendingError && !pending.length"
-                    [colspan]="5" icon="task_alt" message="No hay solicitudes de recuperación pendientes."
-                    hint="Todo al día."></tr>
+                  <tr appUiTableEmptyRow *ngIf="pendingLoaded && !loadingPending && !pending.length"
+                    [colspan]="5" [icon]="pendingError ? 'error_outline' : 'task_alt'"
+                    [message]="pendingError ? 'No se pudieron mostrar las solicitudes.' : 'No hay solicitudes de recuperación pendientes.'"
+                    [hint]="pendingError ? 'Pulsa Actualizar para volver a consultar.' : 'Todo al día.'"></tr>
                 </tbody>
               </table>
             </div>
