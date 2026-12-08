@@ -275,6 +275,9 @@
                   </button>
                   <div class="media-toolbar">
                     <span class="media-file-name" [title]="voucherFile?.name">{{ voucherFile?.name }}</span>
+                    <a *ngIf="isVoucherPdf && voucherPreview" appUiButton="secondary" class="media-button pdf-open-link" [href]="voucherPreview" target="_blank" rel="noopener" aria-label="Abrir PDF en otra pestaña">
+                      <mat-icon>open_in_new</mat-icon> Abrir PDF
+                    </a>
                     <button type="button" appUiButton="secondary" class="media-button" (click)="voucherInput.click()" aria-label="Cambiar comprobante">
                       <mat-icon>sync</mat-icon> Cambiar
                     </button>
