@@ -177,15 +177,19 @@
             <span class="media-card-label"><mat-icon>zoom_in</mat-icon> Ver foto</span>
           </button>
 
-          <button *ngIf="voucher || voucherLoading" type="button" class="media-card" [class.media-card--loading]="voucherLoading" (click)="openMediaPreview('voucher')">
+          <button *ngIf="(voucher && !voucherIsPdf) || voucherLoading" type="button" class="media-card" [class.media-card--loading]="voucherLoading" (click)="openMediaPreview('voucher')">
             <div class="media-card-loading" *ngIf="voucherLoading" role="status"><app-loading-indicator [compact]="true" message="Cargando imagen..." /></div>
             <img *ngIf="voucher && !voucherIsPdf" [src]="voucher" (load)="onVoucherLoaded()" (error)="onVoucherLoaded()" alt="Comprobante" />
-            <div *ngIf="voucherIsPdf" class="media-pdf-thumb">
+            <span class="media-card-label"><mat-icon>visibility</mat-icon> Ver comprobante</span>
+          </button>
+          <a *ngIf="voucher && voucherIsPdf" class="media-card media-card--pdf-link"
+            [href]="voucher" target="_blank" rel="noopener" aria-label="Abrir comprobante PDF">
+            <div class="media-pdf-thumb">
               <mat-icon>picture_as_pdf</mat-icon>
               <span>Comprobante PDF</span>
             </div>
-            <span class="media-card-label"><mat-icon>visibility</mat-icon> Ver comprobante</span>
-          </button>
+            <span class="media-card-label"><mat-icon>open_in_new</mat-icon> Abrir PDF</span>
+          </a>
         </div>
       </section>
     </ng-container>
@@ -233,12 +237,7 @@
           [alt]="previewMedia.title"
           draggable="false"
           [style.transform]="'translate(' + previewPanX + 'px, ' + previewPanY + 'px) scale(' + previewZoom + ')'" />
-        <object *ngIf="previewMedia.isPdf && previewSafeUrl"
-          [data]="previewSafeUrl"
-          type="application/pdf"
-          [attr.aria-label]="previewMedia.title">
-          <a [href]="previewMedia.url" target="_blank" rel="noopener" class="pdf-preview-fallback">Abrir documento PDF</a>
-        </object>
+
       </div>
     </div>
   </dialog>
