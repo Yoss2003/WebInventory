@@ -429,8 +429,14 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
 .cdk-overlay-pane.dev-recovery-modal .recovery-table {
   --recovery-head-h: 42px;
   --recovery-row-h: 56px;
+  display: block;
+  flex: 0 0 auto;
+  min-height: calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1));
   height: calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1));
-  max-height: calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1));
+  max-height: min(
+    calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1)),
+    55dvh
+  );
   overflow-y: auto;
   overflow-x: auto;
   scrollbar-width: thin;
