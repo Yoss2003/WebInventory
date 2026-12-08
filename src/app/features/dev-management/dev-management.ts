@@ -64,6 +64,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   companies: DevCompany[] = [];
   companiesPage = 1; companiesPageSize = 10;
   pendingPage = 1; pendingPageSize = 10;
+  get recoveryVisibleRows(): number { return Math.min(Math.max(this.pending.length, 1), 4); }
   private readonly unavailableLogos = new Set<string>();
   pending: ResetPending[] = [];
   selectedId: number | null = null;
@@ -460,8 +461,8 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       panelClass: ['inv-seven-modal', 'dev-recovery-modal'],
       width: 'min(1080px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
-      height: 'min(560px, calc(100dvh - 24px))',
-      maxHeight: 'calc(100dvh - 24px)',
+      height: 'auto',
+      maxHeight: 'min(80dvh, calc(100dvh - 24px))',
       autoFocus: false,
       restoreFocus: true
     });
