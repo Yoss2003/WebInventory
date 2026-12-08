@@ -276,6 +276,8 @@ button[appUiButton].article-icon-btn {
   overflow: hidden;
 }
 
+.preview-box { position: relative; }
+
 .upload-box {
   color: $text;
   cursor: pointer;
@@ -437,6 +439,57 @@ button[appUiButton].article-icon-btn {
 .camera-toolbar {
   justify-content: center;
 }
+
+.photo-actions-menu {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+
+.photo-actions-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--inv-panel) 94%, transparent);
+  border-color: var(--inv-border-strong);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--inv-backdrop) 25%, transparent);
+}
+
+.photo-actions-trigger mat-icon { width: 21px; height: 21px; font-size: 21px; }
+
+.photo-actions-list {
+  display: grid;
+  min-width: 145px;
+  padding: 5px;
+  gap: 4px;
+  border: 1px solid var(--inv-border-strong);
+  border-radius: 10px;
+  background: var(--inv-panel);
+  box-shadow: var(--inv-shadow-overlay);
+}
+
+.photo-actions-list button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 9px;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.photo-actions-list mat-icon { width: 17px; height: 17px; font-size: 17px; }
+
+.pdf-open-link { text-decoration: none; }
 
 .voucher-pdf-frame {
   display: block;
