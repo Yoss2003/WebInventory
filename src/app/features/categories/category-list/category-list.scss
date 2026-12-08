@@ -66,9 +66,8 @@
 }
 
 
-/* El viewport de subcategorías debe ser el scroll interno real.
-   La fila expandida y su wrapper no deben recortar su altura ni interceptar el gesto. */
-@media (max-width: 1024px) and (orientation: landscape) {
+/* Scroll anidado exclusivo de dispositivos móviles táctiles en landscape. */
+@media (max-width: 1024px) and (orientation: landscape) and (pointer: coarse) and (hover: none) {
   .inv-core-page .expanded-detail,
   .inv-core-page .subcategories-wrap {
     min-height: 0;
@@ -99,5 +98,31 @@
     width: max-content;
     min-width: 100%;
     max-width: none;
+  }
+}
+
+
+/* En móvil horizontal, la tabla padre se expande con la fila detalle; el scroll
+   vertical de la página permite llegar al viewport interno de subcategorías. */
+@media (max-width: 1024px) and (orientation: landscape) and (pointer: coarse) and (hover: none) {
+  .inv-core-page .category-table-panel .ui-table-panel--fill {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .inv-core-page .category-table-panel .ui-table-panel__viewport {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .inv-core-page .category-table-panel .category-overview__table-wrap {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: visible;
   }
 }
