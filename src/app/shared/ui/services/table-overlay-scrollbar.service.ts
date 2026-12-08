@@ -237,12 +237,20 @@ export class TableOverlayScrollbarService {
       return;
     }
 
-    const hasVertical = target.scrollHeight - target.clientHeight > 1;
+    const overflowY = getComputedStyle(target).overflowY;
+    const hasVertical = /auto|scroll|overlay/.test(overflowY) && target.scrollHeight - target.clientHeight > 1;
     const hasHorizontal = target.scrollWidth - target.clientWidth > 1;
     const headHeight = table.tHead?.getBoundingClientRect().height ?? 0;
     // La cabecera NO contiene barra: la pista comienza justo debajo de ella.
     const yTop = Math.max(top, rect.top + headHeight);
     const yBottom = bottom - (hasHorizontal ? 10 : 2);
+    // En móvil el drawer es overlay: evita que la barra horizontal flotante
+    // quede dibujada por debajo del menú expandido.
+    const overlayDrawer = target.closest('.sidenav-container.sidebar-expanded')
+      ?.querySelector<HTMLElement>('.sidenav');
+    if (overlayDrawer && view.matchMedia('(max-width: 900px)').matches) {
+      left = Math.max(left, overlayDrawer.getBoundingClientRect().right + 8);
+    }
     const xLeft = left + 2;
     const xRight = right - (hasVertical ? 10 : 2);
 
