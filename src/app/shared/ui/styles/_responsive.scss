@@ -625,3 +625,87 @@
     overscroll-behavior-y: contain;
   }
 }
+
+
+/* Landscape móvil/tablet: las páginas pueden crecer verticalmente y el scroll
+   pertenece al viewport principal; los paneles de tabla conservan su propio
+   desplazamiento horizontal sin reducir el ancho natural de sus columnas. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  app-main-layout .main-content {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  app-main-layout .main-content > .route-transition-host {
+    display: block;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 100%;
+    max-width: 100%;
+  }
+
+  .route-transition-host > :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen) {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen) .inv-page-workspace {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 280px;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen) :is(
+    app-ui-table-panel, .ui-table-panel, .ui-table-panel__viewport,
+    .inv-core-table-wrap, .table-wrapper, .table-responsive, .table-container,
+    .mat-mdc-table-container
+  ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen) :is(
+    .inv-core-table-wrap, .table-wrapper, .table-responsive, .table-container,
+    .mat-mdc-table-container
+  ) {
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen) :is(
+    .inv-core-table-wrap, .table-wrapper, .table-responsive, .table-container
+  ) > table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen) app-ui-table-panel {
+    flex: 0 0 auto;
+    min-height: 220px;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen) .ui-table-panel__viewport {
+    flex: 1 1 auto;
+    min-height: 180px;
+    overflow: auto;
+  }
+}
+
+/* La navegación lateral siempre se superpone: abrirla nunca recalcula el
+   ancho del contenido, incluso en tablets donde antes usaba modo side. */
