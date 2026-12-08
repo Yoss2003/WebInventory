@@ -21,3 +21,13 @@
   :host .supplier-toolbar > button { align-self: flex-end; }
   :host .parameter-new-action-group { margin-left: auto; }
 }
+
+
+/* En landscape, elimina el inset grande alrededor de las tablas del Catálogo general
+   para igualar el espacio interior de las otras vistas. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  :host .supplier-list,
+  :host .parameter-list {
+    padding: 8px;
+  }
+}
