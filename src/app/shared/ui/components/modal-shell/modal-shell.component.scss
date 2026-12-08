@@ -41,19 +41,22 @@
   min-width: 0;
 }
 
-.modal-shell__identity { gap: 10px; flex: 0 1 auto; }
-.modal-shell__header-actions { justify-content: flex-end; gap: 9px; flex: 0 0 auto; }
-.modal-shell__titles { display: block; flex: 0 1 auto; min-width: 0; }
+.modal-shell__identity { gap: 10px; flex: 0 1 auto; width: 100%; min-width: 0; }
+.modal-shell__header-actions { justify-content: flex-end; gap: 9px; flex: 0 1 auto; min-width: 0; }
+.modal-shell__titles { display: block; flex: 1 1 0; width: 100%; min-width: 0; }
 .modal-shell__title-row {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 7px;
-  width: fit-content;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   vertical-align: middle;
 }
 .modal-shell__header .modal-shell__title.mat-mdc-dialog-title,
 .modal-shell__header .modal-shell__title {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   padding: 0;
   color: var(--inv-text);
@@ -68,7 +71,7 @@
   }
 }
 .modal-shell__title-row > .inv-info-button {
-  flex: 0 0 24px;
+  flex: 0 0 28px;
   align-self: center;
 }
 
@@ -181,6 +184,17 @@
   &:focus-visible { outline: 2px solid var(--inv-brand); outline-offset: 2px; }
 }
 
+.modal-shell__header--with-sections {
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(42vw, 560px));
+}
+.modal-shell__header--with-sections .modal-shell__header-actions { width: 100%; }
+.modal-shell__header--with-sections .modal-shell__sections {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .modal-shell__section-tab { transition: none; }
 }
@@ -273,6 +287,8 @@
   .modal-shell__header { padding: 9px 10px; column-gap: 11px; row-gap: 6px; }
   .modal-shell__identity { gap: 7px; min-width: 0; }
   .modal-shell__header-actions { gap: 5px; max-width: 46vw; }
+  .modal-shell__header--with-sections { grid-template-columns: minmax(0, 1fr) minmax(0, 42%); }
+  .modal-shell__header--with-sections .modal-shell__header-actions { max-width: 100%; }
   .modal-shell__header .modal-shell__title { overflow-wrap: break-word; word-break: normal; }
   .modal-shell__icon {
     flex-basis: 34px;
