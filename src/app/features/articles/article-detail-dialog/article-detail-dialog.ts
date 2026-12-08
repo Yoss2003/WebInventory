@@ -132,8 +132,12 @@ export class ArticleDetailDialogComponent implements OnInit, OnDestroy {
           this.voucherLoading = true;
           this.api.getMedia(article.id, 'voucher').subscribe({
             next: b => {
-              this.voucher = URL.createObjectURL(b);
-              this.voucherIsPdf = b.type === 'application/pdf';
+              this.voucherIsPdf = String(b.type || '').split(';', 1)[0].trim().toLowerCase() === 'application/pdf' ||
+                /\.pdf(?:$|[?#])/i.test(String(article.mainVoucherPath || ''));
+              const previewBlob = this.voucherIsPdf && b.type.toLowerCase() !== 'application/pdf'
+                ? new Blob([b], { type: 'application/pdf' })
+                : b;
+              this.voucher = URL.createObjectURL(previewBlob);
               if (this.voucherIsPdf) this.voucherLoading = false;
               this.refreshView();
             },

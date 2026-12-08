@@ -11,7 +11,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  max-height: min(85vh, calc(100dvh - 28px));
+  height: min(82dvh, calc(100dvh - 28px));
+  max-height: min(85dvh, calc(100dvh - 28px));
 }
 
 .worker-dialog-header {
@@ -95,9 +96,11 @@
 }
 
 .worker-table-wrap {
+  flex: 1 1 0;
   min-width: 0;
-  height: 196px;
-  max-height: 196px;
+  min-height: 0;
+  height: auto;
+  max-height: none;
   overflow: auto;
 }
 
