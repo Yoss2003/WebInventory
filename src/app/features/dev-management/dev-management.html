@@ -295,7 +295,8 @@
           <app-ui-table-panel class="inv-page-table-panel dev-recovery-table-panel" mode="fill"
             [loading]="loadingPending && !pendingLoaded"
             label="solicitudes de recuperación">
-            <div uiTablePanelContent class="overflow recovery-table inv-core-table-wrap" appUiTablePaging="dev-pending">
+            <div uiTablePanelContent class="overflow recovery-table inv-core-table-wrap" appUiTablePaging="dev-pending"
+              [style.--recovery-visible-rows]="recoveryVisibleRows">
               <table>
                 <thead>
                   <tr>
