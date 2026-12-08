@@ -128,7 +128,12 @@ export class TableOverlayScrollbarService {
     const horizontal = this.createBar(target, 'horizontal');
     this.records.set(target, { target, table, vertical, horizontal });
     target.classList.add('inv-overlay-scroll-target');
-    this.doc.body.append(vertical.track, horizontal.track);
+    // Mantener cada barra dentro de su propio contexto de capas:
+    // debajo del drawer en páginas y encima del panel cuando pertenece a un diálogo.
+    const overlayHost = target.closest<HTMLElement>('.cdk-overlay-container')
+      ?? target.closest<HTMLElement>('.sidenav-container')
+      ?? this.doc.body;
+    overlayHost.append(vertical.track, horizontal.track);
     this.resizes?.observe(target);
     this.resizes?.observe(table);
   }
