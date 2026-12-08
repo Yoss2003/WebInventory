@@ -168,7 +168,13 @@
 
 :host .login-shell {
   overflow: hidden;
-  will-change: height;
+  interpolate-size: allow-keywords;
+  transition: height 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:host .login-panel {
+  interpolate-size: allow-keywords;
+  transition: min-height 320ms cubic-bezier(0.2, 0, 0, 1), padding 320ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 :host .login-form,
