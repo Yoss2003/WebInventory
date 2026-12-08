@@ -70,13 +70,16 @@ export class TableOverlayScrollbarService {
 
   private scan(): void {
     const candidates = this.doc.querySelectorAll<HTMLElement>(
-      '.inv-core-table-wrap, .supplier-table-viewport, .parameter-table-viewport, ' +
-      '.table-wrapper, .companies-table, .recovery-table, .history-rates-scroll, ' +
-      '.subcategories-wrap'
+      '.inv-core-table-wrap, .catalog-table-wrap, .supplier-table-viewport, ' +
+      '.parameter-table-viewport, .table-wrapper, .table-responsive, .table-container, ' +
+      '.mat-mdc-table-container, .companies-table, .recovery-table, ' +
+      '.history-rates-scroll, .entries-table, .outputs-table, .assignment-table-wrap, ' +
+      '.sharing-table-wrap, .subcategories-table-viewport'
     );
 
     for (const target of Array.from(candidates)) {
-      const table = target.querySelector<HTMLTableElement>(':scope > table');
+      const table = target.querySelector<HTMLTableElement>(':scope > table')
+        ?? target.querySelector<HTMLTableElement>('table');
       const previous = this.records.get(target);
 
       if (!table) {
@@ -104,9 +107,11 @@ export class TableOverlayScrollbarService {
 
     for (const [target, record] of this.records) {
       if (!target.isConnected || !target.matches(
-        '.inv-core-table-wrap, .supplier-table-viewport, .parameter-table-viewport, ' +
-        '.table-wrapper, .companies-table, .recovery-table, .history-rates-scroll, ' +
-        '.subcategories-wrap'
+        '.inv-core-table-wrap, .catalog-table-wrap, .supplier-table-viewport, ' +
+        '.parameter-table-viewport, .table-wrapper, .table-responsive, .table-container, ' +
+        '.mat-mdc-table-container, .companies-table, .recovery-table, ' +
+        '.history-rates-scroll, .entries-table, .outputs-table, .assignment-table-wrap, ' +
+        '.sharing-table-wrap, .subcategories-table-viewport'
       )) {
         this.detach(target, record);
       }
