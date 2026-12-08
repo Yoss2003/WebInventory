@@ -64,3 +64,26 @@
 .inv-core-page .empty-categories {
   padding: 18px; text-align: center; font-size: 12px; color: var(--inv-category-empty-text);
 }
+
+
+/* El panel expandido de categorías hijas mantiene el desplazamiento en la tabla
+   en landscape, sin trasladar el gesto al workspace de la página. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .inv-core-page .expanded-detail,
+  .inv-core-page .subcategories-wrap {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .inv-core-page .subcategories-table-viewport {
+    flex: 0 0 auto;
+    height: min(42dvh, 240px);
+    max-height: min(42dvh, 240px);
+    min-height: 120px;
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
