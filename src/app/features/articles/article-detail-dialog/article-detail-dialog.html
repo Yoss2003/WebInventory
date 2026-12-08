@@ -233,9 +233,12 @@
           [alt]="previewMedia.title"
           draggable="false"
           [style.transform]="'translate(' + previewPanX + 'px, ' + previewPanY + 'px) scale(' + previewZoom + ')'" />
-        <iframe *ngIf="previewMedia.isPdf && previewSafeUrl"
-          [src]="previewSafeUrl"
-          [title]="previewMedia.title"></iframe>
+        <object *ngIf="previewMedia.isPdf && previewSafeUrl"
+          [data]="previewSafeUrl"
+          type="application/pdf"
+          [attr.aria-label]="previewMedia.title">
+          <a [href]="previewMedia.url" target="_blank" rel="noopener" class="pdf-preview-fallback">Abrir documento PDF</a>
+        </object>
       </div>
     </div>
   </dialog>
