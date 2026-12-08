@@ -113,7 +113,7 @@ export class ModalShellComponent implements AfterViewInit, OnChanges, OnDestroy 
   get showClose(): boolean {
     const configured = this.closeVisible ?? this.standard.header.closeEnabledByDefault;
     const footerHasCloseAction = this.effectiveActions.some(action => action.id === 'cancel' || action.id === 'close');
-    return configured && !footerHasCloseAction;
+    return configured && (!this.showFooter || !footerHasCloseAction);
   }
   get showSections(): boolean {
     const enabled = this.sectionsVisible ?? this.standard.header.sectionNavigationEnabledByDefault;
