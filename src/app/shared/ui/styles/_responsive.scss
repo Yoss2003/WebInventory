@@ -843,3 +843,9 @@
     min-width: 100%;
   }
 }
+
+@media (max-width: 1024px) and (orientation: landscape) {
+  .route-transition-host .sharing-page .sharing-table-wrap:has(.sharing-empty-row) {
+    overflow-y: clip;
+  }
+}
