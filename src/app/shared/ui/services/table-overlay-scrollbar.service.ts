@@ -237,7 +237,8 @@ export class TableOverlayScrollbarService {
       return;
     }
 
-    const hasVertical = target.scrollHeight - target.clientHeight > 1;
+    const overflowY = getComputedStyle(target).overflowY;
+    const hasVertical = /auto|scroll|overlay/.test(overflowY) && target.scrollHeight - target.clientHeight > 1;
     const hasHorizontal = target.scrollWidth - target.clientWidth > 1;
     const headHeight = table.tHead?.getBoundingClientRect().height ?? 0;
     // La cabecera NO contiene barra: la pista comienza justo debajo de ella.
