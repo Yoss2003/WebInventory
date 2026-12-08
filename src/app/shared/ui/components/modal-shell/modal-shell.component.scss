@@ -55,7 +55,10 @@
 }
 .modal-shell__header .modal-shell__title.mat-mdc-dialog-title,
 .modal-shell__header .modal-shell__title {
-  flex: 1 1 auto;
+  /* El título no ocupa todo el ancho: el icono informativo queda junto al texto. */
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: calc(100% - 35px);
   min-width: 0;
   margin: 0;
   padding: 0;
