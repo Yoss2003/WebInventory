@@ -1,5 +1,5 @@
 <div class="modal-shell ui-v2-dialog" [attr.data-modal-type]="type">
-  <header class="modal-shell__header" *ngIf="showHeader">
+  <header class="modal-shell__header" *ngIf="showHeader" [class.modal-shell__header--with-sections]="showSections">
     <div class="modal-shell__identity">
       <span class="modal-shell__icon" *ngIf="showIcon && effectiveIcon">
         <mat-icon aria-hidden="true">{{ effectiveIcon }}</mat-icon>
