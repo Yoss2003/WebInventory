@@ -1217,6 +1217,9 @@ button[appUiButton].article-icon-btn {
   background: white;
 }
 
+.media-lightbox-body:has(.media-lightbox-pdf) { overflow: hidden; }
+.media-lightbox-pdf { min-height: 0; flex: 1 1 auto; }
+
 .media-lightbox-help {
   flex: none;
   margin: 0;
