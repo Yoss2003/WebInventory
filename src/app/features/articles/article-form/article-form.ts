@@ -1167,11 +1167,10 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
 
   toggleVoucherActions(): void { this.voucherActionsOpen = !this.voucherActionsOpen; }
 
-  runVoucherAction(action: 'change' | 'remove'): void {
+  runVoucherAction(action: 'change' | 'remove', voucherInput: HTMLInputElement): void {
     this.voucherActionsOpen = false;
     if (action === 'change') {
-      const input = document.querySelector<HTMLInputElement>('input[type="file"][accept="image/*,application/pdf"]');
-      input?.click();
+      voucherInput.click();
     } else {
       this.removeFile('voucher');
     }
