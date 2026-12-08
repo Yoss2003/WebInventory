@@ -65,8 +65,6 @@
       <app-ui-table-panel class="brand-table-panel" *ngIf="isLoading || errorMessage || hasLoadedBrands"
         mode="fill" [loading]="isLoading && !hasLoadedBrands" label="marcas">
       <div uiTablePanelContent class="inv-core-table-wrap table-scroll" aria-live="polite" appUiTablePaging="brands-list">
-        <button type="button" appUiButton="secondary" (click)="loadBrands(true)">Reintentar</button>
-        
         <table class="brand-table">
           <colgroup>
             <col class="col-brand" />
