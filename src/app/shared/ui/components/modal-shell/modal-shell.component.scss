@@ -433,3 +433,28 @@ button.ui-v2-button.modal-shell__section-tab.is-active {
   background: var(--inv-brand-soft);
   color: var(--inv-brand);
 }
+
+
+@media (max-width: 1024px) and (orientation: landscape) {
+  :host {
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - 12px);
+  }
+
+  .modal-shell {
+    height: auto;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: calc(100dvh - 12px);
+  }
+
+  .modal-shell__content {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
