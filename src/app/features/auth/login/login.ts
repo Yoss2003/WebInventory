@@ -1,6 +1,5 @@
 import { UiButtonDirective } from '../../../shared/ui/directives/ui-button.directive';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { animate, state, style, transition, trigger } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -21,20 +20,6 @@ import { MatDialog } from '@angular/material/dialog';
   imports: [UiButtonDirective, UiControlDirective, CommonModule, ReactiveFormsModule, MatIconModule, RouterModule, CompanySelectorComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss',
-  animations: [
-    trigger('authPanelSize', [
-      state('credentials', style({ height: '*' })),
-      state('verification', style({ height: '*' })),
-      state('password', style({ height: '*' })),
-      transition('* <=> *', animate('320ms cubic-bezier(0.2, 0, 0, 1)'))
-    ]),
-    trigger('authStep', [
-      transition(':enter', [
-        style({ opacity: 0, transform: 'translateY(10px)' }),
-        animate('240ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
-      ])
-    ])
-  ]
 })
 export class Login implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -67,10 +52,6 @@ export class Login implements OnInit {
     newPassword: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(128)]],
     confirmPassword: ['', Validators.required]
   });
-
-  get authPanelState(): 'credentials' | 'verification' | 'password' {
-    return this.initialPasswordToken ? 'password' : this.requiresTwoFactor ? 'verification' : 'credentials';
-  }
 
   get canCompleteInitialPassword(): boolean {
     const form = this.initialPasswordForm;
