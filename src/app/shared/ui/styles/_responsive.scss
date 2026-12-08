@@ -849,3 +849,36 @@
     overflow-y: clip;
   }
 }
+
+
+/* Catálogo general: conserva el panel principal y su tabla a tamaño natural.
+   Esta vista necesita crecer con su contenido, no heredar el flex-basis cero
+   ni el flex fijo que se usa para las demás tablas en landscape. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .route-transition-host .catalog-page > :is(.supplier-panel, .parameter-panel) {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .route-transition-host .catalog-page :is(.supplier-list, .parameter-list) {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .route-transition-host .catalog-page app-ui-table-panel,
+  .route-transition-host .catalog-page .ui-table-panel,
+  .route-transition-host .catalog-page .ui-table-panel__viewport {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .route-transition-host .catalog-page .parameter-toolbar {
+    flex-wrap: wrap;
+  }
+}
