@@ -170,7 +170,7 @@ export class MainLayoutComponent {
       const group = this.groupForRoute(event.urlAfterRedirects);
       this.activeGroup.set(group);
       this.expandedGroup.set(group);
-      if (this.isMobileViewport()) this.isSidebarOpen.set(false);
+      this.isSidebarOpen.set(false);
     });
   }
   ngOnInit():void {
@@ -231,7 +231,7 @@ export class MainLayoutComponent {
   }
   toggleSidebar():void {this.isSidebarOpen.update(open=>!open);}
   onSidebarClosed():void {
-    if (this.isMobileViewport()) this.isSidebarOpen.set(false);
+    this.isSidebarOpen.set(false);
   }
   logout():void {
     this.companyLogoUrl.set(null);
