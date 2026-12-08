@@ -1,6 +1,6 @@
 :host { display:block; width:100%; min-width:0; color:var(--inv-text); font-family:Roboto,'Segoe UI',sans-serif; }
-.supplier-modal { display:block; width:100%; min-width:0; min-height:0; color:var(--inv-text); }
-.supplier-modal__body { display:grid; grid-template-columns:minmax(0,1fr); gap:13px; min-width:0; min-height:0; margin:0; padding:17px 20px; }
+.supplier-modal { display:flex; flex:1 1 auto; flex-direction:column; width:100%; min-width:0; min-height:0; height:100%; color:var(--inv-text); overflow:hidden; }
+.supplier-modal__body { display:grid; flex:1 1 auto; grid-template-columns:minmax(0,1fr); align-content:start; gap:13px; min-width:0; min-height:0; margin:0; padding:17px 20px; overflow-y:auto; overscroll-behavior:contain; }
 .supplier-modal__section { display:grid; align-content:start; gap:13px; min-width:0; padding:15px 16px; border:1px solid var(--inv-line); border-radius:12px; background:color-mix(in srgb,var(--inv-panel-head) 42%,transparent); }
 .supplier-modal__section-title { display:flex; align-items:center; gap:10px; min-width:0; }
 .supplier-modal__section-title>mat-icon { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; border-radius:9px; background:var(--inv-brand-soft); color:var(--inv-brand); }
@@ -29,4 +29,4 @@
 .supplier-modal__fiscal strong { color:var(--inv-text); font-weight:700; }
 .supplier-modal button:disabled { opacity:.5; cursor:not-allowed; }
 @media(max-width:720px) { .supplier-modal__fiscal-grid,.supplier-modal__grid { grid-template-columns:1fr; } }
-@media(max-width:600px) { .supplier-modal__body { padding:12px; } .supplier-modal__section { padding:13px; } .supplier-modal__ruc-row { grid-template-columns:1fr; } .supplier-modal__lookup { width:100%; } }
+@media(max-width:600px) { .supplier-modal__body { gap:9px; padding:10px; } .supplier-modal__section { gap:10px; padding:10px; } .supplier-modal__section-title>mat-icon { flex-basis:30px; width:30px; height:30px; } .supplier-modal__section-title p { font-size:10px; } .supplier-modal__ruc-row { grid-template-columns:minmax(0,1fr) auto; align-items:end; } .supplier-modal__lookup { width:auto; min-height:38px; padding:7px 9px; font-size:11px; } .supplier-modal__wide textarea { min-height:64px; } }

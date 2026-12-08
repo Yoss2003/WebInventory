@@ -12,10 +12,11 @@
 
 .brand-modal {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   width: 100%;
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
   border-radius: 0;
   background: var(--inv-panel);
   color: var(--inv-text);
@@ -37,12 +38,13 @@ p {
 
 .brand-content {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  flex: 0 1 auto;
   min-height: 0;
   width: 100%;
   padding: 15px 20px 13px;
-  overflow: visible;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--inv-panel);
 }
 
@@ -53,8 +55,8 @@ p {
 
 .list-section {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  flex: 0 1 auto;
   min-height: 0;
   min-width: 0;
 }
@@ -213,6 +215,8 @@ p {
   font: inherit;
   font-size: 12px;
 }
+
+.brand-table-panel { flex: 1 1 auto; min-height: 174px; min-width: 0; }
 
 .table-scroll {
   flex: 0 0 174px;
