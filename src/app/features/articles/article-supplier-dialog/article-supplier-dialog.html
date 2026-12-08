@@ -22,7 +22,7 @@
             <input appUiControl formControlName="ruc" maxlength="11" inputmode="numeric" placeholder="11 dígitos" />
             
           </label>
-          <button type="button" appUiButton="secondary" class="supplier-modal__lookup" (click)="lookupRuc()" [uiButtonLoading]="lookingUpRuc" [uiButtonLoadingText]="'Consultando...'" [disabled]="lookingUpRuc || saving || form.controls.ruc.invalid">
+          <button type="button" appUiButton="secondary" class="supplier-modal__lookup" (click)="lookupRuc()" [uiButtonLoading]="lookingUpRuc" [uiButtonLoadingText]="'Consultando...'" [disabled]="lookingUpRuc || saving || !canLookupRuc">
             <mat-icon>manage_search</mat-icon>Consultar RUC
           </button>
         </div>
