@@ -267,25 +267,45 @@
                   </button>
                 </div>
 
-                <div *ngIf="voucherPreview" class="preview-box">
+                <div *ngIf="voucherPreview" class="preview-box" [class.preview-box--pdf]="isVoucherPdf">
                   <img *ngIf="!isVoucherPdf" [src]="voucherPreview" alt="Vista previa del comprobante" />
-                  <object *ngIf="isVoucherPdf && voucherPdfPreview" [data]="voucherPdfPreview" type="application/pdf" title="Vista previa del comprobante PDF" class="voucher-pdf-frame">
-                    <a [href]="voucherPreview" target="_blank" rel="noopener" class="pdf-preview-fallback">Abrir documento PDF</a>
-                  </object>
-                  <button type="button" class="preview-expand" appUiButton="secondary" (click)="openMediaPreview('voucher')" aria-label="Ampliar comprobante" title="Ver comprobante ampliado">
-                    <mat-icon>open_in_full</mat-icon> Ampliar
-                  </button>
-                  <div class="media-toolbar">
-                    <span class="media-file-name" [title]="voucherFile?.name">{{ voucherFile?.name }}</span>
-                    <a *ngIf="isVoucherPdf && voucherPreview" appUiButton="secondary" class="media-button pdf-open-link" [href]="voucherPreview" target="_blank" rel="noopener" aria-label="Abrir PDF en otra pestaña">
+                  <div *ngIf="isVoucherPdf" class="pdf-open-state">
+                    <mat-icon aria-hidden="true">picture_as_pdf</mat-icon>
+                    <strong>{{ voucherFile?.name || 'Comprobante PDF' }}</strong>
+                    <a [href]="voucherPreview" target="_blank" rel="noopener" appUiButton="primary" class="pdf-open-centered">
                       <mat-icon>open_in_new</mat-icon> Abrir PDF
                     </a>
+                    <small>El navegador abrirá el documento en otra pestaña.</small>
+                  </div>
+                  <button *ngIf="!isVoucherPdf" type="button" class="preview-expand" appUiButton="secondary" (click)="openMediaPreview('voucher')" aria-label="Ampliar comprobante" title="Ver comprobante ampliado">
+                    <mat-icon>open_in_full</mat-icon> Ampliar
+                  </button>
+                  <div *ngIf="!isVoucherPdf" class="media-toolbar">
+                    <span class="media-file-name" [title]="voucherFile?.name">{{ voucherFile?.name }}</span>
                     <button type="button" appUiButton="secondary" class="media-button" (click)="voucherInput.click()" aria-label="Cambiar comprobante">
                       <mat-icon>sync</mat-icon> Cambiar
                     </button>
                     <button type="button" appUiButton="danger" class="media-button danger" (click)="removeFile('voucher')" aria-label="Eliminar comprobante seleccionado">
                       <mat-icon>delete_outline</mat-icon> Quitar
                     </button>
+                  </div>
+                  <div *ngIf="isVoucherPdf" class="photo-actions-menu voucher-actions-menu" [class.is-open]="voucherActionsOpen">
+                    <button type="button" appUiButton="secondary" class="photo-actions-trigger"
+                      (click)="toggleVoucherActions()" [attr.aria-expanded]="voucherActionsOpen"
+                      aria-haspopup="menu" aria-label="Acciones del comprobante PDF" title="Acciones del comprobante">
+                      <mat-icon aria-hidden="true">more_vert</mat-icon>
+                    </button>
+                    <div class="photo-actions-list" *ngIf="voucherActionsOpen" role="menu" aria-label="Acciones del comprobante PDF">
+                      <a [href]="voucherPreview" target="_blank" rel="noopener" appUiButton="secondary" role="menuitem">
+                        <mat-icon aria-hidden="true">open_in_new</mat-icon> Abrir PDF
+                      </a>
+                      <button type="button" appUiButton="secondary" role="menuitem" (click)="runVoucherAction('change', voucherInput)">
+                        <mat-icon aria-hidden="true">sync</mat-icon> Cambiar
+                      </button>
+                      <button type="button" appUiButton="danger" role="menuitem" (click)="runVoucherAction('remove', voucherInput)">
+                        <mat-icon aria-hidden="true">delete_outline</mat-icon> Quitar
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
