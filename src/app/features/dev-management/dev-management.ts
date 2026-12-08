@@ -460,6 +460,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
       panelClass: ['inv-seven-modal', 'dev-recovery-modal'],
       width: 'min(1080px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
+      height: 'min(560px, calc(100dvh - 24px))',
       maxHeight: 'calc(100dvh - 24px)',
       autoFocus: false,
       restoreFocus: true
