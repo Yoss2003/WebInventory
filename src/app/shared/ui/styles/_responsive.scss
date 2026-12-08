@@ -972,8 +972,8 @@
 }
 
 
-/* Standardized landscape table sizing and dual-axis native scroll. */
-@media (max-width: 1024px) and (orientation: landscape) {
+/* Standardized landscape table sizing is restricted to touch-only mobile devices. */
+@media (max-width: 1024px) and (orientation: landscape) and (pointer: coarse) and (hover: none) {
   :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen, .ui-v2-dialog) :is(.inv-core-table-wrap, .catalog-table-wrap, .table-wrapper, .table-responsive, .table-container, .mat-mdc-table-container, .supplier-table-viewport, .parameter-table-viewport, .companies-table, .recovery-table, .entries-table, .outputs-table, .assignment-table-wrap, .sharing-table-wrap, .history-rates-scroll, .subcategories-table-viewport) {
     box-sizing: border-box;
     flex: 1 1 auto;
