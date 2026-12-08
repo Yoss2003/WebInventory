@@ -709,3 +709,137 @@
 
 /* La navegación lateral siempre se superpone: abrirla nunca recalcula el
    ancho del contenido, incluso en tablets donde antes usaba modo side. */
+
+
+/* Landscape: solo las vistas con tablas que requieren crecimiento vertical
+   usan el scroll de la página. Las demás conservan intacto su layout validado. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  app-main-layout .main-content:has(.route-transition-host :is(
+    .inv-secondary-page.catalog-page,
+    .entries-page,
+    .outputs-page,
+    .assignment-page,
+    .master-history,
+    .inventory-manage-page,
+    .sharing-page,
+    .users-page,
+    .master-page
+  )) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .route-transition-host > :is(
+    .inv-secondary-page.catalog-page,
+    .entries-page,
+    .outputs-page,
+    .assignment-page,
+    .master-history,
+    .inventory-manage-page,
+    .sharing-page,
+    .users-page,
+    .master-page
+  ) {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .route-transition-host :is(
+    .inv-secondary-page.catalog-page,
+    .entries-page,
+    .outputs-page,
+    .assignment-page,
+    .master-history,
+    .inventory-manage-page,
+    .sharing-page,
+    .users-page,
+    .master-page
+  ) :is(.inv-page-workspace, .sharing-workspace, .inv-manage-card, .users-panel) {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .route-transition-host :is(
+    .inv-secondary-page.catalog-page,
+    .entries-page,
+    .outputs-page,
+    .assignment-page,
+    .master-history,
+    .inventory-manage-page,
+    .sharing-page,
+    .users-page,
+    .master-page
+  ) :is(app-ui-table-panel, .ui-table-panel, .ui-table-panel__viewport) {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .route-transition-host :is(
+    .inv-secondary-page.catalog-page,
+    .entries-page,
+    .outputs-page,
+    .assignment-page,
+    .master-history,
+    .inventory-manage-page,
+    .sharing-page,
+    .users-page,
+    .master-page
+  ) :is(
+    .inv-core-table-wrap,
+    .supplier-table-viewport,
+    .parameter-table-viewport,
+    .table-wrapper,
+    .table-responsive,
+    .table-container,
+    .companies-table,
+    .outputs-table,
+    .entries-table,
+    .sharing-table-wrap,
+    .mat-mdc-table-container
+  ) {
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: clip;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .route-transition-host :is(
+    .inv-secondary-page.catalog-page,
+    .entries-page,
+    .outputs-page,
+    .assignment-page,
+    .master-history,
+    .inventory-manage-page,
+    .sharing-page,
+    .users-page,
+    .master-page
+  ) :is(
+    .inv-core-table-wrap,
+    .supplier-table-viewport,
+    .parameter-table-viewport,
+    .table-wrapper,
+    .table-responsive,
+    .table-container,
+    .companies-table,
+    .outputs-table,
+    .entries-table,
+    .sharing-table-wrap
+  ) > table:not(.mat-mdc-table) {
+    width: max-content;
+    min-width: 100%;
+  }
+}
