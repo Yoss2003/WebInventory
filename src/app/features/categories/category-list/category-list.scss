@@ -66,24 +66,38 @@
 }
 
 
-/* El panel expandido de categorías hijas mantiene el desplazamiento en la tabla
-   en landscape, sin trasladar el gesto al workspace de la página. */
+/* El viewport de subcategorías debe ser el scroll interno real.
+   La fila expandida y su wrapper no deben recortar su altura ni interceptar el gesto. */
 @media (max-width: 1024px) and (orientation: landscape) {
   .inv-core-page .expanded-detail,
   .inv-core-page .subcategories-wrap {
     min-height: 0;
-    overflow: hidden;
+    height: auto;
+    overflow: visible;
+  }
+
+  .inv-core-page .subcategories-wrap {
+    flex: 0 0 auto;
   }
 
   .inv-core-page .subcategories-table-viewport {
+    display: block;
     flex: 0 0 auto;
-    height: min(42dvh, 240px);
-    max-height: min(42dvh, 240px);
-    min-height: 120px;
+    box-sizing: border-box;
+    width: 100%;
+    height: min(66dvh, 440px);
+    max-height: min(72dvh, 480px);
+    min-height: min(58dvh, 300px);
     overflow-x: auto;
     overflow-y: auto;
-    overscroll-behavior-y: contain;
+    overscroll-behavior: auto;
     touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .inv-core-page .subcategories-table-viewport > .subcategories-table {
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
   }
 }
