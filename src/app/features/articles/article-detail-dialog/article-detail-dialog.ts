@@ -43,7 +43,6 @@ export class ArticleDetailDialogComponent implements OnInit, OnDestroy {
   private readonly serials = inject(SerialUnitsService);
   private readonly confirms = inject(ConfirmationDialogService);
   private readonly toast = inject(ToastService);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly codeReader = new BrowserMultiFormatReader();
   private scanControls: any = null;
   private dragStartX = 0;
