@@ -515,3 +515,113 @@
     min-height: 0;
   }
 }
+
+
+/* Orientación horizontal en móviles: el layout usa el ancho disponible sin
+   forzar un ancho mínimo de escritorio; los paneles y tablas conservan scroll propio. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  :root {
+    --inv-page-viewport-inset: 7px;
+    --inv-card-padding: 10px;
+    --inv-section-gap: 8px;
+    --inv-title-size: 16px;
+  }
+
+  .route-transition-host,
+  .route-transition-host > * {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen, .inv-page-workspace) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen) {
+    min-height: 100%;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen) :is(
+    .page-header, .inv-core-header, .section-header, .toolbar, .table-toolbar,
+    .filters-row, .search-row, .actions-row
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 6px 9px;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen) :is(
+    .inv-core-header-actions, .ui-v2-header-actions
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-screen, .ui-v2-dialog) :is(
+    .table-wrapper, .table-responsive, .table-container, .inv-core-table-wrap,
+    .ui-table-panel__viewport, .mat-mdc-table-container
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-dialog) :is(
+    .form-grid, .fields-grid, .details-grid, .info-grid, .grid-form,
+    .two-column-form, .form-row--columns, .modal-form-grid
+  ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+  }
+
+  :is(.inv-core-page, .inv-secondary-page, .ui-v2-dialog) :is(
+    input, select, textarea, app-ui-select, app-ui-search, mat-form-field
+  ) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 1024px) and (orientation: landscape) and (max-height: 600px) {
+  :is(.inv-core-page, .inv-secondary-page, .inv-admin-page, .ui-v2-screen, .inv-page-workspace) {
+    min-height: 0;
+  }
+
+  .inv-page-workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  :is(.inv-core-page, .ui-v2-screen) > :is(.inv-core-header, header.ui-v2-page-header) {
+    margin-bottom: 5px;
+    padding-bottom: 5px;
+  }
+
+  :is(.inv-core-page, .ui-v2-screen) :is(.inv-core-header-actions, .ui-v2-header-actions) > button {
+    min-height: 34px;
+  }
+
+  .ui-table-panel__pagination,
+  .ui-pagination {
+    padding-block: 3px;
+  }
+
+  .ui-v2-dialog :is(.modal-body, .dialog-content, .form-content, .content-body) {
+    max-height: calc(100dvh - 100px);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}

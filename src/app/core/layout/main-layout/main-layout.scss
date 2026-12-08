@@ -666,3 +666,97 @@ button.sidebar-group-trigger.ui-v2-button .group-chevron {
     min-width: 78px;
   }
 }
+
+
+/* En horizontal no se debe aplicar el min-width:max-content heredado del
+   responsive móvil: provocaba que la ruta creciera fuera del viewport. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .main-content {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px;
+  }
+
+  .main-content .route-transition-host {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 100%;
+    height: auto;
+  }
+
+  .sidenav-container.sidebar-expanded .main-content {
+    min-width: 0;
+  }
+
+  .top-toolbar,
+  .top-toolbar.mat-toolbar {
+    flex: 0 0 44px;
+    height: 44px;
+    min-height: 44px;
+    padding-inline: 8px;
+    gap: 7px;
+  }
+
+  .toolbar-heading {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .current-title {
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .toolbar-company {
+    max-width: 28vw;
+    font-size: 12px;
+  }
+
+  app-ui-select.active-inventory-select {
+    flex: 0 1 112px;
+    width: 112px;
+    max-width: 22vw;
+    min-width: 76px;
+  }
+
+  button.menu-trigger.ui-v2-button,
+  button.logout-button.ui-v2-button {
+    flex-basis: 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+}
+
+@media (max-width: 1024px) and (orientation: landscape) and (max-height: 600px) {
+  .sidenav .logo-container {
+    min-height: 48px;
+    padding-block: 6px;
+  }
+
+  .sidebar-groups {
+    padding-block: 4px;
+  }
+
+  .sidebar-group {
+    margin-bottom: 1px;
+  }
+
+  .sidebar-group-trigger,
+  button.sidebar-group-trigger.ui-v2-button {
+    height: 36px;
+    min-height: 36px;
+  }
+
+  .main-content {
+    padding-block: 5px;
+  }
+}
