@@ -240,14 +240,15 @@
 
 @media (max-width: 760px) {
   .modal-shell__header {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
     padding: 11px 13px;
   }
-  .modal-shell__identity { width: 100%; }
+  .modal-shell__identity { flex: 1 1 auto; width: auto; min-width: 0; }
   .modal-shell__header-actions {
-    justify-content: flex-start;
-    max-width: 100%;
+    justify-content: flex-end;
+    max-width: min(48vw, 360px);
     min-width: 0;
   }
   .modal-shell__sections {
@@ -255,6 +256,7 @@
     justify-content: flex-start;
     flex-wrap: nowrap;
     max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
     padding: 2px 2px 5px;
@@ -267,8 +269,10 @@
 }
 
 @media (max-width: 560px) {
-  .modal-shell__header { padding: 9px 10px; gap: 7px; }
-  .modal-shell__identity { gap: 8px; }
+  .modal-shell__header { padding: 9px 10px; gap: 6px; }
+  .modal-shell__identity { gap: 7px; min-width: 0; }
+  .modal-shell__header-actions { gap: 5px; max-width: 46vw; }
+  .modal-shell__header .modal-shell__title { overflow-wrap: anywhere; }
   .modal-shell__icon {
     flex-basis: 34px;
     width: 34px;
