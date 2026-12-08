@@ -128,7 +128,12 @@ export class TableOverlayScrollbarService {
     const horizontal = this.createBar(target, 'horizontal');
     this.records.set(target, { target, table, vertical, horizontal });
     target.classList.add('inv-overlay-scroll-target');
-    this.doc.body.append(vertical.track, horizontal.track);
+    // Mantener cada barra dentro de su propio contexto de capas:
+    // debajo del drawer en páginas y encima del panel cuando pertenece a un diálogo.
+    const overlayHost = target.closest<HTMLElement>('.cdk-overlay-container')
+      ?? target.closest<HTMLElement>('.sidenav-container')
+      ?? this.doc.body;
+    overlayHost.append(vertical.track, horizontal.track);
     this.resizes?.observe(target);
     this.resizes?.observe(table);
   }
@@ -244,13 +249,11 @@ export class TableOverlayScrollbarService {
     // La cabecera NO contiene barra: la pista comienza justo debajo de ella.
     const yTop = Math.max(top, rect.top + headHeight);
     const yBottom = bottom - (hasHorizontal ? 10 : 2);
-    // En móvil el drawer es overlay: evita que la barra horizontal flotante
-    // quede dibujada por debajo del menú expandido.
-    const overlayDrawer = target.closest('.sidenav-container.sidebar-expanded')
-      ?.querySelector<HTMLElement>('.sidenav');
-    if (overlayDrawer && view.matchMedia('(max-width: 1024px)').matches) {
-      left = Math.max(left, overlayDrawer.getBoundingClientRect().right + 8);
-    }
+    // Las barras de la página quedan debajo del drawer/backdrop de Material.
+    // Las barras dentro de un diálogo se elevan sobre el panel del propio diálogo.
+    const trackZIndex = target.closest('.cdk-overlay-container') ? '1100' : '2';
+    vertical.track.style.zIndex = trackZIndex;
+    horizontal.track.style.zIndex = trackZIndex;
     const xLeft = left + 2;
     const xRight = right - (hasVertical ? 10 : 2);
 

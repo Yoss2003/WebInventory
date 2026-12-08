@@ -48,6 +48,14 @@ import { MatIconModule } from '@angular/material/icon';
     }
     strong { color: var(--inv-text); font-size: 13px; }
     span { color: var(--inv-muted); font-size: 11px; line-height: 1.45; }
+    @media (max-width: 1024px) and (orientation: landscape) {
+      .ui-table-empty {
+        position: sticky;
+        left: 0;
+        width: calc(100vw - 48px);
+        max-width: calc(100vw - 48px);
+      }
+    }
   `]
 })
 export class UiTableEmptyRowComponent {
