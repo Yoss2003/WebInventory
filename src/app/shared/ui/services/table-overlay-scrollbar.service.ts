@@ -243,7 +243,13 @@ export class TableOverlayScrollbarService {
     // La cabecera NO contiene barra: la pista comienza justo debajo de ella.
     const yTop = Math.max(top, rect.top + headHeight);
     const yBottom = bottom - (hasHorizontal ? 10 : 2);
-    const xLeft = left + 2;
+    // El drawer móvil se superpone a la vista. La barra horizontal nunca
+    // debe dibujarse sobre el panel lateral cuando este está abierto.
+    const expandedSidebar = this.doc.querySelector<HTMLElement>(
+      '.sidenav-container.sidebar-expanded .sidenav'
+    );
+    const sidebarRight = expandedSidebar?.getBoundingClientRect().right;
+    const xLeft = Math.max(left + 2, sidebarRight !== undefined ? sidebarRight + 8 : left + 2);
     const xRight = right - (hasVertical ? 10 : 2);
 
     this.renderBar(vertical, hasVertical && yBottom - yTop > 32,
