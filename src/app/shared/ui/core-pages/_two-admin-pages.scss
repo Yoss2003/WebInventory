@@ -399,7 +399,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
 }
 
  .cdk-overlay-pane.dev-recovery-modal .modal-shell { height: auto; max-height: min(80dvh, calc(100dvh - 24px)); }
-.cdk-overlay-pane.dev-recovery-modal .modal-shell__content { flex: 0 1 auto; padding: 14px 20px 16px; overflow-y: auto; }
+.cdk-overlay-pane.dev-recovery-modal .modal-shell__content { flex: 0 1 auto; min-height: 0; padding: 14px 20px 16px; overflow-x: hidden; overflow-y: hidden; }
 .cdk-overlay-pane.dev-recovery-modal .dev-modal-toolbar {
   display: flex;
   align-items: center;
@@ -435,7 +435,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
   height: calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1));
   max-height: min(
     calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1)),
-    55dvh
+    calc(100dvh - 110px)
   );
   overflow-y: auto;
   overflow-x: auto;
@@ -985,6 +985,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
     padding-bottom: 7px;
   }
   .cdk-overlay-pane.dev-recovery-modal .recovery-table {
-    max-height: min(42dvh, 230px);
+    max-height: calc(100dvh - 110px);
   }
 }

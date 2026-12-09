@@ -998,3 +998,63 @@
     max-height: min(72dvh, 480px);
   }
 }
+
+
+/* En modales de celulares, cada tabla controla su propio scroll vertical.
+   La cabecera del modal y la cabecera de tabla quedan fuera del desplazamiento
+   de filas. Aplica en portrait y landscape, solo en dispositivos táctiles. */
+@media (max-width: 1024px) and (pointer: coarse) and (hover: none) {
+  .cdk-overlay-pane :is(
+    .inv-core-table-wrap,
+    .table-wrapper,
+    .table-responsive,
+    .table-container,
+    .companies-table,
+    .recovery-table,
+    .supplier-table-viewport,
+    .parameter-table-viewport,
+    .sharing-table-wrap,
+    .entries-table,
+    .outputs-table,
+    .assignment-table-wrap,
+    .history-rates-scroll,
+    .subcategories-table-viewport,
+    .mat-mdc-table-container
+  ):has(> table) {
+    --mobile-modal-table-head-height: 42px;
+    --mobile-modal-table-row-height: 56px;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    height: calc(var(--mobile-modal-table-head-height) + var(--mobile-modal-table-row-height) * 3);
+    max-height: calc(100dvh - 110px);
+    min-height: min(150px, calc(100dvh - 110px));
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cdk-overlay-pane :is(
+    .inv-core-table-wrap,
+    .table-wrapper,
+    .table-responsive,
+    .table-container,
+    .companies-table,
+    .recovery-table,
+    .supplier-table-viewport,
+    .parameter-table-viewport,
+    .sharing-table-wrap,
+    .entries-table,
+    .outputs-table,
+    .assignment-table-wrap,
+    .history-rates-scroll,
+    .subcategories-table-viewport,
+    .mat-mdc-table-container
+  ):has(> table) > table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--inv-panel, var(--mat-table-background-color));
+  }
+}
