@@ -435,7 +435,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
   height: calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1));
   max-height: min(
     calc(var(--recovery-head-h) + var(--recovery-row-h) * var(--recovery-visible-rows, 1)),
-    55dvh
+    calc(100dvh - 110px)
   );
   overflow-y: auto;
   overflow-x: auto;
@@ -985,6 +985,6 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
     padding-bottom: 7px;
   }
   .cdk-overlay-pane.dev-recovery-modal .recovery-table {
-    max-height: min(42dvh, 230px);
+    max-height: calc(100dvh - 110px);
   }
 }
