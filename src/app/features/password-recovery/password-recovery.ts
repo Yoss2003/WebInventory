@@ -46,6 +46,7 @@ export class PasswordRecoveryComponent implements OnInit {
   password = '';
   confirmPassword = '';
   sending = false;
+  recoveryLogoFailed = false;
 
   get selectedCompany(): CompanyPublic | null {
     return this.companies.find(company => Number(company.id) === Number(this.companyId)) ?? null;
@@ -78,6 +79,16 @@ export class PasswordRecoveryComponent implements OnInit {
     const words = (this.selectedCompany?.businessName || 'Empresa').trim().split(/\s+/);
     return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
   }
+  get recoveryCompanyInitials(): string {
+    const words = (this.recoveryBranding?.businessName || 'Empresa').trim().split(/\s+/);
+    return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
+  }
+
+  onRecoveryLogoError(): void {
+    this.recoveryLogoFailed = true;
+    this.cdr.markForCheck();
+  }
+
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
@@ -91,6 +102,7 @@ export class PasswordRecoveryComponent implements OnInit {
 
     this.authService.getPasswordRecoveryBranding(token).subscribe({
       next: branding => {
+        this.recoveryLogoFailed = false;
         this.recoveryBranding = branding;
         this.companyTheme.apply(branding.primaryColorHex);
         this.brandingLoading = false;
