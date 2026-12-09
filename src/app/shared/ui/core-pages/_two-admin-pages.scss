@@ -399,7 +399,7 @@ app-dev-management > p.error { margin: 12px 0; padding: 14px; color: var(--inv-d
 }
 
  .cdk-overlay-pane.dev-recovery-modal .modal-shell { height: auto; max-height: min(80dvh, calc(100dvh - 24px)); }
-.cdk-overlay-pane.dev-recovery-modal .modal-shell__content { flex: 0 1 auto; padding: 14px 20px 16px; overflow-y: auto; }
+.cdk-overlay-pane.dev-recovery-modal .modal-shell__content { flex: 0 1 auto; min-height: 0; padding: 14px 20px 16px; overflow-x: hidden; overflow-y: hidden; }
 .cdk-overlay-pane.dev-recovery-modal .dev-modal-toolbar {
   display: flex;
   align-items: center;
