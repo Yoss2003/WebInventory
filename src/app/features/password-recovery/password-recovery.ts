@@ -47,6 +47,7 @@ export class PasswordRecoveryComponent implements OnInit {
   confirmPassword = '';
   sending = false;
   recoveryLogoFailed = false;
+  selectedCompanyLogoFailed = false;
 
   get selectedCompany(): CompanyPublic | null {
     return this.companies.find(company => Number(company.id) === Number(this.companyId)) ?? null;
@@ -68,7 +69,9 @@ export class PasswordRecoveryComponent implements OnInit {
   }
 
   get selectedCompanyLogo(): string | null {
-    return this.companiesApi.publicLogoUrl(this.selectedCompany?.logoUrl);
+    return this.selectedCompanyLogoFailed
+      ? null
+      : this.companiesApi.publicLogoUrl(this.selectedCompany?.logoUrl);
   }
 
   get recoveryCompanyLogo(): string | null {
@@ -87,6 +90,23 @@ export class PasswordRecoveryComponent implements OnInit {
   onRecoveryLogoError(): void {
     this.recoveryLogoFailed = true;
     this.cdr.markForCheck();
+  }
+
+  onSelectedCompanyLogoError(): void {
+    this.selectedCompanyLogoFailed = true;
+    this.cdr.markForCheck();
+  }
+
+  private normalizeBrandingBusinessName(value: unknown): string {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const record = value as Record<string, unknown>;
+      for (const key of ['businessName', 'companyName', 'name', 'label', 'value']) {
+        const candidate = record[key];
+        if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+      }
+    }
+    return 'OmniStock';
   }
 
   private getApiErrorMessage(error: unknown, fallback: string): string {
@@ -133,7 +153,10 @@ export class PasswordRecoveryComponent implements OnInit {
     this.authService.getPasswordRecoveryBranding(token).subscribe({
       next: branding => {
         this.recoveryLogoFailed = false;
-        this.recoveryBranding = branding;
+        this.recoveryBranding = {
+          ...branding,
+          businessName: this.normalizeBrandingBusinessName(branding?.businessName)
+        };
         this.companyTheme.apply(branding.primaryColorHex);
         this.brandingLoading = false;
         this.cdr.markForCheck();
@@ -179,6 +202,7 @@ export class PasswordRecoveryComponent implements OnInit {
 
   onCompanyChange(companyId: number | null): void {
     this.companyId = companyId;
+    this.selectedCompanyLogoFailed = false;
     this.companyTheme.apply(this.selectedCompany?.primaryColorHex);
     this.cdr.markForCheck();
   }
