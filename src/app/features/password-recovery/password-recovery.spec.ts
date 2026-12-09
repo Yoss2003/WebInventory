@@ -91,7 +91,7 @@ describe('Password recovery companies', () => {
         },
         {
           provide: CompanyPublicService,
-          useValue: { publicLogoUrl: (path: string | null | undefined) => path ? apiLogo : null }
+          useValue: { publicLogoUrl: () => null }
         },
         {
           provide: CompanyThemeService,
