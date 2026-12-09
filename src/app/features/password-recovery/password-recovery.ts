@@ -89,6 +89,29 @@ export class PasswordRecoveryComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
+  private getApiErrorMessage(error: unknown, fallback: string): string {
+    const candidates: unknown[] = [
+      (error as any)?.error?.error,
+      (error as any)?.error?.detail,
+      (error as any)?.error?.message,
+      (error as any)?.detail,
+      (error as any)?.message
+    ];
+
+    for (const candidate of candidates) {
+      if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+      if (candidate && typeof candidate === 'object') {
+        const nested = candidate as Record<string, unknown>;
+        for (const key of ['message', 'detail', 'title', 'error']) {
+          const value = nested[key];
+          if (typeof value === 'string' && value.trim()) return value.trim();
+        }
+      }
+    }
+
+    return fallback;
+  }
+
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
@@ -111,7 +134,7 @@ export class PasswordRecoveryComponent implements OnInit {
       error: error => {
         this.brandingLoading = false;
         this.toast.error(
-          String(error?.error?.error || 'El enlace de recuperación no es válido o ya expiró.'),
+          this.getApiErrorMessage(error, 'El enlace de recuperación no es válido o ya expiró.'),
           'Enlace inválido'
         );
         this.cdr.markForCheck();
@@ -193,7 +216,7 @@ export class PasswordRecoveryComponent implements OnInit {
       error: e => {
         this.sending = false;
         this.toast.error(
-          String(e?.error?.error || 'No fue posible procesar la solicitud.'),
+          this.getApiErrorMessage(e, 'No fue posible procesar la solicitud.'),
           'Error en la solicitud'
         );
         this.cdr.markForCheck();
