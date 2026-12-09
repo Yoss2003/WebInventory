@@ -64,7 +64,7 @@ describe('Password recovery companies', () => {
     expect(requestPasswordRecovery).not.toHaveBeenCalled();
   });
 
-  it('loads the company color and logo from a valid recovery token', async () => {
+  it('loads company color and uses the same fixed brand icon as login with a valid recovery token', async () => {
     const applyTheme = vi.fn();
     const branding = {
       businessName: 'Empresa Roja',
@@ -72,7 +72,6 @@ describe('Password recovery companies', () => {
       primaryColorHex: '#C62828'
     };
     const getBranding = vi.fn(() => of(branding));
-    const apiLogo = 'https://localhost:7295/api/company-logos/7?v=123';
 
     await TestBed.configureTestingModule({
       imports: [PasswordRecoveryComponent],
@@ -111,9 +110,9 @@ describe('Password recovery companies', () => {
     const page = fixture.componentInstance;
     expect(getBranding).toHaveBeenCalledWith('valid-recovery-token');
     expect(page.selectedCompanyAccent).toBe('#C62828');
-    expect(page.recoveryCompanyLogo).toBe(apiLogo);
     expect(applyTheme).toHaveBeenCalledWith('#C62828');
     expect(fixture.nativeElement.textContent).toContain('Empresa Roja');
-    expect(fixture.nativeElement.querySelector('.recovery-brand-mark img')?.getAttribute('src')).toBe(apiLogo);
+    expect(fixture.nativeElement.querySelector('.recovery-brand-mark mat-icon')?.textContent?.trim()).toBe('inventory_2');
+    expect(fixture.nativeElement.querySelector('.recovery-side-copy .eyebrow')?.textContent?.trim()).toBe('OMNISTOCK');
   });
 });
