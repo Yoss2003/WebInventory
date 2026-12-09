@@ -46,7 +46,6 @@ export class PasswordRecoveryComponent implements OnInit {
   password = '';
   confirmPassword = '';
   sending = false;
-  recoveryLogoFailed = false;
   selectedCompanyLogoFailed = false;
 
   get selectedCompany(): CompanyPublic | null {
@@ -74,24 +73,10 @@ export class PasswordRecoveryComponent implements OnInit {
       : this.companiesApi.publicLogoUrl(this.selectedCompany?.logoUrl);
   }
 
-  get recoveryCompanyLogo(): string | null {
-    return this.companiesApi.publicLogoUrl(this.recoveryBranding?.logoUrl);
-  }
-
   get selectedCompanyInitials(): string {
     const words = (this.selectedCompany?.businessName || 'Empresa').trim().split(/\s+/);
     return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
   }
-  get recoveryCompanyInitials(): string {
-    const words = (this.recoveryBranding?.businessName || 'Empresa').trim().split(/\s+/);
-    return words.slice(0, 2).map(word => word[0]?.toUpperCase() || '').join('');
-  }
-
-  onRecoveryLogoError(): void {
-    this.recoveryLogoFailed = true;
-    this.cdr.markForCheck();
-  }
-
   onSelectedCompanyLogoError(): void {
     this.selectedCompanyLogoFailed = true;
     this.cdr.markForCheck();
@@ -152,7 +137,6 @@ export class PasswordRecoveryComponent implements OnInit {
 
     this.authService.getPasswordRecoveryBranding(token).subscribe({
       next: branding => {
-        this.recoveryLogoFailed = false;
         this.recoveryBranding = {
           ...branding,
           businessName: this.normalizeBrandingBusinessName(branding?.businessName)
