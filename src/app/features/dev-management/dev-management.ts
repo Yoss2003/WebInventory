@@ -64,7 +64,7 @@ export class DevManagementComponent implements OnInit, OnDestroy {
   companies: DevCompany[] = [];
   companiesPage = 1; companiesPageSize = 10;
   pendingPage = 1; pendingPageSize = 10;
-  get recoveryVisibleRows(): number { return this.pending.length ? Math.min(this.pending.length, 4) : 2; }
+  get recoveryVisibleRows(): number { return 3; }
   private readonly unavailableLogos = new Set<string>();
   pending: ResetPending[] = [];
   selectedId: number | null = null;
