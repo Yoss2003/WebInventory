@@ -99,3 +99,30 @@
     background: var(--inv-skeleton-static);
   }
 }
+
+
+/* En modales, el viewport de tabla muestra cuatro filas y conserva su propio scroll. */
+.inv-modal-table-viewport {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height, 48px));
+  min-height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height, 48px));
+  max-height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height, 48px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--inv-company-accent, var(--inv-brand)) transparent;
+}
+
+.ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent].inv-modal-table-viewport {
+  flex: 0 0 auto;
+  height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height, 48px));
+  min-height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height, 48px));
+  max-height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height, 48px));
+}
+
+.inv-modal-table-viewport > table > thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
