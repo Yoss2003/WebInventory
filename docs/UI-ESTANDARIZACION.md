@@ -39,6 +39,8 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - El tipo de modal se elige del catálogo: `mainForm`, `wizard`, `detail`, `selector`, `confirmation`, `informative`, `subInfo`, `subTask` o `filters`.
 - Las duraciones proceden exclusivamente de `MODAL_STANDARDS`; cada vista puede personalizar ancho, alto, foco, datos y comportamiento, pero no la duración de entrada o salida.
 - El encabezado, navegación de secciones, footer, orden de acciones y estado ocupado son responsabilidad de `app-modal-shell`. El título se registra con `mat-dialog-title`; las secciones usan `tablist`/`tab` y el cuerpo se asocia al tab activo como `tabpanel`.
+- La cabecera conserva una sola fila en escritorio, tablet y teléfono: título a la izquierda, cierre a la derecha y, cuando hay secciones, la navegación en el espacio flexible entre ambos. El título no se parte ni cambia de tamaño por las pestañas; el scroll horizontal solo aparece dentro de la navegación si sus botones no caben en ese espacio.
+- Cuando no hay pestañas de sección visibles, se muestra la `X` en la cabecera y se omite `Cancelar` del footer. El cierre respeta el bloqueo de una operación en curso. En modales con pestañas se mantienen las acciones de footer definidas para el flujo.
 - Los identificadores de las acciones estructurales del footer son únicos; la política compartida descarta duplicados para evitar botones con la misma identidad.
 - El scroll se mantiene dentro del cuerpo del modal. No debe aparecer scroll horizontal del panel.
 
@@ -92,7 +94,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 
 Se permiten excepciones cuando responden a una necesidad funcional concreta. La excepción debe conservar tokens, accesibilidad, scroll y comportamiento comunes y no duplicar un componente compartido.
 
-Excepciones de cascada documentadas: `_dialogs.scss` mantiene un único `!important` para limitar el ancho de `.ui-v2-dialog--simple`, porque debe prevalecer sobre el `maxWidth` inline que Material aplica al panel; no se usa en los diálogos marcados como `inv-modal--wide`. No replicar esta excepción en estilos de vistas.
+Excepciones de cascada: no se mantienen declaraciones activas de `!important` en `src/app`. No introducir usos nuevos. El control de baseline busca apariciones textuales y también cuenta menciones en comentarios; por eso no equivale al número de reglas CSS activas.
 
 Excepciones de controles documentadas: entradas de archivo y selector de color visualmente ocultas cuando un botón accesible controla su apertura, `inv-info-button` (acción informativa con tooltip), `modal-shell__section-tab` (navegación interna del modal), `menu-item` (navegación segmentada del editor de artículos), `media-card` (superficie accesible para abrir un visor multimedia), botones con `role=tab` dentro de `inv-secondary-tabs`, acciones `mat-menu-item` y el selector nativo de color del editor de tema. Los controles internos de componentes compartidos también pueden conservar una plantilla propia. Estas excepciones no autorizan a crear nuevos controles visuales aislados.
 
@@ -105,7 +107,7 @@ La comprobación estática revisa las plantillas de toda la aplicación y los ar
 
 ## 10. Baseline de deuda CSS
 
-La CI ejecuta `npm run check:css-baseline` en los pull requests. La comprobación compara el número total de apariciones de `!important` y `::ng-deep` en archivos CSS/SCSS del HEAD contra la rama base del PR. Falla únicamente si cualquiera de los dos totales aumenta.
+La CI ejecuta `npm run check:css-baseline` en los pull requests. La comprobación compara el número total de apariciones de `!important` y `::ng-deep` en archivos CSS/SCSS del HEAD contra la rama base del PR; al ser una búsqueda textual también cuenta menciones en comentarios. Falla únicamente si cualquiera de los dos totales aumenta.
 
 Este control es un baseline de no-regresión, no una aprobación automática de cada excepción: los PRs deben seguir justificando los usos nuevos o conservados y procurar reducir los conflictos estructurales. La comprobación requiere el historial completo del repositorio en Actions.
 
@@ -115,8 +117,10 @@ Se reserva el orden de cascada `tokens, material, base, components, pages` en `s
 
 Los overrides globales de Angular Material que se migren deben ubicarse en `shared/ui/styles/_material-overrides.scss`, preservando el orden de emisión y comprobando los overlays reales antes de eliminar las reglas originales.
 
+En la revisión del frontend se encontraron usos existentes de `::ng-deep` en SCSS de módulos y layout. Se consideran deuda heredada bajo el baseline, no excepciones que puedan copiarse en vistas nuevas. Al tocar esos estilos, mover los overrides necesarios al archivo compartido y limitar cada regla con un selector raíz estable.
 
-## 9. Adaptación responsive
+
+## 12. Adaptación responsive
 
 - La experiencia de escritorio es la referencia funcional y no debe cambiar su distribución por los ajustes móviles.
 - El shell usa un menú lateral superpuesto (`over`) hasta 900 px; en escritorio conserva el menú lateral permanente (`side`). En móvil, navegar a una opción cierra el menú y el contenido utiliza todo el ancho disponible.
@@ -129,18 +133,19 @@ Los overrides globales de Angular Material que se migren deben ubicarse en `shar
 - Validar como mínimo escritorio, teléfono vertical, teléfono horizontal y un ancho intermedio antes de fusionar.
 
 
-### 9.1. Comportamiento responsive de modales y vistas
+### 12.1. Comportamiento responsive de modales y vistas
 
 - Todo modal que utilice `ModalStandardService` y `app-modal-shell` debe respetar el viewport visible en portrait y landscape. No se permiten anchos fijos que provoquen recorte; los límites de ancho/alto se aplican en el overlay compartido.
-- En portrait, el encabezado del modal se apila, la navegación de secciones permanece en una banda horizontal desplazable, el cuerpo concentra el scroll vertical y el footer mantiene el orden estándar: acción anterior a la izquierda y cancelar/acción principal a la derecha.
-- En landscape de poca altura, encabezado, navegación y footer se compactan; el contenido conserva el espacio restante y puede desplazarse verticalmente. No se ocultan campos, secciones ni acciones para ganar altura.
+- La cabecera de `app-modal-shell` conserva la misma fila en portrait, landscape y escritorio: el título permanece anclado a la izquierda, la `X` al extremo derecho y la navegación ocupa el espacio flexible entre ambos. Las pestañas no bajan a una segunda fila ni provocan que el título se encoja o se parta; solo la navegación se desplaza horizontalmente cuando sus botones no caben.
+- El cuerpo del modal concentra el scroll vertical. En los flujos con pestañas, el footer mantiene el orden estándar: acción anterior a la izquierda y cancelar/acción principal a la derecha. En los modales sin pestañas visibles, la cabecera muestra `X` y el footer no presenta `Cancelar`.
+- En landscape de poca altura, el cuerpo y el footer pueden compactarse; la fila de cabecera conserva la misma distribución y el contenido puede desplazarse verticalmente. No se ocultan campos, secciones ni acciones para ganar altura.
 - Los formularios con grids de dos columnas pasan a una columna en teléfono vertical. En landscape pueden mantener dos columnas cuando el ancho lo permite, sin imponer un mínimo que desborde.
 - Las vistas apilan encabezados, acciones y búsqueda en portrait; en landscape mantienen una composición horizontal compacta. Los paneles y tablas nunca fuerzan el ancho del documento.
 - Las tablas conservan todas sus columnas e información. Si no caben, el desplazamiento horizontal debe quedar dentro del contenedor de tabla correspondiente, nunca en la página completa.
 - Los cambios responsive deben mantener los tokens, tooltips, skeletons, estados de carga, paginación, tamaños táctiles, tema claro/oscuro, color de empresa y duraciones del catálogo de modales.
 
 
-### 9.2. Checklist de auditoría móvil por familias de vistas
+### 12.2. Checklist de auditoría móvil por familias de vistas
 
 La adaptación transversal debe cubrir tanto páginas basadas en `ui-v2-screen` como las vistas que aún usan `inv-core-page` o `inv-secondary-page`. Antes de cerrar una adaptación móvil, revisar estas familias:
 
