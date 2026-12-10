@@ -33,7 +33,7 @@
           <div><span>Frecuencia</span><strong>{{details.installments[0]?.frequency || '—'}}</strong></div>
         </div>
         <app-ui-table-panel class="movement-installments-table-panel" mode="content" label="cuotas">
-        <div uiTablePanelContent class="credit-table-scroll inv-core-table-wrap" appUiTablePaging="movement-installments">
+        <div uiTablePanelContent class="credit-table-scroll inv-core-table-wrap inv-modal-table-viewport" appUiTablePaging="movement-installments">
           <table class="credit-table">
             <thead><tr><th>Cuota</th><th>Vencimiento</th><th>Importe</th><th>Abonado</th><th>Saldo</th><th>Estado</th></tr></thead>
             <tbody>
