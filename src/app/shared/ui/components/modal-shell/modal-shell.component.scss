@@ -189,7 +189,9 @@
 }
 
 .modal-shell__header--with-sections {
-  grid-template-columns: minmax(0, 1fr) minmax(0, min(42vw, 560px));
+  /* La proporción se calcula respecto al ancho real del modal, no del viewport.
+     Así las pestañas no comprimen el título en diálogos de ancho fijo en escritorio. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(42%, 560px));
 }
 .modal-shell__header--with-sections .modal-shell__header-actions { width: 100%; }
 .modal-shell__header--with-sections .modal-shell__sections {
