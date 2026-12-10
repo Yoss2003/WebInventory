@@ -191,14 +191,15 @@
 }
 
 .modal-shell__header--with-sections {
-  /* La navegación comienza inmediatamente después de la identidad (título + info).
-     El espacio restante, hasta el borde interior de la cabecera, pertenece a las secciones. */
-  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  /* En escritorio: identidad a la izquierda y navegación anclada al borde derecho.
+     El espacio entre ambas columnas es flexible; las pestañas no quedan centradas. */
+  grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
   column-gap: 12px;
 }
 .modal-shell__header--with-sections .modal-shell__identity {
   width: auto;
-  max-width: 48%;
+  max-width: 100%;
+  min-width: 0;
   flex: 0 1 auto;
 }
 .modal-shell__header--with-sections .modal-shell__titles {
@@ -209,11 +210,10 @@
   width: 100%;
 }
 @media (min-width: 761px) {
-  /* En PC la identidad no puede colapsar el título en varias líneas estrechas.
-     Se limita el bloque, y el texto largo se trunca en una sola línea. */
+  /* El título permanece en una línea y no se fragmenta en letras. */
   .modal-shell__header--with-sections .modal-shell__identity {
-    max-width: 48%;
-    min-width: max-content;
+    max-width: 100%;
+    min-width: 0;
   }
   .modal-shell__header--with-sections .modal-shell__title-row {
     min-width: 0;
@@ -239,15 +239,17 @@
   flex: 1 1 auto;
 }
 .modal-shell__header--with-sections .modal-shell__sections {
-  flex: 1 1 auto;
-  width: 100%;
+  /* La nav ocupa solo el ancho intrínseco de las pestañas y se empuja al extremo
+     derecho. Si no caben, el overflow queda dentro de esta nav. */
+  flex: 0 1 auto;
+  width: max-content;
   max-width: 100%;
   min-width: 0;
+  margin-left: auto;
   justify-content: flex-start;
   overflow-x: auto;
   overflow-y: hidden;
 }
-
 @media (prefers-reduced-motion: reduce) {
   .modal-shell__section-tab { transition: none; }
 }
