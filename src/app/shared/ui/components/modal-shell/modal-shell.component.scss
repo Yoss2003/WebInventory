@@ -108,11 +108,13 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 5px;
   min-width: 0;
   max-width: min(58vw, 680px);
-  overflow-x: auto;
-  scrollbar-width: thin;
+  overflow-x: visible;
+  overflow-y: visible;
+  scrollbar-width: none;
 }
 
 .modal-shell__section-tab {
@@ -403,12 +405,14 @@
 }
 
 :host(.inv-modal-adaptive-height) .modal-shell__sections {
-  flex-wrap: nowrap;
+  /* La altura adaptable no debe imponer scroll horizontal en escritorio.
+     El comportamiento móvil se define exclusivamente en sus media queries. */
+  flex-wrap: wrap;
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
+  overflow-x: visible;
+  overflow-y: visible;
+  scrollbar-width: none;
 }
 
 :host(.inv-modal-adaptive-height.inv-dialog-height-transitioning) .modal-shell__content {
