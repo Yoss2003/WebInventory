@@ -107,14 +107,14 @@
 .modal-shell__sections {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+  justify-content: safe flex-end;
+  flex-wrap: nowrap;
   gap: 5px;
   min-width: 0;
-  max-width: min(58vw, 680px);
-  overflow-x: visible;
-  overflow-y: visible;
-  scrollbar-width: none;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 .modal-shell__section-tab {
@@ -191,9 +191,9 @@
 }
 
 .modal-shell__header--with-sections {
-  /* La proporción se calcula respecto al ancho real del modal, no del viewport.
-     Así las pestañas no comprimen el título en diálogos de ancho fijo en escritorio. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, min(42%, 560px));
+  /* Título y pestañas permanecen en la misma fila en todos los dispositivos.
+     La segunda columna reserva una proporción del ancho real de la cabecera. */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 }
 .modal-shell__header--with-sections .modal-shell__header-actions { width: 100%; }
 .modal-shell__header--with-sections .modal-shell__sections {
@@ -296,17 +296,19 @@
   .modal-shell__identity { gap: 7px; min-width: 0; }
   .modal-shell__header-actions { gap: 5px; max-width: 46vw; }
   .modal-shell__header--with-sections {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 8px;
+    /* En vertical se mantiene la misma fila: identidad izquierda, pestañas derecha. */
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 0;
   }
   .modal-shell__header--with-sections .modal-shell__header-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
+    grid-column: auto;
+    justify-content: flex-end;
     width: 100%;
     max-width: 100%;
   }
   .modal-shell__header--with-sections .modal-shell__sections {
-    justify-content: flex-start;
+    justify-content: safe flex-end;
     width: 100%;
     max-width: 100%;
   }
@@ -405,14 +407,13 @@
 }
 
 :host(.inv-modal-adaptive-height) .modal-shell__sections {
-  /* La altura adaptable no debe imponer scroll horizontal en escritorio.
-     El comportamiento móvil se define exclusivamente en sus media queries. */
-  flex-wrap: wrap;
+  /* La altura adaptable no altera la fila ni el scroll horizontal de pestañas. */
+  flex-wrap: nowrap;
   max-width: 100%;
   min-width: 0;
-  overflow-x: visible;
-  overflow-y: visible;
-  scrollbar-width: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 :host(.inv-modal-adaptive-height.inv-dialog-height-transitioning) .modal-shell__content {
