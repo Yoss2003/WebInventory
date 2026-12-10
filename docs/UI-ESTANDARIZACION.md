@@ -120,7 +120,7 @@ Los overrides globales de Angular Material que se migren deben ubicarse en `shar
 En la revisión del frontend se encontraron usos existentes de `::ng-deep` en SCSS de módulos y layout. Se consideran deuda heredada bajo el baseline, no excepciones que puedan copiarse en vistas nuevas. Al tocar esos estilos, mover los overrides necesarios al archivo compartido y limitar cada regla con un selector raíz estable.
 
 
-## 9. Adaptación responsive
+## 12. Adaptación responsive
 
 - La experiencia de escritorio es la referencia funcional y no debe cambiar su distribución por los ajustes móviles.
 - El shell usa un menú lateral superpuesto (`over`) hasta 900 px; en escritorio conserva el menú lateral permanente (`side`). En móvil, navegar a una opción cierra el menú y el contenido utiliza todo el ancho disponible.
@@ -133,7 +133,7 @@ En la revisión del frontend se encontraron usos existentes de `::ng-deep` en SC
 - Validar como mínimo escritorio, teléfono vertical, teléfono horizontal y un ancho intermedio antes de fusionar.
 
 
-### 9.1. Comportamiento responsive de modales y vistas
+### 12.1. Comportamiento responsive de modales y vistas
 
 - Todo modal que utilice `ModalStandardService` y `app-modal-shell` debe respetar el viewport visible en portrait y landscape. No se permiten anchos fijos que provoquen recorte; los límites de ancho/alto se aplican en el overlay compartido.
 - La cabecera de `app-modal-shell` conserva la misma fila en portrait, landscape y escritorio: el título permanece anclado a la izquierda, la `X` al extremo derecho y la navegación ocupa el espacio flexible entre ambos. Las pestañas no bajan a una segunda fila ni provocan que el título se encoja o se parta; solo la navegación se desplaza horizontalmente cuando sus botones no caben.
@@ -145,7 +145,7 @@ En la revisión del frontend se encontraron usos existentes de `::ng-deep` en SC
 - Los cambios responsive deben mantener los tokens, tooltips, skeletons, estados de carga, paginación, tamaños táctiles, tema claro/oscuro, color de empresa y duraciones del catálogo de modales.
 
 
-### 9.2. Checklist de auditoría móvil por familias de vistas
+### 12.2. Checklist de auditoría móvil por familias de vistas
 
 La adaptación transversal debe cubrir tanto páginas basadas en `ui-v2-screen` como las vistas que aún usan `inv-core-page` o `inv-secondary-page`. Antes de cerrar una adaptación móvil, revisar estas familias:
 
