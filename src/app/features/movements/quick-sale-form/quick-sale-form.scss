@@ -283,6 +283,11 @@
   margin-bottom: 15px;
 }
 
+.sale-dialog .sale-ruc-panel__heading .inv-info-button {
+  flex: none;
+  margin-left: auto;
+}
+
 .sale-dialog .sale-ruc-panel__heading > mat-icon {
   width: 22px;
   height: 22px;
@@ -376,28 +381,10 @@
   margin-top: 18px;
 }
 
-.sale-dialog .sale-customer-fields select {
-  box-sizing: border-box;
+.sale-dialog .sale-customer-fields app-ui-select {
+  display: block;
   width: 100%;
   min-width: 0;
-  height: 43px;
-  padding: 9px 11px;
-  border: 1px solid var(--inv-border-strong);
-  border-radius: 8px;
-  background: var(--inv-panel-subtle);
-  color: var(--inv-text);
-  font: inherit;
-  font-size: 13px;
-}
-
-.sale-dialog .sale-customer-fields select:focus {
-  outline: none;
-  border-color: var(--inv-brand-focus);
-}
-
-.sale-dialog .sale-customer-fields select:disabled {
-  opacity: .65;
-  cursor: not-allowed;
 }
 
 

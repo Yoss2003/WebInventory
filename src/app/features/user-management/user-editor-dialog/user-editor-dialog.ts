@@ -107,8 +107,29 @@ export class UserEditorDialogComponent implements OnInit {
   get canSubmit(): boolean {
     return !this.saving && this.personalValid && this.roleValid && !this.loadingPermissions;
   }
+  private errorMessage(error: unknown, fallback: string): string {
+    const root = error && typeof error === 'object' ? error as Record<string, unknown> : {};
+    const payload = root['error'] && typeof root['error'] === 'object'
+      ? root['error'] as Record<string, unknown>
+      : null;
+    const candidates = [payload?.['error'], payload?.['detail'], payload?.['message'],
+      payload?.['title'], typeof root['error'] === 'string' ? root['error'] : null, root['message']];
+    for (const candidate of candidates) {
+      if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+    }
+    const validationErrors = payload?.['errors'];
+    if (validationErrors && typeof validationErrors === 'object') {
+      const messages = Object.values(validationErrors as Record<string, unknown>)
+        .flatMap(value => Array.isArray(value) ? value : [value])
+        .filter((value): value is string => typeof value === 'string' && !!value.trim())
+        .slice(0, 3);
+      if (messages.length) return messages.join(' ');
+    }
+    return fallback;
+  }
+
   get motionWidth(): string {
-    const width = this.step === 1 ? 800 : this.step === 2 ? 760 : (this.isEdit ? 760 : 650);
+    const width = this.step === 1 ? 800 : this.step === 2 ? 760 : (this.isEdit ? 760 : 700);
     return 'min(' + width + 'px, calc(100vw - 24px))';
   }
 
@@ -290,8 +311,7 @@ export class UserEditorDialogComponent implements OnInit {
         },
         error: error => {
           this.saving = false;
-          this.toasts.error(String(error?.error?.error || error?.error?.message ||
-            'No se pudo crear el usuario.'));
+          this.toasts.error(this.errorMessage(error, 'No se pudo crear el usuario.'), 'Creación de personal');
           this.cdr.markForCheck();
         }
       });
@@ -328,8 +348,8 @@ export class UserEditorDialogComponent implements OnInit {
       },
       error: error => {
         this.saving = false;
-        this.toasts.error(String(error?.error?.error ||
-          'No se pudieron completar todos los cambios. Comprueba los datos guardados.'));
+        this.toasts.error(this.errorMessage(error,
+          'No se pudieron completar todos los cambios. Comprueba los datos guardados.'), 'Edición de personal');
         this.dialog.close({ kind: 'updated', changed: true, partialFailure: true });
       }
     });

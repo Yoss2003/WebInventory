@@ -104,7 +104,7 @@
 
       <app-ui-table-panel class="current-access-table-panel" mode="content"
         [loading]="loadingShares && !hasLoadedShares" label="colaboradores">
-      <div uiTablePanelContent class="current-access-table-wrap inv-core-table-wrap" [class.has-overflow]="totalAccessCount > 2" appUiTablePaging="share-inventory-current-access" [uiTablePagingLoading]="loadingShares && !hasLoadedShares">
+      <div uiTablePanelContent class="current-access-table-wrap inv-core-table-wrap inv-modal-table-viewport" [class.has-overflow]="totalAccessCount > 2" appUiTablePaging="share-inventory-current-access" [uiTablePagingLoading]="loadingShares && !hasLoadedShares">
         <table class="current-access-table">
           <thead>
             <tr><th scope="col">Usuario</th><th scope="col">Rol de acceso</th><th scope="col">Fecha</th></tr>

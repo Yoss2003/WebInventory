@@ -25,7 +25,7 @@
       <button *ngIf="error" type="button" appUiButton="secondary" (click)="refresh()">Reintentar</button>
       <app-ui-table-panel class="worker-table-panel" *ngIf="loading || hasLoadedOnce"
         mode="fill" [loading]="loading && !hasLoadedOnce" label="empleados">
-      <div uiTablePanelContent class="inv-core-table-wrap worker-table-wrap" appUiTablePaging="worker-picker" [uiTablePagingLoading]="loading">
+      <div uiTablePanelContent class="inv-core-table-wrap worker-table-wrap inv-modal-table-viewport" appUiTablePaging="worker-picker" [uiTablePagingLoading]="loading">
         <table class="worker-table">
           <thead><tr><th scope="col">DNI</th><th scope="col">Nombre</th><th scope="col">Nombre de usuario</th><th scope="col" class="action-col">Acción</th></tr></thead>
           <tbody>
