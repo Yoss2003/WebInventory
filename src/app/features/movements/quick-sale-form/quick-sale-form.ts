@@ -7,12 +7,13 @@ import {
   inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { UiSelectComponent } from '../../../shared/ui/components/ui-select/ui-select.component';
+import { UiSelectComponent, UiSelectOption } from '../../../shared/ui/components/ui-select/ui-select.component';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { Subscription, timeout } from 'rxjs';
 
@@ -49,6 +50,7 @@ import type { ModalActionId, ModalFooterAction, ModalSection } from '../../../sh
     MatIconModule,
     MatSelectModule,
     MatInputModule,
+    MatTooltipModule,
     InventoryDialogMotionDirective,
     UiButtonDirective,
     UiControlDirective,
@@ -98,17 +100,33 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   // Consulta optativa de identidad: no crea automáticamente un cliente.
   documentType: 'RUC' | 'DNI' = 'RUC';
   rucQuery = '';
+  dniQuery = '';
   loadingRuc = false;
   sunatError = '';
   private rucRequest?: Subscription;
 
   get documentLength(): number { return this.documentType === 'DNI' ? 8 : 11; }
+  get documentQuery(): string { return this.documentType === 'DNI' ? this.dniQuery : this.rucQuery; }
+
+  get customerSelectOptions(): UiSelectOption[] {
+    return [
+      { value: null, label: 'Comprador ocasional / Público general' },
+      ...this.customers.map(customer => ({
+        value: customer.id,
+        label: customer.name + ' · ' + (customer.documentNumber || 'Sin documento')
+      }))
+    ];
+  }
+
+  private setDocumentQuery(value: string): void {
+    if (this.documentType === 'DNI') this.dniQuery = value;
+    else this.rucQuery = value;
+  }
 
   setDocumentType(type: 'RUC' | 'DNI'): void {
     if (this.documentType === type) return;
     this.documentType = type;
     this.rucRequest?.unsubscribe();
-    this.rucQuery = '';
     this.loadingRuc = false;
     this.sunatError = '';
     this.cdr.markForCheck();
@@ -805,7 +823,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     const value = input.value.replace(/\D/g, '').slice(0, this.documentLength);
 
     input.value = value;
-    this.rucQuery = value;
+    this.setDocumentQuery(value);
 
     this.rucRequest?.unsubscribe();
     this.rucRequest = undefined;
@@ -818,7 +836,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
 
   consultarRuc(): void {
     const type = this.documentType;
-    const document = this.rucQuery.trim();
+    const document = this.documentQuery.trim();
     if (this.loadingRuc) return;
     if (!new RegExp('^\\d{' + this.documentLength + '}$').test(document)) {
       this.sunatError = 'El ' + type + ' debe contener ' + this.documentLength + ' dígitos.';
@@ -831,7 +849,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
 
     const onFailure = (err: { error?: { error?: string }; status?: number }) => {
-      if (this.rucQuery !== document || this.documentType !== type) return;
+      if (this.documentQuery !== document || this.documentType !== type) return;
       this.loadingRuc = false;
       this.sunatError = String(err?.error?.error ||
         (err?.status === 0 ? 'No se pudo conectar con la API.' : 'No fue posible consultar el ' + type + '.'));
@@ -841,7 +859,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     if (type === 'RUC') {
       this.rucRequest = this.sunatApi.ruc(document).pipe(timeout(20000)).subscribe({
         next: result => {
-          if (this.rucQuery !== document || this.documentType !== type) return;
+          if (this.documentQuery !== document || this.documentType !== type) return;
           this.loadingRuc = false;
           if (result.businessName?.trim()) this.setBuyerNameFromLookup(result.businessName.trim());
           this.cdr.markForCheck();
@@ -851,7 +869,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     } else {
       this.rucRequest = this.sunatApi.dni(document).pipe(timeout(20000)).subscribe({
         next: result => {
-          if (this.rucQuery !== document || this.documentType !== type) return;
+          if (this.documentQuery !== document || this.documentType !== type) return;
           this.loadingRuc = false;
           const name = [result.first_name, result.first_last_name, result.second_last_name]
             .map(p => String(p ?? '').trim()).filter(Boolean).join(' ');
