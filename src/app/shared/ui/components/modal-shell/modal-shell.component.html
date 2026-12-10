@@ -24,8 +24,7 @@
       </div>
     </div>
 
-
-      <nav class="modal-shell__sections" *ngIf="showSections" aria-label="Secciones" role="tablist">
+    <nav class="modal-shell__sections" *ngIf="showSections" aria-label="Secciones" role="tablist">
         <button
           *ngFor="let section of effectiveSections; let index = index"
           type="button"
@@ -43,17 +42,17 @@
           <span *ngIf="!section.completed" class="modal-shell__section-number">{{ index + 1 }}</span>
           <span>{{ section.label }}</span>
         </button>
-      </nav>
+    </nav>
 
-      <button
-        *ngIf="showClose"
-        type="button"
-        appUiButton="close"
-        class="modal-shell__close"
-        aria-label="Cerrar modal"
-        (click)="requestClose()">
-        <mat-icon aria-hidden="true">close</mat-icon>
-      </button>
+    <button
+      *ngIf="showClose"
+      type="button"
+      appUiButton="close"
+      class="modal-shell__close"
+      aria-label="Cerrar modal"
+      (click)="requestClose()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
   </header>
 
   <section
