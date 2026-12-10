@@ -190,65 +190,67 @@
   &:focus-visible { outline: 2px solid var(--inv-brand); outline-offset: 2px; }
 }
 
-.modal-shell__header--with-sections {
-  /* En escritorio: identidad a la izquierda y navegación anclada al borde derecho.
-     El espacio entre ambas columnas es flexible; las pestañas no quedan centradas. */
-  grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
-  column-gap: 12px;
-}
-.modal-shell__header--with-sections .modal-shell__identity {
-  width: auto;
-  max-width: 100%;
-  min-width: 0;
-  flex: 0 1 auto;
-}
-.modal-shell__header--with-sections .modal-shell__titles {
-  width: auto;
-  flex: 1 1 auto;
-}
-.modal-shell__header--with-sections .modal-shell__title-row {
-  width: 100%;
-}
+/* Contrato de cabecera con secciones en escritorio:
+   identidad completa a la izquierda y navegación al extremo derecho.
+   La identidad conserva su ancho intrínseco; el espacio flexible pertenece
+   a las acciones y, si las pestañas no caben, el scroll queda dentro del nav. */
 @media (min-width: 761px) {
-  /* El título permanece en una línea y no se fragmenta en letras. */
+  .modal-shell__header--with-sections {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
   .modal-shell__header--with-sections .modal-shell__identity {
-    max-width: 100%;
-    min-width: 0;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
   }
+
+  .modal-shell__header--with-sections .modal-shell__titles {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+  }
+
   .modal-shell__header--with-sections .modal-shell__title-row {
-    min-width: 0;
+    width: auto;
+    max-width: none;
   }
+
   .modal-shell__header--with-sections .modal-shell__title.mat-mdc-dialog-title,
   .modal-shell__header--with-sections .modal-shell__title {
-    max-width: 100%;
-    min-width: 0;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    min-width: max-content;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible;
+    text-overflow: clip;
     overflow-wrap: normal;
     word-break: normal;
   }
-}
-.modal-shell__header--with-sections .modal-shell__header-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.modal-shell__header--with-sections .modal-shell__sections {
-  /* La nav ocupa solo el ancho intrínseco de las pestañas y se empuja al extremo
-     derecho. Si no caben, el overflow queda dentro de esta nav. */
-  flex: 0 1 auto;
-  width: max-content;
-  max-width: 100%;
-  min-width: 0;
-  margin-left: auto;
-  justify-content: flex-start;
-  overflow-x: auto;
-  overflow-y: hidden;
+
+  .modal-shell__header--with-sections .modal-shell__header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .modal-shell__header--with-sections .modal-shell__sections {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: auto;
+    justify-content: flex-end;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .modal-shell__section-tab { transition: none; }
