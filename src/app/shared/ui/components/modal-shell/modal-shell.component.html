@@ -32,6 +32,7 @@
           appUiButton="ghost" class="modal-shell__section-tab"
           [class.is-active]="activeSection === index"
           [class.is-completed]="section.completed"
+          [attr.id]="contentId + '-tab-' + index"
           [attr.aria-selected]="activeSection === index"
           [attr.aria-disabled]="section.disabled || null"
           [attr.aria-controls]="contentId"
