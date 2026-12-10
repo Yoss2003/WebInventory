@@ -101,14 +101,14 @@
 }
 
 
-/* En modales, el viewport de tabla muestra cuatro filas y conserva su propio scroll. */
+/* En modales, el viewport de tabla muestra tres filas y conserva su propio scroll. */
 .cdk-overlay-container app-modal-shell .inv-modal-table-viewport {
   --inv-modal-table-row-height: 48px;
   box-sizing: border-box;
   flex: 0 0 auto;
-  height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height));
-  min-height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height));
-  max-height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height));
+  height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  min-height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  max-height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -117,9 +117,9 @@
 
 .cdk-overlay-container app-modal-shell .ui-table-panel .ui-table-panel__viewport > [uiTablePanelContent].inv-modal-table-viewport {
   flex: 0 0 auto;
-  height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height));
-  min-height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height));
-  max-height: calc(var(--inv-table-heading-height, 40px) + 4 * var(--inv-modal-table-row-height));
+  height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  min-height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  max-height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
 }
 
 .cdk-overlay-container app-modal-shell .inv-modal-table-viewport > table > thead > tr > th {
@@ -130,4 +130,24 @@
 
 .cdk-overlay-container app-modal-shell .inv-modal-table-viewport > table > tbody > tr > td {
   height: var(--inv-modal-table-row-height, 48px);
+}
+
+/* La paginación de los modales puede acomodarse en más de una línea sin cortar el resumen. */
+.cdk-overlay-container app-modal-shell app-ui-pagination {
+  container-type: inline-size;
+}
+
+@container (max-width: 640px) {
+  .ui-pagination {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .ui-pagination__summary {
+    flex: 0 0 100%;
+    min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
 }
