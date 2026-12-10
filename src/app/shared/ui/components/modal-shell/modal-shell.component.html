@@ -49,6 +49,7 @@
       type="button"
       appUiButton="close"
       class="modal-shell__close"
+      [disabled]="closeDisabled"
       aria-label="Cerrar modal"
       (click)="requestClose()">
       <mat-icon aria-hidden="true">close</mat-icon>
