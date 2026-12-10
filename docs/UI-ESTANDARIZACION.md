@@ -55,6 +55,7 @@ Este documento es el contrato de referencia para toda vista nueva o modificació
 - El viewport de tabla gestiona el scroll; los encabezados permanecen visibles cuando el panel lo permite.
 - Los estilos de encabezados, filas, acciones, bordes y estados se heredan de `_tables.scss` y del panel compartido. La vista solo define requisitos específicos como ancho mínimo de columnas o contenido particular.
 - El espacio de paginación se reserva desde el host compartido (`_table-pagination.scss`), no mediante márgenes locales en cada vista. El scroll de datos vive en el viewport proyectado; la paginación permanece fuera de ese scroll.
+- Las tablas dentro de modales reservan una altura para la cabecera y cuatro registros; al superar ese espacio, el scroll queda dentro del viewport de esa tabla. Esta regla solo aplica a tablas de modales y no cambia la altura de las tablas principales de las vistas.
 
 ## 6. Estados, avisos y feedback
 
