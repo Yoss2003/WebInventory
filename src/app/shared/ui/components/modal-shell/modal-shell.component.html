@@ -25,23 +25,23 @@
     </div>
 
     <nav class="modal-shell__sections" *ngIf="showSections" aria-label="Secciones" role="tablist">
-        <button
-          *ngFor="let section of effectiveSections; let index = index"
-          type="button"
-          appUiButton="ghost" class="modal-shell__section-tab"
-          [class.is-active]="activeSection === index"
-          [class.is-completed]="section.completed"
-          [attr.id]="contentId + '-tab-' + index"
-          [attr.aria-selected]="activeSection === index"
-          [attr.aria-disabled]="section.disabled || null"
-          [attr.aria-controls]="contentId"
-          [disabled]="section.disabled"
-          role="tab"
-          (click)="selectSection(index)">
-          <mat-icon *ngIf="section.completed" aria-hidden="true">check</mat-icon>
-          <span *ngIf="!section.completed" class="modal-shell__section-number">{{ index + 1 }}</span>
-          <span>{{ section.label }}</span>
-        </button>
+      <button
+        *ngFor="let section of effectiveSections; let index = index"
+        type="button"
+        appUiButton="ghost" class="modal-shell__section-tab"
+        [class.is-active]="activeSection === index"
+        [class.is-completed]="section.completed"
+        [attr.id]="contentId + '-tab-' + index"
+        [attr.aria-selected]="activeSection === index"
+        [attr.aria-disabled]="section.disabled || null"
+        [attr.aria-controls]="contentId"
+        [disabled]="section.disabled"
+        role="tab"
+        (click)="selectSection(index)">
+        <mat-icon *ngIf="section.completed" aria-hidden="true">check</mat-icon>
+        <span *ngIf="!section.completed" class="modal-shell__section-number">{{ index + 1 }}</span>
+        <span>{{ section.label }}</span>
+      </button>
     </nav>
 
     <button
