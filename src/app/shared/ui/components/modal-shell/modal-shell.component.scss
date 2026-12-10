@@ -191,16 +191,37 @@
 }
 
 .modal-shell__header--with-sections {
-  /* Título y pestañas permanecen en la misma fila en todos los dispositivos.
-     La segunda columna reserva una proporción del ancho real de la cabecera. */
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  /* La navegación comienza inmediatamente después de la identidad (título + info).
+     El espacio restante, hasta el borde interior de la cabecera, pertenece a las secciones. */
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  column-gap: 12px;
 }
-.modal-shell__header--with-sections .modal-shell__header-actions { width: 100%; }
+.modal-shell__header--with-sections .modal-shell__identity {
+  width: auto;
+  max-width: 50%;
+  flex: 0 1 auto;
+}
+.modal-shell__header--with-sections .modal-shell__titles,
+.modal-shell__header--with-sections .modal-shell__title-row {
+  width: auto;
+}
+.modal-shell__header--with-sections .modal-shell__header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  flex: 1 1 auto;
+}
 .modal-shell__header--with-sections .modal-shell__sections {
   flex: 1 1 auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -296,23 +317,25 @@
   .modal-shell__identity { gap: 7px; min-width: 0; }
   .modal-shell__header-actions { gap: 5px; max-width: 46vw; }
   .modal-shell__header--with-sections {
-    /* En vertical se mantiene la misma fila: identidad izquierda, pestañas derecha. */
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    /* En móvil se conserva el anclaje después del botón de información y la misma fila. */
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
     column-gap: 8px;
     row-gap: 0;
+  }
+  .modal-shell__header--with-sections .modal-shell__identity {
+    max-width: 50%;
   }
   .modal-shell__header--with-sections .modal-shell__header-actions {
     grid-column: auto;
     justify-content: flex-end;
     width: 100%;
-    max-width: 100%;
+    max-width: none;
   }
   .modal-shell__header--with-sections .modal-shell__sections {
-    justify-content: safe flex-end;
+    justify-content: flex-start;
     width: 100%;
     max-width: 100%;
   }
-  .modal-shell__header--with-sections .modal-shell__header-actions { max-width: 100%; }
   .modal-shell__header .modal-shell__title { overflow-wrap: break-word; word-break: normal; }
   .modal-shell__icon {
     flex-basis: 34px;
@@ -367,6 +390,9 @@
     overflow-x: auto;
     padding: 0 2px 3px;
   }
+  .modal-shell__header--with-sections .modal-shell__sections {
+    max-width: 100%;
+  }
   .modal-shell__section-tab { min-height: 34px; padding: 4px 8px; font-size: 10px; }
   .modal-shell__content { min-height: 0; overflow-y: auto; }
   .modal-shell__footer {
@@ -406,8 +432,8 @@
   overflow-y: auto;
 }
 
-:host(.inv-modal-adaptive-height) .modal-shell__sections {
-  /* La altura adaptable no altera la fila ni el scroll horizontal de pestañas. */
+:host(.inv-modal-adaptive-height) .modal-shell__header--with-sections .modal-shell__sections {
+  /* Los modales adaptables usan el mismo espacio medido desde la identidad. */
   flex-wrap: nowrap;
   max-width: 100%;
   min-width: 0;
