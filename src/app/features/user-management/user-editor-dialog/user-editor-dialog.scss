@@ -29,7 +29,7 @@
 .user-dialog__panel{padding:18px;border:1px solid var(--inv-border);border-radius:14px;background:linear-gradient(145deg,var(--inv-panel-raised),var(--inv-panel));box-shadow:inset 0 1px 0 transparent;animation:user-dialog-panel-enter 250ms cubic-bezier(.22,1,.36,1) both}
 @media(max-width:520px){.user-dialog__panel{padding:13px}}
 @keyframes user-dialog-panel-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.user-dialog__section-title{display:flex;align-items:center;gap:11px;margin:0 0 19px}
+.user-dialog__section-title{display:flex;align-items:flex-start;gap:11px;margin:0 0 19px}\n.user-dialog__section-title>div{flex:1 1 auto;min-width:0}\n.user-dialog__section-title h3{white-space:nowrap;overflow-wrap:normal;word-break:normal}\n.user-dialog__section-title p{overflow-wrap:break-word;word-break:normal}
 .user-dialog__section-title>mat-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;
   padding:8px;border-radius:10px;background:var(--inv-brand-soft);color:var(--inv-brand-ink)}
 .user-dialog__section-title h3{font-size:15px;margin:0 0 4px}

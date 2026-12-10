@@ -66,7 +66,8 @@
   font-size: var(--inv-title-size);
   font-weight: 750;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 
   &::before {
     display: none;
@@ -290,7 +291,21 @@
   .modal-shell__header { padding: 9px 10px; column-gap: 11px; row-gap: 6px; }
   .modal-shell__identity { gap: 7px; min-width: 0; }
   .modal-shell__header-actions { gap: 5px; max-width: 46vw; }
-  .modal-shell__header--with-sections { grid-template-columns: minmax(0, 1fr) minmax(0, 42%); }
+  .modal-shell__header--with-sections {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .modal-shell__header--with-sections .modal-shell__header-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+  }
+  .modal-shell__header--with-sections .modal-shell__sections {
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+  }
   .modal-shell__header--with-sections .modal-shell__header-actions { max-width: 100%; }
   .modal-shell__header .modal-shell__title { overflow-wrap: break-word; word-break: normal; }
   .modal-shell__icon {
