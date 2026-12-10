@@ -198,12 +198,36 @@
 }
 .modal-shell__header--with-sections .modal-shell__identity {
   width: auto;
-  max-width: 50%;
+  max-width: 48%;
   flex: 0 1 auto;
 }
-.modal-shell__header--with-sections .modal-shell__titles,
-.modal-shell__header--with-sections .modal-shell__title-row {
+.modal-shell__header--with-sections .modal-shell__titles {
   width: auto;
+  flex: 1 1 auto;
+}
+.modal-shell__header--with-sections .modal-shell__title-row {
+  width: 100%;
+}
+@media (min-width: 761px) {
+  /* En PC la identidad no puede colapsar el título en varias líneas estrechas.
+     Se limita el bloque, y el texto largo se trunca en una sola línea. */
+  .modal-shell__header--with-sections .modal-shell__identity {
+    max-width: 48%;
+    min-width: max-content;
+  }
+  .modal-shell__header--with-sections .modal-shell__title-row {
+    min-width: 0;
+  }
+  .modal-shell__header--with-sections .modal-shell__title.mat-mdc-dialog-title,
+  .modal-shell__header--with-sections .modal-shell__title {
+    max-width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
 }
 .modal-shell__header--with-sections .modal-shell__header-actions {
   display: flex;
