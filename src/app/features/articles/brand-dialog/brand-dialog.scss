@@ -12,12 +12,11 @@
 
 .brand-modal {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
   width: 100%;
-  min-height: 0;
-  max-height: 100%;
-  overflow: hidden;
+  min-height: auto;
+  overflow: visible;
   border-radius: 0;
   background: var(--inv-panel);
   color: var(--inv-text);
@@ -39,14 +38,12 @@ p {
 
 .brand-content {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
-  min-height: 0;
+  min-height: auto;
   width: 100%;
   padding: 15px 20px 13px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
   background: var(--inv-panel);
 }
 
@@ -218,13 +215,14 @@ p {
   font-size: 12px;
 }
 
-.brand-table-panel { flex: 0 0 auto; min-height: 260px; min-width: 0; }
+.brand-table-panel { flex: 0 0 auto; min-height: 300px; min-width: 0; }
 
 .table-scroll {
-  flex: 0 0 174px;
-  height: 174px;
-  min-height: 174px;
-  max-height: 174px;
+  --inv-modal-table-row-height: 48px;
+  flex: 0 0 calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  min-height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  max-height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
   width: 100%;
   margin-top: 8px;
   overflow-x: hidden;
