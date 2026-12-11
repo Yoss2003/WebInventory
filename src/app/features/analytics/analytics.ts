@@ -17,13 +17,7 @@ import { MatIconModule } from '@angular/material/icon';
 type MetricKind = 'capital'|'losses'|'critical'|'margin'|'stagnant'|'topProducts';
 interface ChartRow { label:string; value:number; detail:string; }
 
-@Component({
-  selector:'app-analytics',
-  standalone:true,
-  imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent],
-  templateUrl:'./analytics.html',
-  styleUrl:'./analytics.scss'
-})
+@Component({selector:'app-analytics',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent],templateUrl:'./analytics.html',styleUrl:'./analytics.scss'})
 export class AnalyticsComponent implements OnInit {
   private readonly articlesApi=inject(ArticleService);
   private readonly movementsApi=inject(MovementService);
@@ -39,7 +33,6 @@ export class AnalyticsComponent implements OnInit {
   contentVisible=true;
   fromDate=this.defaultFrom();
   toDate=this.dateKey(new Date());
-
   readonly metricOptions:UiSelectOption[]=[
     {value:'capital',label:'Capital en existencias'},
     {value:'losses',label:'Mermas estimadas'},
@@ -64,7 +57,7 @@ export class AnalyticsComponent implements OnInit {
     if(!this.validRange)return [];
     const start=new Date(this.fromDate+'T00:00:00');
     const end=new Date(this.toDate+'T23:59:59.999');
-    return this.inventoryMovements.filter(m=>{const date=new Date(m.movementDate);return date>=start&&date<=end;});
+    return this.inventoryMovements.filter(m=>{const d=new Date(m.movementDate);return d>=start&&d<=end;});
   }
   get outflows():Movement[]{return this.dateRangeMovements.filter(m=>m.actionId===2);}
   get capital():number{return this.inventoryArticles.reduce((sum,a)=>sum+a.stock*(a.acquisitionPrice||0),0);}
@@ -77,17 +70,17 @@ export class AnalyticsComponent implements OnInit {
   private outflowFor(id:number):number{return this.outflows.filter(m=>m.articleId===id).reduce((sum,m)=>sum+(m.amount||0),0);}
   private daysSince(value?:string):number{return value?Math.floor((Date.now()-new Date(value).getTime())/86400000):0;}
 
-  get metricName():string{return this.metricOptions.find(option=>option.value===this.selectedMetric)?.label||'Indicador';}
+  get metricName():string{return this.metricOptions.find(o=>o.value===this.selectedMetric)?.label||'Indicador';}
   get chartDescription():string{
-    const descriptions:Record<MetricKind,string>={
+    const text:Record<MetricKind,string>={
       capital:'Valor actual del stock por artículo, calculado con el costo de adquisición registrado.',
       losses:'Valor de las salidas al costo de adquisición dentro del periodo elegido.',
       critical:'Existencias de artículos cuyo stock está en el nivel crítico definido por el sistema (cinco o menos).',
       margin:'Porcentaje sobre costo de los artículos con una diferencia menor al 15%.',
-      stagnant:'Stock que permanece en artículos con poca salida durante el periodo y más de 30 días registrados.',
-      topProducts:'Valor de las salidas de cada artículo usando el precio de venta registrado.'
+      stagnant:'Stock en artículos con pocas salidas durante el periodo y más de 30 días registrados.',
+      topProducts:'Valor de las salidas por artículo usando el precio de venta registrado.'
     };
-    return descriptions[this.selectedMetric];
+    return text[this.selectedMetric];
   }
   get chartRows():ChartRow[]{
     if(this.selectedMetric==='losses')return this.lossBuckets;
@@ -103,16 +96,18 @@ export class AnalyticsComponent implements OnInit {
     const finish=new Date(this.toDate+'T00:00:00');
     const days=Math.max(1,Math.floor((finish.getTime()-start.getTime())/86400000)+1);
     const step=days<=31?1:days<=180?7:30;
-    const result:ChartRow[]=[];
+    const rows:ChartRow[]=[];
     for(let offset=0;offset<days;offset+=step){
       const bucketStart=new Date(start.getFullYear(),start.getMonth(),start.getDate()+offset);
-      const bucketEnd=new Date(start.getFullYear(),start.getMonth(),Math.min(start.getDate()+offset+step-1,days));
+      const bucketEnd=new Date(bucketStart);
+      bucketEnd.setDate(bucketEnd.getDate()+step-1);
+      if(bucketEnd>finish)bucketEnd.setTime(finish.getTime());
       bucketEnd.setHours(23,59,59,999);
       const value=this.outflows.filter(m=>{const d=new Date(m.movementDate);return d>=bucketStart&&d<=bucketEnd;})
         .reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);
-      result.push({label:bucketStart.toLocaleDateString('es-PE',{day:'2-digit',month:'short'}),value,detail:this.currency(value)});
+      rows.push({label:bucketStart.toLocaleDateString('es-PE',{day:'2-digit',month:'short'}),value,detail:this.currency(value)});
     }
-    return result;
+    return rows;
   }
   get metricTotal():number{
     if(this.selectedMetric==='capital')return this.capital;
@@ -120,29 +115,30 @@ export class AnalyticsComponent implements OnInit {
     if(this.selectedMetric==='critical')return this.critical.length;
     if(this.selectedMetric==='margin')return this.lowMargin.length;
     if(this.selectedMetric==='stagnant')return this.stagnant.length;
-    return this.topProducts.reduce((sum,item)=>sum+item.value,0);
+    return this.topProducts.reduce((sum,x)=>sum+x.value,0);
   }
   get metricTotalLabel():string{
-    if(this.selectedMetric==='capital'||this.selectedMetric==='losses'||this.selectedMetric==='topProducts')return this.currency(this.metricTotal);
-    if(this.selectedMetric==='critical'||this.selectedMetric==='margin'||this.selectedMetric==='stagnant')return String(this.metricTotal)+' artículos';
-    return String(this.metricTotal);
+    if(['capital','losses','topProducts'].includes(this.selectedMetric))return this.currency(this.metricTotal);
+    return this.metricTotal+' artículos';
   }
   get metricContext():string{
-    if(this.selectedMetric==='capital')return this.inventoryArticles.length+' artículos activos · valores actuales, no limitados por fecha';
+    if(this.selectedMetric==='capital')return this.inventoryArticles.length+' artículos activos · valores actuales, sin filtro de fecha';
     if(this.selectedMetric==='losses')return this.outflows.length+' salidas valorizadas · '+this.dateLabel;
     if(this.selectedMetric==='critical')return 'Umbral aplicado: stock igual o menor a cinco unidades';
-    if(this.selectedMetric==='margin')return 'Margen sobre el costo menor al 15% · '+this.lowMargin.length+' artículos';
-    if(this.selectedMetric==='stagnant')return 'Baja salida dentro del periodo elegido · '+this.stagnant.length+' artículos';
+    if(this.selectedMetric==='margin')return 'Margen sobre costo menor al 15% · '+this.lowMargin.length+' artículos';
+    if(this.selectedMetric==='stagnant')return 'Poca salida dentro del periodo · '+this.stagnant.length+' artículos';
     return this.outflows.length+' salidas · '+this.dateLabel;
   }
   get dateLabel():string{return this.validRange?this.fromDate+' a '+this.toDate:'rango inválido';}
   get isLineChart():boolean{return this.selectedMetric==='losses';}
+  get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
   get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
   chartX(index:number):number{return this.chartRows.length<=1?300:index*600/(this.chartRows.length-1);}
-  chartY(value:number):number{const max=Math.max(1,...this.chartRows.map(row=>row.value));return 148-(value/max)*120;}
-  barWidth(value:number):number{const max=Math.max(1,...this.chartRows.map(row=>row.value));return Math.max(1,value/max*100);}
+  chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*120;}
+  barWidth(value:number):number{return Math.max(1,value/(this.maxChartValue||1)*100);}
+  showLineLabel(index:number):boolean{return this.chartRows.length<=14||index%Math.ceil(this.chartRows.length/10)===0;}
   displayValue(value:number):string{
-    if(this.selectedMetric==='capital'||this.selectedMetric==='losses'||this.selectedMetric==='topProducts')return this.currency(value);
+    if(['capital','losses','topProducts'].includes(this.selectedMetric))return this.currency(value);
     if(this.selectedMetric==='margin')return value.toFixed(1)+'%';
     return this.quantity(value)+' '+(this.selectedMetric==='critical'||this.selectedMetric==='stagnant'?'unidades':'');
   }
