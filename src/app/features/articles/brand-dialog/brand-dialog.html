@@ -113,9 +113,6 @@
       </div>
         <app-ui-pagination *ngIf="filteredBrands.length" [totalItems]="filteredBrands.length" [page]="page" [pageSize]="pageSize" (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="marcas" loadingId="brands-list" />
       </app-ui-table-panel>
-
-
-      <p class="list-hint">Para asignar una marca al artículo, selecciónala en el ComboBox del formulario.</p>
     </section>
   
     </div>
