@@ -12,11 +12,11 @@
 
 .brand-modal {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
   width: 100%;
-  min-height: 0;
-  overflow: hidden;
+  min-height: auto;
+  overflow: visible;
   border-radius: 0;
   background: var(--inv-panel);
   color: var(--inv-text);
@@ -38,13 +38,12 @@ p {
 
 .brand-content {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
-  min-height: 0;
+  min-height: auto;
   width: 100%;
   padding: 15px 20px 13px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
   background: var(--inv-panel);
 }
 
@@ -55,9 +54,9 @@ p {
 
 .list-section {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
-  min-height: 0;
+  min-height: auto;
   min-width: 0;
 }
 
