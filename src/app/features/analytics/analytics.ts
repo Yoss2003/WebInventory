@@ -151,5 +151,5 @@ export class AnalyticsComponent implements OnInit {
   onDateChange():void{this.animateContent();}
   private animateContent():void{this.contentVisible=false;setTimeout(()=>this.contentVisible=true,0);}
   trackById(_i:number,a:Article):number{return a.id;}
-  trackByLabel(_i:number,row:ChartRow):string{return row.label;}
+  trackByLabel(index:number,row:ChartRow):string{return row.label+'-'+index;}
 }
