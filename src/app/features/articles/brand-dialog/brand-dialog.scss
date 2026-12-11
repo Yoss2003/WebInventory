@@ -12,11 +12,12 @@
 
 .brand-modal {
   display: flex;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   flex-direction: column;
   width: 100%;
-  min-height: auto;
-  overflow: visible;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
   border-radius: 0;
   background: var(--inv-panel);
   color: var(--inv-text);
@@ -38,12 +39,14 @@ p {
 
 .brand-content {
   display: flex;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   flex-direction: column;
-  min-height: auto;
+  min-height: 0;
   width: 100%;
   padding: 15px 20px 13px;
-  overflow: visible;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--inv-panel);
 }
 
