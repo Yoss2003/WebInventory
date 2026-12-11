@@ -6,16 +6,21 @@ import { forkJoin, of, catchError } from 'rxjs';
 import { API_URL } from '../../core/config/api.config';
 import { Article } from '../../core/models/article.model';
 import { Movement } from '../../core/models/movement.model';
+import { Employee } from '../../core/models/employee.model';
 import { AccessService } from '../../core/services/access';
 import { ArticleService } from '../../core/services/articles';
+import { EmployeeService } from '../../core/services/employees';
 import { InventoryContextService } from '../../core/services/inventory-context';
 import { MovementService } from '../../core/services/movement';
-import { EmployeeService } from '../../core/services/employees';
-import { Employee } from '../../core/models/employee.model';
 import { ToastService } from '../../shared/toast/toast.service';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
+import { UiSelectComponent, UiSelectOption } from '../../shared/ui/components/ui-select/ui-select.component';
+import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
+import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
+import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { MatIconModule } from '@angular/material/icon';
 
 type ReportKind = 'movements' | 'purchases' | 'employees' | 'audit';
@@ -23,7 +28,7 @@ interface AuditRow { id:number; logDate?:string|null; username:string; moduleNam
 
 @Component({
   selector:'app-reports', standalone:true,
-  imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent],
+  imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent,UiTablePanelComponent,UiPaginationComponent,UiTableEmptyRowComponent,UiTablePagingDirective],
   templateUrl:'./reports.html', styleUrl:'./reports.scss'
 })
 export class ReportsComponent implements OnInit {
@@ -44,6 +49,8 @@ export class ReportsComponent implements OnInit {
   selected:ReportKind='movements';
   fromDate=this.monthStart();
   toDate=this.localDate(new Date());
+  page=1;
+  pageSize=10;
 
   ngOnInit():void {
     this.access.me().subscribe({next:x=>{this.hasAuditPermission=(x.permissions||[]).includes('VIEW_MASTER_INVENTORY');this.load();},error:()=>this.load()});
@@ -57,27 +64,40 @@ export class ReportsComponent implements OnInit {
   }
   get inventoryArticles():Article[]{return this.articles.filter(a=>a.inventoryId===this.inventory.activeInventoryId);}
   get inventoryMovements():Movement[]{const ids=new Set(this.inventoryArticles.map(a=>a.id));return this.movements.filter(m=>ids.has(m.articleId)&&this.inRange(m.movementDate));}
-  get reportOptions():{id:ReportKind;label:string}[]{const options:[ReportKind,string][]=[['movements','Movimientos e inventario'],['purchases','Compras e historial por proveedor'],['employees','Actividad por trabajador']];if(this.hasAuditPermission)options.push(['audit','Cambios y auditoría']);return options.map(([id,label])=>({id,label}));}
+  get reportOptions():UiSelectOption[]{const options:UiSelectOption[]=[
+    {value:'movements',label:'Movimientos e inventario'},
+    {value:'purchases',label:'Compras e historial por proveedor'},
+    {value:'employees',label:'Actividad por trabajador'}];
+    if(this.hasAuditPermission)options.push({value:'audit',label:'Cambios y auditoría'});
+    return options;
+  }
+  get tableHeaders():string[]{
+    if(this.selected==='audit')return ['Fecha','Usuario','Módulo','Acción','Detalle'];
+    if(this.selected==='employees')return ['Fecha','Trabajador','Puesto','Artículo','Código','Acción','Cantidad','Observación'];
+    if(this.selected==='purchases')return ['Fecha','Artículo','Código','Cantidad','Unidad','Costo unitario','Total','Proveedor o destinatario','Observación'];
+    return ['Fecha','Artículo','Código','Acción','Cantidad','Unidad','Destinatario','Observación'];
+  }
+  get reportRows():string[][]{
+    if(this.selected==='audit')return this.audit.filter(x=>x.logDate&&this.inRange(x.logDate)).map(x=>[String(x.logDate),x.username,x.moduleName,x.actionName,x.detail||'']);
+    const subset=this.inventoryMovements.filter(m=>this.selected!=='purchases'||m.actionId===1);
+    return subset.map(m=>{
+      const a=this.article(m.articleId);
+      if(this.selected==='employees')return [String(m.movementDate),this.employeeName(m.employeeId),this.employeePosition(m.employeeId),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),m.observation||''];
+      if(this.selected==='purchases')return [String(m.movementDate),a?.name||'',a?.code||'',String(m.amount??0),a?.measurementUnit||'',String(a?.acquisitionPrice??0),String((m.amount??0)*(a?.acquisitionPrice??0)),m.recipient||'',m.observation||''];
+      return [String(m.movementDate),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),a?.measurementUnit||'',m.recipient||'',m.observation||''];
+    });
+  }
+  get pageRows():string[][]{const start=(this.page-1)*this.pageSize;return this.reportRows.slice(start,start+this.pageSize);}
+  get count():number{return this.reportRows.length;}
   private inRange(value:string|Date):boolean{const d=new Date(value);return d>=new Date(this.fromDate+'T00:00:00')&&d<=new Date(this.toDate+'T23:59:59.999');}
   article(id:number):Article|undefined{return this.articles.find(a=>a.id===id);}
   employeeName(id?:number):string{const e=this.employees.find(x=>x.id===id);return e?[e.firstName,e.lastName].filter(Boolean).join(' ')||e.username||String(id):String(id??'');}
   employeePosition(id?:number):string{return this.employees.find(x=>x.id===id)?.jobPositionName||'';}
-  get count():number{return this.selected==='audit'?this.audit.filter(x=>x.logDate&&this.inRange(x.logDate)).length:this.inventoryMovements.filter(m=>this.selected!=='purchases'||m.actionId===1).length;}
-  export():void {
-    const rows:string[][]=[];
-    if(this.selected==='audit') {
-      rows.push(['Fecha','Usuario','Módulo','Acción','Detalle']);
-      this.audit.filter(x=>x.logDate&&this.inRange(x.logDate)).forEach(x=>rows.push([String(x.logDate),x.username,x.moduleName,x.actionName,x.detail||'']));
-    } else {
-      const subset=this.inventoryMovements.filter(m=>this.selected!=='purchases'||m.actionId===1);
-      rows.push(this.selected==='employees'?['Fecha','Trabajador','Puesto','Artículo','Código','Acción','Cantidad','Observación']:this.selected==='purchases'?['Fecha','Artículo','Código','Cantidad','Unidad','Costo unitario','Total','Proveedor o destinatario','Observación']:['Fecha','Artículo','Código','Acción','Cantidad','Unidad','Destinatario','Observación']);
-      subset.forEach(m=>{const a=this.article(m.articleId);rows.push(this.selected==='employees'?
-        [String(m.movementDate),this.employeeName(m.employeeId),this.employeePosition(m.employeeId),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),m.observation||'']:
-        this.selected==='purchases'?[String(m.movementDate),a?.name||'',a?.code||'',String(m.amount??0),a?.measurementUnit||'',String(a?.acquisitionPrice??0),String((m.amount??0)*(a?.acquisitionPrice??0)),m.recipient||'',m.observation||'']:[String(m.movementDate),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),a?.measurementUnit||'',m.recipient||'',m.observation||'']);});
-    }
+  export():void{
+    const rows=[this.tableHeaders,...this.reportRows];
     const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download=`reporte-${this.selected}-${this.fromDate}-${this.toDate}.csv`;a.click();URL.revokeObjectURL(url);
+    const a=document.createElement('a');a.href=url;a.download=`reporte-${this.selected}-${this.fromDate}-${this.toDate}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);
   }
   refresh():void{this.load();}
   private monthStart():string{const d=new Date();return this.localDate(new Date(d.getFullYear(),d.getMonth(),1));}
