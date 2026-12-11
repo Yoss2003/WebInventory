@@ -215,13 +215,14 @@ p {
   font-size: 12px;
 }
 
-.brand-table-panel { flex: 0 0 auto; min-height: 260px; min-width: 0; }
+.brand-table-panel { flex: 0 0 auto; min-height: 300px; min-width: 0; }
 
 .table-scroll {
-  flex: 0 0 174px;
-  height: 174px;
-  min-height: 174px;
-  max-height: 174px;
+  --inv-modal-table-row-height: 48px;
+  flex: 0 0 calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  min-height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
+  max-height: calc(var(--inv-table-heading-height, 40px) + 3 * var(--inv-modal-table-row-height));
   width: 100%;
   margin-top: 8px;
   overflow-x: hidden;

@@ -1,0 +1,19 @@
+<section class="analytics-page inv-core-page">
+  <header class="inv-core-header">
+    <app-ui-page-heading icon="query_stats" title="Análisis y recomendaciones" subtitle="Indicadores del inventario seleccionado y señales para actuar."></app-ui-page-heading>
+    <div class="inv-core-header-actions"><button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading"><mat-icon>refresh</mat-icon>Actualizar</button></div>
+  </header>
+  <section class="metric-grid">
+    <article class="metric-card"><span>Capital en existencias</span><strong>{{capital|currency:'PEN':'S/ ':'1.2-2'}}</strong><small>Stock actual × costo de adquisición</small></article>
+    <article class="metric-card"><span>Mermas estimadas · 30 días</span><strong>{{losses|currency:'PEN':'S/ ':'1.2-2'}}</strong><small>Salidas valorizadas al costo registrado</small></article>
+    <article class="metric-card"><span>Alertas de reposición</span><strong>{{critical.length}}</strong><small>Artículos con stock de cinco unidades o menos</small></article>
+    <article class="metric-card"><span>Riesgo de margen</span><strong>{{lowMargin.length}}</strong><small>Margen menor al 15% sobre el costo</small></article>
+  </section>
+  <section class="insight-grid">
+    <article class="insight-card"><h2><mat-icon>inventory</mat-icon>Reponer pronto</h2><p *ngIf="loading">Cargando…</p><p *ngIf="!loading&&!critical.length">No hay artículos en nivel crítico.</p><ul><li *ngFor="let a of critical|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{a.stock|number:'1.0-2'}} {{a.measurementUnit}}</strong></li></ul></article>
+    <article class="insight-card"><h2><mat-icon>sell</mat-icon>Revisar precios</h2><p *ngIf="!loading&&!lowMargin.length">No se detectaron márgenes bajos.</p><ul><li *ngFor="let a of lowMargin|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{((a.salePrice!-a.acquisitionPrice!)/a.acquisitionPrice!*100)|number:'1.0-1'}}%</strong></li></ul></article>
+    <article class="insight-card"><h2><mat-icon>hourglass_bottom</mat-icon>Sin movimiento reciente</h2><p *ngIf="!loading&&!stagnant.length">No se detectó inventario estancado.</p><ul><li *ngFor="let a of stagnant|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{a.stock|number:'1.0-2'}} en stock</strong></li></ul></article>
+    <article class="insight-card"><h2><mat-icon>trending_up</mat-icon>Mayor valor vendido · 30 días</h2><p *ngIf="!loading&&!topProducts.length">Aún no hay salidas valorizadas en el periodo.</p><ol><li *ngFor="let item of topProducts"><span>{{item.article.name}}</span><strong>{{item.value|currency:'PEN':'S/ ':'1.2-2'}}</strong></li></ol></article>
+  </section>
+  <p class="analysis-note">Las recomendaciones son estimaciones basadas en los costos, precios, existencias y movimientos registrados. Confirma los datos antes de tomar decisiones.</p>
+</section>

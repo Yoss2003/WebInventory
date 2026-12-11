@@ -1,0 +1,23 @@
+<section class="reports-page inv-core-page">
+  <header class="inv-core-header">
+    <app-ui-page-heading icon="summarize" title="Reportes y exportación" subtitle="Consulta y descarga la actividad del inventario seleccionado."></app-ui-page-heading>
+    <div class="inv-core-header-actions">
+      <button type="button" appUiButton="secondary" (click)="refresh()" [disabled]="loading"><mat-icon>refresh</mat-icon>Actualizar</button>
+      <button type="button" appUiButton="primary" (click)="export()" [disabled]="loading || !count"><mat-icon>download</mat-icon>Descargar CSV</button>
+    </div>
+  </header>
+  <section class="report-controls">
+    <label>Reporte
+      <select appUiControl [(ngModel)]="selected" (change)="selected=$any($event.target).value">
+        <option *ngFor="let option of reportOptions" [value]="option.id">{{option.label}}</option>
+      </select>
+    </label>
+    <label>Desde<input appUiControl type="date" [(ngModel)]="fromDate" /></label>
+    <label>Hasta<input appUiControl type="date" [(ngModel)]="toDate" /></label>
+    <p>{{loading?'Cargando información…':count+' registros en el periodo seleccionado.'}}</p>
+  </section>
+  <section class="report-note">
+    <mat-icon>info</mat-icon>
+    <span>Los datos se limitan al inventario activo. El reporte de auditoría solo aparece para usuarios con permiso de consulta global.</span>
+  </section>
+</section>
