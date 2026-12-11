@@ -25,8 +25,8 @@
   transform-origin: top center;
 }
 
-/* Los selectores compartidos muestran tres opciones y desplazan el resto. */
-.inventory-select-options {
+/* Todos los selectores muestran tres opciones y desplazan el resto. */
+.mat-mdc-select-panel {
   max-height: 152px !important;
   overflow-y: auto !important;
 }
