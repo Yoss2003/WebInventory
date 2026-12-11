@@ -209,6 +209,15 @@ export class MainLayoutComponent {
       }
     });
   }
+  inventoryLabel(item: InventorySummary): string {
+    const label = (item.alias || item.inventoryName || 'Sin nombre').trim();
+    const normalized = label.toLocaleLowerCase('es');
+    const duplicates = this.inventories.filter(inventory =>
+      (inventory.alias || inventory.inventoryName || 'Sin nombre').trim().toLocaleLowerCase('es') === normalized
+    ).length;
+    return duplicates > 1 ? (item.inventoryName?.trim() || `${label} · ID ${item.id}`) : label;
+  }
+
   selectInventoryById(value: number | string | null): void {
     const id = Number(value);
     if (!Number.isInteger(id) || id <= 0) return;

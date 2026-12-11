@@ -6,6 +6,7 @@
   [infoVisible]="true"
   [infoTooltip]="'Categoría: ' + data.categoryName + '. Registra marcas, consulta las existentes, edita sus nombres y desactiva las que ya no deban utilizarse.'"
   [closeVisible]="false"
+  [contentScrollable]="true"
   [footerActions]="modalFooterActions"
   [busyActionId]="null"
   (actionClicked)="handleModalAction($event)"
@@ -64,7 +65,7 @@
 
       <app-ui-table-panel class="brand-table-panel" *ngIf="isLoading || errorMessage || hasLoadedBrands"
         mode="fill" [loading]="isLoading && !hasLoadedBrands" label="marcas">
-      <div uiTablePanelContent class="inv-core-table-wrap table-scroll" aria-live="polite" appUiTablePaging="brands-list">
+      <div uiTablePanelContent class="inv-core-table-wrap table-scroll inv-modal-table-viewport" aria-live="polite" appUiTablePaging="brands-list">
         <table class="brand-table">
           <colgroup>
             <col class="col-brand" />

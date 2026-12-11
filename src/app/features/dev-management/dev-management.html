@@ -98,7 +98,7 @@
       [subtitleVisible]="false" icon="apartment" [sections]="[]" [sectionsVisible]="false"
       [infoVisible]="false" [closeVisible]="false" [footerVisible]="true"
       [footerActions]="companyFooterActions" [busyActionId]="saving ? 'primary' : null"
-      loadingText="Guardando..." (actionClicked)="onCompanyFooterAction($event)">
+      loadingText="Guardando..." (actionClicked)="onCompanyFooterAction($event)" (closeRequested)="closeCompanyEditor()">
       <section class="dev-modal-content company-editor" aria-label="Formulario de empresa">
         <form id="companyEditorForm" (ngSubmit)="save()" class="dev-form" #companyForm="ngForm">
           <fieldset class="form-lock" [disabled]="saving" [attr.aria-busy]="saving">

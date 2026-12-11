@@ -24,6 +24,7 @@
 .modal-shell__header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "identity close";
   align-items: center;
   gap: 14px;
   flex: 0 0 auto;
@@ -33,40 +34,53 @@
   border-bottom: 1px solid var(--inv-line);
 }
 
+.modal-shell__header--with-sections {
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  grid-template-areas: "identity sections close";
+}
 .modal-shell__identity,
-.modal-shell__header-actions,
 .modal-shell__title-row {
   display: flex;
   align-items: center;
   min-width: 0;
 }
 
-.modal-shell__identity { gap: 10px; flex: 0 1 auto; width: 100%; min-width: 0; }
-.modal-shell__header-actions { justify-content: flex-end; gap: 9px; flex: 0 1 auto; min-width: 0; }
-.modal-shell__titles { display: block; flex: 1 1 0; width: 100%; min-width: 0; }
+.modal-shell__identity {
+  grid-area: identity;
+  gap: 10px;
+  width: auto;
+  min-width: 0;
+}
+
+.modal-shell__titles {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+}
+
 .modal-shell__title-row {
   display: flex;
   align-items: center;
   gap: 7px;
-  width: 100%;
+  width: auto;
   min-width: 0;
-  max-width: 100%;
-  vertical-align: middle;
 }
+
 .modal-shell__header .modal-shell__title.mat-mdc-dialog-title,
 .modal-shell__header .modal-shell__title {
-  /* El título no ocupa todo el ancho: el icono informativo queda junto al texto. */
-  flex: 0 1 auto;
-  width: fit-content;
-  max-width: calc(100% - 35px);
-  min-width: 0;
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: none;
+  min-width: max-content;
   margin: 0;
   padding: 0;
   color: var(--inv-text);
   font-size: var(--inv-title-size);
   font-weight: 750;
   line-height: 1.25;
-  overflow-wrap: break-word;
+  white-space: nowrap;
+  overflow-wrap: normal;
   word-break: normal;
 
   &::before {
@@ -74,11 +88,17 @@
     content: none;
   }
 }
+
 .modal-shell__title-row > .inv-info-button {
   flex: 0 0 28px;
   align-self: center;
 }
 
+.modal-shell__close {
+  grid-area: close;
+  justify-self: end;
+  align-self: center;
+}
 .modal-shell__icon {
   display: grid;
   place-items: center;
@@ -93,30 +113,22 @@
   mat-icon { width: 22px; height: 22px; font-size: 22px; }
 }
 
-.modal-shell__titles { min-width: 0; }
-.modal-shell__title {
-  margin: 0;
-  color: var(--inv-text);
-  font-size: var(--inv-title-size);
-  font-weight: 750;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
 .modal-shell__subtitle { margin: 3px 0 0; color: var(--inv-muted); font-size: 11px; }
 
 .modal-shell__sections {
+  grid-area: sections;
   display: flex;
   align-items: center;
   justify-content: safe flex-end;
   flex-wrap: nowrap;
   gap: 5px;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
 }
-
 .modal-shell__section-tab {
   display: inline-flex;
   align-items: center;
@@ -190,68 +202,6 @@
   &:focus-visible { outline: 2px solid var(--inv-brand); outline-offset: 2px; }
 }
 
-/* Contrato de cabecera con secciones en escritorio:
-   identidad completa a la izquierda y navegación al extremo derecho.
-   La identidad conserva su ancho intrínseco; el espacio flexible pertenece
-   a las acciones y, si las pestañas no caben, el scroll queda dentro del nav. */
-@media (min-width: 761px) {
-  .modal-shell__header--with-sections {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-  }
-
-  .modal-shell__header--with-sections .modal-shell__identity {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: max-content;
-  }
-
-  .modal-shell__header--with-sections .modal-shell__titles {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: max-content;
-  }
-
-  .modal-shell__header--with-sections .modal-shell__title-row {
-    width: auto;
-    max-width: none;
-  }
-
-  .modal-shell__header--with-sections .modal-shell__title.mat-mdc-dialog-title,
-  .modal-shell__header--with-sections .modal-shell__title {
-    flex: 0 0 auto;
-    width: auto;
-    max-width: none;
-    min-width: max-content;
-    white-space: nowrap;
-    overflow: visible;
-    text-overflow: clip;
-    overflow-wrap: normal;
-    word-break: normal;
-  }
-
-  .modal-shell__header--with-sections .modal-shell__header-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-  }
-
-  .modal-shell__header--with-sections .modal-shell__sections {
-    flex: 0 1 auto;
-    width: auto;
-    max-width: 100%;
-    min-width: 0;
-    margin-left: auto;
-    justify-content: flex-end;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .modal-shell__section-tab { transition: none; }
 }
@@ -262,13 +212,13 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--inv-brand) transparent;
 }
-.modal-shell__content--contained { overflow: hidden; }
+.modal-shell__content--contained { overflow: auto; }
 .modal-shell__content::-webkit-scrollbar { width: 7px; height: 7px; }
 .modal-shell__content::-webkit-scrollbar-track { background: transparent; }
 .modal-shell__content::-webkit-scrollbar-thumb { background: var(--inv-brand); border-radius: 8px; }
@@ -310,30 +260,7 @@
 }
 
 @media (max-width: 760px) {
-  .modal-shell__header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 12px;
-    row-gap: 8px;
-    padding: 11px 13px;
-  }
-  .modal-shell__identity { flex: 1 1 auto; width: auto; min-width: 0; }
-  .modal-shell__header-actions {
-    justify-content: flex-end;
-    max-width: min(48vw, 360px);
-    min-width: 0;
-  }
-  .modal-shell__sections {
-    flex: 1 1 auto;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    max-width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 2px 2px 5px;
-    scrollbar-width: thin;
-  }
+  .modal-shell__sections { justify-content: flex-start; }
   .modal-shell__section-tab {
     min-height: 40px;
     padding-inline: 11px;
@@ -341,37 +268,7 @@
 }
 
 @media (max-width: 560px) {
-  .modal-shell__header { padding: 9px 10px; column-gap: 11px; row-gap: 6px; }
-  .modal-shell__identity { gap: 7px; min-width: 0; }
-  .modal-shell__header-actions { gap: 5px; max-width: 46vw; }
-  .modal-shell__header--with-sections {
-    /* En móvil se conserva el anclaje después del botón de información y la misma fila. */
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-    column-gap: 8px;
-    row-gap: 0;
-  }
-  .modal-shell__header--with-sections .modal-shell__identity {
-    max-width: 50%;
-  }
-  .modal-shell__header--with-sections .modal-shell__header-actions {
-    grid-column: auto;
-    justify-content: flex-end;
-    width: 100%;
-    max-width: none;
-  }
-  .modal-shell__header--with-sections .modal-shell__sections {
-    justify-content: flex-start;
-    width: 100%;
-    max-width: 100%;
-  }
-  .modal-shell__header .modal-shell__title { overflow-wrap: break-word; word-break: normal; }
-  .modal-shell__icon {
-    flex-basis: 34px;
-    width: 34px;
-    height: 34px;
-  }
-  .modal-shell__icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
-  .modal-shell__header .modal-shell__title { font-size: 16px; }
+  .modal-shell__sections { justify-content: flex-start; }
   .modal-shell__section-tab { min-height: 38px; padding: 6px 9px; }
   .modal-shell__content { overscroll-behavior-y: contain; }
   .modal-shell__footer {
@@ -397,29 +294,11 @@
 }
 
 @media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
-  .modal-shell__header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 12px;
-  }
-  .modal-shell__identity { gap: 7px; }
-  .modal-shell__icon {
-    flex-basis: 30px;
-    width: 30px;
-    height: 30px;
-  }
-  .modal-shell__icon mat-icon { width: 18px; height: 18px; font-size: 18px; }
-  .modal-shell__header .modal-shell__title { font-size: 15px; }
-  .modal-shell__header-actions { justify-content: flex-end; }
   .modal-shell__sections {
-    max-width: min(56vw, 620px);
-    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: 100%;
     overflow-x: auto;
     padding: 0 2px 3px;
-  }
-  .modal-shell__header--with-sections .modal-shell__sections {
-    max-width: 100%;
   }
   .modal-shell__section-tab { min-height: 34px; padding: 4px 8px; font-size: 10px; }
   .modal-shell__content { min-height: 0; overflow-y: auto; }
@@ -449,14 +328,13 @@
 :host(.inv-modal-adaptive-height) .modal-shell__content {
   flex: 0 1 auto;
   min-height: 0;
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: auto;
 }
 
-/* El cuerpo no permite overflow horizontal. El scroll vertical se reserva
-   para contenido mayor que el viewport y se oculta mientras anima la altura. */
+/* El cuerpo permite desplazamiento en ambas direcciones cuando el contenido excede el viewport. */
 .modal-shell__content {
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: auto;
 }
 
@@ -528,7 +406,7 @@ button.ui-v2-button.modal-shell__section-tab.is-active {
   .modal-shell__content {
     flex: 0 1 auto;
     min-height: 0;
-    overflow-x: hidden;
+    overflow-x: auto;
     overflow-y: auto;
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;

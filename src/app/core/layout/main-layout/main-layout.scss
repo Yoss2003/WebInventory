@@ -299,11 +299,6 @@ app-ui-select.active-inventory-select {
   background: transparent;
   font-size: 12px;
 }
-app-ui-select.active-inventory-select:focus-within {
-  outline: 2px solid var(--inv-brand);
-  outline-offset: 2px;
-  border-radius: 8px;
-}
 app-ui-select.active-inventory-select.is-disabled { opacity: .6; }
 .inventory-setup-notice {
   display: flex;

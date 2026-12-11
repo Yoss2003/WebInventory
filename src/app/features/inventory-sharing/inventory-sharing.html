@@ -54,6 +54,11 @@
         </div>
         <div class="sharing-members-actions">
           <span class="sharing-members-count">{{ shares.length }} autorizados</span>
+          <button *ngIf="canManageAccess && sharesError" type="button" appUiButton="secondary"
+            (click)="loadShares()" [disabled]="loadingShares" [uiButtonLoading]="loadingShares"
+            [uiButtonLoadingText]="'Consultando...'">
+            <mat-icon aria-hidden="true">refresh</mat-icon>Reintentar
+          </button>
           <button *ngIf="canManageAccess" type="button" appUiButton="primary"
             (click)="openGrantAccessDialog()" [disabled]="!currentInventoryId">
             <mat-icon aria-hidden="true">person_add</mat-icon>Otorgar acceso
@@ -61,7 +66,6 @@
         </div>
       </div>
 
-      <button type="button" appUiButton="secondary" (click)="loadShares()">Reintentar</button>
 
       <app-ui-table-panel class="sharing-table-panel"
         *ngIf="loadingShares || sharesLoaded" mode="fill" [loading]="loadingShares && !sharesLoaded" label="colaboradores">

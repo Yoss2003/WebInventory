@@ -89,7 +89,8 @@ export class ModalShellComponent implements AfterViewInit, OnChanges, OnDestroy 
   }
   get effectiveSections(): ModalSection[] { return this.sections ?? this.standard.header.defaultSections; }
   get effectiveActions(): ModalResolvedFooterAction[] {
-    return this.standards.resolveFooterActions(this.type, this.footerActions);
+    const actions = this.standards.resolveFooterActions(this.type, this.footerActions);
+    return this.showSections ? actions : actions.filter(action => action.id !== 'cancel');
   }
   get leftActions(): ModalResolvedFooterAction[] {
     return this.effectiveActions.filter(action => action.position === 'left');
@@ -111,16 +112,25 @@ export class ModalShellComponent implements AfterViewInit, OnChanges, OnDestroy 
     );
   }
   get showClose(): boolean {
+    if (!this.showSections) return true;
+
     const configured = this.closeVisible ?? this.standard.header.closeEnabledByDefault;
     const footerHasCloseAction = this.effectiveActions.some(action => action.id === 'cancel' || action.id === 'close');
     return configured && (!this.showFooter || !footerHasCloseAction);
+  }
+  get closeDisabled(): boolean {
+    const cancelAction = this.standards.resolveFooterActions(this.type, this.footerActions)
+      .find(action => action.id === 'cancel');
+    return cancelAction
+      ? this.isDisabled(cancelAction)
+      : Boolean(this.busyActionId && this.standard.footer.loading.preventDoubleSubmit);
   }
   get showSections(): boolean {
     const enabled = this.sectionsVisible ?? this.standard.header.sectionNavigationEnabledByDefault;
     return enabled && this.effectiveSections.length > 1;
   }
   get showFooter(): boolean {
-    return this.standards.shouldShowFooter(this.type, this.footerVisible, this.footerActions);
+    return this.standards.shouldShowFooter(this.type, this.footerVisible, this.effectiveActions);
   }
   get effectiveLoadingText(): string {
     return this.loadingText ?? this.standard.footer.loading.text;

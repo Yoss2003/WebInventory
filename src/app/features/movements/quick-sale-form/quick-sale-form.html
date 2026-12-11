@@ -11,7 +11,7 @@
   [footerActions]="modalFooterActions"
   [busyActionId]="submitting ? 'primary' : null"
   [closeVisible]="false"
-  [contentScrollable]="false"
+  [contentScrollable]="true"
   [invDialogMotion]="step + '-' + selectedPaymentMethod + '-' + documentType"
   [invDialogMotionWidth]="step === 1 ? 'min(640px, calc(100vw - 24px))' : step === 2 ? 'min(720px, calc(100vw - 24px))' : 'min(850px, calc(100vw - 24px))'"
   (sectionChange)="goStep($event + 1)"
@@ -128,6 +128,12 @@
             <strong>Consulta de identidad</strong>
             <small>{{ documentType === 'RUC' ? 'Buscar empresa en SUNAT' : 'Buscar persona por DNI' }}</small>
           </div>
+          <button type="button" class="inv-info-button"
+            matTooltip="El RUC es opcional. Para ventas en cuotas, debes identificar al comprador mediante su nombre o razón social. Las demás ventas pueden registrarse como Público general."
+            matTooltipPosition="above"
+            aria-label="Información sobre la identificación del comprador">
+            <mat-icon aria-hidden="true">info_outline</mat-icon>
+          </button>
         </div>
 
         <div class="sale-document-switch ui-v2-segmented-control ui-v2-segmented-control--stretch ui-v2-segmented-control--spaced" role="group" aria-label="Tipo de documento">
@@ -150,27 +156,19 @@
               autocomplete="off"
               [attr.maxlength]="documentLength"
               [placeholder]="documentLength + ' dígitos'"
-              [value]="rucQuery"
+              [value]="documentQuery"
               (input)="onRucInput($event)" />
           </div>
 
           <button
             type="button"
             class="sale-ruc-search" appUiButton="secondary"
-            [disabled]="loadingRuc || rucQuery.length !== documentLength"
+            [disabled]="loadingRuc || documentQuery.length !== documentLength"
             (click)="consultarRuc()">
             <mat-icon>search</mat-icon>
             {{ loadingRuc ? 'Consultando...' : 'Consultar' }}
           </button>
         </div>
-
-        
-
-        <small class="sale-ruc-note">
-          El RUC es opcional. Para ventas en cuotas, debes
-          identificar al comprador mediante su nombre o razón social.
-          Las demás ventas pueden registrarse como Público general.
-        </small>
       </div>
 
       <div class="sale-grid sale-customer-fields">
@@ -178,13 +176,11 @@
           <label class="sale-field__label" for="pos-registered-customer">
             Cliente registrado <span class="optional">(opcional)</span>
           </label>
-          <select appUiControl id="pos-registered-customer" formControlName="customerId"
-            (change)="onCustomerSelected()" [disabled]="customersLoading || !customers.length">
-            <option [ngValue]="null">Comprador ocasional / Público general</option>
-            <option *ngFor="let customer of customers" [ngValue]="customer.id">
-              {{customer.name}} · {{customer.documentNumber || 'Sin documento'}}
-            </option>
-          </select>
+          <app-ui-select id="pos-registered-customer" formControlName="customerId"
+            [options]="customerSelectOptions"
+            ariaLabel="Cliente registrado"
+            [disabled]="customersLoading || !customers.length"
+            (selectionChange)="onCustomerSelected()" />
           <small class="sale-ruc-note" *ngIf="customersLoading">Cargando clientes registrados...</small>
         </div>
 
