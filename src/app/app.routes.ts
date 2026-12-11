@@ -27,6 +27,8 @@ export const routes: Routes = [
       { path: 'inventarios', canActivate: [permissionGuard], data: {permission: 'CREATE_INVENTORIES'},
         loadComponent: () => import('./features/inventory-management/inventory-management').then(m => m.InventoryManagementComponent) },
       { path: 'consultas', loadComponent: () => import('./features/external-consultas/external-consultas').then(m => m.ExternalConsultasComponent) },
+      { path: 'reportes', loadComponent: () => import('./features/reports/reports').then(m => m.ReportsComponent) },
+      { path: 'analisis', loadComponent: () => import('./features/analytics/analytics').then(m => m.AnalyticsComponent) },
       { path: 'articulos', loadComponent: () => import('./features/articles/article-list/article-list').then(m => m.ArticleListComponent) },
       { path: 'categorias', loadComponent: () => import('./features/categories/category-list/category-list').then(m => m.CategoryListComponent) },
       { path: 'entradas', loadComponent: () => import('./features/movements/entradas/entradas').then(m => m.EntradasComponent) },
