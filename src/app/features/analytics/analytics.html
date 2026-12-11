@@ -9,34 +9,32 @@
   </header>
   <section class="analysis-filters" aria-label="Periodo del análisis">
     <mat-icon>date_range</mat-icon><strong>Periodo para movimientos</strong>
-    <label>Desde<input appUiControl type="date" [(ngModel)]="fromDate" (ngModelChange)="onDateChange()" /></label>
-    <label>Hasta<input appUiControl type="date" [(ngModel)]="toDate" (ngModelChange)="onDateChange()" /></label>
-    <span *ngIf="validRange">Los datos de movimientos usan {{dateLabel}}.</span>
+    <label>Desde<input appUiControl type="date" [(ngModel)]="draftFromDate" /></label>
+    <label>Hasta<input appUiControl type="date" [(ngModel)]="draftToDate" /></label>
+    <button type="button" appUiButton="primary" (click)="applyFilter()" [disabled]="!validRange"><mat-icon>filter_alt</mat-icon>Filtrar</button>
+    <span *ngIf="validRange">Periodo aplicado: {{dateLabel}}.</span>
     <span class="range-error" *ngIf="!validRange">El rango de fechas no es válido.</span>
   </section>
-  <ng-container *ngIf="contentVisible">
-    <ng-container *ngIf="viewMode==='cards';else chartsView">
-      <section class="metric-grid animated-content">
+  <ng-container *ngIf="viewMode==='cards';else chartsView">
+      <section class="metric-grid animated-content" [class.animation-a]="animationPhase" [class.animation-b]="!animationPhase">
         <article class="metric-card"><span>Capital en existencias</span><strong>{{capital|currency:'PEN':'S/ ':'1.2-2'}}</strong><small>{{inventoryArticles.length}} artículos · stock actual × costo de adquisición</small></article>
         <article class="metric-card"><span>Mermas estimadas · periodo</span><strong>{{losses|currency:'PEN':'S/ ':'1.2-2'}}</strong><small>{{outflows.length}} salidas valorizadas · {{dateLabel}}</small></article>
         <article class="metric-card"><span>Alertas de reposición</span><strong>{{critical.length}}</strong><small>Artículos con stock de cinco unidades o menos</small></article>
         <article class="metric-card"><span>Riesgo de margen</span><strong>{{lowMargin.length}}</strong><small>Artículos con margen sobre costo menor al 15%</small></article>
       </section>
-      <section class="insight-grid animated-content">
+      <section class="insight-grid animated-content" [class.animation-a]="animationPhase" [class.animation-b]="!animationPhase">
         <article class="insight-card"><h2><mat-icon>inventory</mat-icon>Reponer pronto</h2><p *ngIf="loading">Cargando…</p><p *ngIf="!loading&&!critical.length">No hay artículos en nivel crítico.</p><ul><li *ngFor="let a of critical|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{a.stock|number:'1.0-2'}} {{a.measurementUnit}}</strong></li></ul></article>
         <article class="insight-card"><h2><mat-icon>sell</mat-icon>Revisar precios</h2><p *ngIf="!loading&&!lowMargin.length">No se detectaron márgenes bajos.</p><ul><li *ngFor="let a of lowMargin|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{((a.salePrice!-a.acquisitionPrice!)/a.acquisitionPrice!*100)|number:'1.0-1'}}%</strong></li></ul></article>
         <article class="insight-card"><h2><mat-icon>hourglass_bottom</mat-icon>Sin movimiento reciente</h2><p *ngIf="!loading&&!stagnant.length">No se detectó inventario estancado en el periodo.</p><ul><li *ngFor="let a of stagnant|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{a.stock|number:'1.0-2'}} en stock</strong></li></ul></article>
         <article class="insight-card"><h2><mat-icon>trending_up</mat-icon>Mayor valor vendido · periodo</h2><p *ngIf="!loading&&!topProducts.length">Aún no hay salidas valorizadas en el periodo.</p><ol><li *ngFor="let item of topProducts|slice:0:5"><span>{{item.article.name}}</span><strong>{{item.value|currency:'PEN':'S/ ':'1.2-2'}}</strong></li></ol></article>
       </section>
-    </ng-container>
   </ng-container>
   <ng-template #chartsView>
     <section class="chart-controls">
       <label>Indicador que quieres ver<app-ui-select [value]="selectedMetric" [options]="metricOptions" ariaLabel="Indicador del gráfico" (selectionChange)="onMetricChange($event.value)"></app-ui-select></label>
       <span>Elige cualquiera de los indicadores que aparecen en las tarjetas.</span>
     </section>
-    <ng-container *ngIf="contentVisible">
-      <section class="chart-layout animated-content">
+      <section class="chart-layout animated-content" [class.animation-a]="animationPhase" [class.animation-b]="!animationPhase">
         <article class="chart-card">
           <header class="chart-heading">
             <div><h2><mat-icon>{{isLineChart?'show_chart':'bar_chart'}}</mat-icon>{{metricName}}</h2><p>{{chartDescription}}</p></div>
@@ -63,7 +61,6 @@
           </div>
         </article>
       </section>
-    </ng-container>
   </ng-template>
   <p class="analysis-note">Las recomendaciones usan costos, precios, existencias y movimientos registrados. El capital y las alertas reflejan el estado actual; las mermas, salidas, productos estancados y más vendidos usan el periodo elegido.</p>
 </section>
