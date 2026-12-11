@@ -1,23 +1,35 @@
 <section class="reports-page inv-core-page">
   <header class="inv-core-header">
-    <app-ui-page-heading icon="summarize" title="Reportes y exportación" subtitle="Consulta y descarga la actividad del inventario seleccionado."></app-ui-page-heading>
+    <app-ui-page-heading icon="summarize" title="Reportes y exportación" subtitle="Revisa los datos antes de descargar el reporte del inventario seleccionado."></app-ui-page-heading>
     <div class="inv-core-header-actions">
       <button type="button" appUiButton="secondary" (click)="refresh()" [disabled]="loading"><mat-icon>refresh</mat-icon>Actualizar</button>
       <button type="button" appUiButton="primary" (click)="export()" [disabled]="loading || !count"><mat-icon>download</mat-icon>Descargar CSV</button>
     </div>
   </header>
   <section class="report-controls">
-    <label>Reporte
-      <select appUiControl [(ngModel)]="selected" (change)="selected=$any($event.target).value">
-        <option *ngFor="let option of reportOptions" [value]="option.id">{{option.label}}</option>
-      </select>
+    <label class="report-type-field">Reporte
+      <app-ui-select [(ngModel)]="selected" [options]="reportOptions" ariaLabel="Tipo de reporte" (ngModelChange)="page=1"></app-ui-select>
     </label>
-    <label>Desde<input appUiControl type="date" [(ngModel)]="fromDate" /></label>
-    <label>Hasta<input appUiControl type="date" [(ngModel)]="toDate" /></label>
+    <label>Desde<input appUiControl type="date" [(ngModel)]="fromDate" (ngModelChange)="page=1" /></label>
+    <label>Hasta<input appUiControl type="date" [(ngModel)]="toDate" (ngModelChange)="page=1" /></label>
     <p>{{loading?'Cargando información…':count+' registros en el periodo seleccionado.'}}</p>
   </section>
+  <app-ui-table-panel class="report-table-panel" mode="content" [loading]="loading" label="reporte">
+    <div uiTablePanelContent class="report-preview-table inv-core-table-wrap" appUiTablePaging="report-preview">
+      <table>
+        <thead><tr><th *ngFor="let header of tableHeaders">{{header}}</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let row of pageRows"><td *ngFor="let value of row">{{value||'—'}}</td></tr>
+          <tr appUiTableEmptyRow *ngIf="!loading&&!count" [colspan]="tableHeaders.length" icon="summarize"
+              [message]="fromDate>toDate?'El rango de fechas no es válido.':'No hay información para este reporte en el periodo seleccionado.'"></tr>
+        </tbody>
+      </table>
+    </div>
+    <app-ui-pagination *ngIf="count" [totalItems]="count" [page]="page" [pageSize]="pageSize"
+      (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="registros" loadingId="report-preview" />
+  </app-ui-table-panel>
   <section class="report-note">
     <mat-icon>info</mat-icon>
-    <span>Los datos se limitan al inventario activo. El reporte de auditoría solo aparece para usuarios con permiso de consulta global.</span>
+    <span>La vista previa y el archivo descargado usan los mismos datos. La auditoría solo aparece para usuarios con permiso de consulta global.</span>
   </section>
 </section>

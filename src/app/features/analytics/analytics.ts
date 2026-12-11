@@ -15,7 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class AnalyticsComponent implements OnInit {
   private readonly articlesApi=inject(ArticleService);private readonly movementsApi=inject(MovementService);
   private readonly inventory=inject(InventoryContextService);private readonly toast=inject(ToastService);private readonly cdr=inject(ChangeDetectorRef);
-  articles:Article[]=[];movements:Movement[]=[];loading=true;
+  articles:Article[]=[];movements:Movement[]=[];loading=true;viewMode:'cards'|'charts'='cards';
   ngOnInit():void{this.load();}
   load():void{this.loading=true;forkJoin({articles:this.articlesApi.getArticles(),movements:this.movementsApi.getMovements()}).subscribe({next:r=>{this.articles=r.articles;this.movements=r.movements;this.loading=false;this.cdr.markForCheck();},error:()=>{this.loading=false;this.toast.error('No se pudo cargar el análisis del inventario.');this.cdr.markForCheck();}});}
   get inventoryArticles():Article[]{return this.articles.filter(a=>a.inventoryId===this.inventory.activeInventoryId&&a.isActive);}
@@ -30,5 +30,20 @@ export class AnalyticsComponent implements OnInit {
   private outflow30(id:number):number{return this.inventoryMovements.filter(m=>m.articleId===id&&m.actionId===2&&this.daysAgo(m.movementDate)<=30).reduce((s,m)=>s+(m.amount||0),0);}
   private daysAgo(value:string|Date):number{return Math.floor((Date.now()-new Date(value).getTime())/86400000);}
   private daysSince(value?:string):number{return value?this.daysAgo(value):0;}
+  get movementTrend():{label:string;value:number}[]{
+    const today=new Date();
+    return Array.from({length:7},(_,index)=>{
+      const day=new Date(today.getFullYear(),today.getMonth(),today.getDate()-6+index);
+      const key=this.dateKey(day);
+      const value=this.inventoryMovements.filter(m=>m.actionId===2&&this.dateKey(new Date(m.movementDate))===key)
+        .reduce((sum,m)=>sum+(m.amount||0),0);
+      return {label:day.toLocaleDateString('es-PE',{weekday:'short'}),value};
+    });
+  }
+  get movementLinePoints():string{return this.movementTrend.map((point,index)=>`${this.chartX(index)},${this.chartY(point.value)}`).join(' ');}
+  chartX(index:number):number{return this.movementTrend.length<=1?300:index*600/(this.movementTrend.length-1);}
+  chartY(value:number):number{const max=Math.max(1,...this.movementTrend.map(point=>point.value));return 150-(value/max)*125;}
+  barWidth(value:number):number{const max=Math.max(1,...this.topProducts.map(item=>item.value));return Math.max(1,value/max*100);}
+  private dateKey(date:Date):string{return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
   trackById(_i:number,a:Article):number{return a.id;}
 }

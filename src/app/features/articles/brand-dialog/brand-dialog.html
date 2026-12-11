@@ -64,7 +64,7 @@
       </label>
 
       <app-ui-table-panel class="brand-table-panel" *ngIf="isLoading || errorMessage || hasLoadedBrands"
-        mode="fill" [loading]="isLoading && !hasLoadedBrands" label="marcas">
+        mode="content" [loading]="isLoading && !hasLoadedBrands" label="marcas">
       <div uiTablePanelContent class="inv-core-table-wrap table-scroll inv-modal-table-viewport" aria-live="polite" appUiTablePaging="brands-list">
         <table class="brand-table">
           <colgroup>
