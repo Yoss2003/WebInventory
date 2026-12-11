@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { forkJoin, of, catchError } from 'rxjs';
@@ -20,7 +21,7 @@ interface AuditRow { id:number; logDate?:string|null; username:string; moduleNam
 
 @Component({
   selector:'app-reports', standalone:true,
-  imports:[CommonModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent],
+  imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent],
   templateUrl:'./reports.html', styleUrl:'./reports.scss'
 })
 export class ReportsComponent implements OnInit {
@@ -63,10 +64,10 @@ export class ReportsComponent implements OnInit {
       this.audit.filter(x=>x.logDate&&this.inRange(x.logDate)).forEach(x=>rows.push([String(x.logDate),x.username,x.moduleName,x.actionName,x.detail||'']));
     } else {
       const subset=this.inventoryMovements.filter(m=>this.selected!=='purchases'||m.actionId===1);
-      rows.push(this.selected==='employees'?['Fecha','Trabajador ID','Artículo','Código','Acción','Cantidad','Observación']:['Fecha','Artículo','Código','Acción','Cantidad','Unidad','Destinatario','Observación']);
+      rows.push(this.selected==='employees'?['Fecha','Trabajador ID','Artículo','Código','Acción','Cantidad','Observación']:this.selected==='purchases'?['Fecha','Artículo','Código','Cantidad','Unidad','Costo unitario','Total','Proveedor o destinatario','Observación']:['Fecha','Artículo','Código','Acción','Cantidad','Unidad','Destinatario','Observación']);
       subset.forEach(m=>{const a=this.article(m.articleId);rows.push(this.selected==='employees'?
         [String(m.movementDate),String(m.employeeId??''),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),m.observation||'']:
-        [String(m.movementDate),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),a?.measurementUnit||'',m.recipient||'',m.observation||'']);});
+        this.selected==='purchases'?[String(m.movementDate),a?.name||'',a?.code||'',String(m.amount??0),a?.measurementUnit||'',String(a?.acquisitionPrice??0),String((m.amount??0)*(a?.acquisitionPrice??0)),m.recipient||'',m.observation||'']:[String(m.movementDate),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),a?.measurementUnit||'',m.recipient||'',m.observation||'']);});
     }
     const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
