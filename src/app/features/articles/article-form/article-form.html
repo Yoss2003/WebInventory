@@ -8,7 +8,7 @@
   [activeSection]="currentStep - 1"
   [footerActions]="modalFooterActions"
   [busyActionId]="isSaving ? 'primary' : null"
-  [contentScrollable]="false"
+  [contentScrollable]="true"
   [invDialogMotion]="currentStep + '-' + activeSubTab"
   [invDialogMotionWidth]="currentStep === 1 ? 'min(1080px, calc(100vw - 24px))' : currentStep === 2 ? 'min(950px, calc(100vw - 24px))' : 'min(1040px, calc(100vw - 24px))'"
   (sectionChange)="setStep($event + 1)"
