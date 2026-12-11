@@ -67,6 +67,8 @@ export class CompanyPublicService {
   publicLogoUrl(path: string | null | undefined): string | null {
     const value = (path ?? '').trim();
     if (!value) return null;
+    const filename = value.split(/[?#]/, 1)[0].split('/').pop()?.toLowerCase();
+    if (filename === 'dotnet_bot.png') return null;
     if (/^https?:\/\//i.test(value)) return value;
     if (/^\/{1}(?!\/)/.test(value)) return `${this.apiBaseUrl}${value}`;
     if (/^[a-z0-9][a-z0-9/_\-.]*$/i.test(value) && !value.includes('..')) {
