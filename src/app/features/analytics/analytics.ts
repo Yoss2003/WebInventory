@@ -30,9 +30,11 @@ export class AnalyticsComponent implements OnInit {
   loading=true;
   viewMode:'cards'|'charts'='cards';
   selectedMetric:MetricKind='capital';
-  contentVisible=true;
-  fromDate=this.defaultFrom();
-  toDate=this.dateKey(new Date());
+  draftFromDate=this.defaultWeekStart();
+  draftToDate=this.dateKey(new Date());
+  appliedFromDate=this.draftFromDate;
+  appliedToDate=this.draftToDate;
+  animationPhase=false;
   readonly metricOptions:UiSelectOption[]=[
     {value:'capital',label:'Capital en existencias'},
     {value:'losses',label:'Mermas estimadas'},
@@ -46,17 +48,17 @@ export class AnalyticsComponent implements OnInit {
   load():void{
     this.loading=true;
     forkJoin({articles:this.articlesApi.getArticles(),movements:this.movementsApi.getMovements()}).subscribe({
-      next:r=>{this.articles=r.articles;this.movements=r.movements;this.loading=false;this.animateContent();this.cdr.markForCheck();},
+      next:r=>{this.articles=r.articles;this.movements=r.movements;this.loading=false;this.cdr.markForCheck();},
       error:()=>{this.loading=false;this.toast.error('No se pudo cargar el análisis del inventario.');this.cdr.markForCheck();}
     });
   }
-  get validRange():boolean{return !!this.fromDate&&!!this.toDate&&this.fromDate<=this.toDate;}
+  get validRange():boolean{return !!this.draftFromDate&&!!this.draftToDate&&this.draftFromDate<=this.draftToDate;}
   get inventoryArticles():Article[]{return this.articles.filter(a=>a.inventoryId===this.inventory.activeInventoryId&&a.isActive);}
   get inventoryMovements():Movement[]{const ids=new Set(this.inventoryArticles.map(a=>a.id));return this.movements.filter(m=>ids.has(m.articleId));}
   get dateRangeMovements():Movement[]{
     if(!this.validRange)return [];
-    const start=new Date(this.fromDate+'T00:00:00');
-    const end=new Date(this.toDate+'T23:59:59.999');
+    const start=new Date(this.appliedFromDate+'T00:00:00');
+    const end=new Date(this.appliedToDate+'T23:59:59.999');
     return this.inventoryMovements.filter(m=>{const d=new Date(m.movementDate);return d>=start&&d<=end;});
   }
   get outflows():Movement[]{return this.dateRangeMovements.filter(m=>m.actionId===2);}
@@ -92,8 +94,8 @@ export class AnalyticsComponent implements OnInit {
   }
   get lossBuckets():ChartRow[]{
     if(!this.validRange)return [];
-    const start=new Date(this.fromDate+'T00:00:00');
-    const finish=new Date(this.toDate+'T00:00:00');
+    const start=new Date(this.appliedFromDate+'T00:00:00');
+    const finish=new Date(this.appliedToDate+'T00:00:00');
     const days=Math.max(1,Math.floor((finish.getTime()-start.getTime())/86400000)+1);
     const step=days<=31?1:days<=180?7:30;
     const rows:ChartRow[]=[];
@@ -129,7 +131,7 @@ export class AnalyticsComponent implements OnInit {
     if(this.selectedMetric==='stagnant')return 'Poca salida dentro del periodo · '+this.stagnant.length+' artículos';
     return this.outflows.length+' salidas · '+this.dateLabel;
   }
-  get dateLabel():string{return this.validRange?this.fromDate+' a '+this.toDate:'rango inválido';}
+  get dateLabel():string{return this.appliedFromDate+' a '+this.appliedToDate;}
   get isLineChart():boolean{return this.selectedMetric==='losses';}
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
   get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
@@ -145,11 +147,11 @@ export class AnalyticsComponent implements OnInit {
   private currency(value:number):string{return new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN',maximumFractionDigits:2}).format(value);}
   private quantity(value:number):string{return new Intl.NumberFormat('es-PE',{maximumFractionDigits:2}).format(value);}
   private dateKey(date:Date):string{return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');}
-  private defaultFrom():string{const d=new Date();d.setDate(d.getDate()-29);return this.dateKey(d);}
+  private defaultWeekStart():string{const d=new Date();const weekday=d.getDay()||7;d.setDate(d.getDate()-weekday+1);return this.dateKey(d);}
   onMetricChange(value:unknown):void{if(['capital','losses','critical','margin','stagnant','topProducts'].includes(String(value)))this.selectedMetric=value as MetricKind;this.animateContent();}
   onViewChange(mode:'cards'|'charts'):void{this.viewMode=mode;this.animateContent();}
-  onDateChange():void{this.animateContent();}
-  private animateContent():void{this.contentVisible=false;setTimeout(()=>this.contentVisible=true,0);}
+  applyFilter():void{if(!this.validRange)return;this.appliedFromDate=this.draftFromDate;this.appliedToDate=this.draftToDate;this.animateContent();}
+  private animateContent():void{this.animationPhase=!this.animationPhase;}
   trackById(_i:number,a:Article):number{return a.id;}
   trackByLabel(index:number,row:ChartRow):string{return row.label+'-'+index;}
 }
