@@ -15,7 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class AnalyticsComponent implements OnInit {
   private readonly articlesApi=inject(ArticleService);private readonly movementsApi=inject(MovementService);
   private readonly inventory=inject(InventoryContextService);private readonly toast=inject(ToastService);private readonly cdr=inject(ChangeDetectorRef);
-  articles:Article[]=[];movements:Movement[]=[];loading=true;
+  articles:Article[]=[];movements:Movement[]=[];loading=true;viewMode:'cards'|'charts'='cards';
   ngOnInit():void{this.load();}
   load():void{this.loading=true;forkJoin({articles:this.articlesApi.getArticles(),movements:this.movementsApi.getMovements()}).subscribe({next:r=>{this.articles=r.articles;this.movements=r.movements;this.loading=false;this.cdr.markForCheck();},error:()=>{this.loading=false;this.toast.error('No se pudo cargar el análisis del inventario.');this.cdr.markForCheck();}});}
   get inventoryArticles():Article[]{return this.articles.filter(a=>a.inventoryId===this.inventory.activeInventoryId&&a.isActive);}
