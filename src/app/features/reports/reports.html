@@ -6,7 +6,7 @@
       <button type="button" appUiButton="primary" (click)="export()" [disabled]="loading || !count"><mat-icon>download</mat-icon>Descargar CSV</button>
     </div>
   </header>
-  <section class="report-controls inv-panel">
+  <section class="report-controls">
     <label>Reporte
       <select appUiControl [(ngModel)]="selected" (change)="selected=$any($event.target).value">
         <option *ngFor="let option of reportOptions" [value]="option.id">{{option.label}}</option>
@@ -16,7 +16,7 @@
     <label>Hasta<input appUiControl type="date" [(ngModel)]="toDate" /></label>
     <p>{{loading?'Cargando información…':count+' registros en el periodo seleccionado.'}}</p>
   </section>
-  <section class="report-note inv-panel">
+  <section class="report-note">
     <mat-icon>info</mat-icon>
     <span>Los datos se limitan al inventario activo. El reporte de auditoría solo aparece para usuarios con permiso de consulta global.</span>
   </section>
