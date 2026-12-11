@@ -25,6 +25,12 @@
   transform-origin: top center;
 }
 
+/* Los selectores compartidos muestran tres opciones y desplazan el resto. */
+.inventory-select-options {
+  max-height: 152px !important;
+  overflow-y: auto !important;
+}
+
 /* MatSelect MDC: la clase de cierre se mantiene durante la animación de salida. */
 .inv-standard-select-panel.mdc-menu-surface--open,
 .inv-standard-autocomplete-panel.mat-mdc-autocomplete-visible {
