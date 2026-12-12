@@ -1,0 +1,39 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { API_URL } from '../config/api.config';
+
+export interface SunatConfiguration {
+  environment: 'Beta' | 'Production';
+  invoiceSeries: string;
+  receiptSeries: string;
+  fiscalAddress: string;
+  ubigeo: string;
+  department: string;
+  province: string;
+  district: string;
+  igvRate: number;
+  hasCredentials: boolean;
+  isEnabled: boolean;
+}
+
+export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'igvRate' | 'hasCredentials'> {
+  solUser?: string;
+  solPassword?: string;
+  certificatePfxBase64?: string;
+  certificatePassword?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class SunatBillingService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${API_URL}/SunatBilling`;
+
+  getConfiguration(): Observable<SunatConfiguration> {
+    return this.http.get<SunatConfiguration>(`${this.url}/configuration`);
+  }
+
+  saveConfiguration(body: SaveSunatConfiguration): Observable<SunatConfiguration> {
+    return this.http.put<SunatConfiguration>(`${this.url}/configuration`, body);
+  }
+}
