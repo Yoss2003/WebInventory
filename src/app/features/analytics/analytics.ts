@@ -166,7 +166,8 @@ export class AnalyticsComponent implements OnInit {
   togglePoint(index:number):void{if(this.pointPinned&&this.activePointIndex===index){this.activePointIndex=null;this.pointPinned=false;return;}this.activePointIndex=index;this.pointPinned=true;}
   get activePoint():ChartRow|undefined{return this.activePointIndex===null?undefined:this.chartRows[this.activePointIndex];}
   get tooltipLeft():number{if(this.activePointIndex===null)return 50;return Math.min(88,Math.max(12,this.chartX(this.activePointIndex)/6));}
-  get tooltipTop():number{if(this.activePointIndex===null)return 0;return Math.max(4,this.chartY(this.chartRows[this.activePointIndex]?.value||0)/1.8);}
+  get tooltipTop():number{if(this.activePointIndex===null)return 0;return this.chartY(this.chartRows[this.activePointIndex]?.value||0)/1.8;}
+  get tooltipBelow():boolean{return this.tooltipTop<34;}
 
   trackById(_i:number,a:Article):number{return a.id;}
   trackByLabel(index:number,row:ChartRow):string{return row.label+'-'+index;}
