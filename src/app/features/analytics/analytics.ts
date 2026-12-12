@@ -13,11 +13,15 @@ import { UiControlDirective } from '../../shared/ui/directives/ui-control.direct
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { UiSelectComponent, UiSelectOption } from '../../shared/ui/components/ui-select/ui-select.component';
 import { MatIconModule } from '@angular/material/icon';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 type MetricKind = 'capital'|'losses'|'critical'|'margin'|'stagnant'|'topProducts';
 interface ChartRow { label:string; value:number; detail:string; }
 
-@Component({selector:'app-analytics',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent],templateUrl:'./analytics.html',styleUrl:'./analytics.scss'})
+@Component({selector:'app-analytics',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,MatNativeDateModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent],templateUrl:'./analytics.html',styleUrl:'./analytics.scss'})
 export class AnalyticsComponent implements OnInit {
   private readonly articlesApi=inject(ArticleService);
   private readonly movementsApi=inject(MovementService);
