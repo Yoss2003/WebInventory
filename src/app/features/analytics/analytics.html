@@ -21,6 +21,7 @@
       <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
       <mat-datepicker #toPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
     </mat-form-field>
+    <button type="button" appUiButton="primary" (click)="applyFilter()" [disabled]="!validRange"><mat-icon>filter_alt</mat-icon>Filtrar</button>
     <div class="filter-metric">
       <app-ui-select label="Tipo de artículo" [value]="trackingFilter" [options]="trackingOptions"
         (selectionChange)="onTrackingChange($event.value)"></app-ui-select>
@@ -29,8 +30,6 @@
       <app-ui-select label="Indicador del gráfico" [value]="selectedMetric" [options]="metricOptions"
         (selectionChange)="onMetricChange($event.value)"></app-ui-select>
     </div>
-    <button type="button" appUiButton="primary" (click)="applyFilter()" [disabled]="!validRange"><mat-icon>filter_alt</mat-icon>Filtrar</button>
-    <span class="period-applied" *ngIf="validRange">Aplicado: {{dateLabel}}</span>
     <span class="range-error" *ngIf="!validRange">El rango de fechas no es válido.</span>
   </section>
   <ng-container *ngIf="viewMode==='cards';else chartsView">

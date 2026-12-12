@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { animate, state, style, transition, trigger } from '@angular/animations';
 import { MatIconModule } from '@angular/material/icon';
 import { forkJoin } from 'rxjs';
 import { Article } from '../../core/models/article.model';
@@ -16,7 +17,7 @@ import { downloadXlsx } from '../../shared/utils/xlsx-export';
 
 interface KardexRow { movement: Movement; balance: number; }
 interface KardexGroup { article: Article; rows: KardexRow[]; }
-@Component({selector:'app-kardex',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent],templateUrl:'./kardex.html',styleUrl:'./kardex.scss'})
+@Component({selector:'app-kardex',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent],templateUrl:'./kardex.html',styleUrl:'./kardex.scss',animations:[trigger('detailExpand',[state('collapsed',style({height:'0px',minHeight:'0',opacity:0})),state('expanded',style({height:'*',opacity:1})),transition('expanded <=> collapsed',animate('225ms cubic-bezier(0.4,0.0,0.2,1)'))])]})
 export class KardexComponent implements OnInit {
   private readonly articlesApi=inject(ArticleService);
   private readonly movementsApi=inject(MovementService);

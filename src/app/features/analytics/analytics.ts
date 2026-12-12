@@ -74,7 +74,7 @@ export class AnalyticsComponent implements OnInit {
     const end=this.endOfDay(this.appliedToDate);
     return this.inventoryMovements.filter(m=>{const d=new Date(m.movementDate);return d>=start&&d<=end;});
   }
-  get outflows():Movement[]{return this.dateRangeMovements.filter(m=>m.actionId===2);}
+  get outflows():Movement[]{const ids=new Set(this.chartArticles.map(a=>a.id));return this.dateRangeMovements.filter(m=>m.actionId===2&&ids.has(m.articleId));}
   get chartArticles():Article[]{return this.inventoryArticles.filter(a=>{
     if(this.trackingFilter==='all')return true;
     const mode=String(a.trackingMode??a.tracking??0).toLocaleLowerCase('es');
@@ -84,12 +84,12 @@ export class AnalyticsComponent implements OnInit {
   });}
   get chartOutflows():Movement[]{const ids=new Set(this.chartArticles.map(a=>a.id));return this.dateRangeMovements.filter(m=>m.actionId===2&&ids.has(m.articleId));}
   onTrackingChange(value:unknown):void{if(['all','standard','bulk','serialized'].includes(String(value))){this.trackingFilter=value as TrackingFilter;this.activePointIndex=null;this.animateContent();}}
-  get capital():number{return this.inventoryArticles.reduce((sum,a)=>sum+a.stock*(a.acquisitionPrice||0),0);}
+  get capital():number{return this.chartArticles.reduce((sum,a)=>sum+a.stock*(a.acquisitionPrice||0),0);}
   get losses():number{return this.outflows.reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);}
-  get critical():Article[]{return this.inventoryArticles.filter(a=>a.stock<=5).sort((a,b)=>a.stock-b.stock);}
-  get lowMargin():Article[]{return this.inventoryArticles.filter(a=>!!a.acquisitionPrice&&!!a.salePrice&&(a.salePrice-a.acquisitionPrice)/a.acquisitionPrice<.15);}
-  get stagnant():Article[]{return this.inventoryArticles.filter(a=>this.daysSince(a.registrationDate)>30&&a.stock>=5&&this.outflowFor(a.id)<(String(a.measurementUnit).toLowerCase().includes('kg')?8:5));}
-  get topProducts():{article:Article;value:number}[]{return this.inventoryArticles.map(article=>({article,value:this.outflows.filter(m=>m.articleId===article.id).reduce((sum,m)=>sum+(m.amount||0)*(m.salePrice||article.salePrice||0),0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);}
+  get critical():Article[]{return this.chartArticles.filter(a=>a.stock<=5).sort((a,b)=>a.stock-b.stock);}
+  get lowMargin():Article[]{return this.chartArticles.filter(a=>!!a.acquisitionPrice&&!!a.salePrice&&(a.salePrice-a.acquisitionPrice)/a.acquisitionPrice<.15);}
+  get stagnant():Article[]{return this.chartArticles.filter(a=>this.daysSince(a.registrationDate)>30&&a.stock>=5&&this.outflowFor(a.id)<(String(a.measurementUnit).toLowerCase().includes('kg')?8:5));}
+  get topProducts():{article:Article;value:number}[]{return this.chartArticles.map(article=>({article,value:this.outflows.filter(m=>m.articleId===article.id).reduce((sum,m)=>sum+(m.amount||0)*(m.salePrice||article.salePrice||0),0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);}
   article(id:number):Article|undefined{return this.articles.find(a=>a.id===id);}
   private outflowFor(id:number):number{return this.outflows.filter(m=>m.articleId===id).reduce((sum,m)=>sum+(m.amount||0),0);}
   private daysSince(value?:string):number{return value?Math.floor((Date.now()-new Date(value).getTime())/86400000):0;}

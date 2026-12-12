@@ -23,13 +23,17 @@ import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-em
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
 import { downloadXlsx } from '../../shared/utils/xlsx-export';
 import { MatIconModule } from '@angular/material/icon';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 type ReportKind = 'movements' | 'purchases' | 'employees' | 'audit';
 interface AuditRow { id:number; logDate?:string|null; username:string; moduleName:string; actionName:string; detail?:string|null; }
 
 @Component({
   selector:'app-reports', standalone:true,
-  imports:[CommonModule,FormsModule,MatIconModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent,UiTablePanelComponent,UiPaginationComponent,UiTableEmptyRowComponent,UiTablePagingDirective],
+  imports:[CommonModule,FormsModule,MatIconModule,MatNativeDateModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent,UiTablePanelComponent,UiPaginationComponent,UiTableEmptyRowComponent,UiTablePagingDirective],
   templateUrl:'./reports.html', styleUrl:'./reports.scss'
 })
 export class ReportsComponent implements OnInit {
