@@ -13,8 +13,8 @@
     <button type="button" appUiButton="secondary" (click)="selectVisible()" [disabled]="!groups.length">Seleccionar visibles</button>
   </section>
   <p class="kardex-loading" *ngIf="loading">Cargando Kárdex…</p>
-  <p class="kardex-empty" *ngIf="!loading&&!groups.length">No hay artículos con movimientos en este inventario.</p>
-  <article class="kardex-group" *ngFor="let group of groups">
+  <p class="kardex-empty" *ngIf="!loading&&!groups.length">No hay artículos en este inventario.</p>
+  <article class="kardex-group" *ngFor="let group of filteredGroups;trackBy:trackGroup">
     <header class="kardex-group-heading">
       <label class="kardex-check"><input type="checkbox" [checked]="isSelected(group.article.id)" (change)="toggleSelected(group.article.id)" /><span>Seleccionar</span></label>
       <button type="button" class="kardex-toggle" (click)="toggleExpanded(group.article.id)" [attr.aria-expanded]="expandedIds.has(group.article.id)">
@@ -23,7 +23,7 @@
         <mat-icon>{{expandedIds.has(group.article.id)?'expand_less':'chevron_right'}}</mat-icon>
       </button>
     </header>
-    <div class="kardex-table-expand" [@detailExpand]="expandedIds.has(group.article.id)?'expanded':'collapsed'"><div class="kardex-table-wrap">
+    <div class="kardex-table-expand" *ngIf="expandedIds.has(group.article.id)" [@detailExpand]="'expanded'"><div class="kardex-table-wrap">
       <table>
         <thead><tr><th>Fecha</th><th>Movimiento</th><th>Cantidad</th><th>Saldo</th><th>Destinatario</th><th>Observación</th></tr></thead>
         <tbody>
