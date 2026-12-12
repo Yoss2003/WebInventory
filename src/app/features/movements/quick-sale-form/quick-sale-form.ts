@@ -99,6 +99,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
 
   // Consulta optativa de identidad: no crea automáticamente un cliente.
   documentType: 'RUC' | 'DNI' = 'RUC';
+  readonly igvRate = 18;
   rucQuery = '';
   dniQuery = '';
   loadingRuc = false;
@@ -147,6 +148,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     articleId: [null as number | null, Validators.required],
     quantity: [1, [Validators.required, Validators.min(0.01)]],
     unitPrice: [0, [Validators.required, Validators.min(0)]],
+    cpeType: ['', Validators.required],
     customerName: ['Público general'],
     customerId: [null as number | null],
     customerBenefitId: [null as number | null],
@@ -293,9 +295,19 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       : '';
   }
 
+  get cpeIdentityError(): string {
+    if (!this.form.controls.cpeType.value) return 'Selecciona boleta o factura.';
+    if (this.form.controls.cpeType.value === '01' &&
+      (this.documentType !== 'RUC' || !/^\\d{11}$/.test(this.documentQuery) ||
+       !this.form.controls.customerName.value?.trim() ||
+       this.form.controls.customerName.value.trim().toLocaleLowerCase('es') === 'público general'))
+      return 'Para emitir factura, ingresa un RUC de 11 dígitos y la razón social.';
+    return '';
+  }
+
   get canAdvanceCustomer(): boolean {
     return !!this.form.controls.customerName.value?.trim() && !this.customerBenefitsLoading &&
-      !this.benefitValidationMessage;
+      !this.benefitValidationMessage && !this.cpeIdentityError;
   }
   
   get canSubmit(): boolean {
@@ -367,8 +379,16 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       Number(this.form.controls.unitPrice.value);
   }
 
-  get total(): number {
+  get taxableBase(): number {
     return Math.max(0, Math.round((this.subtotal - this.benefitDiscountAmount) * 100) / 100);
+  }
+
+  get igvAmount(): number {
+    return Math.round(this.taxableBase * this.igvRate) / 100;
+  }
+
+  get total(): number {
+    return Math.round((this.taxableBase + this.igvAmount) * 100) / 100;
   }
 
   get trackingLabel(): string {
@@ -922,6 +942,12 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       customerName: data.customerName || '',
       customerId: data.customerId ? Number(data.customerId) : undefined,
       customerBenefitId: data.customerBenefitId ? Number(data.customerBenefitId) : undefined,
+      cpeType: data.cpeType || undefined,
+      buyerDocumentType: this.documentQuery ? (this.documentType === 'RUC' ? '6' : '1') :
+        (this.selectedCustomer?.documentNumber?.length === 11 ? '6' :
+          this.selectedCustomer?.documentNumber?.length === 8 ? '1' : undefined),
+      buyerDocumentNumber: this.documentQuery || this.selectedCustomer?.documentNumber || undefined,
+      buyerAddress: this.selectedCustomer?.address || undefined,
       paymentMethod: this.effectivePaymentMethod,
       notes: data.notes || '',
       operationKey: crypto.randomUUID(),
