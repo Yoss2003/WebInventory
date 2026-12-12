@@ -41,6 +41,8 @@ export class AnalyticsComponent implements OnInit {
   animationPhase=false;
   activePointIndex:number|null=null;
   pointPinned=false;
+  tooltipVisible=false;
+  private hidePointTimer:ReturnType<typeof setTimeout>|null=null;
   readonly metricOptions:UiSelectOption[]=[
     {value:'capital',label:'Capital en existencias'},
     {value:'losses',label:'Mermas estimadas'},
@@ -103,7 +105,7 @@ export class AnalyticsComponent implements OnInit {
     const start=this.startOfDay(this.appliedFromDate);
     const finish=this.startOfDay(this.appliedToDate);
     const days=Math.max(1,Math.floor((finish.getTime()-start.getTime())/86400000)+1);
-    const step=Math.max(days<=31?1:days<=180?7:30,Math.ceil(days/36));
+    const step=Math.max(days<=31?1:days<=180?7:30,Math.ceil(days/20));
     const rows:ChartRow[]=[];
     for(let offset=0;offset<days;offset+=step){
       const bucketStart=new Date(start.getFullYear(),start.getMonth(),start.getDate()+offset);
@@ -143,12 +145,12 @@ export class AnalyticsComponent implements OnInit {
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
   get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
   get lineLength():number{const rows=this.chartRows;let length=0;for(let i=1;i<rows.length;i++){const dx=this.chartX(i)-this.chartX(i-1);const dy=this.chartY(rows[i].value)-this.chartY(rows[i-1].value);length+=Math.sqrt(dx*dx+dy*dy);}return Math.max(1,length);}
-  get lineAnimationDelay():number{return Math.max(350,(this.chartRows.length-1)*45+460);}
+  get lineAnimationDelay():number{return this.chartRows.length*150+80;}
   chartX(index:number):number{return this.chartRows.length<=1?300:index*600/(this.chartRows.length-1);}
   chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*120;}
   pointLeft(index:number):number{return this.chartX(index)/6;}
   pointTop(index:number):number{return this.chartY(this.chartRows[index]?.value||0)/1.8;}
-  pointDelay(index:number):number{return index*45;}
+  pointDelay(index:number):number{return index*150;}
   barWidth(value:number):number{return Math.max(1,value/(this.maxChartValue||1)*100);}
   showLineLabel(index:number):boolean{return this.chartRows.length<=14||index%Math.ceil(this.chartRows.length/10)===0;}
   displayValue(value:number):string{
@@ -162,13 +164,14 @@ export class AnalyticsComponent implements OnInit {
   private startOfDay(date:Date):Date{return new Date(date.getFullYear(),date.getMonth(),date.getDate());}
   private endOfDay(date:Date):Date{return new Date(date.getFullYear(),date.getMonth(),date.getDate(),23,59,59,999);}
   private defaultWeekStart():Date{const d=new Date();const weekday=d.getDay()||7;d.setDate(d.getDate()-weekday+1);return this.startOfDay(d);}
-  onMetricChange(value:unknown):void{if(['capital','losses','critical','margin','stagnant','topProducts'].includes(String(value))){this.selectedMetric=value as MetricKind;this.activePointIndex=null;this.pointPinned=false;}this.animateContent();}
+  onMetricChange(value:unknown):void{if(['capital','losses','critical','margin','stagnant','topProducts'].includes(String(value))){this.selectedMetric=value as MetricKind;this.activePointIndex=null;this.pointPinned=false;this.tooltipVisible=false;}this.animateContent();}
   onViewChange(mode:'cards'|'charts'):void{this.viewMode=mode;this.animateContent();}
-  applyFilter():void{if(!this.validRange)return;this.appliedFromDate=this.startOfDay(this.draftFromDate);this.appliedToDate=this.startOfDay(this.draftToDate);this.activePointIndex=null;this.pointPinned=false;this.animateContent();}
+  applyFilter():void{if(!this.validRange)return;this.appliedFromDate=this.startOfDay(this.draftFromDate);this.appliedToDate=this.startOfDay(this.draftToDate);this.activePointIndex=null;this.pointPinned=false;this.tooltipVisible=false;this.animateContent();}
   private animateContent():void{this.animationPhase=!this.animationPhase;}
-  showPoint(index:number):void{this.activePointIndex=index;this.pointPinned=false;}
-  hidePoint():void{if(!this.pointPinned)this.activePointIndex=null;}
-  togglePoint(index:number):void{if(this.pointPinned&&this.activePointIndex===index){this.activePointIndex=null;this.pointPinned=false;return;}this.activePointIndex=index;this.pointPinned=true;}
+  showPoint(index:number):void{if(this.hidePointTimer){clearTimeout(this.hidePointTimer);this.hidePointTimer=null;}this.activePointIndex=index;this.pointPinned=false;this.tooltipVisible=true;}
+  hidePoint():void{if(this.pointPinned||this.activePointIndex===null)return;const index=this.activePointIndex;this.tooltipVisible=false;if(this.hidePointTimer)clearTimeout(this.hidePointTimer);this.hidePointTimer=setTimeout(()=>{if(!this.pointPinned&&this.activePointIndex===index)this.activePointIndex=null;this.hidePointTimer=null;this.cdr.markForCheck();},210);}
+  closePoint():void{this.pointPinned=false;this.hidePoint();}
+  togglePoint(index:number):void{if(this.pointPinned&&this.activePointIndex===index){this.closePoint();return;}if(this.hidePointTimer){clearTimeout(this.hidePointTimer);this.hidePointTimer=null;}this.activePointIndex=index;this.pointPinned=true;this.tooltipVisible=true;}
   get activePoint():ChartRow|undefined{return this.activePointIndex===null?undefined:this.chartRows[this.activePointIndex];}
   get tooltipLeft():number{if(this.activePointIndex===null)return 50;return this.pointLeft(this.activePointIndex);}
   get tooltipTop():number{if(this.activePointIndex===null)return 0;return this.chartY(this.chartRows[this.activePointIndex]?.value||0)/1.8;}
