@@ -293,6 +293,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     }
   }
 
+  onSunatUbigeoInput(value: string): void {
+    this.sunatForm.ubigeo = value.replace(/\\D/g, '').slice(0, 6);
+  }
+
   onSunatEnvironmentChange(value: UiSelectValue): void {
     this.sunatForm.environment = value === 'Production' ? 'Production' : 'Beta';
   }
