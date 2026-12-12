@@ -144,7 +144,6 @@ export class AnalyticsComponent implements OnInit {
   get isLineChart():boolean{return this.selectedMetric==='losses';}
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
   get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
-  get lineLength():number{const rows=this.chartRows;let length=0;for(let i=1;i<rows.length;i++){const dx=this.chartX(i)-this.chartX(i-1);const dy=this.chartY(rows[i].value)-this.chartY(rows[i-1].value);length+=Math.sqrt(dx*dx+dy*dy);}return Math.max(1,length);}
   get lineAnimationDelay():number{return this.chartRows.length*150+80;}
   chartX(index:number):number{return this.chartRows.length<=1?300:index*600/(this.chartRows.length-1);}
   chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*120;}
