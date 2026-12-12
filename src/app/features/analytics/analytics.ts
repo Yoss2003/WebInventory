@@ -142,8 +142,13 @@ export class AnalyticsComponent implements OnInit {
   get isLineChart():boolean{return this.selectedMetric==='losses';}
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
   get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
+  get lineLength():number{const rows=this.chartRows;let length=0;for(let i=1;i<rows.length;i++){const dx=this.chartX(i)-this.chartX(i-1);const dy=this.chartY(rows[i].value)-this.chartY(rows[i-1].value);length+=Math.sqrt(dx*dx+dy*dy);}return Math.max(1,length);}
+  get lineAnimationDelay():number{return Math.max(350,(this.chartRows.length-1)*45+440);}
   chartX(index:number):number{return this.chartRows.length<=1?300:index*600/(this.chartRows.length-1);}
-  chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*120;}
+  chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*90;}
+  pointLeft(index:number):number{return this.chartX(index)/6;}
+  pointTop(index:number):number{return this.chartY(this.chartRows[index]?.value||0)/1.8;}
+  pointDelay(index:number):number{return index*45;}
   barWidth(value:number):number{return Math.max(1,value/(this.maxChartValue||1)*100);}
   showLineLabel(index:number):boolean{return this.chartRows.length<=14||index%Math.ceil(this.chartRows.length/10)===0;}
   displayValue(value:number):string{
@@ -165,9 +170,10 @@ export class AnalyticsComponent implements OnInit {
   hidePoint():void{if(!this.pointPinned)this.activePointIndex=null;}
   togglePoint(index:number):void{if(this.pointPinned&&this.activePointIndex===index){this.activePointIndex=null;this.pointPinned=false;return;}this.activePointIndex=index;this.pointPinned=true;}
   get activePoint():ChartRow|undefined{return this.activePointIndex===null?undefined:this.chartRows[this.activePointIndex];}
-  get tooltipLeft():number{if(this.activePointIndex===null)return 50;return Math.min(88,Math.max(12,this.chartX(this.activePointIndex)/6));}
-  get tooltipTop():number{if(this.activePointIndex===null)return 0;return this.chartY(this.chartRows[this.activePointIndex]?.value||0)/1.8;}
-  get tooltipBelow():boolean{return this.tooltipTop<34;}
+  get tooltipLeft():number{if(this.activePointIndex===null)return 50;return this.pointLeft(this.activePointIndex);}
+  get tooltipTop():number{if(this.activePointIndex===null)return 0;return this.pointTop(this.activePointIndex);}
+  get tooltipAlign(): 'left'|'center'|'right'{if(this.tooltipLeft<15)return 'left';if(this.tooltipLeft>85)return 'right';return 'center';}
+  get tooltipBelow():boolean{return this.tooltipTop<42;}
 
   trackById(_i:number,a:Article):number{return a.id;}
   trackByLabel(index:number,row:ChartRow):string{return row.label+'-'+index;}
