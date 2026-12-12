@@ -393,6 +393,108 @@
 
 
 
+          <section class="company-settings-subsection" aria-labelledby="company-sunat-title">
+            <h3 id="company-sunat-title">Facturación electrónica SUNAT</h3>
+            <p>La emisión automática requiere los datos fiscales de la empresa, una serie autorizada y el certificado digital.</p>
+            <small *ngIf="sunatConfiguration?.hasCredentials" role="status">Credenciales guardadas y protegidas en el servidor. Por seguridad no se vuelven a mostrar.</small>
+            <small *ngIf="!sunatConfiguration?.hasCredentials" role="status">Falta registrar las credenciales SOL y el certificado digital.</small>
+
+            <div *ngIf="sunatLoading" role="status">Cargando configuración SUNAT...</div>
+            <div *ngIf="sunatError" class="preferences-error" role="alert">{{ sunatError }}</div>
+
+            <div class="preferences-grid company-fields-grid">
+              <div class="preferences-field">
+                <label for="sunat-environment">Ambiente</label>
+                <app-ui-select id="sunat-environment" [value]="sunatForm.environment"
+                  [options]="sunatEnvironmentOptions" ariaLabel="Ambiente SUNAT"
+                  (valueChange)="onSunatEnvironmentChange($event)" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-invoice-series">Serie de factura</label>
+                <input appUiControl id="sunat-invoice-series" maxlength="4"
+                  [value]="sunatForm.invoiceSeries"
+                  (input)="sunatForm.invoiceSeries = $any($event.target).value.toUpperCase()" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-receipt-series">Serie de boleta</label>
+                <input appUiControl id="sunat-receipt-series" maxlength="4"
+                  [value]="sunatForm.receiptSeries"
+                  (input)="sunatForm.receiptSeries = $any($event.target).value.toUpperCase()" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-ubigeo">Ubigeo fiscal</label>
+                <input appUiControl id="sunat-ubigeo" inputmode="numeric" maxlength="6"
+                  [value]="sunatForm.ubigeo"
+                  (input)="sunatForm.ubigeo = $any($event.target).value.replace(/\\D/g, '').slice(0, 6)" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-department">Departamento</label>
+                <input appUiControl id="sunat-department" maxlength="30" [value]="sunatForm.department"
+                  (input)="sunatForm.department = $any($event.target).value" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-province">Provincia</label>
+                <input appUiControl id="sunat-province" maxlength="30" [value]="sunatForm.province"
+                  (input)="sunatForm.province = $any($event.target).value" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-district">Distrito</label>
+                <input appUiControl id="sunat-district" maxlength="30" [value]="sunatForm.district"
+                  (input)="sunatForm.district = $any($event.target).value" />
+              </div>
+              <div class="preferences-field preferences-field--wide">
+                <label for="sunat-address">Dirección fiscal</label>
+                <input appUiControl id="sunat-address" maxlength="100" [value]="sunatForm.fiscalAddress"
+                  (input)="sunatForm.fiscalAddress = $any($event.target).value" />
+              </div>
+            </div>
+
+            <div class="preferences-grid company-fields-grid sunat-credentials-grid">
+              <div class="preferences-field">
+                <label for="sunat-sol-user">Usuario SOL secundario</label>
+                <input appUiControl id="sunat-sol-user" autocomplete="off" maxlength="32"
+                  [value]="sunatForm.solUser"
+                  (input)="sunatForm.solUser = $any($event.target).value" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-sol-password">Clave SOL secundaria</label>
+                <input appUiControl id="sunat-sol-password" type="password" autocomplete="new-password"
+                  maxlength="128" [value]="sunatForm.solPassword"
+                  (input)="sunatForm.solPassword = $any($event.target).value" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-pfx">Certificado digital (.pfx)</label>
+                <input appUiControl id="sunat-pfx" type="file" accept=".pfx,application/x-pkcs12"
+                  (change)="onSunatCertificateSelected($event)" />
+                <small *ngIf="certificateFileName">{{ certificateFileName }}</small>
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-pfx-password">Clave del certificado</label>
+                <input appUiControl id="sunat-pfx-password" type="password" autocomplete="new-password"
+                  maxlength="128" [value]="sunatForm.certificatePassword"
+                  (input)="sunatForm.certificatePassword = $any($event.target).value" />
+              </div>
+            </div>
+
+            <label class="preferences-toggle">
+              <input type="checkbox" [checked]="sunatForm.isEnabled"
+                (change)="sunatForm.isEnabled = $any($event.target).checked" />
+              <span class="preferences-toggle__copy">
+                <strong>Habilitar emisión automática</strong>
+                <small>Actívala solo cuando el certificado y las credenciales correspondan al ambiente elegido.</small>
+              </span>
+            </label>
+
+            <div class="company-settings-footer">
+              <span>IGV aplicado: 18%</span>
+              <button type="button" appUiButton="primary" (click)="saveSunatConfiguration()"
+                [disabled]="sunatLoading || sunatSaving"
+                [uiButtonLoading]="sunatSaving" [uiButtonLoadingText]="'Guardando...'">
+                Guardar configuración SUNAT
+              </button>
+            </div>
+          </section>
+
           <footer class="company-settings-footer">
             <span class="preferences-change-hint" *ngIf="companyHasChanges">Tienes cambios empresariales sin guardar.</span>
             <button type="button" appUiButton="primary" (click)="saveCompanySettings()"
