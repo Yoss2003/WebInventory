@@ -56,7 +56,7 @@
             <div class="line-plot">
               <svg viewBox="0 0 600 180" preserveAspectRatio="none">
                 <line x1="0" y1="25" x2="600" y2="25"></line><line x1="0" y1="85" x2="600" y2="85"></line><line x1="0" y1="148" x2="600" y2="148"></line>
-                <polyline [attr.points]="linePoints" [style.animation-delay.ms]="lineAnimationDelay"></polyline>
+                <polyline [attr.points]="linePoints" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" [style.animation-delay.ms]="lineAnimationDelay" [style.animation-duration.ms]="lineAnimationDuration"></polyline>
               </svg>
               <button class="line-chart-point" *ngFor="let row of chartRows;let i=index;trackBy:trackByLabel"
                 type="button" [style.left.%]="pointLeft(i)" [style.top.%]="pointTop(i)" [style.animation-delay.ms]="pointDelay(i)"

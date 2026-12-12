@@ -105,7 +105,7 @@ export class AnalyticsComponent implements OnInit {
     const start=this.startOfDay(this.appliedFromDate);
     const finish=this.startOfDay(this.appliedToDate);
     const days=Math.max(1,Math.floor((finish.getTime()-start.getTime())/86400000)+1);
-    const step=Math.max(days<=31?1:days<=180?7:30,Math.ceil(days/20));
+    const step=Math.max(days<=31?1:days<=180?7:30,Math.ceil(days/14));
     const rows:ChartRow[]=[];
     for(let offset=0;offset<days;offset+=step){
       const bucketStart=new Date(start.getFullYear(),start.getMonth(),start.getDate()+offset);
@@ -144,12 +144,14 @@ export class AnalyticsComponent implements OnInit {
   get isLineChart():boolean{return this.selectedMetric==='losses';}
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
   get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
-  get lineAnimationDelay():number{return this.chartRows.length*150+80;}
+  get pointSequenceDuration():number{return Math.min(1400,this.chartRows.length*100);}
+  get lineAnimationDelay():number{return this.pointSequenceDuration+50;}
+  get lineAnimationDuration():number{return this.pointSequenceDuration;}
   chartX(index:number):number{return this.chartRows.length<=1?300:index*600/(this.chartRows.length-1);}
   chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*120;}
   pointLeft(index:number):number{return this.chartX(index)/6;}
   pointTop(index:number):number{return this.chartY(this.chartRows[index]?.value||0)/1.8;}
-  pointDelay(index:number):number{return index*150;}
+  pointDelay(index:number):number{return index*100;}
   barWidth(value:number):number{return Math.max(1,value/(this.maxChartValue||1)*100);}
   showLineLabel(index:number):boolean{return this.chartRows.length<=14||index%Math.ceil(this.chartRows.length/10)===0;}
   displayValue(value:number):string{
