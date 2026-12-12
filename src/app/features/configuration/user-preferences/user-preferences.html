@@ -531,9 +531,9 @@
                       <td>{{ item.responseMessage || item.lastError || 'Sin respuesta todavía' }}</td>
                       <td>{{ item.attemptCount }}</td>
                       <td>
-                        <button *ngIf="item.acceptedAtUtc" type="button" appUiButton="secondary"
+                        <button *ngIf="item.hasCdr" type="button" appUiButton="secondary"
                           (click)="downloadSunatCdr(item)">Descargar CDR</button>
-                        <span *ngIf="!item.acceptedAtUtc">—</span>
+                        <span *ngIf="!item.hasCdr">—</span>
                       </td>
                     </tr>
                   </tbody>
