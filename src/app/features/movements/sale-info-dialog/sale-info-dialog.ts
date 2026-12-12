@@ -19,6 +19,9 @@ export interface SaleInfoDialogData {
   buyerName?: string;
   quantity?: number;
   unitPrice?: number;
+  taxableBase?: number;
+  igvAmount?: number;
+  cpeType?: string;
   total?: number;
   paymentMethod?: string;
   walletProvider?: string;
