@@ -7,12 +7,26 @@
       <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading"><mat-icon>refresh</mat-icon>Actualizar</button>
     </div>
   </header>
-  <section class="analysis-filters" aria-label="Periodo del análisis">
-    <mat-icon>date_range</mat-icon><strong>Periodo para movimientos</strong>
-    <label>Desde<input appUiControl type="date" [(ngModel)]="draftFromDate" /></label>
-    <label>Hasta<input appUiControl type="date" [(ngModel)]="draftToDate" /></label>
+  <section class="analysis-filters" aria-label="Periodo e indicador del análisis">
+    <div class="filter-heading"><mat-icon>date_range</mat-icon><strong>Periodo</strong></div>
+    <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
+      <mat-label>Desde</mat-label>
+      <input matInput [matDatepicker]="fromPicker" [(ngModel)]="draftFromDate" />
+      <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+      <mat-datepicker #fromPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
+      <mat-label>Hasta</mat-label>
+      <input matInput [matDatepicker]="toPicker" [(ngModel)]="draftToDate" />
+      <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+      <mat-datepicker #toPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
+    </mat-form-field>
+    <div class="filter-metric">
+      <app-ui-select label="Indicador del gráfico" [value]="selectedMetric" [options]="metricOptions"
+        (selectionChange)="onMetricChange($event.value)"></app-ui-select>
+    </div>
     <button type="button" appUiButton="primary" (click)="applyFilter()" [disabled]="!validRange"><mat-icon>filter_alt</mat-icon>Filtrar</button>
-    <span *ngIf="validRange">Periodo aplicado: {{dateLabel}}.</span>
+    <span class="period-applied" *ngIf="validRange">Aplicado: {{dateLabel}}</span>
     <span class="range-error" *ngIf="!validRange">El rango de fechas no es válido.</span>
   </section>
   <ng-container *ngIf="viewMode==='cards';else chartsView">
@@ -30,10 +44,6 @@
       </section>
   </ng-container>
   <ng-template #chartsView>
-    <section class="chart-controls">
-      <label>Indicador que quieres ver<app-ui-select [value]="selectedMetric" [options]="metricOptions" ariaLabel="Indicador del gráfico" (selectionChange)="onMetricChange($event.value)"></app-ui-select></label>
-      <span>Elige cualquiera de los indicadores que aparecen en las tarjetas.</span>
-    </section>
       <section class="chart-layout animated-content" [class.animation-a]="animationPhase" [class.animation-b]="!animationPhase">
         <article class="chart-card">
           <header class="chart-heading">
@@ -41,23 +51,33 @@
             <div class="chart-total"><strong>{{metricTotalLabel}}</strong><span>{{metricContext}}</span></div>
           </header>
           <p class="empty-chart" *ngIf="!chartRows.length">No hay datos para este indicador en el periodo seleccionado.</p>
-          <div class="line-chart" *ngIf="isLineChart&&chartRows.length" role="img" [attr.aria-label]="metricName+' durante '+dateLabel">
+          <div class="line-chart" *ngIf="isLineChart&&chartRows.length" [attr.aria-label]="metricName+' durante '+dateLabel">
             <div class="chart-scale"><span>{{displayValue(maxChartValue)}}</span><span>{{displayValue(maxChartValue/2)}}</span><span>{{displayValue(0)}}</span></div>
-            <svg viewBox="0 0 600 180" preserveAspectRatio="none">
-              <line x1="0" y1="25" x2="600" y2="25"></line><line x1="0" y1="85" x2="600" y2="85"></line><line x1="0" y1="148" x2="600" y2="148"></line>
-              <polyline pathLength="1" [attr.points]="linePoints"></polyline>
-              <circle *ngFor="let row of chartRows;let i=index;trackBy:trackByLabel" [attr.cx]="chartX(i)" [attr.cy]="chartY(row.value)" r="4"><title>{{row.label}}: {{displayValue(row.value)}}</title></circle>
-            </svg>
+            <div class="line-plot">
+              <svg viewBox="0 0 600 180" preserveAspectRatio="none">
+                <line x1="0" y1="25" x2="600" y2="25"></line><line x1="0" y1="85" x2="600" y2="85"></line><line x1="0" y1="148" x2="600" y2="148"></line>
+                <polyline [attr.points]="linePoints"></polyline>
+                <circle *ngFor="let row of chartRows;let i=index;trackBy:trackByLabel"
+                  [attr.cx]="chartX(i)" [attr.cy]="chartY(row.value)" r="5"
+                  role="button" tabindex="0"
+                  [attr.aria-label]="row.label+': '+displayValue(row.value)+'. '+row.detail"
+                  [attr.title]="row.label+': '+displayValue(row.value)+' · '+row.detail"
+                  (mouseenter)="showPoint(i)" (mouseleave)="hidePoint()"
+                  (focus)="showPoint(i)" (blur)="hidePoint()" (click)="togglePoint(i)"
+                  (keydown.escape)="activePointIndex=null"><title>{{row.label}}: {{displayValue(row.value)}} · {{row.detail}}</title>
+                </circle>
+              </svg>
+              <div class="chart-point-tooltip" *ngIf="activePoint as point"
+                [style.left.%]="tooltipLeft" [style.top.%]="tooltipTop" role="tooltip">
+                <strong>{{point.label}}</strong><span>{{displayValue(point.value)}}</span><small>{{point.detail}}</small>
+              </div>
+            </div>
             <div class="line-labels"><span *ngFor="let row of chartRows;let i=index" [class.hide-label]="!showLineLabel(i)">{{row.label}}</span></div>
           </div>
           <div class="bar-chart" *ngIf="!isLineChart&&chartRows.length">
             <div class="bar-row" *ngFor="let row of chartRows;trackBy:trackByLabel" [title]="row.detail">
               <span class="bar-name">{{row.label}}</span><div class="bar-track"><i [style.width.%]="barWidth(row.value)"></i></div><strong>{{displayValue(row.value)}}</strong>
             </div>
-          </div>
-          <div class="chart-details" *ngIf="chartRows.length">
-            <h3>Detalle incluido</h3>
-            <div class="chart-detail-row" *ngFor="let row of chartRows;trackBy:trackByLabel"><span>{{row.label}}</span><strong>{{displayValue(row.value)}}</strong><small>{{row.detail}}</small></div>
           </div>
         </article>
       </section>
