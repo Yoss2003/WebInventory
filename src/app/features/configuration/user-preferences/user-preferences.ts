@@ -102,6 +102,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     environment: 'Beta',
     invoiceSeries: 'F001',
     receiptSeries: 'B001',
+    nextInvoiceNumber: 1,
+    nextReceiptNumber: 1,
     fiscalAddress: '',
     ubigeo: '',
     department: '',
@@ -297,6 +299,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     this.sunatForm.ubigeo = value.replace(/\D/g, '').slice(0, 6);
   }
 
+  onSunatNextNumberChange(kind: 'invoice' | 'receipt', value: string): void {
+    const number = Number(value);
+    const normalized = Number.isInteger(number) && number > 0 ? number : 1;
+    if (kind === 'invoice') this.sunatForm.nextInvoiceNumber = normalized;
+    else this.sunatForm.nextReceiptNumber = normalized;
+  }
+
   onSunatEnvironmentChange(value: UiSelectValue): void {
     this.sunatForm.environment = value === 'Production' ? 'Production' : 'Beta';
   }
@@ -317,6 +326,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
           environment: config.environment,
           invoiceSeries: config.invoiceSeries,
           receiptSeries: config.receiptSeries,
+          nextInvoiceNumber: config.nextInvoiceNumber,
+          nextReceiptNumber: config.nextReceiptNumber,
           fiscalAddress: config.fiscalAddress,
           ubigeo: config.ubigeo,
           department: config.department,
@@ -397,6 +408,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       district: form.district.trim(),
       invoiceSeries: form.invoiceSeries.trim().toUpperCase(),
       receiptSeries: form.receiptSeries.trim().toUpperCase(),
+      nextInvoiceNumber: form.nextInvoiceNumber,
+      nextReceiptNumber: form.nextReceiptNumber,
       solUser: hasNewCredentials ? form.solUser?.trim() : undefined,
       solPassword: hasNewCredentials ? form.solPassword : undefined,
       certificatePfxBase64: hasNewCredentials ? form.certificatePfxBase64 : undefined,
@@ -415,6 +428,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
           environment: config.environment,
           invoiceSeries: config.invoiceSeries,
           receiptSeries: config.receiptSeries,
+          nextInvoiceNumber: config.nextInvoiceNumber,
+          nextReceiptNumber: config.nextReceiptNumber,
           fiscalAddress: config.fiscalAddress,
           ubigeo: config.ubigeo,
           department: config.department,
