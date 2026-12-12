@@ -100,6 +100,10 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   // Consulta optativa de identidad: no crea automáticamente un cliente.
   documentType: 'RUC' | 'DNI' = 'RUC';
   readonly igvRate = 18;
+  readonly cpeOptions: UiSelectOption[] = [
+    { value: '03', label: 'Boleta de venta' },
+    { value: '01', label: 'Factura' }
+  ];
   rucQuery = '';
   dniQuery = '';
   loadingRuc = false;
