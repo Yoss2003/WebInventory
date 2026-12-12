@@ -23,7 +23,7 @@ import {
 } from '../../../core/services/user-preferences';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserSecurityService, TwoFactorSetup } from '../../../core/services/user-security.service';
-import { SunatBillingService, SunatConfiguration, SaveSunatConfiguration } from '../../../core/services/sunat-billing';
+import { SunatBillingService, SunatConfiguration, SaveSunatConfiguration, SunatDocumentStatus } from '../../../core/services/sunat-billing';
 
 interface CompanySettingsForm {
   applyLateFee: boolean;
@@ -97,6 +97,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   sunatSaving = false;
   sunatError = '';
   sunatConfiguration: SunatConfiguration | null = null;
+  sunatDocuments: SunatDocumentStatus[] = [];
+  sunatDocumentsLoading = false;
   certificateFileName = '';
   sunatForm: SaveSunatConfiguration = {
     environment: 'Beta',
@@ -322,6 +324,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: config => {
         this.sunatConfiguration = config;
+        this.loadSunatDocuments();
         this.sunatForm = {
           environment: config.environment,
           invoiceSeries: config.invoiceSeries,
@@ -345,6 +348,49 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
           'No se pudo cargar la configuración de SUNAT.');
         this.toast.error(this.sunatError, 'Facturación electrónica');
       }
+    });
+  }
+
+  loadSunatDocuments(): void {
+    this.sunatDocumentsLoading = true;
+    this.sunatApi.getDocuments().pipe(
+      timeout(15000),
+      finalize(() => {
+        this.sunatDocumentsLoading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: documents => this.sunatDocuments = documents,
+      error: () => this.toast.error('No se pudo consultar el estado de los comprobantes SUNAT.', 'Facturación electrónica')
+    });
+  }
+
+  sunatStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      Pending: 'Pendiente de configuración',
+      WaitingConfiguration: 'Esperando configuración',
+      Queued: 'En cola',
+      Processing: 'Enviando a SUNAT',
+      Retry: 'Reintento programado',
+      Accepted: 'Aceptado por SUNAT',
+      Rejected: 'Rechazado por SUNAT',
+      ReviewRequired: 'Requiere revisión'
+    };
+    return labels[status] || status;
+  }
+
+  downloadSunatCdr(document: SunatDocumentStatus): void {
+    this.sunatApi.downloadCdr(document.id).pipe(timeout(20000)).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `${document.documentType}-${document.series}-${document.number}.zip`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+      },
+      error: error => this.toast.error(String(error?.error?.error ||
+        'SUNAT todavía no ha entregado el CDR para este comprobante.'), 'Constancia SUNAT')
     });
   }
 
@@ -443,6 +489,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         };
         this.certificateFileName = '';
         this.toast.success('La configuración de SUNAT se guardó. Las claves no se muestran nuevamente.');
+        this.loadSunatDocuments();
       },
       error: error => {
         this.sunatError = String(error?.error?.error || error?.error?.message ||
