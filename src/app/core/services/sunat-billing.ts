@@ -19,6 +19,22 @@ export interface SunatConfiguration {
   isEnabled: boolean;
 }
 
+export interface SunatDocumentStatus {
+  id: number;
+  saleId: number;
+  documentType: '01' | '03';
+  series: string;
+  number: number;
+  status: string;
+  responseCode?: string | null;
+  responseMessage?: string | null;
+  lastError?: string | null;
+  attemptCount: number;
+  createdAtUtc: string;
+  submittedAtUtc?: string | null;
+  acceptedAtUtc?: string | null;
+}
+
 export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'igvRate' | 'hasCredentials'> {
   solUser?: string;
   solPassword?: string;
@@ -37,5 +53,13 @@ export class SunatBillingService {
 
   saveConfiguration(body: SaveSunatConfiguration): Observable<SunatConfiguration> {
     return this.http.put<SunatConfiguration>(`${this.url}/configuration`, body);
+  }
+
+  getDocuments(): Observable<SunatDocumentStatus[]> {
+    return this.http.get<SunatDocumentStatus[]>(`${this.url}/documents`);
+  }
+
+  downloadCdr(id: number): Observable<Blob> {
+    return this.http.get(`${this.url}/documents/${id}/cdr`, { responseType: 'blob' });
   }
 }
