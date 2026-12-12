@@ -45,7 +45,7 @@
 .line-plot{position:relative;grid-column:2;grid-row:1;min-width:0}
 .line-plot svg{display:block;width:100%;height:210px;overflow:visible}
 .line-plot svg line{stroke:var(--inv-line);stroke-width:1;vector-effect:non-scaling-stroke}
-.line-plot svg polyline{fill:none;stroke:var(--inv-brand);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;animation:line-draw 900ms ease-out forwards;vector-effect:non-scaling-stroke}
+.line-plot svg polyline{fill:none;stroke:var(--inv-brand);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;animation:line-draw 900ms ease-out forwards;clip-path:inset(0 100% 0 0);vector-effect:non-scaling-stroke}
 .line-chart-point{position:absolute;z-index:2;display:block;width:12px!important;height:12px!important;min-width:12px!important;min-height:12px!important;padding:0!important;line-height:0;appearance:none;transform:translate(-50%,-50%) scale(1);aspect-ratio:1;border:2px solid var(--inv-panel);border-radius:50%;background:var(--inv-brand-ink);cursor:pointer;animation:point-enter 150ms cubic-bezier(.2,.75,.2,1) backwards}
 .line-chart-point:focus-visible{outline:2px solid var(--inv-text);outline-offset:2px}
 .chart-scale{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;padding:0 8px 28px 0;color:var(--inv-muted);font-size:10px;text-align:right}
@@ -68,12 +68,12 @@
 @keyframes content-enter-alt{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes bar-enter{to{transform:scaleX(1)}}
 @keyframes bar-enter-alt{to{transform:scaleX(1)}}
-@keyframes line-draw{to{stroke-dashoffset:0}}
-@keyframes line-draw-alt{to{stroke-dashoffset:0}}
+@keyframes line-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes line-draw-alt{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes point-enter{from{opacity:0;transform:translate(-50%,-50%) scale(.2)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes point-enter-alt{from{opacity:0;transform:translate(-50%,-50%) scale(.2)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @media(max-width:1120px){.analysis-filters{grid-template-columns:minmax(145px,auto) repeat(2,minmax(150px,1fr)) minmax(220px,1.2fr) auto}.period-applied,.analysis-filters .range-error{grid-column:2/-1;text-align:right}}
 @media(max-width:850px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-filters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.filter-heading{grid-column:1/-1}.filter-metric{grid-column:1}.period-applied,.analysis-filters .range-error{grid-column:1/-1;text-align:left}.analysis-filters button{justify-self:start}}
 @media(max-width:620px){.insight-grid{grid-template-columns:1fr}.chart-heading{display:grid}.chart-total{min-width:0;text-align:left}.bar-row{grid-template-columns:minmax(82px,1fr) minmax(70px,1fr) auto;gap:7px}.bar-row>strong{font-size:10px}}
 @media(max-width:560px){.analysis-filters{grid-template-columns:1fr;gap:10px}.filter-heading,.filter-metric,.period-applied,.analysis-filters .range-error{grid-column:1}.analysis-filters button{width:100%}.metric-grid{grid-template-columns:1fr}.metric-card strong{font-size:20px}.chart-card{padding:14px}.line-chart{grid-template-columns:55px minmax(0,1fr)}.line-plot svg{height:170px}.chart-scale{font-size:9px}.line-labels{font-size:9px}}
-@media(prefers-reduced-motion:reduce){.animated-content,.bar-track i,.line-plot svg polyline,.line-chart-point{animation:none!important;transform:translate(-50%,-50%) scale(1)!important;opacity:1!important}.bar-track i{transform:scaleX(1)!important}}
+@media(prefers-reduced-motion:reduce){.animated-content,.bar-track i{animation:none!important;opacity:1!important}.line-plot svg polyline{animation:none!important;clip-path:none!important;opacity:1!important}.line-chart-point{animation:none!important;transform:translate(-50%,-50%) scale(1)!important;opacity:1!important}.bar-track i{transform:scaleX(1)!important}}
