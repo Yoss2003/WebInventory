@@ -56,20 +56,23 @@
             <div class="line-plot">
               <svg viewBox="0 0 600 180" preserveAspectRatio="none">
                 <line x1="0" y1="25" x2="600" y2="25"></line><line x1="0" y1="85" x2="600" y2="85"></line><line x1="0" y1="148" x2="600" y2="148"></line>
-                <polyline [attr.points]="linePoints"></polyline>
-                <circle *ngFor="let row of chartRows;let i=index;trackBy:trackByLabel"
-                  [attr.cx]="chartX(i)" [attr.cy]="chartY(row.value)" r="5"
-                  role="button" tabindex="0"
-                  [attr.aria-label]="row.label+': '+displayValue(row.value)+'. '+row.detail"
-                  [attr.title]="row.label+': '+displayValue(row.value)+' · '+row.detail"
-                  (mouseenter)="showPoint(i)" (mouseleave)="hidePoint()"
-                  (focus)="showPoint(i)" (blur)="hidePoint()" (click)="togglePoint(i)"
-                  (keydown.escape)="activePointIndex=null"><title>{{row.label}}: {{displayValue(row.value)}} · {{row.detail}}</title>
-                </circle>
+                <polyline [attr.points]="linePoints" [style.stroke-dasharray]="lineLength" [style.stroke-dashoffset]="lineLength" [style.animation-delay.ms]="lineAnimationDelay"></polyline>
               </svg>
-              <div class="chart-point-tooltip" [class.tooltip-below]="tooltipBelow" *ngIf="activePoint as point"
-                [style.left.%]="tooltipLeft" [style.top.%]="tooltipTop" role="tooltip">
-                <strong>{{point.label}}</strong><span>{{displayValue(point.value)}}</span><small>{{point.detail}}</small>
+              <button class="line-chart-point" *ngFor="let row of chartRows;let i=index;trackBy:trackByLabel"
+                type="button" [style.left.%]="pointLeft(i)" [style.top.%]="pointTop(i)" [style.animation-delay.ms]="pointDelay(i)"
+                [attr.aria-label]="row.label+': '+displayValue(row.value)+'. '+row.detail"
+                [attr.title]="row.label+': '+displayValue(row.value)+' · '+row.detail"
+                (mouseenter)="showPoint(i)" (mouseleave)="hidePoint()"
+                (focus)="showPoint(i)" (blur)="hidePoint()" (click)="togglePoint(i)"
+                (keydown.escape)="activePointIndex=null"></button>
+              <div class="chart-point-tooltip" [class.is-visible]="!!activePoint"
+                [class.tooltip-below]="tooltipBelow" [class.tooltip-left]="tooltipAlign==='left'"
+                [class.tooltip-right]="tooltipAlign==='right'"
+                [style.left.%]="tooltipLeft" [style.top.%]="tooltipTop"
+                [attr.aria-hidden]="!activePoint" role="tooltip">
+                <ng-container *ngIf="activePoint as point">
+                  <strong>{{point.label}}</strong><span>{{displayValue(point.value)}}</span><small>{{point.detail}}</small>
+                </ng-container>
               </div>
             </div>
             <div class="line-labels"><span *ngFor="let row of chartRows;let i=index" [class.hide-label]="!showLineLabel(i)">{{row.label}}</span></div>
