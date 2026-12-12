@@ -103,7 +103,7 @@ export class AnalyticsComponent implements OnInit {
     const start=this.startOfDay(this.appliedFromDate);
     const finish=this.startOfDay(this.appliedToDate);
     const days=Math.max(1,Math.floor((finish.getTime()-start.getTime())/86400000)+1);
-    const step=days<=31?1:days<=180?7:30;
+    const step=Math.max(days<=31?1:days<=180?7:30,Math.ceil(days/36));
     const rows:ChartRow[]=[];
     for(let offset=0;offset<days;offset+=step){
       const bucketStart=new Date(start.getFullYear(),start.getMonth(),start.getDate()+offset);
@@ -143,7 +143,7 @@ export class AnalyticsComponent implements OnInit {
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
   get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
   get lineLength():number{const rows=this.chartRows;let length=0;for(let i=1;i<rows.length;i++){const dx=this.chartX(i)-this.chartX(i-1);const dy=this.chartY(rows[i].value)-this.chartY(rows[i-1].value);length+=Math.sqrt(dx*dx+dy*dy);}return Math.max(1,length);}
-  get lineAnimationDelay():number{return Math.max(350,(this.chartRows.length-1)*45+440);}
+  get lineAnimationDelay():number{return Math.max(350,(this.chartRows.length-1)*45+460);}
   chartX(index:number):number{return this.chartRows.length<=1?300:index*600/(this.chartRows.length-1);}
   chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*90;}
   pointLeft(index:number):number{return this.chartX(index)/6;}
