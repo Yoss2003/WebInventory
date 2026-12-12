@@ -145,7 +145,7 @@ export class AnalyticsComponent implements OnInit {
   get lineLength():number{const rows=this.chartRows;let length=0;for(let i=1;i<rows.length;i++){const dx=this.chartX(i)-this.chartX(i-1);const dy=this.chartY(rows[i].value)-this.chartY(rows[i-1].value);length+=Math.sqrt(dx*dx+dy*dy);}return Math.max(1,length);}
   get lineAnimationDelay():number{return Math.max(350,(this.chartRows.length-1)*45+460);}
   chartX(index:number):number{return this.chartRows.length<=1?300:index*600/(this.chartRows.length-1);}
-  chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*90;}
+  chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*120;}
   pointLeft(index:number):number{return this.chartX(index)/6;}
   pointTop(index:number):number{return this.chartY(this.chartRows[index]?.value||0)/1.8;}
   pointDelay(index:number):number{return index*45;}
@@ -171,7 +171,7 @@ export class AnalyticsComponent implements OnInit {
   togglePoint(index:number):void{if(this.pointPinned&&this.activePointIndex===index){this.activePointIndex=null;this.pointPinned=false;return;}this.activePointIndex=index;this.pointPinned=true;}
   get activePoint():ChartRow|undefined{return this.activePointIndex===null?undefined:this.chartRows[this.activePointIndex];}
   get tooltipLeft():number{if(this.activePointIndex===null)return 50;return this.pointLeft(this.activePointIndex);}
-  get tooltipTop():number{if(this.activePointIndex===null)return 0;return this.pointTop(this.activePointIndex);}
+  get tooltipTop():number{if(this.activePointIndex===null)return 0;return this.chartY(this.chartRows[this.activePointIndex]?.value||0)/1.8;}
   get tooltipAlign(): 'left'|'center'|'right'{if(this.tooltipLeft<15)return 'left';if(this.tooltipLeft>85)return 'right';return 'center';}
   get tooltipBelow():boolean{return this.tooltipTop<42;}
 
