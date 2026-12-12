@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { animate, style, transition, trigger } from '@angular/animations';
 import { forkJoin } from 'rxjs';
 import { Article } from '../../core/models/article.model';
 import { Movement } from '../../core/models/movement.model';
@@ -23,7 +24,7 @@ type TrackingFilter = 'all'|'standard'|'bulk'|'serialized';
 type InsightKind = 'critical'|'margin'|'stagnant'|'topProducts';
 interface ChartRow { label:string; value:number; detail:string; }
 
-@Component({selector:'app-analytics',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,MatNativeDateModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent],templateUrl:'./analytics.html',styleUrl:'./analytics.scss'})
+@Component({selector:'app-analytics',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,MatNativeDateModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent],templateUrl:'./analytics.html',styleUrl:'./analytics.scss',animations:[trigger('insightBackdrop',[transition(':enter',[style({opacity:0}),animate('160ms ease-out',style({opacity:1}))]),transition(':leave',[animate('160ms ease-in',style({opacity:0}))])]),trigger('insightDialog',[transition(':enter',[style({opacity:0,transform:'scale(.96)'}),animate('180ms cubic-bezier(.2,.75,.2,1)',style({opacity:1,transform:'scale(1)'}))]),transition(':leave',[animate('140ms ease-in',style({opacity:0,transform:'scale(.97)'}))])])]})
 export class AnalyticsComponent implements OnInit {
   private readonly articlesApi=inject(ArticleService);
   private readonly movementsApi=inject(MovementService);
