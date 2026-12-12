@@ -31,10 +31,12 @@ export class AnalyticsComponent implements OnInit {
   viewMode:'cards'|'charts'='cards';
   selectedMetric:MetricKind='capital';
   draftFromDate=this.defaultWeekStart();
-  draftToDate=this.dateKey(new Date());
+  draftToDate=new Date();
   appliedFromDate=this.draftFromDate;
   appliedToDate=this.draftToDate;
   animationPhase=false;
+  activePointIndex:number|null=null;
+  pointPinned=false;
   readonly metricOptions:UiSelectOption[]=[
     {value:'capital',label:'Capital en existencias'},
     {value:'losses',label:'Mermas estimadas'},
@@ -52,13 +54,13 @@ export class AnalyticsComponent implements OnInit {
       error:()=>{this.loading=false;this.toast.error('No se pudo cargar el análisis del inventario.');this.cdr.markForCheck();}
     });
   }
-  get validRange():boolean{return !!this.draftFromDate&&!!this.draftToDate&&this.draftFromDate<=this.draftToDate;}
+  get validRange():boolean{return !!this.draftFromDate&&!!this.draftToDate&&this.draftFromDate.getTime()<=this.draftToDate.getTime();}
   get inventoryArticles():Article[]{return this.articles.filter(a=>a.inventoryId===this.inventory.activeInventoryId&&a.isActive);}
   get inventoryMovements():Movement[]{const ids=new Set(this.inventoryArticles.map(a=>a.id));return this.movements.filter(m=>ids.has(m.articleId));}
   get dateRangeMovements():Movement[]{
     if(!this.validRange)return [];
-    const start=new Date(this.appliedFromDate+'T00:00:00');
-    const end=new Date(this.appliedToDate+'T23:59:59.999');
+    const start=this.startOfDay(this.appliedFromDate);
+    const end=this.endOfDay(this.appliedToDate);
     return this.inventoryMovements.filter(m=>{const d=new Date(m.movementDate);return d>=start&&d<=end;});
   }
   get outflows():Movement[]{return this.dateRangeMovements.filter(m=>m.actionId===2);}
@@ -94,8 +96,8 @@ export class AnalyticsComponent implements OnInit {
   }
   get lossBuckets():ChartRow[]{
     if(!this.validRange)return [];
-    const start=new Date(this.appliedFromDate+'T00:00:00');
-    const finish=new Date(this.appliedToDate+'T00:00:00');
+    const start=this.startOfDay(this.appliedFromDate);
+    const finish=this.startOfDay(this.appliedToDate);
     const days=Math.max(1,Math.floor((finish.getTime()-start.getTime())/86400000)+1);
     const step=days<=31?1:days<=180?7:30;
     const rows:ChartRow[]=[];
@@ -105,9 +107,10 @@ export class AnalyticsComponent implements OnInit {
       bucketEnd.setDate(bucketEnd.getDate()+step-1);
       if(bucketEnd>finish)bucketEnd.setTime(finish.getTime());
       bucketEnd.setHours(23,59,59,999);
-      const value=this.outflows.filter(m=>{const d=new Date(m.movementDate);return d>=bucketStart&&d<=bucketEnd;})
-        .reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);
-      rows.push({label:bucketStart.toLocaleDateString('es-PE',{day:'2-digit',month:'short'}),value,detail:this.currency(value)});
+      const bucketMovements=this.outflows.filter(m=>{const d=new Date(m.movementDate);return d>=bucketStart&&d<=bucketEnd;});
+      const value=bucketMovements.reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);
+      const amount=bucketMovements.reduce((sum,m)=>sum+(m.amount||0),0);
+      rows.push({label:bucketStart.toLocaleDateString('es-PE',{day:'2-digit',month:'short'}),value,detail:bucketMovements.length+' movimientos · '+this.quantity(amount)+' unidades'});
     }
     return rows;
   }
@@ -131,7 +134,7 @@ export class AnalyticsComponent implements OnInit {
     if(this.selectedMetric==='stagnant')return 'Poca salida dentro del periodo · '+this.stagnant.length+' artículos';
     return this.outflows.length+' salidas · '+this.dateLabel;
   }
-  get dateLabel():string{return this.appliedFromDate+' a '+this.appliedToDate;}
+  get dateLabel():string{return this.dateKey(this.appliedFromDate)+' a '+this.dateKey(this.appliedToDate);}
   get isLineChart():boolean{return this.selectedMetric==='losses';}
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
   get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
@@ -147,11 +150,20 @@ export class AnalyticsComponent implements OnInit {
   private currency(value:number):string{return new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN',maximumFractionDigits:2}).format(value);}
   private quantity(value:number):string{return new Intl.NumberFormat('es-PE',{maximumFractionDigits:2}).format(value);}
   private dateKey(date:Date):string{return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');}
-  private defaultWeekStart():string{const d=new Date();const weekday=d.getDay()||7;d.setDate(d.getDate()-weekday+1);return this.dateKey(d);}
-  onMetricChange(value:unknown):void{if(['capital','losses','critical','margin','stagnant','topProducts'].includes(String(value)))this.selectedMetric=value as MetricKind;this.animateContent();}
+  private startOfDay(date:Date):Date{return new Date(date.getFullYear(),date.getMonth(),date.getDate());}
+  private endOfDay(date:Date):Date{return new Date(date.getFullYear(),date.getMonth(),date.getDate(),23,59,59,999);}
+  private defaultWeekStart():Date{const d=new Date();const weekday=d.getDay()||7;d.setDate(d.getDate()-weekday+1);return this.startOfDay(d);}
+  onMetricChange(value:unknown):void{if(['capital','losses','critical','margin','stagnant','topProducts'].includes(String(value))){this.selectedMetric=value as MetricKind;this.activePointIndex=null;this.pointPinned=false;}this.animateContent();}
   onViewChange(mode:'cards'|'charts'):void{this.viewMode=mode;this.animateContent();}
-  applyFilter():void{if(!this.validRange)return;this.appliedFromDate=this.draftFromDate;this.appliedToDate=this.draftToDate;this.animateContent();}
+  applyFilter():void{if(!this.validRange)return;this.appliedFromDate=this.startOfDay(this.draftFromDate);this.appliedToDate=this.startOfDay(this.draftToDate);this.activePointIndex=null;this.pointPinned=false;this.animateContent();}
   private animateContent():void{this.animationPhase=!this.animationPhase;}
+  showPoint(index:number):void{this.activePointIndex=index;this.pointPinned=false;}
+  hidePoint():void{if(!this.pointPinned)this.activePointIndex=null;}
+  togglePoint(index:number):void{if(this.pointPinned&&this.activePointIndex===index){this.activePointIndex=null;this.pointPinned=false;return;}this.activePointIndex=index;this.pointPinned=true;}
+  get activePoint():ChartRow|undefined{return this.activePointIndex===null?undefined:this.chartRows[this.activePointIndex];}
+  get tooltipLeft():number{if(this.activePointIndex===null)return 50;return Math.min(88,Math.max(12,this.chartX(this.activePointIndex)/6));}
+  get tooltipTop():number{if(this.activePointIndex===null)return 0;return Math.max(4,this.chartY(this.chartRows[this.activePointIndex]?.value||0)/1.8);}
+
   trackById(_i:number,a:Article):number{return a.id;}
   trackByLabel(index:number,row:ChartRow):string{return row.label+'-'+index;}
 }
