@@ -121,6 +121,13 @@
         </div>
       </div>
 
+      <div class="sale-field wide">
+        <label class="sale-field__label" for="pos-cpe-type">Comprobante <span class="required">*</span></label>
+        <app-ui-select id="pos-cpe-type" formControlName="cpeType"
+          [options]="cpeOptions" ariaLabel="Tipo de comprobante" />
+        <small class="sale-ruc-note" *ngIf="cpeIdentityError">{{ cpeIdentityError }}</small>
+      </div>
+
       <div class="sale-ruc-panel">
         <div class="sale-ruc-panel__heading">
           <mat-icon>manage_search</mat-icon>
@@ -372,6 +379,14 @@
             <div *ngIf="benefitDiscountAmount > 0">
               <span>Descuento</span>
               <strong>− S/ {{ benefitDiscountAmount | number:'1.2-2' }}</strong>
+            </div>
+            <div>
+              <span>Base imponible</span>
+              <strong>S/ {{ taxableBase | number:'1.2-2' }}</strong>
+            </div>
+            <div>
+              <span>IGV (18%)</span>
+              <strong>S/ {{ igvAmount | number:'1.2-2' }}</strong>
             </div>
             <div>
               <span>Total de venta</span>
