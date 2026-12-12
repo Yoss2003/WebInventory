@@ -20,10 +20,10 @@
       <button type="button" class="kardex-toggle" (click)="toggleExpanded(group.article.id)" [attr.aria-expanded]="expandedIds.has(group.article.id)">
         <span><strong>{{articleName(group.article)}}</strong><small>{{group.article.code}}<ng-container *ngIf="group.article.barcode"> · {{group.article.barcode}}</ng-container></small></span>
         <span class="kardex-stock">Stock actual <b>{{group.article.stock|number:'1.0-2'}} {{group.article.measurementUnit}}</b></span>
-        <mat-icon>{{expandedIds.has(group.article.id)?'expand_less':'expand_more'}}</mat-icon>
+        <mat-icon>{{expandedIds.has(group.article.id)?'expand_less':'chevron_right'}}</mat-icon>
       </button>
     </header>
-    <div class="kardex-table-wrap" *ngIf="expandedIds.has(group.article.id)">
+    <div class="kardex-table-expand" [@detailExpand]="expandedIds.has(group.article.id)?'expanded':'collapsed'"><div class="kardex-table-wrap">
       <table>
         <thead><tr><th>Fecha</th><th>Movimiento</th><th>Cantidad</th><th>Saldo</th><th>Destinatario</th><th>Observación</th></tr></thead>
         <tbody>
@@ -37,6 +37,6 @@
           <tr *ngIf="!group.rows.length"><td colspan="6" class="no-movements">Este artículo aún no tiene movimientos registrados.</td></tr>
         </tbody>
       </table>
-    </div>
+    </div></div>
   </article>
 </section>
