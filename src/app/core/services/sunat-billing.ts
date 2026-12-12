@@ -7,6 +7,8 @@ export interface SunatConfiguration {
   environment: 'Beta' | 'Production';
   invoiceSeries: string;
   receiptSeries: string;
+  nextInvoiceNumber: number;
+  nextReceiptNumber: number;
   fiscalAddress: string;
   ubigeo: string;
   department: string;
