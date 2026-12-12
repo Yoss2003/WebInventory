@@ -23,6 +23,7 @@ import {
 } from '../../../core/services/user-preferences';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserSecurityService, TwoFactorSetup } from '../../../core/services/user-security.service';
+import { SunatBillingService, SunatConfiguration, SaveSunatConfiguration } from '../../../core/services/sunat-billing';
 
 interface CompanySettingsForm {
   applyLateFee: boolean;
@@ -58,6 +59,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly api = inject(UserPreferencesService);
   private readonly auth = inject(AuthService);
   private readonly securityApi = inject(UserSecurityService);
+  private readonly sunatApi = inject(SunatBillingService);
   private readonly companyApi = inject(CompanySettingsService);
   private readonly regionalSettings = inject(CompanyRegionalSettingsService);
   private readonly accessApi = inject(AccessService);
@@ -86,6 +88,27 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   private companyOriginalSnapshot = '';
   qrPreviewDataUrl = '';
   qrPreviewError = '';
+
+  sunatLoading = false;
+  sunatSaving = false;
+  sunatError = '';
+  sunatConfiguration: SunatConfiguration | null = null;
+  certificateFileName = '';
+  sunatForm: SaveSunatConfiguration = {
+    environment: 'Beta',
+    invoiceSeries: 'F001',
+    receiptSeries: 'B001',
+    fiscalAddress: '',
+    ubigeo: '',
+    department: '',
+    province: '',
+    district: '',
+    isEnabled: false,
+    solUser: '',
+    solPassword: '',
+    certificatePfxBase64: '',
+    certificatePassword: ''
+  };
 
   securityLoading = false;
   securityBusy = false;
@@ -189,6 +212,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       }
 
       this.companyVisible = company.visible;
+      if (company.visible) this.loadSunatConfiguration();
       if (company.visible && company.settings && company.catalogs) {
         this.dateFormatOptions = company.catalogs.dateFormats.map(item => ({
           value: item.id,
@@ -263,6 +287,142 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         : 'No se pudo generar el QR. Verifica que el contenido sea válido y vuelve a intentarlo.';
       this.toast.warning(this.qrPreviewError, 'Código QR');
     }
+  }
+
+  loadSunatConfiguration(): void {
+    this.sunatLoading = true;
+    this.sunatError = '';
+    this.sunatApi.getConfiguration().pipe(
+      timeout(15000),
+      finalize(() => {
+        this.sunatLoading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: config => {
+        this.sunatConfiguration = config;
+        this.sunatForm = {
+          environment: config.environment,
+          invoiceSeries: config.invoiceSeries,
+          receiptSeries: config.receiptSeries,
+          fiscalAddress: config.fiscalAddress,
+          ubigeo: config.ubigeo,
+          department: config.department,
+          province: config.province,
+          district: config.district,
+          isEnabled: config.isEnabled,
+          solUser: '',
+          solPassword: '',
+          certificatePfxBase64: '',
+          certificatePassword: ''
+        };
+      },
+      error: error => {
+        this.sunatError = String(error?.error?.error || error?.error?.message ||
+          'No se pudo cargar la configuración de SUNAT.');
+        this.toast.error(this.sunatError, 'Facturación electrónica');
+      }
+    });
+  }
+
+  async onSunatCertificateSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.sunatForm.certificatePfxBase64 = '';
+    this.certificateFileName = '';
+    if (!file) return;
+    if (file.size > 1_000_000 || !file.name.toLowerCase().endsWith('.pfx')) {
+      input.value = '';
+      this.sunatError = 'Selecciona un certificado .pfx de hasta 1 MB.';
+      this.toast.warning(this.sunatError, 'Certificado digital');
+      return;
+    }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      }
+      this.sunatForm.certificatePfxBase64 = btoa(binary);
+      this.certificateFileName = file.name;
+      this.sunatError = '';
+    } catch {
+      this.sunatError = 'No se pudo leer el certificado digital.';
+      this.toast.error(this.sunatError, 'Certificado digital');
+    }
+    this.cdr.markForCheck();
+  }
+
+  saveSunatConfiguration(): void {
+    if (this.sunatSaving || this.sunatLoading) return;
+    const form = this.sunatForm;
+    const hasNewCredentials = !!(form.solUser?.trim() || form.solPassword ||
+      form.certificatePfxBase64 || form.certificatePassword);
+    const hasCompleteNewCredentials = !!(form.solUser?.trim() && form.solPassword &&
+      form.certificatePfxBase64 && form.certificatePassword);
+    if (!form.fiscalAddress.trim() || !/^[0-9]{6}$/.test(form.ubigeo.trim()) ||
+        !form.department.trim() || !form.province.trim() || !form.district.trim()) {
+      this.toast.warning('Completa la dirección fiscal y el ubigeo de seis dígitos.');
+      return;
+    }
+    if (!this.sunatConfiguration?.hasCredentials && !hasCompleteNewCredentials) {
+      this.toast.warning('Carga las credenciales SOL y el certificado .pfx para la primera configuración.');
+      return;
+    }
+    if (hasNewCredentials && !hasCompleteNewCredentials) {
+      this.toast.warning('Para reemplazar las credenciales completa todos sus campos.');
+      return;
+    }
+
+    this.sunatSaving = true;
+    this.sunatError = '';
+    const payload: SaveSunatConfiguration = {
+      ...form,
+      fiscalAddress: form.fiscalAddress.trim(),
+      ubigeo: form.ubigeo.trim(),
+      department: form.department.trim(),
+      province: form.province.trim(),
+      district: form.district.trim(),
+      invoiceSeries: form.invoiceSeries.trim().toUpperCase(),
+      receiptSeries: form.receiptSeries.trim().toUpperCase(),
+      solUser: hasNewCredentials ? form.solUser?.trim() : undefined,
+      solPassword: hasNewCredentials ? form.solPassword : undefined,
+      certificatePfxBase64: hasNewCredentials ? form.certificatePfxBase64 : undefined,
+      certificatePassword: hasNewCredentials ? form.certificatePassword : undefined
+    };
+    this.sunatApi.saveConfiguration(payload).pipe(
+      timeout(20000),
+      finalize(() => {
+        this.sunatSaving = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: config => {
+        this.sunatConfiguration = config;
+        this.sunatForm = {
+          environment: config.environment,
+          invoiceSeries: config.invoiceSeries,
+          receiptSeries: config.receiptSeries,
+          fiscalAddress: config.fiscalAddress,
+          ubigeo: config.ubigeo,
+          department: config.department,
+          province: config.province,
+          district: config.district,
+          isEnabled: config.isEnabled,
+          solUser: '',
+          solPassword: '',
+          certificatePfxBase64: '',
+          certificatePassword: ''
+        };
+        this.certificateFileName = '';
+        this.toast.success('La configuración de SUNAT se guardó. Las claves no se muestran nuevamente.');
+      },
+      error: error => {
+        this.sunatError = String(error?.error?.error || error?.error?.message ||
+          'No se pudo guardar la configuración de SUNAT.');
+        this.toast.error(this.sunatError, 'Facturación electrónica');
+      }
+    });
   }
 
   saveCompanySettings(): void {
