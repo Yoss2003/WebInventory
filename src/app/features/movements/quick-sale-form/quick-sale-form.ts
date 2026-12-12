@@ -304,7 +304,9 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     if (this.form.controls.cpeType.value === '01' &&
       (this.documentType !== 'RUC' || !/^[0-9]{11}$/.test(this.documentQuery) ||
        !this.form.controls.customerName.value?.trim() ||
-       this.form.controls.customerName.value.trim().toLocaleLowerCase('es') === 'público general'))
+       this.form.controls.customerName.value.trim().toLocaleLowerCase('es') === 'público general' ||
+       (!!this.selectedCustomer?.documentNumber &&
+        this.selectedCustomer.documentNumber.trim() !== this.documentQuery)))
       return 'Para emitir factura, ingresa un RUC de 11 dígitos y la razón social.';
     return '';
   }
@@ -740,6 +742,9 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       return;
     }
     this.form.controls.customerName.setValue(customer.name);
+    const customerDocument = customer.documentNumber?.trim() || '';
+    this.documentType = customerDocument.length === 11 ? 'RUC' : 'DNI';
+    this.setDocumentQuery(customerDocument);
     this.customerBenefitsLoading = true;
     this.benefitsRequest?.unsubscribe();
     this.benefitsRequest = this.customersApi.getBenefits(customer.id).subscribe({
@@ -946,7 +951,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
       customerName: data.customerName || '',
       customerId: data.customerId ? Number(data.customerId) : undefined,
       customerBenefitId: data.customerBenefitId ? Number(data.customerBenefitId) : undefined,
-      cpeType: data.cpeType || undefined,
+      cpeType: data.cpeType === '01' ? '01' : data.cpeType === '03' ? '03' : undefined,
       buyerDocumentType: this.documentQuery ? (this.documentType === 'RUC' ? '6' : '1') :
         (this.selectedCustomer?.documentNumber?.length === 11 ? '6' :
           this.selectedCustomer?.documentNumber?.length === 8 ? '1' : undefined),
