@@ -10,19 +10,19 @@
     <section class="report-controls">
       <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
         <mat-label>Desde</mat-label>
-        <input matInput [matDatepicker]="fromPicker" [ngModel]="dateValue(fromDate)" (ngModelChange)="updateDate('from',$event)" />
+        <input matInput [matDatepicker]="fromPicker" [ngModel]="fromDatePicker" (ngModelChange)="updateDate('from',$event)" />
         <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
         <mat-datepicker #fromPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
       </mat-form-field>
       <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
         <mat-label>Hasta</mat-label>
-        <input matInput [matDatepicker]="toPicker" [ngModel]="dateValue(toDate)" (ngModelChange)="updateDate('to',$event)" />
+        <input matInput [matDatepicker]="toPicker" [ngModel]="toDatePicker" (ngModelChange)="updateDate('to',$event)" />
         <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
         <mat-datepicker #toPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
       </mat-form-field>
       <p>{{loading?'Cargando información…':count+' registros en el periodo seleccionado.'}}</p>
       <label class="report-type-field">Reporte
-        <app-ui-select [(ngModel)]="selected" [options]="reportOptions" ariaLabel="Tipo de reporte" (ngModelChange)="page=1"></app-ui-select>
+        <app-ui-select [(ngModel)]="selected" [options]="reportOptions" ariaLabel="Tipo de reporte" (ngModelChange)="onReportChange($event)"></app-ui-select>
       </label>
     </section>
     <app-ui-table-panel class="report-table-panel" mode="fill" [loading]="loading" label="reporte">
