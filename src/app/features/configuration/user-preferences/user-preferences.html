@@ -497,6 +497,50 @@
               </span>
             </label>
 
+            <section class="company-settings-subsection" aria-labelledby="sunat-documents-title">
+              <div class="company-settings-footer">
+                <div>
+                  <h3 id="sunat-documents-title">Comprobantes electrónicos recientes</h3>
+                  <p>Consulta el resultado de envío y descarga el CDR que devuelve SUNAT.</p>
+                </div>
+                <button type="button" appUiButton="secondary" (click)="loadSunatDocuments()"
+                  [disabled]="sunatDocumentsLoading" [uiButtonLoading]="sunatDocumentsLoading"
+                  [uiButtonLoadingText]="'Actualizando...'">Actualizar</button>
+              </div>
+              <div *ngIf="sunatDocumentsLoading && !sunatDocuments.length" role="status">Consultando comprobantes...</div>
+              <div *ngIf="!sunatDocumentsLoading && !sunatDocuments.length" class="preferences-empty">
+                Aún no hay comprobantes electrónicos registrados.
+              </div>
+              <div *ngIf="sunatDocuments.length" class="inv-core-table-wrap">
+                <table class="inv-core-table">
+                  <thead>
+                    <tr>
+                      <th>Comprobante</th>
+                      <th>Venta</th>
+                      <th>Estado SUNAT</th>
+                      <th>Respuesta</th>
+                      <th>Intentos</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of sunatDocuments">
+                      <td>{{ item.documentType === '01' ? 'Factura' : 'Boleta' }} {{ item.series }}-{{ item.number }}</td>
+                      <td>#{{ item.saleId }}</td>
+                      <td>{{ sunatStatusLabel(item.status) }}</td>
+                      <td>{{ item.responseMessage || item.lastError || 'Sin respuesta todavía' }}</td>
+                      <td>{{ item.attemptCount }}</td>
+                      <td>
+                        <button *ngIf="item.acceptedAtUtc" type="button" appUiButton="secondary"
+                          (click)="downloadSunatCdr(item)">Descargar CDR</button>
+                        <span *ngIf="!item.acceptedAtUtc">—</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
             <div class="company-settings-footer">
               <span>IGV aplicado: 18%</span>
               <button type="button" appUiButton="primary" (click)="saveSunatConfiguration()"
