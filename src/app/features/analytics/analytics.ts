@@ -107,10 +107,10 @@ export class AnalyticsComponent implements OnInit {
   get chartRows():ChartRow[]{
     if(this.selectedMetric==='losses')return this.lossBuckets;
     if(this.selectedMetric==='capital')return this.chartArticles.map(a=>({label:a.name,value:a.stock*(a.acquisitionPrice||0),detail:'Stock '+this.quantity(a.stock)+' '+a.measurementUnit+' · costo '+this.currency(a.acquisitionPrice||0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value).slice(0,10);
-    if(this.selectedMetric==='critical')return this.critical.map(a=>({label:a.name,value:a.stock,detail:this.quantity(a.stock)+' '+a.measurementUnit+' · nivel crítico ≤ 5'})).slice(0,10);
-    if(this.selectedMetric==='margin')return this.lowMargin.map(a=>({label:a.name,value:((a.salePrice||0)-(a.acquisitionPrice||0))/(a.acquisitionPrice||1)*100,detail:'Costo '+this.currency(a.acquisitionPrice||0)+' · venta '+this.currency(a.salePrice||0)})).sort((a,b)=>a.value-b.value).slice(0,10);
-    if(this.selectedMetric==='stagnant')return this.stagnant.map(a=>({label:a.name,value:a.stock,detail:this.quantity(this.outflowFor(a.id))+' salidas en el periodo · stock '+this.quantity(a.stock)+' '+a.measurementUnit})).slice(0,10);
-    return this.topProducts.slice(0,10).map(x=>({label:x.article.name,value:x.value,detail:this.quantity(this.outflowFor(x.article.id))+' unidades · precio '+this.currency(x.article.salePrice||0)}));
+    if(this.selectedMetric==='critical')return this.critical.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:a.stock,detail:this.quantity(a.stock)+' '+a.measurementUnit+' · nivel crítico ≤ 5'})).slice(0,10);
+    if(this.selectedMetric==='margin')return this.lowMargin.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:((a.salePrice||0)-(a.acquisitionPrice||0))/(a.acquisitionPrice||1)*100,detail:'Costo '+this.currency(a.acquisitionPrice||0)+' · venta '+this.currency(a.salePrice||0)})).sort((a,b)=>a.value-b.value).slice(0,10);
+    if(this.selectedMetric==='stagnant')return this.stagnant.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:a.stock,detail:this.quantity(this.outflowFor(a.id))+' salidas en el periodo · stock '+this.quantity(a.stock)+' '+a.measurementUnit})).slice(0,10);
+    return this.topProducts.filter(x=>this.chartArticles.some(a=>a.id===x.article.id)).slice(0,10).map(x=>({label:x.article.name,value:x.value,detail:this.quantity(this.outflowFor(x.article.id))+' unidades · precio '+this.currency(x.article.salePrice||0)}));
   }
   get lossBuckets():ChartRow[]{
     if(!this.validRange)return [];
@@ -134,7 +134,7 @@ export class AnalyticsComponent implements OnInit {
   }
   get metricTotal():number{
     if(this.selectedMetric==='capital')return this.capital;
-    if(this.selectedMetric==='losses')return this.losses;
+    if(this.selectedMetric==='losses')return this.chartOutflows.reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);
     if(this.selectedMetric==='critical')return this.critical.length;
     if(this.selectedMetric==='margin')return this.lowMargin.length;
     if(this.selectedMetric==='stagnant')return this.stagnant.length;
