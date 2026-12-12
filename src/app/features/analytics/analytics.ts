@@ -111,8 +111,8 @@ export class AnalyticsComponent implements OnInit {
     if(this.selectedMetric==='capital')return this.chartArticles.map(a=>({label:a.name,value:a.stock*(a.acquisitionPrice||0),detail:'Stock '+this.quantity(a.stock)+' '+a.measurementUnit+' · costo '+this.currency(a.acquisitionPrice||0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value).slice(0,10);
     if(this.selectedMetric==='critical')return this.critical.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:a.stock,detail:this.quantity(a.stock)+' '+a.measurementUnit+' · nivel crítico ≤ 5'})).slice(0,10);
     if(this.selectedMetric==='margin')return this.lowMargin.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:((a.salePrice||0)-(a.acquisitionPrice||0))/(a.acquisitionPrice||1)*100,detail:'Costo '+this.currency(a.acquisitionPrice||0)+' · venta '+this.currency(a.salePrice||0)})).sort((a,b)=>a.value-b.value).slice(0,10);
-    if(this.selectedMetric==='stagnant')return this.stagnant.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:a.stock,detail:this.quantity(this.outflowFor(a.id))+' salidas en el periodo · stock '+this.quantity(a.stock)+' '+a.measurementUnit})).slice(0,10);
-    return this.topProducts.filter(x=>this.chartArticles.some(a=>a.id===x.article.id)).slice(0,10).map(x=>({label:x.article.name,value:x.value,detail:this.quantity(this.outflowFor(x.article.id))+' unidades · precio '+this.currency(x.article.salePrice||0)}));
+    if(this.selectedMetric==='stagnant')return this.stagnant.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:a.stock,detail:this.quantity(this.chartOutflows.filter(m=>m.articleId===a.id).reduce((sum,m)=>sum+(m.amount||0),0))+' salidas en el periodo · stock '+this.quantity(a.stock)+' '+a.measurementUnit})).slice(0,10);
+    return this.topProducts.filter(x=>this.chartArticles.some(a=>a.id===x.article.id)).slice(0,10).map(x=>({label:x.article.name,value:x.value,detail:this.quantity(this.chartOutflows.filter(m=>m.articleId===x.article.id).reduce((sum,m)=>sum+(m.amount||0),0))+' unidades · precio '+this.currency(x.article.salePrice||0)}));
   }
   get lossBuckets():ChartRow[]{
     if(!this.validRange)return [];
@@ -135,25 +135,26 @@ export class AnalyticsComponent implements OnInit {
     return rows;
   }
   get metricTotal():number{
-    if(this.selectedMetric==='capital')return this.capital;
+    if(this.selectedMetric==='capital')return this.chartArticles.reduce((sum,a)=>sum+a.stock*(a.acquisitionPrice||0),0);
     if(this.selectedMetric==='losses')return this.chartOutflows.reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);
-    if(this.selectedMetric==='critical')return this.critical.length;
-    if(this.selectedMetric==='margin')return this.lowMargin.length;
-    if(this.selectedMetric==='stagnant')return this.stagnant.length;
-    return this.topProducts.reduce((sum,x)=>sum+x.value,0);
+    if(this.selectedMetric==='critical')return this.critical.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length;
+    if(this.selectedMetric==='margin')return this.lowMargin.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length;
+    if(this.selectedMetric==='stagnant')return this.stagnant.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length;
+    return this.topProducts.filter(x=>this.chartArticles.some(a=>a.id===x.article.id)).reduce((sum,x)=>sum+x.value,0);
   }
   get metricTotalLabel():string{
     if(['capital','losses','topProducts'].includes(this.selectedMetric))return this.currency(this.metricTotal);
     return this.metricTotal+' artículos';
   }
   get metricContext():string{
-    if(this.selectedMetric==='capital')return this.inventoryArticles.length+' artículos activos · valores actuales, sin filtro de fecha';
-    if(this.selectedMetric==='losses')return this.outflows.length+' salidas valorizadas · '+this.dateLabel;
-    if(this.selectedMetric==='critical')return 'Umbral aplicado: stock igual o menor a cinco unidades';
-    if(this.selectedMetric==='margin')return 'Margen sobre costo menor al 15% · '+this.lowMargin.length+' artículos';
-    if(this.selectedMetric==='stagnant')return 'Poca salida dentro del periodo · '+this.stagnant.length+' artículos';
-    return this.outflows.length+' salidas · '+this.dateLabel;
+    if(this.selectedMetric==='capital')return this.chartArticles.length+' artículos activos · valores actuales · '+this.trackingLabel;
+    if(this.selectedMetric==='losses')return this.chartOutflows.length+' salidas valorizadas · '+this.dateLabel+' · '+this.trackingLabel;
+    if(this.selectedMetric==='critical')return 'Umbral aplicado: stock igual o menor a cinco unidades · '+this.trackingLabel;
+    if(this.selectedMetric==='margin')return 'Margen sobre costo menor al 15% · '+this.lowMargin.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length+' artículos · '+this.trackingLabel;
+    if(this.selectedMetric==='stagnant')return 'Poca salida dentro del periodo · '+this.stagnant.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length+' artículos · '+this.trackingLabel;
+    return this.chartOutflows.length+' salidas · '+this.dateLabel+' · '+this.trackingLabel;
   }
+  get trackingLabel():string{return this.trackingOptions.find(x=>x.value===this.trackingFilter)?.label||'Todos los artículos';}
   get dateLabel():string{return this.dateKey(this.appliedFromDate)+' a '+this.dateKey(this.appliedToDate);}
   get isLineChart():boolean{return this.selectedMetric==='losses';}
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
