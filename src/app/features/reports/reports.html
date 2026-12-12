@@ -3,7 +3,7 @@
     <app-ui-page-heading icon="summarize" title="Reportes y exportación" subtitle="Revisa los datos antes de descargar el reporte del inventario seleccionado."></app-ui-page-heading>
     <div class="inv-core-header-actions">
       <button type="button" appUiButton="secondary" (click)="refresh()" [disabled]="loading"><mat-icon>refresh</mat-icon>Actualizar</button>
-      <button type="button" appUiButton="primary" (click)="export()" [disabled]="loading || !count"><mat-icon>download</mat-icon>Descargar CSV</button>
+      <button type="button" appUiButton="primary" (click)="export()" [disabled]="loading || !count"><mat-icon>download</mat-icon>Descargar Excel</button>
     </div>
   </header>
   <section class="report-controls">

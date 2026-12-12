@@ -19,6 +19,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
 type MetricKind = 'capital'|'losses'|'critical'|'margin'|'stagnant'|'topProducts';
+type TrackingFilter = 'all'|'standard'|'bulk'|'serialized';
+type InsightKind = 'critical'|'margin'|'stagnant'|'topProducts';
 interface ChartRow { label:string; value:number; detail:string; }
 
 @Component({selector:'app-analytics',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,MatNativeDateModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent],templateUrl:'./analytics.html',styleUrl:'./analytics.scss'})
@@ -34,6 +36,8 @@ export class AnalyticsComponent implements OnInit {
   loading=true;
   viewMode:'cards'|'charts'='cards';
   selectedMetric:MetricKind='capital';
+  trackingFilter:TrackingFilter='all';
+  selectedInsight:InsightKind|null=null;
   draftFromDate=this.defaultWeekStart();
   draftToDate=new Date();
   appliedFromDate=this.draftFromDate;
@@ -43,6 +47,7 @@ export class AnalyticsComponent implements OnInit {
   pointPinned=false;
   tooltipVisible=false;
   private hidePointTimer:ReturnType<typeof setTimeout>|null=null;
+  readonly trackingOptions:UiSelectOption[]=[{value:'all',label:'Todos los artículos'},{value:'standard',label:'Estándar'},{value:'bulk',label:'A granel'},{value:'serialized',label:'Serializados'}];
   readonly metricOptions:UiSelectOption[]=[
     {value:'capital',label:'Capital en existencias'},
     {value:'losses',label:'Mermas estimadas'},
@@ -70,6 +75,15 @@ export class AnalyticsComponent implements OnInit {
     return this.inventoryMovements.filter(m=>{const d=new Date(m.movementDate);return d>=start&&d<=end;});
   }
   get outflows():Movement[]{return this.dateRangeMovements.filter(m=>m.actionId===2);}
+  get chartArticles():Article[]{return this.inventoryArticles.filter(a=>{
+    if(this.trackingFilter==='all')return true;
+    const mode=String(a.trackingMode??a.tracking??0).toLocaleLowerCase('es');
+    const bulk=['2','bulk','a granel','granel'].includes(mode)||String(a.measurementUnit).toLocaleLowerCase('es').includes('kg');
+    const serial=['1','serialized','serializado','serial'].includes(mode);
+    return this.trackingFilter==='bulk'?bulk:this.trackingFilter==='serialized'?serial:!bulk&&!serial;
+  });}
+  get chartOutflows():Movement[]{const ids=new Set(this.chartArticles.map(a=>a.id));return this.dateRangeMovements.filter(m=>m.actionId===2&&ids.has(m.articleId));}
+  onTrackingChange(value:unknown):void{if(['all','standard','bulk','serialized'].includes(String(value))){this.trackingFilter=value as TrackingFilter;this.activePointIndex=null;this.animateContent();}}
   get capital():number{return this.inventoryArticles.reduce((sum,a)=>sum+a.stock*(a.acquisitionPrice||0),0);}
   get losses():number{return this.outflows.reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);}
   get critical():Article[]{return this.inventoryArticles.filter(a=>a.stock<=5).sort((a,b)=>a.stock-b.stock);}
@@ -94,11 +108,11 @@ export class AnalyticsComponent implements OnInit {
   }
   get chartRows():ChartRow[]{
     if(this.selectedMetric==='losses')return this.lossBuckets;
-    if(this.selectedMetric==='capital')return this.inventoryArticles.map(a=>({label:a.name,value:a.stock*(a.acquisitionPrice||0),detail:'Stock '+this.quantity(a.stock)+' '+a.measurementUnit+' · costo '+this.currency(a.acquisitionPrice||0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value).slice(0,10);
-    if(this.selectedMetric==='critical')return this.critical.map(a=>({label:a.name,value:a.stock,detail:this.quantity(a.stock)+' '+a.measurementUnit+' · nivel crítico ≤ 5'})).slice(0,10);
-    if(this.selectedMetric==='margin')return this.lowMargin.map(a=>({label:a.name,value:((a.salePrice||0)-(a.acquisitionPrice||0))/(a.acquisitionPrice||1)*100,detail:'Costo '+this.currency(a.acquisitionPrice||0)+' · venta '+this.currency(a.salePrice||0)})).sort((a,b)=>a.value-b.value).slice(0,10);
-    if(this.selectedMetric==='stagnant')return this.stagnant.map(a=>({label:a.name,value:a.stock,detail:this.quantity(this.outflowFor(a.id))+' salidas en el periodo · stock '+this.quantity(a.stock)+' '+a.measurementUnit})).slice(0,10);
-    return this.topProducts.slice(0,10).map(x=>({label:x.article.name,value:x.value,detail:this.quantity(this.outflowFor(x.article.id))+' unidades · precio '+this.currency(x.article.salePrice||0)}));
+    if(this.selectedMetric==='capital')return this.chartArticles.map(a=>({label:a.name,value:a.stock*(a.acquisitionPrice||0),detail:'Stock '+this.quantity(a.stock)+' '+a.measurementUnit+' · costo '+this.currency(a.acquisitionPrice||0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value).slice(0,10);
+    if(this.selectedMetric==='critical')return this.critical.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:a.stock,detail:this.quantity(a.stock)+' '+a.measurementUnit+' · nivel crítico ≤ 5'})).slice(0,10);
+    if(this.selectedMetric==='margin')return this.lowMargin.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:((a.salePrice||0)-(a.acquisitionPrice||0))/(a.acquisitionPrice||1)*100,detail:'Costo '+this.currency(a.acquisitionPrice||0)+' · venta '+this.currency(a.salePrice||0)})).sort((a,b)=>a.value-b.value).slice(0,10);
+    if(this.selectedMetric==='stagnant')return this.stagnant.filter(a=>this.chartArticles.some(x=>x.id===a.id)).map(a=>({label:a.name,value:a.stock,detail:this.quantity(this.chartOutflows.filter(m=>m.articleId===a.id).reduce((sum,m)=>sum+(m.amount||0),0))+' salidas en el periodo · stock '+this.quantity(a.stock)+' '+a.measurementUnit})).slice(0,10);
+    return this.topProducts.filter(x=>this.chartArticles.some(a=>a.id===x.article.id)).slice(0,10).map(x=>({label:x.article.name,value:x.value,detail:this.quantity(this.chartOutflows.filter(m=>m.articleId===x.article.id).reduce((sum,m)=>sum+(m.amount||0),0))+' unidades · precio '+this.currency(x.article.salePrice||0)}));
   }
   get lossBuckets():ChartRow[]{
     if(!this.validRange)return [];
@@ -113,7 +127,7 @@ export class AnalyticsComponent implements OnInit {
       bucketEnd.setDate(bucketEnd.getDate()+step-1);
       if(bucketEnd>finish)bucketEnd.setTime(finish.getTime());
       bucketEnd.setHours(23,59,59,999);
-      const bucketMovements=this.outflows.filter(m=>{const d=new Date(m.movementDate);return d>=bucketStart&&d<=bucketEnd;});
+      const bucketMovements=this.chartOutflows.filter(m=>{const d=new Date(m.movementDate);return d>=bucketStart&&d<=bucketEnd;});
       const value=bucketMovements.reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);
       const amount=bucketMovements.reduce((sum,m)=>sum+(m.amount||0),0);
       rows.push({label:bucketStart.toLocaleDateString('es-PE',{day:'2-digit',month:'short'}),value,detail:bucketMovements.length+' movimientos · '+this.quantity(amount)+' unidades'});
@@ -121,25 +135,26 @@ export class AnalyticsComponent implements OnInit {
     return rows;
   }
   get metricTotal():number{
-    if(this.selectedMetric==='capital')return this.capital;
-    if(this.selectedMetric==='losses')return this.losses;
-    if(this.selectedMetric==='critical')return this.critical.length;
-    if(this.selectedMetric==='margin')return this.lowMargin.length;
-    if(this.selectedMetric==='stagnant')return this.stagnant.length;
-    return this.topProducts.reduce((sum,x)=>sum+x.value,0);
+    if(this.selectedMetric==='capital')return this.chartArticles.reduce((sum,a)=>sum+a.stock*(a.acquisitionPrice||0),0);
+    if(this.selectedMetric==='losses')return this.chartOutflows.reduce((sum,m)=>sum+(m.amount||0)*(this.article(m.articleId)?.acquisitionPrice||0),0);
+    if(this.selectedMetric==='critical')return this.critical.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length;
+    if(this.selectedMetric==='margin')return this.lowMargin.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length;
+    if(this.selectedMetric==='stagnant')return this.stagnant.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length;
+    return this.topProducts.filter(x=>this.chartArticles.some(a=>a.id===x.article.id)).reduce((sum,x)=>sum+x.value,0);
   }
   get metricTotalLabel():string{
     if(['capital','losses','topProducts'].includes(this.selectedMetric))return this.currency(this.metricTotal);
     return this.metricTotal+' artículos';
   }
   get metricContext():string{
-    if(this.selectedMetric==='capital')return this.inventoryArticles.length+' artículos activos · valores actuales, sin filtro de fecha';
-    if(this.selectedMetric==='losses')return this.outflows.length+' salidas valorizadas · '+this.dateLabel;
-    if(this.selectedMetric==='critical')return 'Umbral aplicado: stock igual o menor a cinco unidades';
-    if(this.selectedMetric==='margin')return 'Margen sobre costo menor al 15% · '+this.lowMargin.length+' artículos';
-    if(this.selectedMetric==='stagnant')return 'Poca salida dentro del periodo · '+this.stagnant.length+' artículos';
-    return this.outflows.length+' salidas · '+this.dateLabel;
+    if(this.selectedMetric==='capital')return this.chartArticles.length+' artículos activos · valores actuales · '+this.trackingLabel;
+    if(this.selectedMetric==='losses')return this.chartOutflows.length+' salidas valorizadas · '+this.dateLabel+' · '+this.trackingLabel;
+    if(this.selectedMetric==='critical')return 'Umbral aplicado: stock igual o menor a cinco unidades · '+this.trackingLabel;
+    if(this.selectedMetric==='margin')return 'Margen sobre costo menor al 15% · '+this.lowMargin.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length+' artículos · '+this.trackingLabel;
+    if(this.selectedMetric==='stagnant')return 'Poca salida dentro del periodo · '+this.stagnant.filter(a=>this.chartArticles.some(x=>x.id===a.id)).length+' artículos · '+this.trackingLabel;
+    return this.chartOutflows.length+' salidas · '+this.dateLabel+' · '+this.trackingLabel;
   }
+  get trackingLabel():string{return this.trackingOptions.find(x=>x.value===this.trackingFilter)?.label||'Todos los artículos';}
   get dateLabel():string{return this.dateKey(this.appliedFromDate)+' a '+this.dateKey(this.appliedToDate);}
   get isLineChart():boolean{return this.selectedMetric==='losses';}
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
@@ -180,6 +195,19 @@ export class AnalyticsComponent implements OnInit {
   get tooltipAlign(): 'left'|'center'|'right'{if(this.tooltipLeft<15)return 'left';if(this.tooltipLeft>85)return 'right';return 'center';}
   get tooltipBelow():boolean{return this.tooltipTop<42;}
 
+  openInsight(kind:InsightKind):void{this.selectedInsight=kind;}
+  closeInsight():void{this.selectedInsight=null;}
+  get insightTitle():string{
+    const titles:Record<InsightKind,string>={critical:'Detalle de reposición',margin:'Detalle de precios',stagnant:'Detalle de artículos sin movimiento',topProducts:'Detalle de productos más vendidos'};
+    return this.selectedInsight?titles[this.selectedInsight]:'Detalle del análisis';
+  }
+  get insightRows():Array<{name:string;primary:string;secondary:string}>{
+    if(this.selectedInsight==='critical')return this.critical.map(a=>({name:a.name,primary:this.quantity(a.stock)+' '+a.measurementUnit,secondary:'Stock crítico · umbral de cinco unidades'}));
+    if(this.selectedInsight==='margin')return this.lowMargin.map(a=>({name:a.name,primary:(((a.salePrice||0)-(a.acquisitionPrice||0))/(a.acquisitionPrice||1)*100).toFixed(1)+'%',secondary:'Costo '+this.currency(a.acquisitionPrice||0)+' · venta '+this.currency(a.salePrice||0)}));
+    if(this.selectedInsight==='stagnant')return this.stagnant.map(a=>({name:a.name,primary:this.quantity(a.stock)+' '+a.measurementUnit,secondary:this.quantity(this.outflowFor(a.id))+' salidas durante el periodo · registrado hace '+this.daysSince(a.registrationDate)+' días'}));
+    if(this.selectedInsight==='topProducts')return this.topProducts.map(x=>({name:x.article.name,primary:this.currency(x.value),secondary:this.quantity(this.outflows.filter(m=>m.articleId===x.article.id).reduce((sum,m)=>sum+(m.amount||0),0))+' unidades · periodo '+this.dateLabel}));
+    return [];
+  }
   trackById(_i:number,a:Article):number{return a.id;}
   trackByLabel(index:number,row:ChartRow):string{return row.label+'-'+index;}
 }

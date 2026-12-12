@@ -21,6 +21,7 @@ import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel
 import { UiPaginationComponent } from '../../shared/ui/components/ui-pagination/ui-pagination.component';
 import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
 import { UiTablePagingDirective } from '../../shared/ui/directives/ui-table-paging.directive';
+import { downloadXlsx } from '../../shared/utils/xlsx-export';
 import { MatIconModule } from '@angular/material/icon';
 
 type ReportKind = 'movements' | 'purchases' | 'employees' | 'audit';
@@ -94,10 +95,7 @@ export class ReportsComponent implements OnInit {
   employeeName(id?:number):string{const e=this.employees.find(x=>x.id===id);return e?[e.firstName,e.lastName].filter(Boolean).join(' ')||e.username||String(id):String(id??'');}
   employeePosition(id?:number):string{return this.employees.find(x=>x.id===id)?.jobPositionName||'';}
   export():void{
-    const rows=[this.tableHeaders,...this.reportRows];
-    const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download=`reporte-${this.selected}-${this.fromDate}-${this.toDate}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);
+    downloadXlsx(`reporte-${this.selected}-${this.fromDate}-${this.toDate}`,this.selected,this.tableHeaders,this.reportRows);
   }
   refresh():void{this.load();}
   private monthStart():string{const d=new Date();return this.localDate(new Date(d.getFullYear(),d.getMonth(),1));}

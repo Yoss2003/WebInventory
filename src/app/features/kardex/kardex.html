@@ -1,0 +1,42 @@
+<section class="kardex-page inv-core-page">
+  <header class="inv-core-header">
+    <app-ui-page-heading icon="receipt_long" title="Kárdex" subtitle="Consulta el historial y saldo acumulado de cada artículo del inventario seleccionado."></app-ui-page-heading>
+    <div class="inv-core-header-actions">
+      <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading"><mat-icon>refresh</mat-icon>Actualizar</button>
+      <button type="button" appUiButton="secondary" (click)="export(true)" [disabled]="loading||!selectedCount"><mat-icon>download</mat-icon>Exportar selección</button>
+      <button type="button" appUiButton="primary" (click)="export(false)" [disabled]="loading||!groups.length"><mat-icon>download</mat-icon>Exportar todo</button>
+    </div>
+  </header>
+  <section class="kardex-tools">
+    <label>Buscar artículo<input appUiControl type="search" [(ngModel)]="search" placeholder="Nombre, código o código de barras" /></label>
+    <span>{{groups.length}} artículos · {{selectedCount}} seleccionados</span>
+    <button type="button" appUiButton="secondary" (click)="selectVisible()" [disabled]="!groups.length">Seleccionar visibles</button>
+  </section>
+  <p class="kardex-loading" *ngIf="loading">Cargando Kárdex…</p>
+  <p class="kardex-empty" *ngIf="!loading&&!groups.length">No hay artículos con movimientos en este inventario.</p>
+  <article class="kardex-group" *ngFor="let group of groups">
+    <header class="kardex-group-heading">
+      <label class="kardex-check"><input type="checkbox" [checked]="isSelected(group.article.id)" (change)="toggleSelected(group.article.id)" /><span>Seleccionar</span></label>
+      <button type="button" class="kardex-toggle" (click)="toggleExpanded(group.article.id)" [attr.aria-expanded]="expandedIds.has(group.article.id)">
+        <span><strong>{{articleName(group.article)}}</strong><small>{{group.article.code}}<ng-container *ngIf="group.article.barcode"> · {{group.article.barcode}}</ng-container></small></span>
+        <span class="kardex-stock">Stock actual <b>{{group.article.stock|number:'1.0-2'}} {{group.article.measurementUnit}}</b></span>
+        <mat-icon>{{expandedIds.has(group.article.id)?'expand_less':'expand_more'}}</mat-icon>
+      </button>
+    </header>
+    <div class="kardex-table-wrap" *ngIf="expandedIds.has(group.article.id)">
+      <table>
+        <thead><tr><th>Fecha</th><th>Movimiento</th><th>Cantidad</th><th>Saldo</th><th>Destinatario</th><th>Observación</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let row of group.rows">
+            <td>{{row.movement.movementDate|date:'short'}}</td>
+            <td><span class="movement-kind" [class.outflow]="row.movement.actionId===2">{{row.movement.actionId===1?'Ingreso':'Salida'}}</span></td>
+            <td>{{row.movement.amount|number:'1.0-2'}} {{group.article.measurementUnit}}</td>
+            <td><strong>{{row.balance|number:'1.0-2'}} {{group.article.measurementUnit}}</strong></td>
+            <td>{{row.movement.recipient||'—'}}</td><td>{{row.movement.observation||'—'}}</td>
+          </tr>
+          <tr *ngIf="!group.rows.length"><td colspan="6" class="no-movements">Este artículo aún no tiene movimientos registrados.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
