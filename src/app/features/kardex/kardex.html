@@ -16,14 +16,16 @@
   <p class="kardex-empty" *ngIf="!loading&&!groups.length">No hay artículos en este inventario.</p>
   <article class="kardex-group" *ngFor="let group of filteredGroups;trackBy:trackGroup">
     <header class="kardex-group-heading">
-      <label class="kardex-check"><input type="checkbox" [checked]="isSelected(group.article.id)" (change)="toggleSelected(group.article.id)" /><span>Seleccionar</span></label>
       <button type="button" class="kardex-toggle" (click)="toggleExpanded(group.article.id)" [attr.aria-expanded]="expandedIds.has(group.article.id)">
-        <span><strong>{{articleName(group.article)}}</strong><small>{{group.article.code}}<ng-container *ngIf="group.article.barcode"> · {{group.article.barcode}}</ng-container></small></span>
-        <span class="kardex-stock">Stock actual <b>{{group.article.stock|number:'1.0-2'}} {{group.article.measurementUnit}}</b></span>
         <mat-icon>{{expandedIds.has(group.article.id)?'expand_less':'chevron_right'}}</mat-icon>
+        <span class="kardex-title"><strong>{{articleName(group.article)}}</strong><small>{{group.article.code}}<ng-container *ngIf="group.article.barcode"> · {{group.article.barcode}}</ng-container></small></span>
+        <span class="kardex-stock">Stock actual <b>{{group.article.stock|number:'1.0-2'}} {{group.article.measurementUnit}}</b></span>
       </button>
+      <label class="kardex-check" title="Incluir artículo en la exportación">
+        <input type="checkbox" [checked]="isSelected(group.article.id)" (change)="toggleSelected(group.article.id)" /><span>Seleccionar</span>
+      </label>
     </header>
-    <div class="kardex-table-expand" *ngIf="expandedIds.has(group.article.id)" [@detailExpand]="'expanded'"><div class="kardex-table-wrap">
+    <div class="kardex-table-expand" *ngIf="expandedIds.has(group.article.id)" [@detailExpand]="'expanded'"><div class="kardex-table-wrap inv-core-table-wrap">
       <table>
         <thead><tr><th>Fecha</th><th>Movimiento</th><th>Cantidad</th><th>Saldo</th><th>Destinatario</th><th>Observación</th></tr></thead>
         <tbody>

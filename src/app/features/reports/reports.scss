@@ -1,12 +1,13 @@
 .reports-page{gap:14px;min-height:0}
 .report-workspace{display:flex;flex:1 1 auto;flex-direction:column;gap:14px;min-height:0}
-.report-controls{display:flex;align-items:end;gap:14px;flex:0 0 auto;flex-wrap:wrap;padding:16px;border:1px solid var(--inv-line);border-radius:12px;background:var(--inv-panel);color:var(--inv-text)}
-.report-controls .ui-v2-date-field{width:min(190px,100%);margin:0}
-.report-controls p{margin:0 0 10px auto;color:var(--inv-muted);font-size:12px}
-.report-type-field{flex:1 1 260px;display:grid;gap:6px;min-width:220px;color:var(--inv-muted-strong);font-size:12px;font-weight:650}
+.report-controls{display:grid;grid-template-columns:minmax(155px,190px) minmax(155px,190px) minmax(280px,1fr) auto;align-items:center;gap:12px;flex:0 0 auto;padding:14px 16px;border:1px solid var(--inv-line);border-radius:12px;background:var(--inv-panel);color:var(--inv-text)}
+.report-controls .ui-v2-date-field{width:100%;min-width:0;margin:0}
+.report-type-field{display:grid;gap:5px;min-width:0;color:var(--inv-muted-strong);font-size:12px;font-weight:650}
 .report-type-field app-ui-select{display:block;width:100%}
+.report-controls p{align-self:center;margin:0;color:var(--inv-muted);font-size:12px;line-height:1.35;white-space:nowrap}
 .report-table-panel{display:flex;flex:1 1 auto;width:100%;min-width:0;min-height:240px}
 .report-preview-table{height:100%;max-height:none;min-height:0;overflow:auto;border:1px solid var(--inv-line);border-radius:10px}
 .report-preview-table table{width:100%;min-width:max-content}
 .report-preview-table td{max-width:320px;overflow-wrap:anywhere}
-@media(max-width:700px){.report-controls .ui-v2-date-field{flex:1 1 160px;width:auto}.report-type-field{flex:1 1 100%;min-width:100%}.report-controls p{margin:0}}
+@media(max-width:900px){.report-controls{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.report-type-field{grid-column:1/-1}.report-controls p{grid-column:1/-1;justify-self:start;margin:0}}
+@media(max-width:560px){.report-controls{grid-template-columns:1fr;gap:10px}.report-type-field,.report-controls p{grid-column:1}.report-controls p{white-space:normal}}

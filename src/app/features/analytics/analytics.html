@@ -7,7 +7,7 @@
       <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading"><mat-icon>refresh</mat-icon>Actualizar</button>
     </div>
   </header>
-  <section class="analysis-filters" aria-label="Periodo e indicador del análisis">
+  <section class="analysis-filters" [class.chart-mode]="viewMode==='charts'" aria-label="Periodo e indicador del análisis">
     <div class="filter-heading"><mat-icon>date_range</mat-icon><strong>Periodo</strong></div>
     <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
       <mat-label>Desde</mat-label>
@@ -26,7 +26,7 @@
       <app-ui-select label="Tipo de artículo" [value]="trackingFilter" [options]="trackingOptions"
         (selectionChange)="onTrackingChange($event.value)"></app-ui-select>
     </div>
-    <div class="filter-metric">
+    <div class="filter-metric" *ngIf="viewMode==='charts'">
       <app-ui-select label="Indicador del gráfico" [value]="selectedMetric" [options]="metricOptions"
         (selectionChange)="onMetricChange($event.value)"></app-ui-select>
     </div>
@@ -40,10 +40,26 @@
         <article class="metric-card"><span>Riesgo de margen</span><strong>{{lowMargin.length}}</strong><small>Artículos con margen sobre costo menor al 15%</small></article>
       </section>
       <section class="insight-grid animated-content" [class.animation-a]="animationPhase" [class.animation-b]="!animationPhase">
-        <article class="insight-card"><h2><mat-icon>inventory</mat-icon>Reponer pronto</h2><p *ngIf="loading">Cargando…</p><p *ngIf="!loading&&!critical.length">No hay artículos en nivel crítico.</p><ul><li *ngFor="let a of critical|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{a.stock|number:'1.0-2'}} {{a.measurementUnit}}</strong></li></ul><button type="button" appUiButton="secondary" (click)="openInsight('critical')">Ver detalle</button></article>
-        <article class="insight-card"><h2><mat-icon>sell</mat-icon>Revisar precios</h2><p *ngIf="!loading&&!lowMargin.length">No se detectaron márgenes bajos.</p><ul><li *ngFor="let a of lowMargin|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{((a.salePrice!-a.acquisitionPrice!)/a.acquisitionPrice!*100)|number:'1.0-1'}}%</strong></li></ul><button type="button" appUiButton="secondary" (click)="openInsight('margin')">Ver detalle</button></article>
-        <article class="insight-card"><h2><mat-icon>hourglass_bottom</mat-icon>Sin movimiento reciente</h2><p *ngIf="!loading&&!stagnant.length">No se detectó inventario estancado en el periodo.</p><ul><li *ngFor="let a of stagnant|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{a.stock|number:'1.0-2'}} en stock</strong></li></ul><button type="button" appUiButton="secondary" (click)="openInsight('stagnant')">Ver detalle</button></article>
-        <article class="insight-card"><h2><mat-icon>trending_up</mat-icon>Mayor valor vendido · periodo</h2><p *ngIf="!loading&&!topProducts.length">Aún no hay salidas valorizadas en el periodo.</p><ol><li *ngFor="let item of topProducts|slice:0:5"><span>{{item.article.name}}</span><strong>{{item.value|currency:'PEN':'S/ ':'1.2-2'}}</strong></li></ol><button type="button" appUiButton="secondary" (click)="openInsight('topProducts')">Ver detalle</button></article>
+        <article class="insight-card">
+          <div class="insight-card-heading"><h2><mat-icon>inventory</mat-icon>Reponer pronto</h2><button type="button" appUiButton="secondary" (click)="openInsight('critical')">Ver detalle</button></div>
+          <p *ngIf="loading">Cargando…</p><p *ngIf="!loading&&!critical.length">No hay artículos en nivel crítico.</p>
+          <ul><li *ngFor="let a of critical|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{a.stock|number:'1.0-2'}} {{a.measurementUnit}}</strong></li></ul>
+        </article>
+        <article class="insight-card">
+          <div class="insight-card-heading"><h2><mat-icon>sell</mat-icon>Revisar precios</h2><button type="button" appUiButton="secondary" (click)="openInsight('margin')">Ver detalle</button></div>
+          <p *ngIf="!loading&&!lowMargin.length">No se detectaron márgenes bajos.</p>
+          <ul><li *ngFor="let a of lowMargin|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{((a.salePrice!-a.acquisitionPrice!)/a.acquisitionPrice!*100)|number:'1.0-1'}}%</strong></li></ul>
+        </article>
+        <article class="insight-card">
+          <div class="insight-card-heading"><h2><mat-icon>hourglass_bottom</mat-icon>Sin movimiento reciente</h2><button type="button" appUiButton="secondary" (click)="openInsight('stagnant')">Ver detalle</button></div>
+          <p *ngIf="!loading&&!stagnant.length">No se detectó inventario estancado en el periodo.</p>
+          <ul><li *ngFor="let a of stagnant|slice:0:6;trackBy:trackById"><span>{{a.name}}</span><strong>{{a.stock|number:'1.0-2'}} en stock</strong></li></ul>
+        </article>
+        <article class="insight-card">
+          <div class="insight-card-heading"><h2><mat-icon>trending_up</mat-icon>Mayor valor vendido · periodo</h2><button type="button" appUiButton="secondary" (click)="openInsight('topProducts')">Ver detalle</button></div>
+          <p *ngIf="!loading&&!topProducts.length">Aún no hay salidas valorizadas en el periodo.</p>
+          <ol><li *ngFor="let item of topProducts|slice:0:5"><span>{{item.article.name}}</span><strong>{{item.value|currency:'PEN':'S/ ':'1.2-2'}}</strong></li></ol>
+        </article>
       </section>
   </ng-container>
   <ng-template #chartsView>
@@ -94,9 +110,9 @@
         </article>
       </section>
   </ng-template>
-  <section class="insight-dialog-backdrop" *ngIf="selectedInsight" (click)="closeInsight()" role="presentation">
-    <article class="insight-dialog" role="dialog" aria-modal="true" [attr.aria-label]="insightTitle" (click)="$event.stopPropagation()">
-      <header><div><h2>{{insightTitle}}</h2><p>{{dateLabel}}</p></div><button type="button" appUiButton="secondary" (click)="closeInsight()">Cerrar</button></header>
+  <section class="insight-dialog-backdrop" *ngIf="selectedInsight" (click)="closeInsight()" role="presentation" @insightBackdrop>
+    <article class="insight-dialog" @insightDialog role="dialog" aria-modal="true" [attr.aria-label]="insightTitle" (click)="$event.stopPropagation()">
+      <header><div><h2>{{insightTitle}}</h2><p>{{dateLabel}}</p></div><button type="button" class="insight-dialog-close" appUiButton="secondary" aria-label="Cerrar detalle" title="Cerrar" (click)="closeInsight()"><mat-icon>close</mat-icon></button></header>
       <div class="insight-dialog-list" *ngIf="insightRows.length;else noInsightRows">
         <div class="insight-dialog-row" *ngFor="let row of insightRows"><span><strong>{{row.name}}</strong><small>{{row.secondary}}</small></span><b>{{row.primary}}</b></div>
       </div>
