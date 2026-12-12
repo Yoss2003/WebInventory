@@ -52,7 +52,7 @@
 .line-labels{grid-column:2;display:flex;justify-content:space-between;gap:2px;color:var(--inv-muted);font-size:10px}
 .line-labels span{text-align:center}
 .line-labels .hide-label{visibility:hidden}
-.chart-point-tooltip{position:absolute;z-index:3;display:grid;gap:4px;min-width:145px;max-width:min(230px,80vw);padding:9px 11px;transform:translate(-50%,-112%);border:1px solid var(--inv-brand-border);border-radius:9px;background:var(--inv-panel-head);box-shadow:var(--inv-shadow-overlay);color:var(--inv-text);font-size:11px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 180ms ease,transform 180ms ease,visibility 0s linear 180ms}
+.chart-point-tooltip{position:absolute;z-index:3;display:grid;gap:4px;min-width:145px;max-width:min(230px,80vw);padding:9px 11px;transform:translate(-50%,-112%);border:1px solid var(--inv-brand-border);border-radius:9px;background:var(--inv-panel-head);box-shadow:var(--inv-shadow-overlay);color:var(--inv-text);font-size:11px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 180ms ease,visibility 0s linear 180ms}
 .chart-point-tooltip.is-visible{opacity:1;visibility:visible;transition-delay:0s}
 .chart-point-tooltip.tooltip-left{transform:translate(0,-112%)}.chart-point-tooltip.tooltip-right{transform:translate(-100%,-112%)}
 .chart-point-tooltip.tooltip-below{transform:translate(-50%,8px)}.chart-point-tooltip.tooltip-left.tooltip-below{transform:translate(0,8px)}.chart-point-tooltip.tooltip-right.tooltip-below{transform:translate(-100%,8px)}
