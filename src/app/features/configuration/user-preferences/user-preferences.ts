@@ -75,6 +75,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
 
   languageOptions: UiSelectOption[] = [];
   themeOptions: UiSelectOption[] = [];
+  readonly sunatEnvironmentOptions: UiSelectOption[] = [
+    { value: 'Beta', label: 'Pruebas (Beta)' },
+    { value: 'Production', label: 'Producción' }
+  ];
   notificationOptions: UiSelectOption[] = [];
   dateFormatOptions: UiSelectOption[] = [];
   timeZoneOptions: UiSelectOption[] = [];
@@ -287,6 +291,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         : 'No se pudo generar el QR. Verifica que el contenido sea válido y vuelve a intentarlo.';
       this.toast.warning(this.qrPreviewError, 'Código QR');
     }
+  }
+
+  onSunatEnvironmentChange(value: UiSelectValue): void {
+    this.sunatForm.environment = value === 'Production' ? 'Production' : 'Beta';
   }
 
   loadSunatConfiguration(): void {
