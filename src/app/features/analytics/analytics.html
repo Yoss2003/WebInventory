@@ -7,7 +7,7 @@
       <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading"><mat-icon>refresh</mat-icon>Actualizar</button>
     </div>
   </header>
-  <section class="analysis-filters" aria-label="Periodo e indicador del análisis">
+  <section class="analysis-filters" [class.cards-mode]="viewMode==='cards'" aria-label="Periodo e indicador del análisis">
     <div class="filter-heading"><mat-icon>date_range</mat-icon><strong>Periodo</strong></div>
     <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
       <mat-label>Desde</mat-label>
