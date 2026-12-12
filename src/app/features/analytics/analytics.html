@@ -64,8 +64,8 @@
                 [attr.title]="row.label+': '+displayValue(row.value)+' · '+row.detail"
                 (mouseenter)="showPoint(i)" (mouseleave)="hidePoint()"
                 (focus)="showPoint(i)" (blur)="hidePoint()" (click)="togglePoint(i)"
-                (keydown.escape)="activePointIndex=null"></button>
-              <div class="chart-point-tooltip" [class.is-visible]="!!activePoint"
+                (keydown.escape)="closePoint()"></button>
+              <div class="chart-point-tooltip" [class.is-visible]="tooltipVisible"
                 [class.tooltip-below]="tooltipBelow" [class.tooltip-left]="tooltipAlign==='left'"
                 [class.tooltip-right]="tooltipAlign==='right'"
                 [style.left.%]="tooltipLeft" [style.top.%]="tooltipTop"
