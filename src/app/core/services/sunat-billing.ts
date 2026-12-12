@@ -33,6 +33,7 @@ export interface SunatDocumentStatus {
   createdAtUtc: string;
   submittedAtUtc?: string | null;
   acceptedAtUtc?: string | null;
+  hasCdr: boolean;
 }
 
 export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'igvRate' | 'hasCredentials'> {
