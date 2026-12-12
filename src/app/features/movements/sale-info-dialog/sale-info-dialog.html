@@ -94,6 +94,11 @@
           </div>
         </ng-container>
       </div>
+      <div class="sale-info-dialog__details">
+        <div><span>Comprobante</span><strong>{{ data.cpeType === '01' ? 'Factura' : 'Boleta' }}</strong></div>
+        <div><span>Base imponible</span><strong>S/ {{ (data.taxableBase || 0) | number:'1.2-2' }}</strong></div>
+        <div><span>IGV (18%)</span><strong>S/ {{ (data.igvAmount || 0) | number:'1.2-2' }}</strong></div>
+      </div>
       <div class="sale-info-dialog__total">
         <span>Total de venta</span>
         <strong>S/ {{ (data.total || 0) | number:'1.2-2' }}</strong>
