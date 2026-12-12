@@ -298,7 +298,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   get cpeIdentityError(): string {
     if (!this.form.controls.cpeType.value) return 'Selecciona boleta o factura.';
     if (this.form.controls.cpeType.value === '01' &&
-      (this.documentType !== 'RUC' || !/^\\d{11}$/.test(this.documentQuery) ||
+      (this.documentType !== 'RUC' || !/^[0-9]{11}$/.test(this.documentQuery) ||
        !this.form.controls.customerName.value?.trim() ||
        this.form.controls.customerName.value.trim().toLocaleLowerCase('es') === 'público general'))
       return 'Para emitir factura, ingresa un RUC de 11 dígitos y la razón social.';
