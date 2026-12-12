@@ -143,11 +143,11 @@ export class AnalyticsComponent implements OnInit {
   get dateLabel():string{return this.dateKey(this.appliedFromDate)+' a '+this.dateKey(this.appliedToDate);}
   get isLineChart():boolean{return this.selectedMetric==='losses';}
   get maxChartValue():number{return Math.max(0,...this.chartRows.map(row=>row.value));}
-  get linePoints():string{return this.chartRows.map((row,index)=>this.chartX(index)+','+this.chartY(row.value)).join(' ');}
-  get lineLength():number{const rows=this.chartRows;let length=0;for(let i=1;i<rows.length;i++){const dx=this.chartX(i)-this.chartX(i-1);const dy=this.chartY(rows[i].value)-this.chartY(rows[i-1].value);length+=Math.sqrt(dx*dx+dy*dy);}return Math.max(1,length);}
   get pointSequenceDuration():number{return Math.min(1400,this.chartRows.length*100);}
   get lineAnimationDelay():number{return this.pointSequenceDuration+50;}
-  get lineAnimationDuration():number{return this.pointSequenceDuration;}
+  get lineAnimationDuration():number{return this.chartRows.length>1?this.pointSequenceDuration/(this.chartRows.length-1):this.pointSequenceDuration;}
+  lineSegmentLength(index:number):number{const dx=this.chartX(index+1)-this.chartX(index);const dy=this.chartY(this.chartRows[index+1]?.value||0)-this.chartY(this.chartRows[index]?.value||0);return Math.max(1,Math.sqrt(dx*dx+dy*dy));}
+  lineSegmentDelay(index:number):number{return this.lineAnimationDelay+index*this.lineAnimationDuration;}
   chartX(index:number):number{return this.chartRows.length<=1?300:index*600/(this.chartRows.length-1);}
   chartY(value:number):number{const max=this.maxChartValue||1;return 148-(value/max)*120;}
   pointLeft(index:number):number{return this.chartX(index)/6;}
