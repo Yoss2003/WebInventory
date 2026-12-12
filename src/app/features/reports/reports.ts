@@ -94,6 +94,8 @@ export class ReportsComponent implements OnInit {
   }
   get pageRows():string[][]{const start=(this.page-1)*this.pageSize;return this.reportRows.slice(start,start+this.pageSize);}
   get count():number{return this.reportRows.length;}
+  dateValue(value:string):Date{return new Date(value+'T00:00:00');}
+  updateDate(which:'from'|'to',value:Date|null):void{if(!value)return;const formatted=this.localDate(value);if(which==='from')this.fromDate=formatted;else this.toDate=formatted;this.page=1;}
   private inRange(value:string|Date):boolean{const d=new Date(value);return d>=new Date(this.fromDate+'T00:00:00')&&d<=new Date(this.toDate+'T23:59:59.999');}
   article(id:number):Article|undefined{return this.articles.find(a=>a.id===id);}
   employeeName(id?:number):string{const e=this.employees.find(x=>x.id===id);return e?[e.firstName,e.lastName].filter(Boolean).join(' ')||e.username||String(id):String(id??'');}
