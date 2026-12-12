@@ -379,13 +379,13 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     return labels[status] || status;
   }
 
-  downloadSunatCdr(document: SunatDocumentStatus): void {
-    this.sunatApi.downloadCdr(document.id).pipe(timeout(20000)).subscribe({
+  downloadSunatCdr(docRecord: SunatDocumentStatus): void {
+    this.sunatApi.downloadCdr(docRecord.id).pipe(timeout(20000)).subscribe({
       next: blob => {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
         anchor.href = url;
-        anchor.download = `${document.documentType}-${document.series}-${document.number}.zip`;
+        anchor.download = `${docRecord.documentType}-${docRecord.series}-${docRecord.number}.zip`;
         anchor.click();
         URL.revokeObjectURL(url);
       },
