@@ -20,6 +20,7 @@ import { MatInputModule } from '@angular/material/input';
 
 type MetricKind = 'capital'|'losses'|'critical'|'margin'|'stagnant'|'topProducts';
 type TrackingFilter = 'all'|'standard'|'bulk'|'serialized';
+type InsightKind = 'critical'|'margin'|'stagnant'|'topProducts';
 interface ChartRow { label:string; value:number; detail:string; }
 
 @Component({selector:'app-analytics',standalone:true,imports:[CommonModule,FormsModule,MatIconModule,MatNativeDateModule,MatDatepickerModule,MatFormFieldModule,MatInputModule,UiButtonDirective,UiControlDirective,UiPageHeadingComponent,UiSelectComponent],templateUrl:'./analytics.html',styleUrl:'./analytics.scss'})
@@ -36,6 +37,7 @@ export class AnalyticsComponent implements OnInit {
   viewMode:'cards'|'charts'='cards';
   selectedMetric:MetricKind='capital';
   trackingFilter:TrackingFilter='all';
+  selectedInsight:InsightKind|null=null;
   draftFromDate=this.defaultWeekStart();
   draftToDate=new Date();
   appliedFromDate=this.draftFromDate;
@@ -87,7 +89,7 @@ export class AnalyticsComponent implements OnInit {
   get critical():Article[]{return this.inventoryArticles.filter(a=>a.stock<=5).sort((a,b)=>a.stock-b.stock);}
   get lowMargin():Article[]{return this.inventoryArticles.filter(a=>!!a.acquisitionPrice&&!!a.salePrice&&(a.salePrice-a.acquisitionPrice)/a.acquisitionPrice<.15);}
   get stagnant():Article[]{return this.inventoryArticles.filter(a=>this.daysSince(a.registrationDate)>30&&a.stock>=5&&this.outflowFor(a.id)<(String(a.measurementUnit).toLowerCase().includes('kg')?8:5));}
-  get topProducts():{article:Article;value:number}[]{return this.inventoryArticles.map(article=>({article,value:this.chartOutflows.filter(m=>m.articleId===article.id).reduce((sum,m)=>sum+(m.amount||0)*(m.salePrice||article.salePrice||0),0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);}
+  get topProducts():{article:Article;value:number}[]{return this.inventoryArticles.map(article=>({article,value:this.outflows.filter(m=>m.articleId===article.id).reduce((sum,m)=>sum+(m.amount||0)*(m.salePrice||article.salePrice||0),0)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);}
   article(id:number):Article|undefined{return this.articles.find(a=>a.id===id);}
   private outflowFor(id:number):number{return this.outflows.filter(m=>m.articleId===id).reduce((sum,m)=>sum+(m.amount||0),0);}
   private daysSince(value?:string):number{return value?Math.floor((Date.now()-new Date(value).getTime())/86400000):0;}
@@ -192,6 +194,19 @@ export class AnalyticsComponent implements OnInit {
   get tooltipAlign(): 'left'|'center'|'right'{if(this.tooltipLeft<15)return 'left';if(this.tooltipLeft>85)return 'right';return 'center';}
   get tooltipBelow():boolean{return this.tooltipTop<42;}
 
+  openInsight(kind:InsightKind):void{this.selectedInsight=kind;}
+  closeInsight():void{this.selectedInsight=null;}
+  get insightTitle():string{
+    const titles:Record<InsightKind,string>={critical:'Detalle de reposición',margin:'Detalle de precios',stagnant:'Detalle de artículos sin movimiento',topProducts:'Detalle de productos más vendidos'};
+    return this.selectedInsight?titles[this.selectedInsight]:'Detalle del análisis';
+  }
+  get insightRows():Array<{name:string;primary:string;secondary:string}>{
+    if(this.selectedInsight==='critical')return this.critical.map(a=>({name:a.name,primary:this.quantity(a.stock)+' '+a.measurementUnit,secondary:'Stock crítico · umbral de cinco unidades'}));
+    if(this.selectedInsight==='margin')return this.lowMargin.map(a=>({name:a.name,primary:(((a.salePrice||0)-(a.acquisitionPrice||0))/(a.acquisitionPrice||1)*100).toFixed(1)+'%',secondary:'Costo '+this.currency(a.acquisitionPrice||0)+' · venta '+this.currency(a.salePrice||0)}));
+    if(this.selectedInsight==='stagnant')return this.stagnant.map(a=>({name:a.name,primary:this.quantity(a.stock)+' '+a.measurementUnit,secondary:this.quantity(this.outflowFor(a.id))+' salidas durante el periodo · registrado hace '+this.daysSince(a.registrationDate)+' días'}));
+    if(this.selectedInsight==='topProducts')return this.topProducts.map(x=>({name:x.article.name,primary:this.currency(x.value),secondary:this.quantity(this.outflows.filter(m=>m.articleId===x.article.id).reduce((sum,m)=>sum+(m.amount||0),0))+' unidades · periodo '+this.dateLabel}));
+    return [];
+  }
   trackById(_i:number,a:Article):number{return a.id;}
   trackByLabel(index:number,row:ChartRow):string{return row.label+'-'+index;}
 }
