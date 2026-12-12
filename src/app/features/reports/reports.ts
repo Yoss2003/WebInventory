@@ -54,6 +54,9 @@ export class ReportsComponent implements OnInit {
   selected:ReportKind='movements';
   fromDate=this.monthStart();
   toDate=this.localDate(new Date());
+  fromDatePicker=this.dateValue(this.fromDate);
+  toDatePicker=this.dateValue(this.toDate);
+  private cachedReportRows:string[][]=[];
   page=1;
   pageSize=10;
 
@@ -64,7 +67,7 @@ export class ReportsComponent implements OnInit {
     this.loading=true;
     forkJoin({articles:this.articlesApi.getArticles(),movements:this.movementsApi.getMovements(),employees:this.employeesApi.getEmployees().pipe(catchError(()=>of([]))),
       audit:this.hasAuditPermission?this.http.get<AuditRow[]>(`${API_URL}/HistoryLogs`).pipe(catchError(()=>of([]))):of([])})
-      .subscribe({next:r=>{this.articles=r.articles;this.movements=r.movements;this.employees=r.employees;this.audit=r.audit;this.loading=false;this.cdr.markForCheck();},
+      .subscribe({next:r=>{this.articles=r.articles;this.movements=r.movements;this.employees=r.employees;this.audit=r.audit;this.rebuildReportRows();this.loading=false;this.cdr.markForCheck();},
         error:()=>{this.loading=false;this.toast.error('No se pudieron cargar los datos para los reportes.');this.cdr.markForCheck();}});
   }
   get inventoryArticles():Article[]{return this.articles.filter(a=>a.inventoryId===this.inventory.activeInventoryId);}
@@ -82,20 +85,32 @@ export class ReportsComponent implements OnInit {
     if(this.selected==='purchases')return ['Fecha','Artículo','Código','Cantidad','Unidad','Costo unitario','Total','Proveedor o destinatario','Observación'];
     return ['Fecha','Artículo','Código','Acción','Cantidad','Unidad','Destinatario','Observación'];
   }
-  get reportRows():string[][]{
-    if(this.selected==='audit')return this.audit.filter(x=>x.logDate&&this.inRange(x.logDate)).map(x=>[String(x.logDate),x.username,x.moduleName,x.actionName,x.detail||'']);
-    const subset=this.inventoryMovements.filter(m=>this.selected!=='purchases'||m.actionId===1);
-    return subset.map(m=>{
-      const a=this.article(m.articleId);
-      if(this.selected==='employees')return [String(m.movementDate),this.employeeName(m.employeeId),this.employeePosition(m.employeeId),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),m.observation||''];
+  get reportRows():string[][]{return this.cachedReportRows;}
+  private rebuildReportRows():void{
+    if(this.selected==='audit'){
+      this.cachedReportRows=this.audit.filter(x=>x.logDate&&this.inRange(x.logDate)).map(x=>[String(x.logDate),x.username,x.moduleName,x.actionName,x.detail||'']);
+      return;
+    }
+    const articleIds=new Set(this.inventoryArticles.map(a=>a.id));
+    const articles=new Map(this.articles.map(a=>[a.id,a]));
+    const employees=new Map(this.employees.map(e=>[e.id,e]));
+    this.cachedReportRows=this.movements.filter(m=>articleIds.has(m.articleId)&&this.inRange(m.movementDate)&&(this.selected!=='purchases'||m.actionId===1)).map(m=>{
+      const a=articles.get(m.articleId);
+      const employee=employees.get(m.employeeId||-1);
+      const employeeName=employee?[employee.firstName,employee.lastName].filter(Boolean).join(' ')||employee.username||String(m.employeeId):String(m.employeeId??'');
+      const position=employee?.jobPositionName||'';
+      if(this.selected==='employees')return [String(m.movementDate),employeeName,position,a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),m.observation||''];
       if(this.selected==='purchases')return [String(m.movementDate),a?.name||'',a?.code||'',String(m.amount??0),a?.measurementUnit||'',String(a?.acquisitionPrice??0),String((m.amount??0)*(a?.acquisitionPrice??0)),m.recipient||'',m.observation||''];
       return [String(m.movementDate),a?.name||'',a?.code||'',m.actionId===1?'INGRESO':'SALIDA',String(m.amount??0),a?.measurementUnit||'',m.recipient||'',m.observation||''];
     });
+    const lastPage=Math.max(1,Math.ceil(this.cachedReportRows.length/this.pageSize));
+    this.page=Math.min(this.page,lastPage);
   }
+  onReportChange(value:ReportKind):void{this.selected=value;this.page=1;this.rebuildReportRows();}
   get pageRows():string[][]{const start=(this.page-1)*this.pageSize;return this.reportRows.slice(start,start+this.pageSize);}
   get count():number{return this.reportRows.length;}
   dateValue(value:string):Date{return new Date(value+'T00:00:00');}
-  updateDate(which:'from'|'to',value:Date|null):void{if(!value)return;const formatted=this.localDate(value);if(which==='from')this.fromDate=formatted;else this.toDate=formatted;this.page=1;}
+  updateDate(which:'from'|'to',value:Date|null):void{if(!value)return;const formatted=this.localDate(value);if(which==='from'){this.fromDate=formatted;this.fromDatePicker=value;}else{this.toDate=formatted;this.toDatePicker=value;}this.page=1;this.rebuildReportRows();}
   private inRange(value:string|Date):boolean{const d=new Date(value);return d>=new Date(this.fromDate+'T00:00:00')&&d<=new Date(this.toDate+'T23:59:59.999');}
   article(id:number):Article|undefined{return this.articles.find(a=>a.id===id);}
   employeeName(id?:number):string{const e=this.employees.find(x=>x.id===id);return e?[e.firstName,e.lastName].filter(Boolean).join(' ')||e.username||String(id):String(id??'');}
