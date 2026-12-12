@@ -53,7 +53,7 @@
 .line-labels span{text-align:center}
 .line-labels .hide-label{visibility:hidden}
 .chart-point-tooltip{position:absolute;z-index:3;display:grid;gap:4px;min-width:145px;max-width:min(230px,80vw);padding:9px 11px;transform:translate(-50%,-112%);border:1px solid var(--inv-brand-border);border-radius:9px;background:var(--inv-panel-head);box-shadow:var(--inv-shadow-overlay);color:var(--inv-text);font-size:11px;pointer-events:none}
-.chart-point-tooltip strong{color:var(--inv-muted-strong)}
+.chart-point-tooltip.tooltip-below{transform:translate(-50%,8px)}.chart-point-tooltip strong{color:var(--inv-muted-strong)}
 .chart-point-tooltip>span{font-size:13px;font-weight:750}
 .chart-point-tooltip small{color:var(--inv-muted);line-height:1.35}
 .animated-content.animation-a{animation:content-enter 420ms cubic-bezier(.2,.75,.2,1) both}
