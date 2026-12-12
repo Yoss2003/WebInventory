@@ -425,7 +425,7 @@
                 <label for="sunat-ubigeo">Ubigeo fiscal</label>
                 <input appUiControl id="sunat-ubigeo" inputmode="numeric" maxlength="6"
                   [value]="sunatForm.ubigeo"
-                  (input)="sunatForm.ubigeo = $any($event.target).value.replace(/\\D/g, '').slice(0, 6)" />
+                  (input)="onSunatUbigeoInput($any($event.target).value)" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-department">Departamento</label>
