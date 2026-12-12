@@ -422,6 +422,18 @@
                   (input)="sunatForm.receiptSeries = $any($event.target).value.toUpperCase()" />
               </div>
               <div class="preferences-field">
+                <label for="sunat-invoice-next">Siguiente número de factura</label>
+                <input appUiControl id="sunat-invoice-next" type="number" min="1" max="99999999" step="1"
+                  [value]="sunatForm.nextInvoiceNumber"
+                  (input)="onSunatNextNumberChange('invoice', $any($event.target).value)" />
+              </div>
+              <div class="preferences-field">
+                <label for="sunat-receipt-next">Siguiente número de boleta</label>
+                <input appUiControl id="sunat-receipt-next" type="number" min="1" max="99999999" step="1"
+                  [value]="sunatForm.nextReceiptNumber"
+                  (input)="onSunatNextNumberChange('receipt', $any($event.target).value)" />
+              </div>
+              <div class="preferences-field">
                 <label for="sunat-ubigeo">Ubigeo fiscal</label>
                 <input appUiControl id="sunat-ubigeo" inputmode="numeric" maxlength="6"
                   [value]="sunatForm.ubigeo"
