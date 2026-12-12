@@ -20,10 +20,10 @@
         <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
         <mat-datepicker #toPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
       </mat-form-field>
-      <p>{{loading?'Cargando información…':count+' registros en el periodo seleccionado.'}}</p>
       <label class="report-type-field">Reporte
         <app-ui-select [(ngModel)]="selected" [options]="reportOptions" ariaLabel="Tipo de reporte" (ngModelChange)="onReportChange($event)"></app-ui-select>
       </label>
+      <p>{{loading?'Cargando información…':count+' registros en el periodo seleccionado.'}}</p>
     </section>
     <app-ui-table-panel class="report-table-panel" mode="fill" [loading]="loading" label="reporte">
     <div uiTablePanelContent class="report-preview-table inv-core-table-wrap" appUiTablePaging="report-preview">
