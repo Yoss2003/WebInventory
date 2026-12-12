@@ -101,6 +101,7 @@ export class MainLayoutComponent {
       items: [
         { label: 'Entradas', icon: 'add_circle', route: '/dashboard/entradas' },
         { label: 'Salidas', icon: 'remove_circle', route: '/dashboard/salidas' },
+        { label: 'Kárdex', icon: 'receipt_long', route: '/dashboard/kardex' },
         { label: 'Asignados', icon: 'assignment_ind', route: '/dashboard/asignaciones' },
         { label: 'Historial general', icon: 'history', route: '/dashboard/historial-general', adminOnly: true }
       ]
@@ -237,7 +238,7 @@ export class MainLayoutComponent {
   }
   private resolveTitle(url:string):string {
     const segment=url.split('?')[0].split('/').filter(Boolean).pop() ?? '';
-    const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','personal':'Gestión de personal','clientes':'Gestión de clientes','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','catalogo-general':'Catálogo general','configuracion':'Configuración','reportes':'Reportes','analisis':'Análisis'};
+    const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','personal':'Gestión de personal','clientes':'Gestión de clientes','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','kardex':'Kárdex','catalogo-general':'Catálogo general','configuracion':'Configuración','reportes':'Reportes','analisis':'Análisis'};
     return titles[segment] ?? 'Panel de gestión';
   }
   toggleSidebar():void {this.isSidebarOpen.update(open=>!open);}
