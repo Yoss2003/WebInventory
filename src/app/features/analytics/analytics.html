@@ -67,7 +67,7 @@
                   (keydown.escape)="activePointIndex=null"><title>{{row.label}}: {{displayValue(row.value)}} · {{row.detail}}</title>
                 </circle>
               </svg>
-              <div class="chart-point-tooltip" *ngIf="activePoint as point"
+              <div class="chart-point-tooltip" [class.tooltip-below]="tooltipBelow" *ngIf="activePoint as point"
                 [style.left.%]="tooltipLeft" [style.top.%]="tooltipTop" role="tooltip">
                 <strong>{{point.label}}</strong><span>{{displayValue(point.value)}}</span><small>{{point.detail}}</small>
               </div>
