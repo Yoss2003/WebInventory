@@ -108,6 +108,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   dniQuery = '';
   loadingRuc = false;
   sunatError = '';
+  buyerIdentityLookupCompleted = false;
   private rucRequest?: Subscription;
 
   get documentLength(): number { return this.documentType === 'DNI' ? 8 : 11; }
@@ -115,10 +116,10 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
 
   get customerSelectOptions(): UiSelectOption[] {
     return [
-      { value: null, label: 'Comprador ocasional / Público general' },
+      { value: 0, label: this.buyerIdentityLookupCompleted ? 'Nombre / razón social' : 'Cliente registrado' },
       ...this.customers.map(customer => ({
         value: customer.id,
-        label: customer.name + ' · ' + (customer.documentNumber || 'Sin documento')
+        label: customer.name
       }))
     ];
   }
@@ -129,11 +130,13 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
   }
 
   setDocumentType(type: 'RUC' | 'DNI'): void {
+    if (type === 'DNI' && this.form.controls.cpeType.value === '01') return;
     if (this.documentType === type) return;
     this.documentType = type;
     this.rucRequest?.unsubscribe();
     this.loadingRuc = false;
     this.sunatError = '';
+    this.buyerIdentityLookupCompleted = false;
     this.cdr.markForCheck();
   }
 
@@ -152,9 +155,9 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     articleId: [null as number | null, Validators.required],
     quantity: [1, [Validators.required, Validators.min(0.01)]],
     unitPrice: [0, [Validators.required, Validators.min(0)]],
-    cpeType: ['', Validators.required],
+    cpeType: ['03', Validators.required],
     customerName: ['Público general'],
-    customerId: [null as number | null],
+    customerId: [0 as number | null],
     customerBenefitId: [null as number | null],
     paymentMethod: ['Efectivo', Validators.required],
     notes: [''],
@@ -631,6 +634,8 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
         title: 'Resumen de la venta',
         articleName: this.chosen?.name || '—',
         buyerName: this.form.controls.customerName.value || '—',
+        buyerDocumentType: this.documentQuery ? this.documentType : '',
+        buyerDocumentNumber: this.documentQuery,
         quantity: Number(this.form.controls.quantity.value),
         unitPrice: Number(this.form.controls.unitPrice.value),
         taxableBase: this.taxableBase,
@@ -741,12 +746,13 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     this.customerLookupError = '';
     if (!customer) {
       this.customerBenefitsLoading = false;
-      this.form.controls.customerName.setValue('Público general');
+      if (!this.documentQuery) this.form.controls.customerName.setValue('Público general');
       return;
     }
+    this.buyerIdentityLookupCompleted = false;
     this.form.controls.customerName.setValue(customer.name);
     const customerDocument = customer.documentNumber?.trim() || '';
-    this.documentType = customerDocument.length === 11 ? 'RUC' : 'DNI';
+    this.documentType = this.form.controls.cpeType.value === '01' || customerDocument.length === 11 ? 'RUC' : 'DNI';
     this.setDocumentQuery(customerDocument);
     this.customerBenefitsLoading = true;
     this.benefitsRequest?.unsubscribe();
@@ -781,11 +787,17 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
     this.benefitsRequest?.unsubscribe();
     this.customerBenefitsLoading = false;
     this.customerLookupError = '';
-    this.form.controls.customerId.setValue(null);
+    this.form.controls.customerId.setValue(0);
     this.form.controls.customerBenefitId.setValue(null);
     this.customerBenefits = [];
     this.customerBenefitsLoading = false;
     this.form.controls.customerName.setValue(name);
+    this.buyerIdentityLookupCompleted = true;
+  }
+
+  onCpeTypeChanged(value: string): void {
+    if (value === '01' && this.documentType !== 'RUC') this.setDocumentType('RUC');
+    this.cdr.markForCheck();
   }
 
   // Navegación: la directiva anima la nueva altura.
@@ -856,6 +868,7 @@ export class QuickSaleFormComponent implements OnInit, OnDestroy {
 
     input.value = value;
     this.setDocumentQuery(value);
+    this.buyerIdentityLookupCompleted = false;
 
     this.rucRequest?.unsubscribe();
     this.rucRequest = undefined;

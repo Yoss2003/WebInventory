@@ -19,6 +19,28 @@
   gap: 10px;
 }
 
+.sale-info-dialog__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--inv-border);
+  border-radius: 10px;
+  background: var(--inv-panel-subtle);
+}
+
+.sale-info-dialog__section h3 {
+  margin: 0;
+  color: var(--inv-muted-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sale-info-dialog__section--document {
+  border-color: color-mix(in srgb, var(--inv-company-accent) 40%, var(--inv-border));
+}
+
 .sale-info-dialog__intro > div,
 .sale-info-dialog__details > div {
   display: flex;

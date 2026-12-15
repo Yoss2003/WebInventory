@@ -17,6 +17,8 @@ export interface SaleInfoDialogData {
   financedAmount?: number;
   articleName?: string;
   buyerName?: string;
+  buyerDocumentType?: string;
+  buyerDocumentNumber?: string;
   quantity?: number;
   unitPrice?: number;
   taxableBase?: number;

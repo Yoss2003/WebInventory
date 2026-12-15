@@ -54,51 +54,61 @@
     </ng-container>
 
     <ng-container *ngIf="data.kind === 'summary'">
-      <div class="sale-info-dialog__details">
-        <div>
-          <span>Artículo</span>
-          <strong>{{ data.articleName || '—' }}</strong>
-        </div>
-        <div>
-          <span>Comprador</span>
-          <strong>{{ data.buyerName || '—' }}</strong>
-        </div>
-        <div>
-          <span>Cantidad</span>
-          <strong>{{ data.quantity ?? '—' }}</strong>
-        </div>
-        <div>
-          <span>Precio unitario</span>
-          <strong>S/ {{ (data.unitPrice || 0) | number:'1.2-2' }}</strong>
-        </div>
-        <div>
-          <span>Método de pago</span>
-          <strong>{{ data.paymentMethod || '—' }}{{ data.walletProvider ? ' · ' + data.walletProvider : '' }}</strong>
-        </div>
-        <ng-container *ngIf="data.paymentMethod === 'Cuotas'">
+      <section class="sale-info-dialog__section">
+        <h3>Detalle de la venta</h3>
+        <div class="sale-info-dialog__details">
           <div>
-            <span>Frecuencia</span>
-            <strong>{{ data.installmentFrequency || 'Mensual' }}</strong>
+            <span>Artículo</span>
+            <strong>{{ data.articleName || '—' }}</strong>
           </div>
           <div>
-            <span>Número de cuotas</span>
-            <strong>{{ data.installmentCount || '—' }}</strong>
+            <span>Nombre / razón social</span>
+            <strong>{{ data.buyerName || '—' }}</strong>
+          </div>
+          <div *ngIf="data.buyerDocumentNumber">
+            <span>{{ data.buyerDocumentType || 'Documento' }} del comprador</span>
+            <strong>{{ data.buyerDocumentNumber }}</strong>
           </div>
           <div>
-            <span>Adelanto</span>
-            <strong>S/ {{ (data.downPayment || 0) | number:'1.2-2' }}</strong>
+            <span>Cantidad</span>
+            <strong>{{ data.quantity ?? '—' }}</strong>
           </div>
           <div>
-            <span>Saldo financiado</span>
-            <strong>S/ {{ (data.financedAmount || 0) | number:'1.2-2' }}</strong>
+            <span>Precio unitario</span>
+            <strong>S/ {{ (data.unitPrice || 0) | number:'1.2-2' }}</strong>
           </div>
-        </ng-container>
-      </div>
-      <div class="sale-info-dialog__details">
-        <div><span>Comprobante</span><strong>{{ data.cpeType === '01' ? 'Factura' : 'Boleta' }}</strong></div>
-        <div><span>Base imponible</span><strong>S/ {{ (data.taxableBase || 0) | number:'1.2-2' }}</strong></div>
-        <div><span>IGV (18%)</span><strong>S/ {{ (data.igvAmount || 0) | number:'1.2-2' }}</strong></div>
-      </div>
+          <div>
+            <span>Método de pago</span>
+            <strong>{{ data.paymentMethod || '—' }}{{ data.walletProvider ? ' · ' + data.walletProvider : '' }}</strong>
+          </div>
+          <ng-container *ngIf="data.paymentMethod === 'Cuotas'">
+            <div>
+              <span>Frecuencia</span>
+              <strong>{{ data.installmentFrequency || 'Mensual' }}</strong>
+            </div>
+            <div>
+              <span>Número de cuotas</span>
+              <strong>{{ data.installmentCount || '—' }}</strong>
+            </div>
+            <div>
+              <span>Adelanto</span>
+              <strong>S/ {{ (data.downPayment || 0) | number:'1.2-2' }}</strong>
+            </div>
+            <div>
+              <span>Saldo financiado</span>
+              <strong>S/ {{ (data.financedAmount || 0) | number:'1.2-2' }}</strong>
+            </div>
+          </ng-container>
+        </div>
+      </section>
+      <section class="sale-info-dialog__section sale-info-dialog__section--document">
+        <h3>Comprobante electrónico</h3>
+        <div class="sale-info-dialog__details">
+          <div><span>Tipo</span><strong>{{ data.cpeType === '01' ? 'Factura' : 'Boleta de venta' }}</strong></div>
+          <div><span>Base imponible</span><strong>S/ {{ (data.taxableBase || 0) | number:'1.2-2' }}</strong></div>
+          <div><span>IGV (18%)</span><strong>S/ {{ (data.igvAmount || 0) | number:'1.2-2' }}</strong></div>
+        </div>
+      </section>
       <div class="sale-info-dialog__total">
         <span>Total de venta</span>
         <strong>S/ {{ (data.total || 0) | number:'1.2-2' }}</strong>

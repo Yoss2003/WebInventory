@@ -24,6 +24,11 @@ import {
 import { AuthService } from '../../../core/services/auth.service';
 import { UserSecurityService, TwoFactorSetup } from '../../../core/services/user-security.service';
 import { SunatBillingService, SunatConfiguration, SaveSunatConfiguration, SunatDocumentStatus } from '../../../core/services/sunat-billing';
+import { ExternalConsultasService } from '../../../core/services/external-consultas';
+import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
+import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
+import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
+import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 
 interface CompanySettingsForm {
   applyLateFee: boolean;
@@ -50,7 +55,11 @@ interface CompanyLoadOutcome {
     UiButtonDirective,
     UiControlDirective,
     UiPageHeadingComponent,
-    UiSelectComponent
+    UiSelectComponent,
+    UiPaginationComponent,
+    UiTablePanelComponent,
+    UiTableEmptyRowComponent,
+    UiTablePagingDirective
   ],
   templateUrl: './user-preferences.html',
   styleUrl: './user-preferences.scss'
@@ -60,6 +69,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly securityApi = inject(UserSecurityService);
   private readonly sunatApi = inject(SunatBillingService);
+  private readonly externalConsultasApi = inject(ExternalConsultasService);
   private readonly companyApi = inject(CompanySettingsService);
   private readonly regionalSettings = inject(CompanyRegionalSettingsService);
   private readonly accessApi = inject(AccessService);
@@ -99,7 +109,18 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   sunatConfiguration: SunatConfiguration | null = null;
   sunatDocuments: SunatDocumentStatus[] = [];
   sunatDocumentsLoading = false;
+  sunatDocumentsHasLoaded = false;
+  sunatDocumentsError = false;
+  sunatDocumentsPage = 1;
+  sunatDocumentsPageSize = 10;
+  sunatIssuerLookupRuc = '';
+  sunatIssuerLookupLoading = false;
   certificateFileName = '';
+
+  get paginatedSunatDocuments(): SunatDocumentStatus[] {
+    const start = (this.sunatDocumentsPage - 1) * this.sunatDocumentsPageSize;
+    return this.sunatDocuments.slice(start, start + this.sunatDocumentsPageSize);
+  }
   sunatForm: SaveSunatConfiguration = {
     environment: 'Beta',
     invoiceSeries: 'F001',
@@ -301,6 +322,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     this.sunatForm.ubigeo = value.replace(/\D/g, '').slice(0, 6);
   }
 
+  onSunatIssuerRucInput(value: string): void {
+    this.sunatIssuerLookupRuc = value.replace(/\D/g, '').slice(0, 11);
+  }
+
   onSunatNextNumberChange(kind: 'invoice' | 'receipt', value: string): void {
     const number = Number(value);
     const normalized = Number.isInteger(number) && number > 0 ? number : 1;
@@ -324,6 +349,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: config => {
         this.sunatConfiguration = config;
+        this.sunatIssuerLookupRuc = config.issuerRuc || '';
         this.loadSunatDocuments();
         this.sunatForm = {
           environment: config.environment,
@@ -360,8 +386,51 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       })
     ).subscribe({
-      next: documents => this.sunatDocuments = documents,
-      error: () => this.toast.error('No se pudo consultar el estado de los comprobantes SUNAT.', 'Facturación electrónica')
+      next: documents => {
+        this.sunatDocuments = documents || [];
+        this.sunatDocumentsPage = 1;
+        this.sunatDocumentsError = false;
+        this.sunatDocumentsHasLoaded = true;
+      },
+      error: () => {
+        this.sunatDocumentsError = true;
+        this.sunatDocumentsHasLoaded = true;
+        this.toast.error('No se pudo consultar el estado de los comprobantes SUNAT.', 'Facturación electrónica');
+      }
+    });
+  }
+
+  lookupSunatIssuer(): void {
+    const ruc = this.sunatIssuerLookupRuc.replace(/\D/g, '').slice(0, 11);
+    this.sunatIssuerLookupRuc = ruc;
+    if (!/^[0-9]{11}$/.test(ruc)) {
+      this.toast.warning('Ingresa un RUC de 11 dígitos para consultar los datos fiscales.');
+      return;
+    }
+    const registeredRuc = this.sunatConfiguration?.issuerRuc || '';
+    if (registeredRuc && ruc !== registeredRuc) {
+      this.toast.warning(`El RUC debe coincidir con el registrado para esta empresa (${registeredRuc}).`);
+      return;
+    }
+    if (this.sunatIssuerLookupLoading) return;
+    this.sunatIssuerLookupLoading = true;
+    this.externalConsultasApi.ruc(ruc).pipe(
+      timeout(20000),
+      finalize(() => {
+        this.sunatIssuerLookupLoading = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: data => {
+        if (data.address?.trim()) this.sunatForm.fiscalAddress = data.address.trim();
+        if (data.ubigeo && /^[0-9]{6}$/.test(data.ubigeo)) this.sunatForm.ubigeo = data.ubigeo;
+        if (data.departamento?.trim()) this.sunatForm.department = data.departamento.trim();
+        if (data.provincia?.trim()) this.sunatForm.province = data.provincia.trim();
+        if (data.distrito?.trim()) this.sunatForm.district = data.distrito.trim();
+        this.toast.success('Se completaron los datos fiscales disponibles. Revisa la dirección antes de guardar.', 'Consulta de RUC');
+      },
+      error: error => this.toast.error(String(error?.error?.error ||
+        'No se pudieron consultar los datos fiscales de ese RUC.'), 'Consulta de RUC')
     });
   }
 
@@ -470,6 +539,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: config => {
         this.sunatConfiguration = config;
+        this.sunatIssuerLookupRuc = config.issuerRuc || '';
         this.sunatForm = {
           environment: config.environment,
           invoiceSeries: config.invoiceSeries,
