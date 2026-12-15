@@ -400,7 +400,20 @@
             <small *ngIf="!sunatConfiguration?.hasCredentials" role="status">Falta registrar las credenciales SOL y el certificado digital.</small>
 
             <div *ngIf="sunatLoading" role="status">Cargando configuración SUNAT...</div>
-            <div *ngIf="sunatError" class="preferences-error" role="alert">{{ sunatError }}</div>
+            <div class="sunat-issuer-lookup">
+              <div class="preferences-field">
+                <label for="sunat-issuer-ruc">RUC de la empresa</label>
+                <input appUiControl id="sunat-issuer-ruc" inputmode="numeric" autocomplete="off" maxlength="11"
+                  [value]="sunatIssuerLookupRuc" [disabled]="sunatLoading || sunatIssuerLookupLoading"
+                  (input)="onSunatIssuerRucInput($any($event.target).value)" />
+                <small>Debe coincidir con el RUC de la empresa registrada en OmniStock. La consulta completa los datos disponibles.</small>
+              </div>
+              <button type="button" appUiButton="secondary" (click)="lookupSunatIssuer()"
+                [disabled]="sunatLoading || sunatIssuerLookupLoading || sunatIssuerLookupRuc.length !== 11"
+                [uiButtonLoading]="sunatIssuerLookupLoading" [uiButtonLoadingText]="'Consultando...'">
+                Consultar RUC
+              </button>
+            </div>
 
             <div class="preferences-grid company-fields-grid">
               <div class="preferences-field">
@@ -498,7 +511,7 @@
             </label>
 
             <section class="company-settings-subsection" aria-labelledby="sunat-documents-title">
-              <div class="company-settings-footer">
+              <div class="sunat-documents-heading">
                 <div>
                   <h3 id="sunat-documents-title">Comprobantes electrónicos recientes</h3>
                   <p>Consulta el resultado de envío y descarga el CDR que devuelve SUNAT.</p>
@@ -507,11 +520,11 @@
                   [disabled]="sunatDocumentsLoading" [uiButtonLoading]="sunatDocumentsLoading"
                   [uiButtonLoadingText]="'Actualizando...'">Actualizar</button>
               </div>
-              <div *ngIf="sunatDocumentsLoading && !sunatDocuments.length" role="status">Consultando comprobantes...</div>
-              <div *ngIf="!sunatDocumentsLoading && !sunatDocuments.length" class="preferences-empty">
-                Aún no hay comprobantes electrónicos registrados.
-              </div>
-              <div *ngIf="sunatDocuments.length" class="inv-core-table-wrap">
+              <app-ui-table-panel class="sunat-documents-table-panel"
+                *ngIf="sunatDocumentsLoading || sunatDocumentsHasLoaded" mode="content"
+                [loading]="sunatDocumentsLoading && !sunatDocumentsHasLoaded" label="comprobantes">
+                <div uiTablePanelContent class="inv-core-table-wrap sunat-documents-table-wrap"
+                  appUiTablePaging="sunat-documents">
                 <table class="inv-core-table">
                   <thead>
                     <tr>
@@ -524,7 +537,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr *ngFor="let item of sunatDocuments">
+                    <tr *ngFor="let item of paginatedSunatDocuments">
                       <td>{{ item.documentType === '01' ? 'Factura' : 'Boleta' }} {{ item.series }}-{{ item.number }}</td>
                       <td>#{{ item.saleId }}</td>
                       <td>{{ sunatStatusLabel(item.status) }}</td>
@@ -536,9 +549,18 @@
                         <span *ngIf="!item.hasCdr">—</span>
                       </td>
                     </tr>
+                    <tr appUiTableEmptyRow *ngIf="sunatDocumentsHasLoaded && !sunatDocumentsLoading && !sunatDocumentsError && !sunatDocuments.length"
+                      [colspan]="6" icon="receipt_long" message="Aún no hay comprobantes electrónicos registrados."
+                      hint="Los comprobantes emitidos por las ventas aparecerán aquí."></tr>
                   </tbody>
                 </table>
-              </div>
+                </div>
+                <app-ui-pagination *ngIf="sunatDocuments.length" [totalItems]="sunatDocuments.length"
+                  [page]="sunatDocumentsPage" [pageSize]="sunatDocumentsPageSize"
+                  (pageChange)="sunatDocumentsPage=$event"
+                  (pageSizeChange)="sunatDocumentsPageSize=$event; sunatDocumentsPage=1"
+                  label="comprobantes" loadingId="sunat-documents" />
+              </app-ui-table-panel>
             </section>
 
             <div class="company-settings-footer">

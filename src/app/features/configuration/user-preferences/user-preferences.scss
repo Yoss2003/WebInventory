@@ -365,10 +365,10 @@
 .company-settings-subsection {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--inv-line);
+  padding-top: 19px;
+  border-top: 1px solid color-mix(in srgb, var(--inv-border-strong) 55%, var(--inv-line));
 }
 
 .company-settings-subsection h3 {
@@ -460,6 +460,67 @@
   gap: 12px;
   padding-top: 16px;
   border-top: 1px solid var(--inv-line);
+}
+
+.sunat-issuer-lookup {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--inv-border);
+  border-radius: 10px;
+  background: var(--inv-panel-subtle);
+}
+
+.sunat-issuer-lookup .preferences-field {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.sunat-issuer-lookup button { flex: 0 0 auto; }
+
+.sunat-documents-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sunat-documents-heading > div { min-width: 0; margin-right: auto; }
+.sunat-documents-heading p { margin: 4px 0 0; color: var(--inv-muted); font-size: 12px; }
+.sunat-documents-heading button { flex: 0 0 auto; }
+
+.sunat-documents-table-panel {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.sunat-documents-table-wrap {
+  height: 270px;
+  max-height: 270px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--inv-company-accent) transparent;
+}
+
+.sunat-documents-table-wrap table { min-width: 760px; }
+
+@media (max-width: 760px) {
+  .sunat-issuer-lookup,
+  .sunat-documents-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sunat-issuer-lookup button,
+  .sunat-documents-heading button { width: 100%; }
+
+  .sunat-documents-table-wrap {
+    height: 250px;
+    max-height: 250px;
+  }
 }
 
 @media (max-width: 760px) {

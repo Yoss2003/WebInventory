@@ -121,10 +121,11 @@
         </div>
       </div>
 
-      <div class="sale-field wide">
+      <div class="sale-field wide sale-cpe-field">
         <label class="sale-field__label" for="pos-cpe-type">Comprobante <span class="required">*</span></label>
         <app-ui-select id="pos-cpe-type" formControlName="cpeType"
-          [options]="cpeOptions" ariaLabel="Tipo de comprobante" />
+          [options]="cpeOptions" ariaLabel="Tipo de comprobante"
+          (selectionChange)="onCpeTypeChanged($event.value)" />
         <small class="sale-ruc-note" *ngIf="cpeIdentityError">{{ cpeIdentityError }}</small>
       </div>
 
@@ -145,7 +146,8 @@
 
         <div class="sale-document-switch ui-v2-segmented-control ui-v2-segmented-control--stretch ui-v2-segmented-control--spaced" role="group" aria-label="Tipo de documento">
           <button type="button" appUiButton="ghost" [class.is-active]="documentType === 'DNI'"
-            [attr.aria-pressed]="documentType === 'DNI'" (click)="setDocumentType('DNI')">DNI</button>
+            [attr.aria-pressed]="documentType === 'DNI'" [disabled]="form.controls.cpeType.value === '01'"
+            (click)="setDocumentType('DNI')">DNI</button>
           <button type="button" appUiButton="ghost" [class.is-active]="documentType === 'RUC'"
             [attr.aria-pressed]="documentType === 'RUC'" (click)="setDocumentType('RUC')">RUC</button>
         </div>
@@ -153,7 +155,7 @@
         <div class="sale-ruc-row">
           <div class="sale-field">
             <label class="sale-field__label" for="pos-document">
-              {{ documentType }} <span class="optional">(opcional)</span>
+              {{ documentType }} <span class="optional" *ngIf="form.controls.cpeType.value !== '01'">(opcional)</span>
             </label>
 
             <input appUiControl

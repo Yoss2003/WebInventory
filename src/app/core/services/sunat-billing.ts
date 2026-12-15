@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../config/api.config';
 
 export interface SunatConfiguration {
+  issuerRuc: string;
   environment: 'Beta' | 'Production';
   invoiceSeries: string;
   receiptSeries: string;
@@ -36,7 +37,7 @@ export interface SunatDocumentStatus {
   hasCdr: boolean;
 }
 
-export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'igvRate' | 'hasCredentials'> {
+export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'issuerRuc' | 'igvRate' | 'hasCredentials'> {
   solUser?: string;
   solPassword?: string;
   certificatePfxBase64?: string;
