@@ -488,8 +488,8 @@
                   (input)="sunatForm.solPassword = $any($event.target).value" />
               </div>
               <div class="preferences-field">
-                <label for="sunat-pfx">Certificado digital (.pfx)</label>
-                <input appUiControl id="sunat-pfx" type="file" accept=".pfx,application/x-pkcs12"
+                <label for="sunat-pfx">Certificado digital (.p12 o .pfx)</label>
+                <input appUiControl id="sunat-pfx" type="file" accept=".p12,.pfx,application/x-pkcs12"
                   (change)="onSunatCertificateSelected($event)" />
                 <small *ngIf="certificateFileName">{{ certificateFileName }}</small>
               </div>
