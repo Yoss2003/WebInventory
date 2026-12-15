@@ -49,7 +49,9 @@ function checkTemplate(path, source) {
     'inv-info-button',             // Shared tooltip/information action
     'modal-shell__section-tab',    // Shared modal section navigation
     'menu-item',                   // Segmented navigation inside article editor
-    'media-card'                   // Accessible media preview surface
+    'media-card',                  // Accessible media preview surface
+    'line-chart-point',             // Focusable data-point control in the analytics chart
+    'kardex-toggle'                 // Expand/collapse control for a Kárdex article group
   ]);
 
   for (const match of source.matchAll(/<button\b(?:"[^"]*"|'[^']*'|[^'">])*?>/gi)) {
