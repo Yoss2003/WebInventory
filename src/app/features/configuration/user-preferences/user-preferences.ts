@@ -469,9 +469,16 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     this.sunatForm.certificatePfxBase64 = '';
     this.certificateFileName = '';
     if (!file) return;
-    if (file.size > 1_000_000 || !file.name.toLowerCase().endsWith('.pfx')) {
+    const extension = file.name.toLowerCase().match(/\.(pfx|p12)$/)?.[1] ?? '';
+    if (!extension) {
       input.value = '';
-      this.sunatError = 'Selecciona un certificado .pfx de hasta 1 MB.';
+      this.sunatError = 'Selecciona un certificado digital con extensión .p12 o .pfx.';
+      this.toast.warning(this.sunatError, 'Certificado digital');
+      return;
+    }
+    if (file.size > 1_000_000) {
+      input.value = '';
+      this.sunatError = 'El certificado digital no debe superar 1 MB.';
       this.toast.warning(this.sunatError, 'Certificado digital');
       return;
     }
