@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { DocumentPrintTemplateService, DocumentPrintData, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
 import { ToastService } from '../../shared/toast/toast.service';
+import { BarcodeFormat, EncodeHintType, ErrorCorrectionLevel, QRCodeWriter } from '@zxing/library';
 
 @Component({
   selector: 'app-document-print-preview',
@@ -20,12 +21,14 @@ export class DocumentPrintPreviewComponent implements OnInit {
   data: DocumentPrintData | null=null;
   template: PrintTemplate | null=null;
   loading=true;
+  qrImageUrl: string | null = null;
   ngOnInit(): void {
     const id=Number(this.route.snapshot.paramMap.get('id'));
     if(!Number.isInteger(id)||id<=0){this.loading=false;this.toast.error('El identificador del comprobante no es válido.');return;}
     this.api.getDocumentData(id).subscribe({
       next: data => {
         this.data = data;
+        this.qrImageUrl = this.createQrImage(data.qrPayload);
         try { this.template = JSON.parse(data.templateJson) as PrintTemplate; }
         catch { this.toast.error('La plantilla guardada en el comprobante no se puede interpretar.'); }
         this.loading = false;
@@ -43,6 +46,22 @@ export class DocumentPrintPreviewComponent implements OnInit {
       amountInWords:this.data.amountInWords
     };
     return String(values[field]??'');
+  }
+
+  private createQrImage(payload:string):string|null {
+    if(!payload)return null;
+    try {
+      const hints = new Map<EncodeHintType, unknown>();
+      hints.set(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.Q);
+      hints.set(EncodeHintType.CHARACTER_SET, 'UTF-8');
+      hints.set(EncodeHintType.MARGIN, 4);
+      const matrix = new QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 256, 256, hints);
+      const width=matrix.getWidth(), height=matrix.getHeight();
+      const paths:string[]=[];
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(matrix.get(x,y))paths.push(`M${x} ${y}h1v1h-1z`);
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${paths.join('')}" fill="#000"/></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    } catch { return null; }
   }
   formatIssueDate(value:string):string {
     const parts=value.split('-');
