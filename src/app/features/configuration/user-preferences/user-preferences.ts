@@ -61,6 +61,7 @@ interface CompanyLoadOutcome {
       icon="receipt_long"
       [infoVisible]="false"
       [closeVisible]="true"
+      [footerVisible]="true"
       [footerActions]="footerActions"
       (actionClicked)="handleAction($event)"
       (closeRequested)="close()">
@@ -150,8 +151,7 @@ export class SunatDocumentDiagnosticDialogComponent {
     UiPaginationComponent,
     UiTablePanelComponent,
     UiTableEmptyRowComponent,
-    UiTablePagingDirective,
-    ModalShellComponent
+    UiTablePagingDirective
   ],
   templateUrl: './user-preferences.html',
   styleUrl: './user-preferences.scss'
