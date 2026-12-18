@@ -15,6 +15,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'articulos', pathMatch: 'full' },
       { path: 'configuracion', loadComponent: () => import('./features/configuration/user-preferences/user-preferences').then(m => m.UserPreferencesComponent) },
       { path: 'facturacion', canActivate: [permissionGuard], data: {permission: 'MANAGE_MASTER_CATALOG'}, loadComponent: () => import('./features/billing/billing').then(m => m.BillingComponent) },
+      { path: 'diseno-documentos', canActivate: [permissionGuard], data: {permission: 'MANAGE_MASTER_CATALOG'}, loadComponent: () => import('./features/document-template-designer/document-template-designer').then(m => m.DocumentTemplateDesignerComponent) },
       { path: 'gestion-dev', canActivate: [permissionGuard], data: {developerOnly: true},
         loadComponent: () => import('./features/dev-management/dev-management').then(m => m.DevManagementComponent) },
       { path: 'usuarios', canActivate: [permissionGuard], data: {permission: 'VIEW_USERS', adminOnly: true},
