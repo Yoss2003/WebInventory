@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
+import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
@@ -22,7 +23,7 @@ import { SunatDocumentDiagnosticDialogComponent } from '../configuration/user-pr
 })
 export class BillingComponent implements OnInit, OnDestroy {
   private readonly api = inject(SunatBillingService);
-  private readonly dialog = inject(MatDialog);
+  private readonly modalStandards = inject(ModalStandardService);
   private readonly toast = inject(ToastService);
   documents: SunatDocumentStatus[] = [];
   loading = false;
@@ -94,7 +95,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   }
 
   openAdvancedFilters(): void {
-    const ref = this.dialog.open(SunatAdvancedFiltersDialogComponent, {
+    const ref = this.modalStandards.open(SunatAdvancedFiltersDialogComponent, 'filters', {
       width: 'min(560px, calc(100vw - 24px))',
       maxWidth: 'calc(100vw - 24px)',
       data: { ...this.advanced }
@@ -109,7 +110,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   clearAdvancedFilters(): void { this.advanced = {}; this.load(); }
 
   openDiagnostic(item: SunatDocumentStatus): void {
-    this.dialog.open(SunatDocumentDiagnosticDialogComponent, {
+    this.modalStandards.open(SunatDocumentDiagnosticDialogComponent, 'detail', {
       width: 'min(680px, calc(100vw - 24px))', maxWidth: 'calc(100vw - 24px)', data: item
     });
   }
