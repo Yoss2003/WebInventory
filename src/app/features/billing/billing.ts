@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
+import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
 import { UiTableEmptyRowComponent } from '../../shared/ui/components/ui-table-empty-row.component';
@@ -142,10 +143,11 @@ export class BillingComponent implements OnInit, OnDestroy {
 @Component({
   selector: 'app-sunat-advanced-filters-dialog',
   standalone: true,
-  imports: [CommonModule, UiButtonDirective],
+  imports: [CommonModule, UiButtonDirective, ModalShellComponent],
   template: `
-    <div class="billing-filter-dialog" role="dialog" aria-labelledby="billing-filter-title">
-      <header><h2 id="billing-filter-title">Filtro avanzado</h2><button type="button" appUiButton="ghost" (click)="close()">Cerrar</button></header>
+    <app-modal-shell type="filter" title="Filtro avanzado" icon="filter_alt" [infoVisible]="false"
+      [closeVisible]="true" [footerVisible]="false" (closeRequested)="close()">
+    <div class="billing-filter-dialog">
       <div class="billing-filter-grid">
         <fieldset><legend>Fecha de creación</legend>
           <label>Desde<input type="date" [value]="createdFrom" (input)="createdFrom=$any($event.target).value"></label>
@@ -156,12 +158,12 @@ export class BillingComponent implements OnInit, OnDestroy {
           <label>Hasta<input type="date" [value]="submittedTo" (input)="submittedTo=$any($event.target).value"></label>
         </fieldset>
       </div>
-      <footer><button type="button" appUiButton="secondary" (click)="clear()">Limpiar</button><button type="button" appUiButton="primary" (click)="apply()">Aplicar filtros</button></footer>
-    </div>`,
+      <div class="billing-filter-actions"><button type="button" appUiButton="secondary" (click)="clear()">Limpiar</button><button type="button" appUiButton="primary" (click)="apply()">Aplicar filtros</button></div>
+    </div>
+    </app-modal-shell>`,
   styles: [`
-    .billing-filter-dialog{padding:22px;display:grid;gap:20px;color:var(--inv-text)}
-    header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    h2{font-size:18px;margin:0}
+    .billing-filter-dialog{padding:20px;display:grid;gap:20px;color:var(--inv-text)}
+    .billing-filter-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px}
     .billing-filter-grid{display:grid;gap:16px}
     fieldset{border:1px solid var(--inv-line);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     legend{font-size:13px;font-weight:600;padding:0 5px}
