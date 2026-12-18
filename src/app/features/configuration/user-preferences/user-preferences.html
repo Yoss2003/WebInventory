@@ -461,22 +461,22 @@
               <div class="preferences-field">
                 <label for="sunat-department">Departamento</label>
                 <input appUiControl id="sunat-department" maxlength="30" [value]="sunatForm.department"
-                  (input)="sunatForm.department = $any($event.target).value" / [disabled]="sunatConfiguration?.hasCredentials">
+                  [disabled]="sunatConfiguration?.hasCredentials" (input)="sunatForm.department = $any($event.target).value" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-province">Provincia</label>
                 <input appUiControl id="sunat-province" maxlength="30" [value]="sunatForm.province"
-                  (input)="sunatForm.province = $any($event.target).value" / [disabled]="sunatConfiguration?.hasCredentials">
+                  [disabled]="sunatConfiguration?.hasCredentials" (input)="sunatForm.province = $any($event.target).value" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-district">Distrito</label>
                 <input appUiControl id="sunat-district" maxlength="30" [value]="sunatForm.district"
-                  (input)="sunatForm.district = $any($event.target).value" / [disabled]="sunatConfiguration?.hasCredentials">
+                  [disabled]="sunatConfiguration?.hasCredentials" (input)="sunatForm.district = $any($event.target).value" />
               </div>
               <div class="preferences-field preferences-field--wide">
                 <label for="sunat-address">Dirección fiscal</label>
                 <input appUiControl id="sunat-address" maxlength="100" [value]="sunatForm.fiscalAddress"
-                  (input)="sunatForm.fiscalAddress = $any($event.target).value" / [disabled]="sunatConfiguration?.hasCredentials">
+                  [disabled]="sunatConfiguration?.hasCredentials" (input)="sunatForm.fiscalAddress = $any($event.target).value" />
               </div>
             </div>
 
