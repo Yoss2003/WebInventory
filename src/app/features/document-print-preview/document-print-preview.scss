@@ -8,10 +8,10 @@
 .print-loading,.print-error{padding:28px;border:1px solid var(--inv-border);border-radius:10px;background:var(--inv-panel);color:var(--inv-muted-strong)}
 @media(max-width:700px){.print-toolbar{flex-wrap:wrap}.print-stage{justify-content:flex-start}}
 @media print{
-  :host{display:block!important;color:#202938!important}
-  .print-toolbar,.print-loading,.print-error{display:none!important}
-  .print-preview-page{display:block!important}
-  .print-stage{display:block!important;width:auto!important;padding:0!important;border:0!important;overflow:visible!important;background:#fff!important}
-  .print-sheet{margin:0!important;box-shadow:none!important;transform:none!important}
+  :host{display:block;color:#202938}
+  .print-toolbar,.print-loading,.print-error{display:none}
+  .print-preview-page{display:block}
+  .print-stage{display:block;width:auto;padding:0;border:0;overflow:visible;background:#fff}
+  .print-sheet{margin:0;box-shadow:none}
   @page{size:A4;margin:0}
 }
