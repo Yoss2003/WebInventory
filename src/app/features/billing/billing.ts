@@ -1,6 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
@@ -152,19 +156,39 @@ export class BillingComponent implements OnInit, OnDestroy {
 @Component({
   selector: 'app-sunat-advanced-filters-dialog',
   standalone: true,
-  imports: [CommonModule, UiButtonDirective, ModalShellComponent],
+  imports: [CommonModule, MatNativeDateModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, UiButtonDirective, ModalShellComponent],
   template: `
     <app-modal-shell type="filters" title="Filtro avanzado" icon="filter_alt" [infoVisible]="false"
       [closeVisible]="true" [footerVisible]="false" (closeRequested)="close()">
     <div class="billing-filter-dialog">
       <div class="billing-filter-grid">
         <fieldset><legend>Fecha de creación</legend>
-          <label>Desde<input type="date" [value]="createdFrom" (input)="createdFrom=$any($event.target).value"></label>
-          <label>Hasta<input type="date" [value]="createdTo" (input)="createdTo=$any($event.target).value"></label>
+          <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
+            <mat-label>Desde</mat-label>
+            <input matInput [matDatepicker]="createdFromPicker" [value]="createdFromDate" (dateChange)="createdFromDate=$event.value" placeholder="dd/mm/aaaa" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="createdFromPicker"></mat-datepicker-toggle>
+            <mat-datepicker #createdFromPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
+            <mat-label>Hasta</mat-label>
+            <input matInput [matDatepicker]="createdToPicker" [value]="createdToDate" (dateChange)="createdToDate=$event.value" placeholder="dd/mm/aaaa" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="createdToPicker"></mat-datepicker-toggle>
+            <mat-datepicker #createdToPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
+          </mat-form-field>
         </fieldset>
         <fieldset><legend>Fecha de envío a SUNAT</legend>
-          <label>Desde<input type="date" [value]="submittedFrom" (input)="submittedFrom=$any($event.target).value"></label>
-          <label>Hasta<input type="date" [value]="submittedTo" (input)="submittedTo=$any($event.target).value"></label>
+          <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
+            <mat-label>Desde</mat-label>
+            <input matInput [matDatepicker]="submittedFromPicker" [value]="submittedFromDate" (dateChange)="submittedFromDate=$event.value" placeholder="dd/mm/aaaa" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="submittedFromPicker"></mat-datepicker-toggle>
+            <mat-datepicker #submittedFromPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="ui-v2-date-field" subscriptSizing="dynamic">
+            <mat-label>Hasta</mat-label>
+            <input matInput [matDatepicker]="submittedToPicker" [value]="submittedToDate" (dateChange)="submittedToDate=$event.value" placeholder="dd/mm/aaaa" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="submittedToPicker"></mat-datepicker-toggle>
+            <mat-datepicker #submittedToPicker panelClass="inv-standard-datepicker-panel"></mat-datepicker>
+          </mat-form-field>
         </fieldset>
       </div>
       <div class="billing-filter-actions"><button type="button" appUiButton="secondary" (click)="clear()">Limpiar</button><button type="button" appUiButton="primary" (click)="apply()">Aplicar filtros</button></div>
@@ -176,8 +200,10 @@ export class BillingComponent implements OnInit, OnDestroy {
     .billing-filter-grid{display:grid;gap:16px}
     fieldset{border:1px solid var(--inv-line);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     legend{font-size:13px;font-weight:600;padding:0 5px}
-    label{display:grid;gap:6px;font-size:12px;color:var(--inv-muted)}
-    input{min-width:0;width:100%;box-sizing:border-box}
+    .ui-v2-date-field{width:100%;min-width:0;margin:0}
+    .ui-v2-date-field input{color:var(--inv-text);font-size:13px}
+    .ui-v2-date-field .mat-datepicker-toggle{color:var(--inv-muted-strong)}
+    .ui-v2-date-field .mat-mdc-form-field-subscript-wrapper{display:none}
     footer{justify-content:flex-end}
     @media(max-width:560px){.billing-filter-grid fieldset{grid-template-columns:1fr}}
   `]
@@ -185,25 +211,32 @@ export class BillingComponent implements OnInit, OnDestroy {
 export class SunatAdvancedFiltersDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<SunatAdvancedFiltersDialogComponent>);
   private readonly initial = inject(MAT_DIALOG_DATA) as SunatDocumentFilters;
-  createdFrom = this.toDateInput(this.initial.createdFromUtc);
-  createdTo = this.toDateInput(this.initial.createdToUtc);
-  submittedFrom = this.toDateInput(this.initial.submittedFromUtc);
-  submittedTo = this.toDateInput(this.initial.submittedToUtc);
-  private toDateInput(value?: string): string {
-    if (!value) return '';
-    const date = new Date(value);
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  createdFromDate = this.toDatePicker(this.initial.createdFromUtc);
+  createdToDate = this.toDatePicker(this.initial.createdToUtc);
+  submittedFromDate = this.toDatePicker(this.initial.submittedFromUtc);
+  submittedToDate = this.toDatePicker(this.initial.submittedToUtc);
+
+  private toDatePicker(value?: string): Date | null {
+    if (!value) return null;
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  }
+  private dateToUtcStart(value: Date): string {
+    return new Date(value.getFullYear(), value.getMonth(), value.getDate()).toISOString();
+  }
+  private dateToUtcEnd(value: Date): string {
+    return new Date(value.getFullYear(), value.getMonth(), value.getDate() + 1).toISOString();
   }
   close(): void { this.dialogRef.close(); }
-  clear(): void { this.createdFrom=''; this.createdTo=''; this.submittedFrom=''; this.submittedTo=''; this.apply(); }
+  clear(): void { this.createdFromDate=null; this.createdToDate=null; this.submittedFromDate=null; this.submittedToDate=null; this.apply(); }
   apply(): void {
-    if ((this.createdFrom && this.createdTo && this.createdFrom > this.createdTo) ||
-        (this.submittedFrom && this.submittedTo && this.submittedFrom > this.submittedTo)) return;
+    if ((this.createdFromDate && this.createdToDate && this.createdFromDate > this.createdToDate) ||
+        (this.submittedFromDate && this.submittedToDate && this.submittedFromDate > this.submittedToDate)) return;
     this.dialogRef.close({
-      createdFromUtc: this.createdFrom ? new Date(this.createdFrom + 'T00:00:00').toISOString() : undefined,
-      createdToUtc: this.createdTo ? new Date(new Date(this.createdTo + 'T00:00:00').getTime() + 86400000).toISOString() : undefined,
-      submittedFromUtc: this.submittedFrom ? new Date(this.submittedFrom + 'T00:00:00').toISOString() : undefined,
-      submittedToUtc: this.submittedTo ? new Date(new Date(this.submittedTo + 'T00:00:00').getTime() + 86400000).toISOString() : undefined
+      createdFromUtc: this.createdFromDate ? this.dateToUtcStart(this.createdFromDate) : undefined,
+      createdToUtc: this.createdToDate ? this.dateToUtcEnd(this.createdToDate) : undefined,
+      submittedFromUtc: this.submittedFromDate ? this.dateToUtcStart(this.submittedFromDate) : undefined,
+      submittedToUtc: this.submittedToDate ? this.dateToUtcEnd(this.submittedToDate) : undefined
     });
   }
 }
