@@ -182,7 +182,9 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       {id:'table',type:'table',x:40,y:285,width:714,height:470,text:'Detalle de productos',fontSize:11},
       {id:'subtotal',type:'field',x:500,y:800,width:254,height:24,field:'subtotal',fontSize:12,align:'right'},
       {id:'tax',type:'field',x:500,y:830,width:254,height:24,field:'tax',fontSize:12,align:'right'},
-      {id:'total',type:'field',x:500,y:870,width:254,height:32,field:'total',fontSize:17,bold:true,align:'right'}
+      {id:'total',type:'field',x:500,y:870,width:254,height:32,field:'total',fontSize:17,bold:true,align:'right'},
+      {id:'qr',type:'qr',x:40,y:930,width:150,height:150,fontSize:10,bold:false,align:'left'},
+      {id:'printedLegend',type:'text',x:210,y:1050,width:544,height:24,text:type==='01'?'Representación impresa de la factura electrónica':'Representación impresa de la boleta de venta electrónica',fontSize:10,bold:false,align:'right'}
     ]};
   }
 }
