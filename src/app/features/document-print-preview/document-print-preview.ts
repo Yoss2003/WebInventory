@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
-import { DocumentPrintTemplateService, DocumentPrintData, PrintElement, PrintTemplate, PrintDocumentType } from '../../core/services/document-print-templates';
+import { DocumentPrintTemplateService, DocumentPrintData, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
 import { ToastService } from '../../shared/toast/toast.service';
 
 @Component({
@@ -38,11 +38,15 @@ export class DocumentPrintPreviewComponent implements OnInit {
     const values:Record<string,string|number>={
       issuerName:this.data.issuerName,issuerRuc:this.data.issuerRuc,issuerAddress:this.data.issuerAddress,
       customerName:this.data.customerName,customerDocument:this.data.customerDocument,
-      documentNumber:this.data.documentNumber,issueDate:this.data.issueDate,currency:this.data.currency,
+      documentNumber:this.data.documentNumber,issueDate:this.formatIssueDate(this.data.issueDate),currency:this.data.currency,
       subtotal:this.money(this.data.subtotal),tax:this.money(this.data.tax),total:this.money(this.data.total),
       amountInWords:this.data.amountInWords
     };
     return String(values[field]??'');
+  }
+  formatIssueDate(value:string):string {
+    const parts=value.split('-');
+    return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
   }
   money(value:number):string { return new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(value); }
   trackById(_:number,item:PrintElement):string{return item.id;}
