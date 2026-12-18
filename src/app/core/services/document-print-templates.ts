@@ -7,7 +7,7 @@ export type PrintDocumentType = '01' | '03';
 export type PrintElementType = 'text' | 'field' | 'image' | 'table' | 'line' | 'qr';
 export interface PrintElement {
   id: string; type: PrintElementType; x: number; y: number; width: number; height: number;
-  text?: string; field?: string; fontSize?: number; bold?: boolean; italic?: boolean;
+  text?: string; field?: string; imageUrl?: string; fontSize?: number; bold?: boolean; italic?: boolean;
   align?: 'left' | 'center' | 'right'; color?: string; background?: string;
 }
 export interface PrintTemplate {
