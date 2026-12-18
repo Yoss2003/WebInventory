@@ -17,6 +17,7 @@ export interface SunatConfiguration {
   district: string;
   igvRate: number;
   hasCredentials: boolean;
+  isConfigurationComplete: boolean;
   isEnabled: boolean;
 }
 
