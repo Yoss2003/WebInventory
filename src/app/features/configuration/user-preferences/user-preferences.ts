@@ -150,7 +150,7 @@ interface CompanyLoadOutcome {
     }
     .sunat-diagnostic__message h3 {
       margin: 0 0 7px;
-      color: var(--inv-text-primary);
+      color: var(--inv-text);
       font-size: 13px;
       line-height: 1.35;
     }
