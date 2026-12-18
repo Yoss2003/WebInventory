@@ -12,7 +12,7 @@
       <div *ngFor="let element of template.elements;trackBy:trackById" class="print-element"
         [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}">
         <span *ngIf="element.type==='text'">{{element.text}}</span>
-        <span *ngIf="element.type==='field'">{{fieldValue(element.field)}}</span>
+        <span *ngIf="element.type==='field'">{{element.label ? element.label + ' ' : ''}}{{fieldValue(element.field)}}</span>
         <div *ngIf="element.type==='table'" class="print-items">
           <table><thead><tr><th>Descripción</th><th>Cant.</th><th>Unidad</th><th>P. unit.</th><th>Importe</th></tr></thead>
             <tbody><tr *ngFor="let item of data.items"><td>{{item.description}}</td><td>{{item.quantity}}</td><td>{{item.unit}}</td><td>{{money(item.unitPrice)}}</td><td>{{money(item.total)}}</td></tr></tbody>
