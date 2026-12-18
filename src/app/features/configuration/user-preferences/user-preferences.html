@@ -411,7 +411,7 @@
                     aria-label="Información sobre el RUC de la empresa"><mat-icon>info</mat-icon></button>
                 </label>
                 <input appUiControl id="sunat-issuer-ruc" inputmode="numeric" autocomplete="off" maxlength="11"
-                  [value]="sunatIssuerLookupRuc" [disabled]="sunatLoading || sunatIssuerLookupLoading || sunatConfiguration?.hasCredentials"
+                  [value]="sunatIssuerLookupRuc" [disabled]="sunatLoading || sunatIssuerLookupLoading || sunatConfiguration?.isConfigurationComplete"
                   (input)="onSunatIssuerRucInput($any($event.target).value)" />
               </div>
               <button type="button" appUiButton="secondary" (click)="lookupSunatIssuer()"
@@ -430,57 +430,57 @@
               </div>
               <div class="preferences-field">
                 <label for="sunat-invoice-series">Serie de factura</label>
-                <input appUiControl id="sunat-invoice-series" maxlength="4" [disabled]="sunatConfiguration?.hasCredentials"
+                <input appUiControl id="sunat-invoice-series" maxlength="4" [disabled]="sunatConfiguration?.isConfigurationComplete"
                   [value]="sunatForm.invoiceSeries"
                   (input)="sunatForm.invoiceSeries = $any($event.target).value.toUpperCase()" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-receipt-series">Serie de boleta</label>
-                <input appUiControl id="sunat-receipt-series" maxlength="4" [disabled]="sunatConfiguration?.hasCredentials"
+                <input appUiControl id="sunat-receipt-series" maxlength="4" [disabled]="sunatConfiguration?.isConfigurationComplete"
                   [value]="sunatForm.receiptSeries"
                   (input)="sunatForm.receiptSeries = $any($event.target).value.toUpperCase()" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-invoice-next">Siguiente número de factura</label>
-                <input appUiControl id="sunat-invoice-next" type="number" min="1" max="99999999" step="1" [disabled]="sunatConfiguration?.hasCredentials"
+                <input appUiControl id="sunat-invoice-next" type="number" min="1" max="99999999" step="1" [disabled]="sunatConfiguration?.isConfigurationComplete"
                   [value]="sunatForm.nextInvoiceNumber"
                   (input)="onSunatNextNumberChange('invoice', $any($event.target).value)" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-receipt-next">Siguiente número de boleta</label>
-                <input appUiControl id="sunat-receipt-next" type="number" min="1" max="99999999" step="1" [disabled]="sunatConfiguration?.hasCredentials"
+                <input appUiControl id="sunat-receipt-next" type="number" min="1" max="99999999" step="1" [disabled]="sunatConfiguration?.isConfigurationComplete"
                   [value]="sunatForm.nextReceiptNumber"
                   (input)="onSunatNextNumberChange('receipt', $any($event.target).value)" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-ubigeo">Ubigeo fiscal</label>
-                <input appUiControl id="sunat-ubigeo" inputmode="numeric" maxlength="6" [disabled]="sunatConfiguration?.hasCredentials"
+                <input appUiControl id="sunat-ubigeo" inputmode="numeric" maxlength="6" [disabled]="sunatConfiguration?.isConfigurationComplete"
                   [value]="sunatForm.ubigeo"
                   (input)="onSunatUbigeoInput($any($event.target).value)" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-department">Departamento</label>
                 <input appUiControl id="sunat-department" maxlength="30" [value]="sunatForm.department"
-                  [disabled]="sunatConfiguration?.hasCredentials" (input)="sunatForm.department = $any($event.target).value" />
+                  [disabled]="sunatConfiguration?.isConfigurationComplete" (input)="sunatForm.department = $any($event.target).value" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-province">Provincia</label>
                 <input appUiControl id="sunat-province" maxlength="30" [value]="sunatForm.province"
-                  [disabled]="sunatConfiguration?.hasCredentials" (input)="sunatForm.province = $any($event.target).value" />
+                  [disabled]="sunatConfiguration?.isConfigurationComplete" (input)="sunatForm.province = $any($event.target).value" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-district">Distrito</label>
                 <input appUiControl id="sunat-district" maxlength="30" [value]="sunatForm.district"
-                  [disabled]="sunatConfiguration?.hasCredentials" (input)="sunatForm.district = $any($event.target).value" />
+                  [disabled]="sunatConfiguration?.isConfigurationComplete" (input)="sunatForm.district = $any($event.target).value" />
               </div>
               <div class="preferences-field preferences-field--wide">
                 <label for="sunat-address">Dirección fiscal</label>
                 <input appUiControl id="sunat-address" maxlength="100" [value]="sunatForm.fiscalAddress"
-                  [disabled]="sunatConfiguration?.hasCredentials" (input)="sunatForm.fiscalAddress = $any($event.target).value" />
+                  [disabled]="sunatConfiguration?.isConfigurationComplete" (input)="sunatForm.fiscalAddress = $any($event.target).value" />
               </div>
             </div>
 
-            <div class="preferences-grid company-fields-grid sunat-credentials-grid" *ngIf="!sunatConfiguration?.hasCredentials">
+            <div class="preferences-grid company-fields-grid sunat-credentials-grid" *ngIf="!sunatConfiguration?.isConfigurationComplete">
               <div class="preferences-field">
                 <label for="sunat-sol-user">Usuario SOL secundario</label>
                 <input appUiControl id="sunat-sol-user" autocomplete="off" maxlength="32"
