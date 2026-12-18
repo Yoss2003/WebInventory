@@ -156,7 +156,7 @@ interface CompanyLoadOutcome {
     }
     .sunat-diagnostic__message p {
       margin: 0;
-      color: var(--inv-text-primary);
+      color: var(--inv-text);
       font-size: 13px;
       line-height: 1.5;
       overflow-wrap: anywhere;
@@ -170,7 +170,7 @@ interface CompanyLoadOutcome {
       border-left: 3px solid var(--inv-warning);
       border-radius: 9px;
       background: var(--inv-warning-bg);
-      color: var(--inv-text-primary);
+      color: var(--inv-text);
       font-size: 12px;
       line-height: 1.5;
     }
