@@ -507,6 +507,13 @@
 
 .sunat-documents-table-wrap table { min-width: 760px; }
 
+.sunat-document-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 @media (max-width: 760px) {
   .sunat-issuer-lookup,
   .sunat-documents-heading {

@@ -12,6 +12,7 @@ import {
 } from '../../../core/services/company-settings';
 import { UserPreferencesLoadResult, UserPreferencesService } from '../../../core/services/user-preferences';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { ModalStandardService } from '../../../shared/ui/services/modal-standard.service';
 import { UserPreferencesComponent } from './user-preferences';
 
 describe('UserPreferencesComponent', () => {
@@ -91,11 +92,20 @@ describe('UserPreferencesComponent', () => {
         { provide: AccessService, useValue: { me: accessMe } },
         { provide: AuthService, useValue: { getSession: () => ({ id: 42 }) } },
         { provide: UserSecurityService, useValue: securityApi },
-        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } },
+        { provide: ModalStandardService, useValue: { open: vi.fn() } }
       ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserPreferencesComponent);
+  });
+
+  it('formats SUNAT invoice correlatives with eight digits', () => {
+    const component = fixture.componentInstance;
+
+    expect(component.formatSunatDocumentNumber(1)).toBe('00000001');
+    expect(component.formatSunatDocumentNumber(3)).toBe('00000003');
+    expect(component.formatSunatDocumentNumber(12345678)).toBe('12345678');
   });
 
   it('uses the current account and reauthentication data for two-factor management', () => {

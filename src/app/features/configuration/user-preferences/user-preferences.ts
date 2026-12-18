@@ -1,5 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
+import { ModalStandardService } from '../../../shared/ui/services/modal-standard.service';
+import type { ModalActionId, ModalFooterAction } from '../../../shared/ui/models/modal-standard.model';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { catchError, finalize, forkJoin, map, of, switchMap, timeout } from 'rxjs';
 import { createQrSvgDataUrl } from '../../../shared/utils/qr-code';
@@ -47,6 +51,94 @@ interface CompanyLoadOutcome {
 }
 
 @Component({
+  selector: 'app-sunat-document-diagnostic-dialog',
+  standalone: true,
+  imports: [CommonModule, ModalShellComponent, UiButtonDirective],
+  template: `
+    <app-modal-shell
+      type="detail"
+      [title]="'Diagnóstico SUNAT · ' + data.series + '-' + formatNumber(data.number)"
+      icon="receipt_long"
+      [infoVisible]="false"
+      [closeVisible]="true"
+      [footerVisible]="true"
+      [footerActions]="footerActions"
+      (actionClicked)="handleAction($event)"
+      (closeRequested)="close()">
+      <section class="sunat-diagnostic">
+        <dl>
+          <div><dt>Comprobante</dt><dd>{{ data.documentType === '01' ? 'Factura' : 'Boleta' }} {{ data.series }}-{{ formatNumber(data.number) }}</dd></div>
+          <div><dt>Venta asociada</dt><dd>#{{ data.saleId }}</dd></div>
+          <div><dt>Estado interno</dt><dd>{{ statusLabel(data.status) }}</dd></div>
+          <div><dt>Código SUNAT</dt><dd>{{ data.responseCode || 'Sin código de respuesta' }}</dd></div>
+          <div><dt>Intentos</dt><dd>{{ data.attemptCount }}</dd></div>
+          <div><dt>Creado</dt><dd>{{ data.createdAtUtc | date:'dd/MM/yyyy HH:mm:ss' }}</dd></div>
+          <div><dt>Enviado</dt><dd>{{ data.submittedAtUtc ? (data.submittedAtUtc | date:'dd/MM/yyyy HH:mm:ss') : 'Aún no registrado' }}</dd></div>
+          <div><dt>Aceptado</dt><dd>{{ data.acceptedAtUtc ? (data.acceptedAtUtc | date:'dd/MM/yyyy HH:mm:ss') : 'Sin aceptación confirmada' }}</dd></div>
+        </dl>
+        <section class="sunat-diagnostic__message">
+          <h3>Respuesta de SUNAT</h3>
+          <p>{{ data.responseMessage || 'SUNAT todavía no ha devuelto una respuesta.' }}</p>
+        </section>
+        <section class="sunat-diagnostic__message" *ngIf="data.lastError">
+          <h3>Diagnóstico del envío</h3>
+          <p>{{ data.lastError }}</p>
+        </section>
+        <p class="sunat-diagnostic__warning" *ngIf="data.status === 'ReviewRequired'">
+          No reenvíes este comprobante hasta confirmar su estado en SUNAT. El resultado del envío no está confirmado.
+        </p>
+        <p class="sunat-diagnostic__warning" *ngIf="!data.hasCdr">
+          SUNAT no ha entregado una CDR para este comprobante.
+        </p>
+      </section>
+    </app-modal-shell>
+  `,
+  styles: [`
+    .sunat-diagnostic { display:grid; gap:16px; min-width:min(420px,82vw); color:var(--inv-text-primary); }
+    dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px; margin:0; }
+    dl > div { min-width:0; padding:9px 11px; border:1px solid var(--inv-border); border-radius:10px; }
+    dt { color:var(--inv-text-secondary); font-size:11px; margin-bottom:4px; }
+    dd { margin:0; font-size:13px; overflow-wrap:anywhere; }
+    .sunat-diagnostic__message { padding:12px; border-radius:10px; background:var(--inv-surface-subtle); }
+    .sunat-diagnostic__message h3 { margin:0 0 6px; font-size:13px; }
+    .sunat-diagnostic__message p { margin:0; font-size:13px; line-height:1.55; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .sunat-diagnostic__warning { margin:0; padding:11px 12px; border-left:3px solid var(--inv-warning); background:var(--inv-surface-subtle); font-size:12px; line-height:1.5; }
+    @media (max-width:560px) { dl { grid-template-columns:minmax(0,1fr); } .sunat-diagnostic { min-width:0; } }
+  `]
+})
+export class SunatDocumentDiagnosticDialogComponent {
+  readonly data: SunatDocumentStatus = inject(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject(MatDialogRef<SunatDocumentDiagnosticDialogComponent>);
+  readonly footerActions: ModalFooterAction[] = [
+    { id: 'close', label: 'Cerrar', tone: 'secondary', order: 0 }
+  ];
+
+  formatNumber(number: number): string {
+    return Number.isInteger(number) && number > 0 ? number.toString().padStart(8, '0') : String(number);
+  }
+
+  statusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      Pending: 'Pendiente de configuración',
+      WaitingConfiguration: 'Esperando configuración',
+      Queued: 'En cola',
+      Processing: 'Enviando a SUNAT',
+      Retry: 'Reintento programado',
+      Accepted: 'Aceptado por SUNAT',
+      Rejected: 'Rechazado por SUNAT',
+      ReviewRequired: 'Requiere revisión'
+    };
+    return labels[status] || status;
+  }
+
+  handleAction(action: ModalActionId): void {
+    if (action === 'close') this.close();
+  }
+
+  close(): void { this.dialogRef.close(); }
+}
+
+@Component({
   selector: 'app-user-preferences',
   standalone: true,
   imports: [
@@ -66,6 +158,7 @@ interface CompanyLoadOutcome {
 })
 export class UserPreferencesComponent implements OnInit, OnDestroy {
   private readonly api = inject(UserPreferencesService);
+  private readonly modalStandards = inject(ModalStandardService);
   private readonly auth = inject(AuthService);
   private readonly securityApi = inject(UserSecurityService);
   private readonly sunatApi = inject(SunatBillingService);
@@ -113,6 +206,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   sunatDocumentsError = false;
   sunatDocumentsPage = 1;
   sunatDocumentsPageSize = 10;
+  private sunatDocumentsPollingTimer: ReturnType<typeof setInterval> | null = null;
   sunatIssuerLookupRuc = '';
   sunatIssuerLookupLoading = false;
   certificateFileName = '';
@@ -178,6 +272,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.sunatDocumentsPollingTimer) clearInterval(this.sunatDocumentsPollingTimer);
+    this.sunatDocumentsPollingTimer = null;
     if (this.hasChanges) this.api.applyTheme(this.originalThemeId);
   }
 
@@ -391,6 +487,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.sunatDocumentsPage = 1;
         this.sunatDocumentsError = false;
         this.sunatDocumentsHasLoaded = true;
+        this.syncSunatDocumentsPolling();
       },
       error: () => {
         this.sunatDocumentsError = true;
@@ -398,6 +495,24 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.toast.error('No se pudo consultar el estado de los comprobantes SUNAT.', 'Facturación electrónica');
       }
     });
+  }
+
+  private syncSunatDocumentsPolling(): void {
+    const hasPendingDocuments = this.sunatDocuments.some(document =>
+      document.status === 'Queued' || document.status === 'Processing'
+    );
+
+    if (!hasPendingDocuments) {
+      if (this.sunatDocumentsPollingTimer) clearInterval(this.sunatDocumentsPollingTimer);
+      this.sunatDocumentsPollingTimer = null;
+      return;
+    }
+
+    if (!this.sunatDocumentsPollingTimer) {
+      this.sunatDocumentsPollingTimer = setInterval(() => {
+        if (!this.sunatDocumentsLoading) this.loadSunatDocuments();
+      }, 8000);
+    }
   }
 
   lookupSunatIssuer(): void {
@@ -434,6 +549,19 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
     });
   }
 
+  formatSunatDocumentNumber(number: number): string {
+    return Number.isInteger(number) && number > 0
+      ? number.toString().padStart(8, '0')
+      : String(number);
+  }
+
+  openSunatDiagnostic(document: SunatDocumentStatus): void {
+    this.modalStandards.open(SunatDocumentDiagnosticDialogComponent, 'detail', {
+      data: document,
+      width: 'min(680px, calc(100vw - 24px))'
+    });
+  }
+
   sunatStatusLabel(status: string): string {
     const labels: Record<string, string> = {
       Pending: 'Pendiente de configuración',
@@ -454,7 +582,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
         anchor.href = url;
-        anchor.download = `${docRecord.documentType}-${docRecord.series}-${docRecord.number}.zip`;
+        anchor.download = `${docRecord.documentType}-${docRecord.series}-${this.formatSunatDocumentNumber(docRecord.number)}.zip`;
         anchor.click();
         URL.revokeObjectURL(url);
       },
