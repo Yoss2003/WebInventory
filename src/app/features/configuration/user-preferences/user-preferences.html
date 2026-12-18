@@ -480,7 +480,7 @@
               </div>
             </div>
 
-            <div class="preferences-grid company-fields-grid sunat-credentials-grid" *ngIf="!sunatConfiguration?.isConfigurationComplete">
+            <div class="preferences-grid company-fields-grid sunat-credentials-grid" *ngIf="!sunatConfiguration?.hasCredentials">
               <div class="preferences-field">
                 <label for="sunat-sol-user">Usuario SOL secundario</label>
                 <input appUiControl id="sunat-sol-user" autocomplete="off" maxlength="32"
