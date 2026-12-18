@@ -1,5 +1,7 @@
 :host{display:block;width:100%;height:100%;min-width:0;min-height:0;color:var(--inv-text)}
 .designer-page{display:flex;flex-direction:column;gap:14px;width:100%;height:100%;min-height:0}
+/* The shared heading host is flex-grow by default; prevent it from consuming the editor workspace height. */
+.designer-page > app-ui-page-heading{flex:0 0 auto}
 .designer-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;border:1px solid var(--inv-border);border-radius:11px;background:var(--inv-panel)}
 .toolbar-group{display:flex;align-items:center;gap:7px}.toolbar-group label{font-size:12px;color:var(--inv-muted-strong);font-weight:600}
 .toolbar-group select,.properties input:not([type=checkbox]):not([type=color]),.properties select,.properties textarea{min-width:0;padding:7px 9px;border:1px solid var(--inv-border-strong);border-radius:7px;background:var(--inv-panel-raised);color:var(--inv-text);font:inherit;font-size:12px}
