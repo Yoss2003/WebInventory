@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { DocumentPrintTemplateService, DocumentPrintData, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
 import { ToastService } from '../../shared/toast/toast.service';
-import { BarcodeFormat, EncodeHintType, QRCodeWriter } from '@zxing/library';
+import { BarcodeFormat, EncodeHintType, QRCodeDecoderErrorCorrectionLevel, QRCodeWriter } from '@zxing/library';
 
 @Component({
   selector: 'app-document-print-preview',
@@ -52,7 +52,7 @@ export class DocumentPrintPreviewComponent implements OnInit {
     if(!payload)return null;
     try {
       const hints = new Map<EncodeHintType, unknown>();
-      hints.set(EncodeHintType.ERROR_CORRECTION, 'Q');
+      hints.set(EncodeHintType.ERROR_CORRECTION, QRCodeDecoderErrorCorrectionLevel.Q);
       hints.set(EncodeHintType.CHARACTER_SET, 'UTF-8');
       hints.set(EncodeHintType.MARGIN, 4);
       const matrix = new QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 256, 256, hints);
