@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { UiTablePanelComponent } from '../../shared/ui/components/ui-table-panel/ui-table-panel.component';
@@ -170,10 +170,17 @@ export class BillingComponent implements OnInit, OnDestroy {
   `]
 })
 export class SunatAdvancedFiltersDialogComponent {
-  private readonly ref = inject(MatDialog);
-  private readonly dialogRef = inject((awaitImportDialogRefToken()));
-  createdFrom = ''; createdTo = ''; submittedFrom = ''; submittedTo = '';
-  constructor() {}
+  private readonly dialogRef = inject(MatDialogRef<SunatAdvancedFiltersDialogComponent>);
+  private readonly initial = inject(MAT_DIALOG_DATA) as SunatDocumentFilters;
+  createdFrom = this.toDateInput(this.initial.createdFromUtc);
+  createdTo = this.toDateInput(this.initial.createdToUtc);
+  submittedFrom = this.toDateInput(this.initial.submittedFromUtc);
+  submittedTo = this.toDateInput(this.initial.submittedToUtc);
+  private toDateInput(value?: string): string {
+    if (!value) return '';
+    const date = new Date(value);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
   close(): void { this.dialogRef.close(); }
   clear(): void { this.createdFrom=''; this.createdTo=''; this.submittedFrom=''; this.submittedTo=''; this.apply(); }
   apply(): void {
@@ -187,4 +194,3 @@ export class SunatAdvancedFiltersDialogComponent {
     });
   }
 }
-function awaitImportDialogRefToken(): any { return requireDialogRef; }
