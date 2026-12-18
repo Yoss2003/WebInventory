@@ -1,14 +1,16 @@
 <section class="billing-page inv-core-page">
-  <header class="inv-core-header">
+  <header class="inv-core-header billing-header">
     <app-ui-page-heading title="Facturación" subtitle="Consulta y seguimiento de facturas y boletas electrónicas." />
-    <div class="billing-toolbar">
-      <app-ui-select ariaLabel="Tipo de documento" [value]="documentType" [options]="typeOptions" (valueChange)="documentType=$any($event);load()" />
-      <app-ui-select ariaLabel="Estado del comprobante" [value]="status" [options]="statusOptions" (valueChange)="status=$any($event);load()" />
-      <button type="button" appUiButton="secondary" (click)="openAdvancedFilters()">Filtro avanzado</button>
-      <button type="button" appUiButton="secondary" (click)="clearAdvancedFilters()" *ngIf="advanced.createdFromUtc || advanced.createdToUtc || advanced.submittedFromUtc || advanced.submittedToUtc">Limpiar fechas</button>
-      <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading">Actualizar</button>
-    </div>
+    <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading">Actualizar</button>
   </header>
+
+  <div class="billing-filters" role="group" aria-label="Filtros de facturación">
+    <app-ui-select ariaLabel="Tipo de documento" [value]="documentType" [options]="typeOptions" (valueChange)="documentType=$any($event);load()" />
+    <app-ui-select ariaLabel="Estado del comprobante" [value]="status" [options]="statusOptions" (valueChange)="status=$any($event);load()" />
+    <button type="button" appUiButton="secondary" (click)="openAdvancedFilters()">Filtro avanzado</button>
+    <button type="button" appUiButton="secondary" (click)="clearAdvancedFilters()" *ngIf="advanced.createdFromUtc || advanced.createdToUtc || advanced.submittedFromUtc || advanced.submittedToUtc">Limpiar fechas</button>
+  </div>
+
   <app-ui-table-panel class="inv-page-table-panel billing-table-panel" mode="fill" [loading]="loading && !hasLoaded" label="comprobantes">
     <div uiTablePanelContent class="inv-core-table-wrap billing-table-wrap">
       <table class="inv-core-table">
