@@ -127,6 +127,20 @@ export class BillingComponent implements OnInit, OnDestroy {
     });
   }
 
+  downloadXml(item: SunatDocumentStatus): void {
+    this.api.downloadXml(item.id).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `${item.documentType}-${item.series}-${this.formatNumber(item.number)}.xml`;
+        anchor.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      error: err => this.toast.error(String(err?.error?.error || 'No se pudo descargar el XML firmado del comprobante.'), 'XML SUNAT')
+    });
+  }
+
   downloadCdr(item: SunatDocumentStatus): void {
     this.api.downloadCdr(item.id).subscribe({
       next: blob => {
