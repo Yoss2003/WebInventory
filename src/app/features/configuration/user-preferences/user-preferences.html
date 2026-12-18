@@ -394,22 +394,28 @@
 
 
           <section class="company-settings-subsection" aria-labelledby="company-sunat-title">
-            <h3 id="company-sunat-title">Facturación electrónica SUNAT</h3>
+            <h3 id="company-sunat-title" class="sunat-section-title">
+              Facturación electrónica SUNAT
+              <mat-icon *ngIf="sunatConfiguration?.hasCredentials && sunatForm.isEnabled" class="sunat-state-icon sunat-state-icon--success" aria-label="Configuración lista">check_circle</mat-icon>
+              <mat-icon *ngIf="!sunatConfiguration?.hasCredentials || sunatError" class="sunat-state-icon sunat-state-icon--error" aria-label="Configuración incompleta o con error">cancel</mat-icon>
+              <mat-icon *ngIf="sunatConfiguration?.hasCredentials && !sunatForm.isEnabled && !sunatError" class="sunat-state-icon sunat-state-icon--warning" aria-label="Emisión automática deshabilitada">warning</mat-icon>
+            </h3>
             <p>La emisión automática requiere los datos fiscales de la empresa, una serie autorizada y el certificado digital.</p>
-            <small *ngIf="sunatConfiguration?.hasCredentials" role="status">Credenciales guardadas y protegidas en el servidor. Por seguridad no se vuelven a mostrar.</small>
-            <small *ngIf="!sunatConfiguration?.hasCredentials" role="status">Falta registrar las credenciales SOL y el certificado digital.</small>
 
             <div *ngIf="sunatLoading" role="status">Cargando configuración SUNAT...</div>
             <div class="sunat-issuer-lookup">
               <div class="preferences-field">
-                <label for="sunat-issuer-ruc">RUC de la empresa</label>
+                <label for="sunat-issuer-ruc">RUC de la empresa
+                  <button type="button" appUiButton="ghost" class="sunat-info-button"
+                    title="Debe coincidir con el RUC de la empresa registrada en OmniStock. La consulta completa los datos disponibles."
+                    aria-label="Información sobre el RUC de la empresa"><mat-icon>info</mat-icon></button>
+                </label>
                 <input appUiControl id="sunat-issuer-ruc" inputmode="numeric" autocomplete="off" maxlength="11"
-                  [value]="sunatIssuerLookupRuc" [disabled]="sunatLoading || sunatIssuerLookupLoading"
+                  [value]="sunatIssuerLookupRuc" [disabled]="sunatLoading || sunatIssuerLookupLoading || sunatConfiguration?.hasCredentials"
                   (input)="onSunatIssuerRucInput($any($event.target).value)" />
-                <small>Debe coincidir con el RUC de la empresa registrada en OmniStock. La consulta completa los datos disponibles.</small>
               </div>
               <button type="button" appUiButton="secondary" (click)="lookupSunatIssuer()"
-                [disabled]="sunatLoading || sunatIssuerLookupLoading || sunatIssuerLookupRuc.length !== 11"
+                [disabled]="sunatLoading || sunatIssuerLookupLoading || sunatConfiguration?.hasCredentials || sunatIssuerLookupRuc.length !== 11"
                 [uiButtonLoading]="sunatIssuerLookupLoading" [uiButtonLoadingText]="'Consultando...'">
                 Consultar RUC
               </button>
@@ -424,31 +430,31 @@
               </div>
               <div class="preferences-field">
                 <label for="sunat-invoice-series">Serie de factura</label>
-                <input appUiControl id="sunat-invoice-series" maxlength="4"
+                <input appUiControl id="sunat-invoice-series" maxlength="4" [disabled]="sunatConfiguration?.hasCredentials"
                   [value]="sunatForm.invoiceSeries"
                   (input)="sunatForm.invoiceSeries = $any($event.target).value.toUpperCase()" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-receipt-series">Serie de boleta</label>
-                <input appUiControl id="sunat-receipt-series" maxlength="4"
+                <input appUiControl id="sunat-receipt-series" maxlength="4" [disabled]="sunatConfiguration?.hasCredentials"
                   [value]="sunatForm.receiptSeries"
                   (input)="sunatForm.receiptSeries = $any($event.target).value.toUpperCase()" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-invoice-next">Siguiente número de factura</label>
-                <input appUiControl id="sunat-invoice-next" type="number" min="1" max="99999999" step="1"
+                <input appUiControl id="sunat-invoice-next" type="number" min="1" max="99999999" step="1" [disabled]="sunatConfiguration?.hasCredentials"
                   [value]="sunatForm.nextInvoiceNumber"
                   (input)="onSunatNextNumberChange('invoice', $any($event.target).value)" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-receipt-next">Siguiente número de boleta</label>
-                <input appUiControl id="sunat-receipt-next" type="number" min="1" max="99999999" step="1"
+                <input appUiControl id="sunat-receipt-next" type="number" min="1" max="99999999" step="1" [disabled]="sunatConfiguration?.hasCredentials"
                   [value]="sunatForm.nextReceiptNumber"
                   (input)="onSunatNextNumberChange('receipt', $any($event.target).value)" />
               </div>
               <div class="preferences-field">
                 <label for="sunat-ubigeo">Ubigeo fiscal</label>
-                <input appUiControl id="sunat-ubigeo" inputmode="numeric" maxlength="6"
+                <input appUiControl id="sunat-ubigeo" inputmode="numeric" maxlength="6" [disabled]="sunatConfiguration?.hasCredentials"
                   [value]="sunatForm.ubigeo"
                   (input)="onSunatUbigeoInput($any($event.target).value)" />
               </div>
@@ -474,7 +480,7 @@
               </div>
             </div>
 
-            <div class="preferences-grid company-fields-grid sunat-credentials-grid">
+            <div class="preferences-grid company-fields-grid sunat-credentials-grid" *ngIf="!sunatConfiguration?.hasCredentials">
               <div class="preferences-field">
                 <label for="sunat-sol-user">Usuario SOL secundario</label>
                 <input appUiControl id="sunat-sol-user" autocomplete="off" maxlength="32"
@@ -510,59 +516,6 @@
               </span>
             </label>
 
-            <section class="company-settings-subsection" aria-labelledby="sunat-documents-title">
-              <div class="sunat-documents-heading">
-                <div>
-                  <h3 id="sunat-documents-title">Comprobantes electrónicos recientes</h3>
-                  <p>Consulta el resultado de envío y descarga el CDR que devuelve SUNAT.</p>
-                </div>
-                <button type="button" appUiButton="secondary" (click)="loadSunatDocuments()"
-                  [disabled]="sunatDocumentsLoading" [uiButtonLoading]="sunatDocumentsLoading"
-                  [uiButtonLoadingText]="'Actualizando...'">Actualizar</button>
-              </div>
-              <app-ui-table-panel class="sunat-documents-table-panel"
-                *ngIf="sunatDocumentsLoading || sunatDocumentsHasLoaded" mode="content"
-                [loading]="sunatDocumentsLoading && !sunatDocumentsHasLoaded" label="comprobantes">
-                <div uiTablePanelContent class="inv-core-table-wrap sunat-documents-table-wrap"
-                  appUiTablePaging="sunat-documents">
-                <table class="inv-core-table">
-                  <thead>
-                    <tr>
-                      <th>Comprobante</th>
-                      <th>Venta</th>
-                      <th>Estado SUNAT</th>
-                      <th>Respuesta</th>
-                      <th>Intentos</th>
-                      <th>Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let item of paginatedSunatDocuments">
-                      <td>{{ item.series }}-{{ formatSunatDocumentNumber(item.number) }}</td>
-                      <td>#{{ item.saleId }}</td>
-                      <td>{{ sunatStatusLabel(item.status) }}</td>
-                      <td class="sunat-document-response" [title]="item.responseMessage || 'Sin respuesta de SUNAT'">{{ item.responseMessage || 'Sin respuesta de SUNAT' }}</td>
-                      <td>{{ item.attemptCount }}</td>
-                      <td class="sunat-document-actions">
-                        <button *ngIf="item.hasCdr" type="button" appUiButton="secondary"
-                          (click)="downloadSunatCdr(item)">Descargar CDR</button>
-                        <button type="button" appUiButton="secondary"
-                          (click)="openSunatDiagnostic(item)">Ver diagnóstico</button>
-                      </td>
-                    </tr>
-                    <tr appUiTableEmptyRow *ngIf="sunatDocumentsHasLoaded && !sunatDocumentsLoading && !sunatDocumentsError && !sunatDocuments.length"
-                      [colspan]="6" icon="receipt_long" message="Aún no hay comprobantes electrónicos registrados."
-                      hint="Los comprobantes emitidos por las ventas aparecerán aquí."></tr>
-                  </tbody>
-                </table>
-                </div>
-                <app-ui-pagination *ngIf="sunatDocuments.length" [totalItems]="sunatDocuments.length"
-                  [page]="sunatDocumentsPage" [pageSize]="sunatDocumentsPageSize"
-                  (pageChange)="sunatDocumentsPage=$event"
-                  (pageSizeChange)="sunatDocumentsPageSize=$event; sunatDocumentsPage=1"
-                  label="comprobantes" loadingId="sunat-documents" />
-              </app-ui-table-panel>
-            </section>
 
             <div class="company-settings-footer">
               <span>IGV aplicado: 18%</span>
