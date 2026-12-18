@@ -582,7 +582,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
         anchor.href = url;
-        anchor.download = `${docRecord.documentType}-${docRecord.series}-${docRecord.number}.zip`;
+        anchor.download = `${docRecord.documentType}-${docRecord.series}-${this.formatSunatDocumentNumber(docRecord.number)}.zip`;
         anchor.click();
         URL.revokeObjectURL(url);
       },
