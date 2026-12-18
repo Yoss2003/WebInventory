@@ -72,12 +72,14 @@ export class BillingComponent implements OnInit, OnDestroy {
         this.documents = rows || [];
         this.error = false;
         this.hasLoaded = true;
+        this.loading = false;
         this.page = 1;
         this.syncPolling();
       },
       error: err => {
         this.error = true;
         this.hasLoaded = true;
+        this.loading = false;
         this.toast.error(String(err?.error?.error || 'No se pudieron consultar los comprobantes.'), 'Facturación');
       },
       complete: () => { this.loading = false; }
