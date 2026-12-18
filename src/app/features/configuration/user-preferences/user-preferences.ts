@@ -206,6 +206,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   sunatDocumentsError = false;
   sunatDocumentsPage = 1;
   sunatDocumentsPageSize = 10;
+  private sunatDocumentsPollingTimer: ReturnType<typeof setInterval> | null = null;
   sunatIssuerLookupRuc = '';
   sunatIssuerLookupLoading = false;
   certificateFileName = '';
@@ -271,6 +272,8 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.sunatDocumentsPollingTimer) clearInterval(this.sunatDocumentsPollingTimer);
+    this.sunatDocumentsPollingTimer = null;
     if (this.hasChanges) this.api.applyTheme(this.originalThemeId);
   }
 
@@ -484,6 +487,7 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.sunatDocumentsPage = 1;
         this.sunatDocumentsError = false;
         this.sunatDocumentsHasLoaded = true;
+        this.syncSunatDocumentsPolling();
       },
       error: () => {
         this.sunatDocumentsError = true;
@@ -491,6 +495,24 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
         this.toast.error('No se pudo consultar el estado de los comprobantes SUNAT.', 'Facturación electrónica');
       }
     });
+  }
+
+  private syncSunatDocumentsPolling(): void {
+    const hasPendingDocuments = this.sunatDocuments.some(document =>
+      document.status === 'Queued' || document.status === 'Processing'
+    );
+
+    if (!hasPendingDocuments) {
+      if (this.sunatDocumentsPollingTimer) clearInterval(this.sunatDocumentsPollingTimer);
+      this.sunatDocumentsPollingTimer = null;
+      return;
+    }
+
+    if (!this.sunatDocumentsPollingTimer) {
+      this.sunatDocumentsPollingTimer = setInterval(() => {
+        if (!this.sunatDocumentsLoading) this.loadSunatDocuments();
+      }, 8000);
+    }
   }
 
   lookupSunatIssuer(): void {
