@@ -36,6 +36,7 @@ export interface SunatDocumentStatus {
   submittedAtUtc?: string | null;
   acceptedAtUtc?: string | null;
   hasCdr: boolean;
+  hasSignedXml: boolean;
 }
 
 export interface SunatDocumentFilters {
@@ -77,5 +78,9 @@ export class SunatBillingService {
 
   downloadCdr(id: number): Observable<Blob> {
     return this.http.get(`${this.url}/documents/${id}/cdr`, { responseType: 'blob' });
+  }
+
+  downloadXml(id: number): Observable<Blob> {
+    return this.http.get(`${this.url}/documents/${id}/xml`, { responseType: 'blob' });
   }
 }
