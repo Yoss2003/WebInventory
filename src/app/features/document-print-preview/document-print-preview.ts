@@ -41,7 +41,7 @@ export class DocumentPrintPreviewComponent implements OnInit {
     const values:Record<string,string|number>={
       issuerName:this.data.issuerName,issuerRuc:this.data.issuerRuc,issuerAddress:this.data.issuerAddress,
       customerName:this.data.customerName,customerDocument:this.data.customerDocument,
-      documentNumber:this.data.documentNumber,issueDate:this.formatIssueDate(this.data.issueDate),currency:this.data.currency,
+      documentNumber:this.data.documentNumber,issueDate:this.formatIssueDate(this.data.issueDate),currency:this.formatCurrency(this.data.currency),
       subtotal:this.money(this.data.subtotal),tax:this.money(this.data.tax),total:this.money(this.data.total),
       amountInWords:this.data.amountInWords
     };
@@ -62,6 +62,9 @@ export class DocumentPrintPreviewComponent implements OnInit {
       const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${paths.join('')}" fill="#000"/></svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     } catch { return null; }
+  }
+  formatCurrency(value:string):string {
+    return value==='PEN'?'S/ · Soles':value==='USD'?'$ · Dólares':value==='EUR'?'€ · Euros':value;
   }
   formatIssueDate(value:string):string {
     const parts=value.split('-');
