@@ -14,6 +14,8 @@ export interface PrintTemplate {
   page: { width: number; height: number; unit: 'px'; format: 'A4' };
   elements: PrintElement[];
 }
+export interface DocumentPrintItem { description: string; code: string; unit: string; quantity: number; unitPrice: number; taxableBase: number; tax: number; total: number; }
+export interface DocumentPrintData { documentType: PrintDocumentType; documentNumber: string; issueDate: string; currency: string; issuerName: string; issuerRuc: string; issuerAddress: string; customerName: string; customerDocument: string; subtotal: number; tax: number; total: number; amountInWords: string; items: DocumentPrintItem[]; }
 export interface PrintTemplateResponse {
   documentType: PrintDocumentType; templateJson: string; version: number; updatedAtUtc: string;
 }
@@ -23,6 +25,9 @@ export class DocumentPrintTemplateService {
   private readonly url = `${API_URL}/document-print-templates`;
   get(type: PrintDocumentType): Observable<PrintTemplateResponse> {
     return this.http.get<PrintTemplateResponse>(`${this.url}/${type}`);
+  }
+  getDocumentData(id: number): Observable<DocumentPrintData> {
+    return this.http.get<DocumentPrintData>(`${this.url}/documents/${id}`);
   }
   save(type: PrintDocumentType, template: PrintTemplate, expectedVersion: number): Observable<PrintTemplateResponse> {
     return this.http.put<PrintTemplateResponse>(`${this.url}/${type}`, {
