@@ -106,7 +106,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   startDrag(event: PointerEvent, item: PrintElement): void {
     if ((event.target as HTMLElement).closest('input,button,select,textarea')) return;
-    event.preventDefault(); event.stopPropagation(); this.select(item);
+    event.preventDefault(); event.stopPropagation(); this.commitHistory(); this.select(item);
     const rect = this.canvas?.nativeElement.getBoundingClientRect();
     const scale = rect ? rect.width / this.template.page.width : this.zoom;
     this.drag = { id: item.id, pointerX: event.clientX, pointerY: event.clientY, originX: item.x, originY: item.y };
@@ -126,7 +126,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     item.y = Math.max(0, Math.min(this.template.page.height - item.height, y));
   }
   @HostListener('document:pointerup')
-  endDrag(): void { if (this.drag) this.commitHistory(); this.drag = undefined; this.guides = []; }
+  endDrag(): void { this.drag = undefined; this.guides = []; }
   private snapPosition(item: PrintElement, x: number, y: number): {x:number;y:number;guides:{axis:'x'|'y';position:number}[]} {
     const threshold = 7, guides: {axis:'x'|'y';position:number}[] = [];
     const xs = [0, 397, 794, ...this.template.elements.filter(e=>e.id!==item.id).flatMap(e=>[e.x,e.x+e.width/2,e.x+e.width])];
