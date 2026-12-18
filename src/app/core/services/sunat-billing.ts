@@ -47,7 +47,7 @@ export interface SunatDocumentFilters {
   submittedToUtc?: string;
 }
 
-export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'issuerRuc' | 'igvRate' | 'hasCredentials'> {
+export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'issuerRuc' | 'igvRate' | 'hasCredentials' | 'isConfigurationComplete'> {
   solUser?: string;
   solPassword?: string;
   certificatePfxBase64?: string;
