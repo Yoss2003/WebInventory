@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
+import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { ToastService } from '../../shared/toast/toast.service';
 import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
@@ -9,7 +10,7 @@ import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTem
 @Component({
   selector: 'app-document-template-designer',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiButtonDirective, UiPageHeadingComponent],
+  imports: [CommonModule, FormsModule, UiButtonDirective, UiControlDirective, UiPageHeadingComponent],
   templateUrl: './document-template-designer.html',
   styleUrl: './document-template-designer.scss'
 })
