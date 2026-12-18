@@ -619,7 +619,10 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
   openSunatDiagnostic(document: SunatDocumentStatus): void {
     this.modalStandards.open(SunatDocumentDiagnosticDialogComponent, 'detail', {
       data: document,
-      width: 'min(680px, calc(100vw - 24px))'
+      width: 'min(680px, calc(100vw - 24px))',
+      maxWidth: 'calc(100vw - 24px)',
+      maxHeight: 'calc(100dvh - 24px)',
+      height: 'auto'
     });
   }
 
