@@ -240,6 +240,7 @@ export class MainLayoutComponent {
   }
   private resolveTitle(url:string):string {
     const segment=url.split('?')[0].split('/').filter(Boolean).pop() ?? '';
+    if (segment === 'imprimir') return 'Impresión de comprobante';
     const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','personal':'Gestión de personal','clientes':'Gestión de clientes','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','kardex':'Kárdex','catalogo-general':'Catálogo general','configuracion':'Configuración','facturacion':'Facturación','diseno-documentos':'Diseño de documentos','reportes':'Reportes','analisis':'Análisis'};
     return titles[segment] ?? 'Panel de gestión';
   }
