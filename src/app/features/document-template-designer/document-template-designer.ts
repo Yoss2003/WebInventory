@@ -22,6 +22,8 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   template: PrintTemplate = this.defaultTemplate('01');
   version = 0;
   loading = true;
+  private savedTemplateJson = '';
+  get hasUnsavedChanges(): boolean { return JSON.stringify(this.template) !== this.savedTemplateJson; }
   saving = false;
   selectedId: string | null = null;
   zoom = 0.72;
@@ -53,6 +55,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
         try { this.template = JSON.parse(result.templateJson) as PrintTemplate; }
         catch { this.template = this.defaultTemplate(this.documentType); this.toast.error('La plantilla guardada no se pudo interpretar.'); }
         this.version = result.version;
+        this.savedTemplateJson = JSON.stringify(this.template);
         this.history = []; this.future = []; this.selectedId = null; this.loading = false;
       },
       error: () => { this.loading = false; this.toast.error('No se pudo cargar el diseño de impresión.'); }
@@ -60,6 +63,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   changeType(value: string): void {
     if (value !== '01' && value !== '03') return;
+    if (this.hasUnsavedChanges) { this.toast.error('Guarda los cambios de esta plantilla antes de cambiar de documento.'); return; }
     this.documentType = value;
     this.load();
   }
@@ -67,7 +71,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     if (this.saving || this.loading) return;
     this.saving = true;
     this.api.save(this.documentType, this.template, this.version).subscribe({
-      next: result => { this.version = result.version; this.saving = false; this.toast.success('Plantilla guardada.'); },
+      next: result => { this.version = result.version; this.savedTemplateJson = JSON.stringify(this.template); this.saving = false; this.toast.success('Plantilla guardada.'); },
       error: err => { this.saving = false; this.toast.error(String(err?.error?.error || 'No se pudo guardar la plantilla.')); }
     });
   }
@@ -160,6 +164,10 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   reset(): void {
     this.commitHistory(); this.template=this.defaultTemplate(this.documentType); this.selectedId=null;
+  }
+  @HostListener('window:beforeunload', ['$event'])
+  warnUnsavedChanges(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges) { event.preventDefault(); event.returnValue = ''; }
   }
   printPreview(): void {
     this.isPrinting = true;
