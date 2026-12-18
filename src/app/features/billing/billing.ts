@@ -145,7 +145,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   standalone: true,
   imports: [CommonModule, UiButtonDirective, ModalShellComponent],
   template: `
-    <app-modal-shell type="filter" title="Filtro avanzado" icon="filter_alt" [infoVisible]="false"
+    <app-modal-shell type="filters" title="Filtro avanzado" icon="filter_alt" [infoVisible]="false"
       [closeVisible]="true" [footerVisible]="false" (closeRequested)="close()">
     <div class="billing-filter-dialog">
       <div class="billing-filter-grid">
