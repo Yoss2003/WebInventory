@@ -24,7 +24,8 @@ import { SunatDocumentDiagnosticDialogComponent } from '../configuration/user-pr
 export class BillingComponent implements OnInit, OnDestroy {
   private readonly api = inject(SunatBillingService);
   private readonly modalStandards = inject(ModalStandardService);
-  private readonly toast = inject(ToastService);\n  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly toast = inject(ToastService);
+  private readonly cdr = inject(ChangeDetectorRef);
   documents: SunatDocumentStatus[] = [];
   loading = false;
   hasLoaded = false;
@@ -64,6 +65,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   load(): void {
     if (this.loading) return;
     this.loading = true;
+    this.cdr.markForCheck();
     const filters: SunatDocumentFilters = {
       ...this.advanced,
       documentType: this.documentType || undefined,
@@ -77,14 +79,16 @@ export class BillingComponent implements OnInit, OnDestroy {
         this.loading = false;
         this.page = 1;
         this.syncPolling();
+        this.cdr.markForCheck();
       },
       error: err => {
         this.error = true;
         this.hasLoaded = true;
         this.loading = false;
         this.toast.error(String(err?.error?.error || 'No se pudieron consultar los comprobantes.'), 'Facturación');
+        this.cdr.markForCheck();
       },
-      complete: () => { this.loading = false; }
+      complete: () => { this.loading = false; this.cdr.markForCheck(); }
     });
   }
 
@@ -111,7 +115,11 @@ export class BillingComponent implements OnInit, OnDestroy {
 
   openDiagnostic(item: SunatDocumentStatus): void {
     this.modalStandards.open(SunatDocumentDiagnosticDialogComponent, 'detail', {
-      width: 'min(680px, calc(100vw - 24px))',\n      maxWidth: 'calc(100vw - 24px)',\n      maxHeight: 'calc(100dvh - 24px)',\n      height: 'auto',\n      data: item
+      width: 'min(680px, calc(100vw - 24px))',
+      maxWidth: 'calc(100vw - 24px)',
+      maxHeight: 'calc(100dvh - 24px)',
+      height: 'auto',
+      data: item
     });
   }
 
