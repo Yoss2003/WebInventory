@@ -396,9 +396,9 @@
           <section class="company-settings-subsection" aria-labelledby="company-sunat-title">
             <h3 id="company-sunat-title" class="sunat-section-title">
               Facturación electrónica SUNAT
-              <mat-icon *ngIf="sunatConfiguration?.hasCredentials && sunatForm.isEnabled" class="sunat-state-icon sunat-state-icon--success" aria-label="Configuración lista">check_circle</mat-icon>
-              <mat-icon *ngIf="!sunatConfiguration?.hasCredentials || sunatError" class="sunat-state-icon sunat-state-icon--error" aria-label="Configuración incompleta o con error">cancel</mat-icon>
-              <mat-icon *ngIf="sunatConfiguration?.hasCredentials && !sunatForm.isEnabled && !sunatError" class="sunat-state-icon sunat-state-icon--warning" aria-label="Emisión automática deshabilitada">warning</mat-icon>
+              <mat-icon *ngIf="sunatConfiguration?.isConfigurationComplete && sunatForm.isEnabled" class="sunat-state-icon sunat-state-icon--success" aria-label="Configuración lista">check_circle</mat-icon>
+              <mat-icon *ngIf="!sunatConfiguration?.isConfigurationComplete || sunatError" class="sunat-state-icon sunat-state-icon--error" aria-label="Configuración incompleta o con error">cancel</mat-icon>
+              <mat-icon *ngIf="sunatConfiguration?.isConfigurationComplete && !sunatForm.isEnabled && !sunatError" class="sunat-state-icon sunat-state-icon--warning" aria-label="Emisión automática deshabilitada">warning</mat-icon>
             </h3>
             <p>La emisión automática requiere los datos fiscales de la empresa, una serie autorizada y el certificado digital.</p>
 
