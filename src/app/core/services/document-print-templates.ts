@@ -15,7 +15,7 @@ export interface PrintTemplate {
   elements: PrintElement[];
 }
 export interface DocumentPrintItem { description: string; code: string; unit: string; quantity: number; unitPrice: number; taxableBase: number; tax: number; total: number; }
-export interface DocumentPrintData { documentType: PrintDocumentType; documentNumber: string; issueDate: string; currency: string; issuerName: string; issuerRuc: string; issuerAddress: string; customerName: string; customerDocument: string; subtotal: number; tax: number; total: number; amountInWords: string; items: DocumentPrintItem[]; }
+export interface DocumentPrintData { documentType: PrintDocumentType; documentNumber: string; issueDate: string; currency: string; issuerName: string; issuerRuc: string; issuerAddress: string; customerName: string; customerDocument: string; subtotal: number; tax: number; total: number; amountInWords: string; items: DocumentPrintItem[]; templateJson: string; templateVersion: number; }
 export interface PrintTemplateResponse {
   documentType: PrintDocumentType; templateJson: string; version: number; updatedAtUtc: string;
 }
