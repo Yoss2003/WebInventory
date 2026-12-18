@@ -3,7 +3,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ModalShellComponent } from '../../../shared/ui/components/modal-shell/modal-shell.component';
 import { ModalStandardService } from '../../../shared/ui/services/modal-standard.service';
-import type { ModalActionId, ModalFooterAction } from '../../../shared/ui/models/modal-standard.model';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { catchError, finalize, forkJoin, map, of, switchMap, timeout } from 'rxjs';
 import { createQrSvgDataUrl } from '../../../shared/utils/qr-code';
@@ -61,13 +60,11 @@ interface CompanyLoadOutcome {
       icon="receipt_long"
       [infoVisible]="false"
       [closeVisible]="true"
-      [footerVisible]="true"
-      [footerActions]="footerActions"
-      (actionClicked)="handleAction($event)"
+      [footerVisible]="false"
       (closeRequested)="close()">
       <section class="sunat-diagnostic">
         <dl>
-          <div><dt>Comprobante</dt><dd>{{ data.documentType === '01' ? 'Factura' : 'Boleta' }} {{ data.series }}-{{ formatNumber(data.number) }}</dd></div>
+          <div><dt>Comprobante</dt><dd>{{ data.series }}-{{ formatNumber(data.number) }}</dd></div>
           <div><dt>Venta asociada</dt><dd>#{{ data.saleId }}</dd></div>
           <div><dt>Estado interno</dt><dd>{{ statusLabel(data.status) }}</dd></div>
           <div><dt>Código SUNAT</dt><dd>{{ data.responseCode || 'Sin código de respuesta' }}</dd></div>
@@ -101,8 +98,9 @@ interface CompanyLoadOutcome {
     .sunat-diagnostic {
       display: grid;
       gap: 18px;
-      min-width: min(420px, 82vw);
-      color: var(--inv-text-primary);
+      min-width: 0;
+      padding: 18px 20px 20px;
+      color: var(--inv-text);
       box-sizing: border-box;
     }
     .sunat-diagnostic dl {
@@ -119,18 +117,19 @@ interface CompanyLoadOutcome {
       min-height: 66px;
       box-sizing: border-box;
       padding: 11px 13px;
-      border: 1px solid var(--inv-border);
+      border: 1px solid var(--inv-line);
       border-radius: 10px;
+      background: var(--inv-panel);
     }
     .sunat-diagnostic dt {
       margin: 0 0 6px;
-      color: var(--inv-text-secondary);
+      color: var(--inv-muted);
       font-size: 11px;
       line-height: 1.35;
     }
     .sunat-diagnostic dd {
       margin: 0;
-      color: var(--inv-text-primary);
+      color: var(--inv-text);
       font-size: 13px;
       line-height: 1.45;
       overflow-wrap: anywhere;
@@ -145,19 +144,19 @@ interface CompanyLoadOutcome {
       min-width: 0;
       box-sizing: border-box;
       padding: 13px 14px;
-      border: 1px solid var(--inv-border);
+      border: 1px solid var(--inv-line);
       border-radius: 10px;
-      background: var(--inv-surface-subtle);
+      background: var(--inv-panel);
     }
     .sunat-diagnostic__message h3 {
       margin: 0 0 7px;
-      color: var(--inv-text-primary);
+      color: var(--inv-text);
       font-size: 13px;
       line-height: 1.35;
     }
     .sunat-diagnostic__message p {
       margin: 0;
-      color: var(--inv-text-primary);
+      color: var(--inv-text);
       font-size: 13px;
       line-height: 1.5;
       overflow-wrap: anywhere;
@@ -167,16 +166,16 @@ interface CompanyLoadOutcome {
       margin: 0;
       box-sizing: border-box;
       padding: 12px 14px;
-      border: 1px solid color-mix(in srgb, var(--inv-warning) 35%, var(--inv-border));
+      border: 1px solid var(--inv-warning-border);
       border-left: 3px solid var(--inv-warning);
       border-radius: 9px;
-      background: var(--inv-surface-subtle);
-      color: var(--inv-text-primary);
+      background: var(--inv-warning-bg);
+      color: var(--inv-text);
       font-size: 12px;
       line-height: 1.5;
     }
     @media (max-width: 560px) {
-      .sunat-diagnostic { min-width: 0; gap: 14px; }
+      .sunat-diagnostic { min-width: 0; padding: 14px; gap: 14px; }
       .sunat-diagnostic dl { grid-template-columns: minmax(0, 1fr); gap: 9px; }
       .sunat-diagnostic dl > div { min-height: 58px; }
       .sunat-diagnostic__sections,
@@ -187,10 +186,6 @@ interface CompanyLoadOutcome {
 export class SunatDocumentDiagnosticDialogComponent {
   readonly data: SunatDocumentStatus = inject(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<SunatDocumentDiagnosticDialogComponent>);
-  readonly footerActions: ModalFooterAction[] = [
-    { id: 'close', label: 'Cerrar', tone: 'secondary', order: 0 }
-  ];
-
   formatNumber(number: number): string {
     return Number.isInteger(number) && number > 0 ? number.toString().padStart(8, '0') : String(number);
   }
@@ -207,10 +202,6 @@ export class SunatDocumentDiagnosticDialogComponent {
       ReviewRequired: 'Requiere revisión'
     };
     return labels[status] || status;
-  }
-
-  handleAction(action: ModalActionId): void {
-    if (action === 'close') this.close();
   }
 
   close(): void { this.dialogRef.close(); }

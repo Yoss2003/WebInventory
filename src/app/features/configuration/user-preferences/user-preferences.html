@@ -538,10 +538,10 @@
                   </thead>
                   <tbody>
                     <tr *ngFor="let item of paginatedSunatDocuments">
-                      <td>{{ item.documentType === '01' ? 'Factura' : 'Boleta' }} {{ item.series }}-{{ formatSunatDocumentNumber(item.number) }}</td>
+                      <td>{{ item.series }}-{{ formatSunatDocumentNumber(item.number) }}</td>
                       <td>#{{ item.saleId }}</td>
                       <td>{{ sunatStatusLabel(item.status) }}</td>
-                      <td>{{ item.responseMessage || 'Sin respuesta de SUNAT' }}</td>
+                      <td class="sunat-document-response" [title]="item.responseMessage || 'Sin respuesta de SUNAT'">{{ item.responseMessage || 'Sin respuesta de SUNAT' }}</td>
                       <td>{{ item.attemptCount }}</td>
                       <td class="sunat-document-actions">
                         <button *ngIf="item.hasCdr" type="button" appUiButton="secondary"
