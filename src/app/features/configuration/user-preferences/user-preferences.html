@@ -541,7 +541,7 @@
                       <td>{{ item.documentType === '01' ? 'Factura' : 'Boleta' }} {{ item.series }}-{{ formatSunatDocumentNumber(item.number) }}</td>
                       <td>#{{ item.saleId }}</td>
                       <td>{{ sunatStatusLabel(item.status) }}</td>
-                      <td>{{ item.responseMessage || item.lastError || 'Sin respuesta todavía' }}</td>
+                      <td>{{ item.responseMessage || 'Sin respuesta de SUNAT' }}</td>
                       <td>{{ item.attemptCount }}</td>
                       <td class="sunat-document-actions">
                         <button *ngIf="item.hasCdr" type="button" appUiButton="secondary"
