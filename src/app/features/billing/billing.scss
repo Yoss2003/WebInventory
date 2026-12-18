@@ -2,7 +2,7 @@
 .billing-header{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .billing-header app-ui-page-heading{min-width:0}
 .billing-header>button{flex:0 0 auto}
-.billing-filters{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;min-width:0;padding:2px 0 4px}
+.billing-filters{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;min-width:0;padding:2px 0 4px}
 .billing-filters app-ui-select{flex:0 1 220px;min-width:180px;max-width:260px}
 .billing-filters button{flex:0 0 auto;white-space:nowrap}
 .billing-table-panel{flex:1 1 auto;min-height:0}
