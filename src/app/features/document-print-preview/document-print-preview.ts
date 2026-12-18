@@ -22,6 +22,24 @@ export class DocumentPrintPreviewComponent implements OnInit {
   template: PrintTemplate | null=null;
   loading=true;
   qrImageUrl: string | null = null;
+  get pageIndexes(): number[] { return Array.from({length:this.pageCount},(_,index)=>index); }
+  get pageCount(): number {
+    if (!this.data || !this.template) return 1;
+    const table=this.template.elements.find(element=>element.type==='table');
+    const rowsPerPage=Math.max(1,Math.floor(((table?.height ?? 470)-30)/24));
+    return Math.max(1,Math.ceil(this.data.items.length/rowsPerPage));
+  }
+  itemsForPage(pageIndex:number) {
+    if (!this.data || !this.template) return [];
+    const table=this.template.elements.find(element=>element.type==='table');
+    const rowsPerPage=Math.max(1,Math.floor(((table?.height ?? 470)-30)/24));
+    return this.data.items.slice(pageIndex*rowsPerPage,(pageIndex+1)*rowsPerPage);
+  }
+  showOnPage(element:PrintElement,pageIndex:number):boolean {
+    if (pageIndex===this.pageCount-1) return true;
+    if (element.type==='qr' || element.id==='printedLegend') return false;
+    return !(element.type==='field' && ['subtotal','tax','total','amountInWords'].includes(element.field ?? ''));
+  }
   ngOnInit(): void {
     const id=Number(this.route.snapshot.paramMap.get('id'));
     if(!Number.isInteger(id)||id<=0){this.loading=false;this.toast.error('El identificador del comprobante no es válido.');return;}
