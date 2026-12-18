@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
@@ -24,7 +24,7 @@ import { SunatDocumentDiagnosticDialogComponent } from '../configuration/user-pr
 export class BillingComponent implements OnInit, OnDestroy {
   private readonly api = inject(SunatBillingService);
   private readonly modalStandards = inject(ModalStandardService);
-  private readonly toast = inject(ToastService);
+  private readonly toast = inject(ToastService);\n  private readonly cdr = inject(ChangeDetectorRef);
   documents: SunatDocumentStatus[] = [];
   loading = false;
   hasLoaded = false;
@@ -111,7 +111,7 @@ export class BillingComponent implements OnInit, OnDestroy {
 
   openDiagnostic(item: SunatDocumentStatus): void {
     this.modalStandards.open(SunatDocumentDiagnosticDialogComponent, 'detail', {
-      width: 'min(680px, calc(100vw - 24px))', maxWidth: 'calc(100vw - 24px)', data: item
+      width: 'min(680px, calc(100vw - 24px))',\n      maxWidth: 'calc(100vw - 24px)',\n      maxHeight: 'calc(100dvh - 24px)',\n      height: 'auto',\n      data: item
     });
   }
 
