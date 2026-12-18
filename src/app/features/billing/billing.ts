@@ -212,14 +212,15 @@ export class SunatAdvancedFiltersDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<SunatAdvancedFiltersDialogComponent>);
   private readonly initial = inject(MAT_DIALOG_DATA) as SunatDocumentFilters;
   createdFromDate = this.toDatePicker(this.initial.createdFromUtc);
-  createdToDate = this.toDatePicker(this.initial.createdToUtc);
+  createdToDate = this.toDatePicker(this.initial.createdToUtc, true);
   submittedFromDate = this.toDatePicker(this.initial.submittedFromUtc);
-  submittedToDate = this.toDatePicker(this.initial.submittedToUtc);
+  submittedToDate = this.toDatePicker(this.initial.submittedToUtc, true);
 
-  private toDatePicker(value?: string): Date | null {
+  private toDatePicker(value?: string, exclusiveEnd = false): Date | null {
     if (!value) return null;
     const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? null : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+    if (Number.isNaN(parsed.getTime())) return null;
+    return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate() - (exclusiveEnd ? 1 : 0));
   }
   private dateToUtcStart(value: Date): string {
     return new Date(value.getFullYear(), value.getMonth(), value.getDate()).toISOString();
