@@ -19,7 +19,7 @@
           </table>
         </div>
         <img *ngIf="element.type==='image' && element.imageUrl" class="print-image" [src]="element.imageUrl" alt="" />
-        <div *ngIf="element.type==='qr'" class="print-qr-placeholder">QR no configurado</div>
+        <img *ngIf="element.type==='qr' && qrImageUrl" class="print-qr" [src]="qrImageUrl" alt="Código QR del comprobante" />
         <div *ngIf="element.type==='line'" class="print-line"></div>
       </div>
     </article>
