@@ -18,7 +18,7 @@
             <tbody><tr *ngFor="let item of data.items"><td>{{item.description}}</td><td>{{item.quantity}}</td><td>{{item.unit}}</td><td>{{money(item.unitPrice)}}</td><td>{{money(item.total)}}</td></tr></tbody>
           </table>
         </div>
-        <div *ngIf="element.type==='image'" class="print-image-placeholder">Logotipo de la empresa</div>
+        <img *ngIf="element.type==='image' && element.imageUrl" class="print-image" [src]="element.imageUrl" alt="" />
         <div *ngIf="element.type==='qr'" class="print-qr-placeholder">QR no configurado</div>
         <div *ngIf="element.type==='line'" class="print-line"></div>
       </div>
