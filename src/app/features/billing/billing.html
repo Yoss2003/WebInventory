@@ -24,7 +24,10 @@
               <button type="button" appUiButton="secondary" (click)="openDiagnostic(item)">Diagnóstico</button>
             </td>
           </tr>
-          <tr appUiTableEmptyRow *ngIf="hasLoaded && !loading && !error && !documents.length" [colspan]="9" icon="receipt_long" message="No hay comprobantes para los filtros seleccionados." hint="Las facturas y boletas de la empresa aparecerán aquí." />
+          <tr appUiTableEmptyRow *ngIf="hasLoaded && !loading && !error && !documents.length"
+              [colspan]="9" icon="receipt_long"
+              message="No hay comprobantes para los filtros seleccionados."
+              hint="Las facturas y boletas de la empresa aparecerán aquí."></tr>
         </tbody>
       </table>
     </div>
