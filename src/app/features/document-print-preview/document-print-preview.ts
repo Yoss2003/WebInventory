@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { forkJoin } from 'rxjs';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { DocumentPrintTemplateService, DocumentPrintData, PrintElement, PrintTemplate, PrintDocumentType } from '../../core/services/document-print-templates';
 import { ToastService } from '../../shared/toast/toast.service';
@@ -24,16 +23,14 @@ export class DocumentPrintPreviewComponent implements OnInit {
   ngOnInit(): void {
     const id=Number(this.route.snapshot.paramMap.get('id'));
     if(!Number.isInteger(id)||id<=0){this.loading=false;this.toast.error('El identificador del comprobante no es válido.');return;}
-    forkJoin({data:this.api.getDocumentData(id)}).subscribe({
-      next: result=>{
-        this.data=result.data;
-        const type=result.data.documentType as PrintDocumentType;
-        this.api.get(type).subscribe({
-          next: saved=>{try{this.template=JSON.parse(saved.templateJson) as PrintTemplate;}catch{this.toast.error('No se pudo interpretar la plantilla.');}this.loading=false;},
-          error:()=>{this.loading=false;this.toast.error('No se pudo cargar la plantilla de impresión.');}
-        });
+    this.api.getDocumentData(id).subscribe({
+      next: data => {
+        this.data = data;
+        try { this.template = JSON.parse(data.templateJson) as PrintTemplate; }
+        catch { this.toast.error('La plantilla guardada en el comprobante no se puede interpretar.'); }
+        this.loading = false;
       },
-      error:err=>{this.loading=false;this.toast.error(String(err?.error?.error||'No se pudo recuperar el comprobante aceptado.'));}
+      error: err => { this.loading = false; this.toast.error(String(err?.error?.error || 'No se pudo recuperar el comprobante aceptado.')); }
     });
   }
   fieldValue(field?: string): string {
