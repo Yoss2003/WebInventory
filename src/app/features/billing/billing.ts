@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
@@ -16,7 +16,7 @@ import { SunatDocumentDiagnosticDialogComponent } from '../configuration/user-pr
 @Component({
   selector: 'app-billing',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, UiButtonDirective, UiPageHeadingComponent, UiTablePanelComponent,
+  imports: [CommonModule, UiButtonDirective, UiPageHeadingComponent, UiTablePanelComponent,
     UiTableEmptyRowComponent, UiPaginationComponent, UiSelectComponent],
   templateUrl: './billing.html',
   styleUrl: './billing.scss'
