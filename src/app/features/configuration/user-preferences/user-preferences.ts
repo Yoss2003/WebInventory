@@ -515,7 +515,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       next: config => {
         this.sunatConfiguration = config;
         this.sunatIssuerLookupRuc = config.issuerRuc || '';
-        this.loadSunatDocuments();
         this.sunatForm = {
           environment: config.environment,
           invoiceSeries: config.invoiceSeries,
