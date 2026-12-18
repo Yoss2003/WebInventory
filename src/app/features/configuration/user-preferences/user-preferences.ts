@@ -28,10 +28,6 @@ import { AuthService } from '../../../core/services/auth.service';
 import { UserSecurityService, TwoFactorSetup } from '../../../core/services/user-security.service';
 import { SunatBillingService, SunatConfiguration, SaveSunatConfiguration, SunatDocumentStatus } from '../../../core/services/sunat-billing';
 import { ExternalConsultasService } from '../../../core/services/external-consultas';
-import { UiPaginationComponent } from '../../../shared/ui/components/ui-pagination/ui-pagination.component';
-import { UiTablePanelComponent } from '../../../shared/ui/components/ui-table-panel/ui-table-panel.component';
-import { UiTableEmptyRowComponent } from '../../../shared/ui/components/ui-table-empty-row.component';
-import { UiTablePagingDirective } from '../../../shared/ui/directives/ui-table-paging.directive';
 
 interface CompanySettingsForm {
   applyLateFee: boolean;
@@ -52,7 +48,7 @@ interface CompanyLoadOutcome {
 @Component({
   selector: 'app-sunat-document-diagnostic-dialog',
   standalone: true,
-  imports: [CommonModule, ModalShellComponent, UiButtonDirective],
+  imports: [CommonModule, ModalShellComponent],
   template: `
     <app-modal-shell
       type="detail"
@@ -217,10 +213,7 @@ export class SunatDocumentDiagnosticDialogComponent {
     UiControlDirective,
     UiPageHeadingComponent,
     UiSelectComponent,
-    UiPaginationComponent,
-    UiTablePanelComponent,
-    UiTableEmptyRowComponent,
-    UiTablePagingDirective
+    
   ],
   templateUrl: './user-preferences.html',
   styleUrl: './user-preferences.scss'
@@ -515,7 +508,6 @@ export class UserPreferencesComponent implements OnInit, OnDestroy {
       next: config => {
         this.sunatConfiguration = config;
         this.sunatIssuerLookupRuc = config.issuerRuc || '';
-        this.loadSunatDocuments();
         this.sunatForm = {
           environment: config.environment,
           invoiceSeries: config.invoiceSeries,

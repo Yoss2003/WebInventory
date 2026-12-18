@@ -1,0 +1,37 @@
+<section class="billing-page inv-core-page">
+  <header class="inv-core-header">
+    <app-ui-page-heading title="Facturación" subtitle="Consulta y seguimiento de facturas y boletas electrónicas." />
+    <div class="billing-toolbar">
+      <app-ui-select ariaLabel="Tipo de documento" [value]="documentType" [options]="typeOptions" (valueChange)="documentType=$any($event);load()" />
+      <app-ui-select ariaLabel="Estado del comprobante" [value]="status" [options]="statusOptions" (valueChange)="status=$any($event);load()" />
+      <button type="button" appUiButton="secondary" (click)="openAdvancedFilters()">Filtro avanzado</button>
+      <button type="button" appUiButton="secondary" (click)="clearAdvancedFilters()" *ngIf="advanced.createdFromUtc || advanced.createdToUtc || advanced.submittedFromUtc || advanced.submittedToUtc">Limpiar fechas</button>
+      <button type="button" appUiButton="secondary" (click)="load()" [disabled]="loading">Actualizar</button>
+    </div>
+  </header>
+  <app-ui-table-panel class="inv-page-table-panel billing-table-panel" mode="fill" [loading]="loading && !hasLoaded" label="comprobantes">
+    <div uiTablePanelContent class="inv-core-table-wrap billing-table-wrap">
+      <table class="inv-core-table">
+        <thead><tr><th>Comprobante</th><th>Tipo</th><th>Venta</th><th>Estado SUNAT</th><th>Creación</th><th>Envío</th><th>Respuesta</th><th>Intentos</th><th>Acciones</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let item of paginatedDocuments">
+            <td>{{item.series}}-{{formatNumber(item.number)}}</td><td>{{typeLabel(item.documentType)}}</td><td>#{{item.saleId}}</td>
+            <td>{{statusLabel(item.status)}}</td><td>{{item.createdAtUtc | date:'dd/MM/yyyy HH:mm'}}</td>
+            <td>{{item.submittedAtUtc ? (item.submittedAtUtc | date:'dd/MM/yyyy HH:mm') : 'Sin envío'}}</td>
+            <td class="billing-response" [title]="item.responseMessage || item.lastError || ''">{{item.responseMessage || item.lastError || 'Sin respuesta'}}</td>
+            <td>{{item.attemptCount}}</td><td class="billing-actions">
+              <button *ngIf="item.hasCdr" type="button" appUiButton="secondary" (click)="downloadCdr(item)">Descargar CDR</button>
+              <button type="button" appUiButton="secondary" (click)="openDiagnostic(item)">Diagnóstico</button>
+            </td>
+          </tr>
+          <tr appUiTableEmptyRow *ngIf="hasLoaded && !loading && !error && !documents.length"
+              [colspan]="9" icon="receipt_long"
+              message="No hay comprobantes para los filtros seleccionados."
+              hint="Las facturas y boletas de la empresa aparecerán aquí."></tr>
+        </tbody>
+      </table>
+    </div>
+    <app-ui-pagination *ngIf="documents.length" [totalItems]="documents.length" [page]="page" [pageSize]="pageSize"
+      (pageChange)="page=$event" (pageSizeChange)="pageSize=$event;page=1" label="comprobantes" loadingId="billing-documents" />
+  </app-ui-table-panel>
+</section>

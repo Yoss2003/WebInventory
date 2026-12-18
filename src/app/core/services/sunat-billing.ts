@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../config/api.config';
 
@@ -17,6 +17,7 @@ export interface SunatConfiguration {
   district: string;
   igvRate: number;
   hasCredentials: boolean;
+  isConfigurationComplete: boolean;
   isEnabled: boolean;
 }
 
@@ -37,7 +38,16 @@ export interface SunatDocumentStatus {
   hasCdr: boolean;
 }
 
-export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'issuerRuc' | 'igvRate' | 'hasCredentials'> {
+export interface SunatDocumentFilters {
+  documentType?: string;
+  status?: string;
+  createdFromUtc?: string;
+  createdToUtc?: string;
+  submittedFromUtc?: string;
+  submittedToUtc?: string;
+}
+
+export interface SaveSunatConfiguration extends Omit<SunatConfiguration, 'issuerRuc' | 'igvRate' | 'hasCredentials' | 'isConfigurationComplete'> {
   solUser?: string;
   solPassword?: string;
   certificatePfxBase64?: string;
@@ -57,8 +67,12 @@ export class SunatBillingService {
     return this.http.put<SunatConfiguration>(`${this.url}/configuration`, body);
   }
 
-  getDocuments(): Observable<SunatDocumentStatus[]> {
-    return this.http.get<SunatDocumentStatus[]>(`${this.url}/documents`);
+  getDocuments(filters: SunatDocumentFilters = {}): Observable<SunatDocumentStatus[]> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) params = params.set(key, value);
+    }
+    return this.http.get<SunatDocumentStatus[]>(`${this.url}/documents`, { params });
   }
 
   downloadCdr(id: number): Observable<Blob> {

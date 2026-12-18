@@ -1,0 +1,9 @@
+.billing-page{display:flex;flex-direction:column;gap:16px;min-height:0;height:100%}
+.billing-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.billing-toolbar app-ui-select{min-width:180px}
+.billing-table-panel{flex:1 1 auto;min-height:0}
+.billing-table-wrap{height:100%;min-height:0;overflow:auto}
+.billing-table-wrap table{min-width:1120px}
+.billing-response{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.billing-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@media(max-width:760px){.billing-toolbar{align-items:stretch;flex-direction:column}.billing-toolbar app-ui-select,.billing-toolbar button{width:100%}.billing-table-wrap{max-height:calc(100dvh - 270px)}}
