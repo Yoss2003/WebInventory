@@ -25,6 +25,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   saving = false;
   selectedId: string | null = null;
   zoom = 0.72;
+  isPrinting = false;
   guides: { axis: 'x' | 'y'; position: number }[] = [];
   private drag?: { id: string; pointerX: number; pointerY: number; originX: number; originY: number };
   private history: PrintTemplate[] = [];
@@ -39,10 +40,10 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   ];
   get selected(): PrintElement | undefined { return this.template.elements.find(x => x.id === this.selectedId); }
   get pageStyle(): Record<string, string> {
-    return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.zoom})` };
+    return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.isPrinting ? 1 : this.zoom})` };
   }
   get wrapperStyle(): Record<string, string> {
-    return { width: `${this.template.page.width * this.zoom}px`, height: `${this.template.page.height * this.zoom}px` };
+    return { width: `${this.template.page.width * (this.isPrinting ? 1 : this.zoom)}px`, height: `${this.template.page.height * (this.isPrinting ? 1 : this.zoom)}px` };
   }
   ngOnInit(): void { this.load(); }
   load(): void {
@@ -160,7 +161,11 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   reset(): void {
     this.commitHistory(); this.template=this.defaultTemplate(this.documentType); this.selectedId=null;
   }
-  printPreview(): void { window.print(); }
+  printPreview(): void {
+    this.isPrinting = true;
+    window.addEventListener('afterprint', () => { this.isPrinting = false; }, { once: true });
+    window.print();
+  }
   trackById(_: number, item: PrintElement): string { return item.id; }
   displayField(field?: string): string { return this.fieldOptions.find(x=>x.value===field)?.label ?? field ?? ''; }
   private defaultTemplate(type: PrintDocumentType): PrintTemplate {
