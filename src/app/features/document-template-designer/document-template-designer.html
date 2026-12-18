@@ -1,0 +1,97 @@
+<section class="designer-page">
+  <app-ui-page-heading title="Diseño de documentos" subtitle="Personaliza la representación impresa de facturas y boletas." />
+  <div class="designer-toolbar">
+    <div class="toolbar-group">
+      <label for="document-type">Documento</label>
+      <select appUiControl id="document-type" [ngModel]="documentType" (ngModelChange)="changeType($event)">
+        <option value="01">Factura A4</option><option value="03">Boleta A4</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <button type="button" appUiButton="secondary" (click)="undo()" title="Deshacer">↶</button>
+      <button type="button" appUiButton="secondary" (click)="redo()" title="Rehacer">↷</button>
+      <button type="button" appUiButton="secondary" (click)="reset()">Restaurar diseño</button>
+    </div>
+    <div class="toolbar-group zoom-group">
+      <label for="zoom">Zoom</label><input appUiControl id="zoom" type="range" min="0.45" max="1" step="0.05" [(ngModel)]="zoom" />
+      <span>{{(zoom*100)|number:'1.0-0'}}%</span>
+    </div>
+    <span class="toolbar-spacer"></span>
+    <button type="button" appUiButton="secondary" (click)="printPreview()">Vista de impresión</button>
+    <button type="button" appUiButton="primary" [disabled]="loading || saving" (click)="save()">{{saving?'Guardando…':'Guardar plantilla'}}</button>
+  </div>
+
+  <div class="designer-workspace" *ngIf="!loading; else loadingState">
+    <aside class="toolbox panel">
+      <h3>Elementos</h3>
+      <button type="button" appUiButton="secondary" (click)="addElement('text')">Texto</button>
+      <button type="button" appUiButton="secondary" (click)="addElement('field')">Campo dinámico</button>
+      <button type="button" appUiButton="secondary" (click)="addElement('image')">Logotipo / imagen</button>
+      <button type="button" appUiButton="secondary" (click)="addElement('table')">Tabla de productos</button>
+      <button type="button" appUiButton="secondary" (click)="addElement('line')">Línea</button>
+      <button type="button" appUiButton="secondary" (click)="addElement('qr')">Código QR</button>
+      <p class="hint">Arrastra los elementos en la hoja. Las guías aparecen al alinearlos con otros elementos o con el centro de la página.</p>
+    </aside>
+
+    <main class="canvas-area">
+      <div class="canvas-wrapper" [ngStyle]="wrapperStyle">
+        <div #canvas class="document-canvas" [ngStyle]="pageStyle" (pointerdown)="$event.stopPropagation()">
+          <div class="canvas-brand-sample">PREVISUALIZACIÓN · DATOS DE EJEMPLO</div>
+          <div *ngFor="let element of template.elements; trackBy: trackById"
+            class="design-element" [class.selected]="selectedId===element.id"
+            [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}"
+            (pointerdown)="startDrag($event,element)" (click)="select(element)">
+            <span *ngIf="element.type==='text'">{{element.text}}</span>
+            <span *ngIf="element.type==='field'">{{element.label ? element.label + ' ' : ''}}{{displayField(element.field)}} · {{element.field==='total'?'S/ 17.70':element.field==='issuerRuc'?'10739680838':element.field==='documentNumber'?'F001-00000001':element.field==='issueDate'?'18/12/2026':'Vista de ejemplo'}}</span>
+            <div *ngIf="element.type==='table'" class="sample-table"><strong>Descripción　 Cant.　 P. unit.　 Importe</strong><hr/>Producto de ejemplo　 1　 15.00　 17.70</div>
+            <img *ngIf="element.type==='image' && element.imageUrl" class="design-image" [src]="element.imageUrl" alt="" />
+            <div *ngIf="element.type==='image' && !element.imageUrl" class="sample-placeholder">LOGOTIPO · configura una URL</div>
+            <div *ngIf="element.type==='qr'" class="sample-qr">QR</div>
+            <div *ngIf="element.type==='line'" class="sample-line"></div>
+            <span class="element-handle" *ngIf="selectedId===element.id"></span>
+          </div>
+          <div *ngFor="let guide of guides" class="alignment-guide" [class.vertical]="guide.axis==='x'" [class.horizontal]="guide.axis==='y'"
+            [ngStyle]="guide.axis==='x'?{left:guide.position+'px'}:{top:guide.position+'px'}"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="properties panel">
+      <h3>Propiedades</h3>
+      <ng-container *ngIf="selected as item; else noSelection">
+        <label>Tipo <input appUiControl [value]="item.type" disabled /></label>
+        <label *ngIf="item.type==='text' || item.type==='table'">Texto <textarea appUiControl [(ngModel)]="item.text" rows="2"></textarea></label>
+        <label *ngIf="item.type==='image'">URL de imagen <input appUiControl type="url" [(ngModel)]="item.imageUrl" placeholder="https://…" /></label>
+        <label *ngIf="item.type==='field'">Etiqueta <input appUiControl [(ngModel)]="item.label" maxlength="120" placeholder="Ej. RUC:" /></label>
+        <label *ngIf="item.type==='field'">Información
+          <select appUiControl [(ngModel)]="item.field"><option *ngFor="let field of fieldOptions" [value]="field.value">{{field.label}}</option></select>
+        </label>
+        <div class="property-grid">
+          <label>X <input appUiControl type="number" [(ngModel)]="item.x" min="0" max="794" /></label>
+          <label>Y <input appUiControl type="number" [(ngModel)]="item.y" min="0" max="1123" /></label>
+          <label>Ancho <input appUiControl type="number" [(ngModel)]="item.width" min="1" max="794" /></label>
+          <label>Alto <input appUiControl type="number" [(ngModel)]="item.height" min="1" max="1123" /></label>
+          <label>Tamaño <input appUiControl type="number" [(ngModel)]="item.fontSize" min="6" max="48" /></label>
+          <label>Color <input type="color" [(ngModel)]="item.color" /></label>
+          <label>Fondo <input type="color" [(ngModel)]="item.background" /></label>
+        </div>
+        <label>Alineación
+          <select appUiControl [(ngModel)]="item.align"><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select>
+        </label>
+        <label class="check-row"><input type="checkbox" [(ngModel)]="item.bold" /> Negrita</label>
+        <label class="check-row"><input type="checkbox" [(ngModel)]="item.italic" /> Cursiva</label>
+        <h4>Alinear en la hoja</h4>
+        <div class="align-grid">
+          <button type="button" appUiButton="secondary" (click)="align('left')" title="Izquierda">⇤</button><button type="button" appUiButton="secondary" (click)="align('center')" title="Centro horizontal">↔</button><button type="button" appUiButton="secondary" (click)="align('right')" title="Derecha">⇥</button>
+          <button type="button" appUiButton="secondary" (click)="align('top')" title="Arriba">⇡</button><button type="button" appUiButton="secondary" (click)="align('middle')" title="Centro vertical">↕</button><button type="button" appUiButton="secondary" (click)="align('bottom')" title="Abajo">⇣</button>
+        </div>
+        <div class="property-actions">
+          <button type="button" appUiButton="secondary" (click)="duplicateSelected()">Duplicar</button>
+          <button type="button" appUiButton="danger" (click)="removeSelected()">Eliminar</button>
+        </div>
+      </ng-container>
+      <ng-template #noSelection><p class="hint">Selecciona un elemento del documento para editar sus propiedades.</p></ng-template>
+    </aside>
+  </div>
+  <ng-template #loadingState><div class="loading-panel">Cargando plantilla…</div></ng-template>
+</section>

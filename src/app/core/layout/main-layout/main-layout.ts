@@ -125,6 +125,7 @@ export class MainLayoutComponent {
       icon: 'admin_panel_settings',
       items: [
         { label: 'Facturación', icon: 'receipt_long', route: '/dashboard/facturacion', permission: 'MANAGE_MASTER_CATALOG' },
+        { label: 'Diseño de documentos', icon: 'design_services', route: '/dashboard/diseno-documentos', permission: 'MANAGE_MASTER_CATALOG' },
         { label: 'Gestión de usuarios', icon: 'manage_accounts',
           route: '/dashboard/usuarios', permission: 'VIEW_USERS', adminOnly: true },
         { label: 'Gestión de personal', icon: 'badge',
@@ -239,7 +240,8 @@ export class MainLayoutComponent {
   }
   private resolveTitle(url:string):string {
     const segment=url.split('?')[0].split('/').filter(Boolean).pop() ?? '';
-    const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','personal':'Gestión de personal','clientes':'Gestión de clientes','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','kardex':'Kárdex','catalogo-general':'Catálogo general','configuracion':'Configuración','facturacion':'Facturación','reportes':'Reportes','analisis':'Análisis'};
+    if (segment === 'imprimir') return 'Impresión de comprobante';
+    const titles:Record<string,string>={articulos:'Maestro de artículos',categorias:'Categorías',entradas:'Entradas de stock',salidas:'Salidas y ventas',asignaciones:'Artículos asignados','compartir-inventario':'Compartir inventario','gestion-dev':'Gestión Dev','usuarios':'Gestión de usuarios','personal':'Gestión de personal','clientes':'Gestión de clientes','inventarios-maestros':'Inventarios maestros','inventarios':'Gestión de inventarios','consultas':'Consultas SUNAT y cambio','historial-general':'Historial general','kardex':'Kárdex','catalogo-general':'Catálogo general','configuracion':'Configuración','facturacion':'Facturación','diseno-documentos':'Diseño de documentos','reportes':'Reportes','analisis':'Análisis'};
     return titles[segment] ?? 'Panel de gestión';
   }
   toggleSidebar():void {this.isSidebarOpen.update(open=>!open);}

@@ -22,6 +22,7 @@
             <td>{{item.submittedAtUtc ? (item.submittedAtUtc | date:'dd/MM/yyyy HH:mm') : 'Sin envío'}}</td>
             <td class="billing-response" [title]="item.responseMessage || item.lastError || ''">{{item.responseMessage || item.lastError || 'Sin respuesta'}}</td>
             <td>{{item.attemptCount}}</td><td class="billing-actions">
+              <button *ngIf="item.status==='Accepted'" type="button" appUiButton="secondary" (click)="printDocument(item)">Imprimir</button>
               <button *ngIf="item.hasSignedXml" type="button" appUiButton="secondary" (click)="downloadXml(item)">Descargar XML</button>
               <button *ngIf="item.hasCdr" type="button" appUiButton="secondary" (click)="downloadCdr(item)">Descargar CDR</button>
               <button type="button" appUiButton="secondary" (click)="openDiagnostic(item)">Diagnóstico</button>

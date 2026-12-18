@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatNativeDateModule } from '@angular/material/core';
@@ -27,6 +28,7 @@ import { SunatDocumentDiagnosticDialogComponent } from '../configuration/user-pr
 })
 export class BillingComponent implements OnInit, OnDestroy {
   private readonly api = inject(SunatBillingService);
+  private readonly router = inject(Router);
   private readonly modalStandards = inject(ModalStandardService);
   private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -125,6 +127,11 @@ export class BillingComponent implements OnInit, OnDestroy {
       height: 'auto',
       data: item
     });
+  }
+
+  printDocument(item: SunatDocumentStatus): void {
+    if (item.status !== 'Accepted') return;
+    void this.router.navigate(['/dashboard/facturacion', item.id, 'imprimir']);
   }
 
   downloadXml(item: SunatDocumentStatus): void {
