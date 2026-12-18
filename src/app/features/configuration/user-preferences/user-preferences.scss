@@ -507,6 +507,13 @@
 
 .sunat-documents-table-wrap table { min-width: 760px; }
 
+.sunat-documents-table-wrap .sunat-document-response {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sunat-document-actions {
   display: flex;
   align-items: center;
