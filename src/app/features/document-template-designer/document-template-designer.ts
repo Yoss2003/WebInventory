@@ -88,6 +88,12 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   select(element: PrintElement): void { this.selectedId = element.id; }
   removeSelected(): void {
     if (!this.selectedId) return;
+    const item = this.selected;
+    const requiredFields = ['issuerName', 'issuerRuc', 'documentNumber', 'issueDate', 'total'];
+    if (item?.type === 'qr' || item?.type === 'table' || (item?.type === 'field' && requiredFields.includes(item.field ?? ''))) {
+      this.toast.error('Este elemento es obligatorio en la representación impresa y no se puede eliminar.');
+      return;
+    }
     this.commitHistory();
     this.template.elements = this.template.elements.filter(x => x.id !== this.selectedId);
     this.selectedId = null;
