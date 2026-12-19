@@ -35,6 +35,7 @@
         <button type="button" appUiButton="secondary" (click)="addElement('line')" title="Agregar línea" aria-label="Agregar línea"><mat-icon>horizontal_rule</mat-icon></button>
         <button type="button" appUiButton="secondary" (click)="addElement('qr')" title="Agregar código QR" aria-label="Agregar código QR"><mat-icon>qr_code_2</mat-icon></button>
       </div>
+      <h4>Capas</h4><div class="layer-list"><div class="layer-row" *ngFor="let layer of template.elements;let layerIndex=index"><button type="button" appUiButton="ghost" class="layer-name" (click)="select(layer)" [class.active]="isSelected(layer.id)">{{layer.name || layer.type}}<small>{{layer.type}}</small></button><button type="button" appUiButton="ghost" (click)="moveLayer(layer,'up')" [disabled]="layerIndex===template.elements.length-1" aria-label="Subir capa">↑</button><button type="button" appUiButton="ghost" (click)="moveLayer(layer,'down')" [disabled]="layerIndex===0" aria-label="Bajar capa">↓</button><button type="button" appUiButton="ghost" (click)="toggleLayerVisibility(layer)" [attr.aria-label]="layer.hidden?'Mostrar capa':'Ocultar capa'">{{layer.hidden?'◉':'○'}}</button><button type="button" appUiButton="ghost" (click)="toggleLayerLock(layer)" [attr.aria-label]="layer.locked?'Desbloquear capa':'Bloquear capa'">{{layer.locked?'🔒':'◇'}}</button></div></div>
     </aside>
 
     <main class="canvas-area">
@@ -45,12 +46,12 @@
       <div class="canvas-wrapper" [ngStyle]="wrapperStyle">
         <div #canvas class="document-canvas" [ngStyle]="pageStyle" (pointerdown)="startCanvasPointer($event)">
           <div class="canvas-brand-sample">PREVISUALIZACIÓN · DATOS DE EJEMPLO</div>
-          <div *ngFor="let element of template.elements; trackBy: trackById"
+          <div *ngFor="let element of template.elements; let elementIndex=index; trackBy: trackById"
             class="design-element" [class.selected]="isSelected(element.id)"
             [class.table-style-minimal]="element.type==='table' && element.tableStyle==='minimal'"
             [class.table-style-striped]="element.type==='table' && element.tableStyle==='striped'"
             [class.table-style-boxed]="element.type==='table' && element.tableStyle==='boxed'"
-            [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}"
+            [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent','z-index':elementIndex,opacity:element.opacity??1,'line-height':element.lineHeight||1.25,'letter-spacing':(element.letterSpacing||0)+'px','text-decoration':element.underline?'underline':'none','text-transform':element.textTransform||'none',display:element.hidden?'none':'block'}"
             (pointerdown)="startDrag($event,element)" (click)="select(element)">
             <span *ngIf="element.type==='text'">{{element.text}}</span>
             <span *ngIf="element.type==='field'">{{element.label ? element.label + ' ' : ''}}{{displayField(element.field)}} · {{element.field==='total'?'S/ 17.70':element.field==='issuerRuc'?'10739680838':element.field==='documentNumber'?'F001-00000001':element.field==='issueDate'?'18/12/2026':'Vista de ejemplo'}}</span>
@@ -73,8 +74,8 @@
                 </tr></tbody>
               </table>
             </div>
-            <img *ngIf="element.type==='image' && element.useCompanyLogo && companyLogoUrl" class="design-image" [src]="companyLogoUrl" alt="Logo de la empresa" />
-            <img *ngIf="element.type==='image' && !element.useCompanyLogo && element.imageUrl" class="design-image" [src]="element.imageUrl" alt="" />
+            <img *ngIf="element.type==='image' && element.useCompanyLogo && companyLogoUrl" class="design-image" [style.object-fit]="element.objectFit || 'contain'" [src]="companyLogoUrl" alt="Logo de la empresa" />
+            <img *ngIf="element.type==='image' && !element.useCompanyLogo && element.imageUrl" class="design-image" [style.object-fit]="element.objectFit || 'contain'" [src]="element.imageUrl" alt="" />
             <div *ngIf="element.type==='image' && ((!element.useCompanyLogo && !element.imageUrl) || (element.useCompanyLogo && !companyLogoUrl))" class="sample-placeholder">{{element.useCompanyLogo?'LOGO DE EMPRESA NO DISPONIBLE':'IMAGEN'}}</div>
             <div *ngIf="element.type==='qr'" class="sample-qr">QR</div>
             <div *ngIf="element.type==='line'" class="sample-line" [class]="'sample-line line-style-' + (element.lineStyle || 'solid')"></div>
@@ -93,12 +94,14 @@
       <h4>Márgenes de hoja (px)</h4><div class="property-grid margin-grid"><label>Superior<input appUiControl type="number" min="0" max="300" [(ngModel)]="pageMargins.top" /></label><label>Derecho<input appUiControl type="number" min="0" max="300" [(ngModel)]="pageMargins.right" /></label><label>Inferior<input appUiControl type="number" min="0" max="300" [(ngModel)]="pageMargins.bottom" /></label><label>Izquierdo<input appUiControl type="number" min="0" max="300" [(ngModel)]="pageMargins.left" /></label></div>
       <section class="multi-selection-tools" *ngIf="selectedIds.length>1"><strong>{{selectedIds.length}} elementos seleccionados</strong><h4>Distribuir uniformemente</h4><div class="grid-actions"><button type="button" appUiButton="secondary" (click)="distribute('horizontal')">Horizontal</button><button type="button" appUiButton="secondary" (click)="distribute('vertical')">Vertical</button></div><h4>Alinear al área útil</h4><div class="align-grid"><button type="button" appUiButton="secondary" (click)="alignSelection('left')">Izquierda</button><button type="button" appUiButton="secondary" (click)="alignSelection('center')">Centro</button><button type="button" appUiButton="secondary" (click)="alignSelection('right')">Derecha</button><button type="button" appUiButton="secondary" (click)="alignSelection('top')">Arriba</button><button type="button" appUiButton="secondary" (click)="alignSelection('middle')">Medio</button><button type="button" appUiButton="secondary" (click)="alignSelection('bottom')">Abajo</button></div><button type="button" appUiButton="ghost" (click)="deselect()">Deseleccionar (Ctrl+Alt+D)</button></section>
       <ng-container *ngIf="selected as item; else noSelection">
-        <label>Tipo <input appUiControl [value]="item.type" disabled /></label>
+        <label>Nombre de capa <input appUiControl [(ngModel)]="item.name" maxlength="80" /></label><div class="grid-actions"><button type="button" appUiButton="secondary" (click)="toggleLayerVisibility(item)">{{item.hidden?'Mostrar':'Ocultar'}}</button><button type="button" appUiButton="secondary" (click)="toggleLayerLock(item)">{{item.locked?'Desbloquear':'Bloquear'}}</button><button type="button" appUiButton="secondary" (click)="moveLayer(item,'front')">Al frente</button><button type="button" appUiButton="secondary" (click)="moveLayer(item,'back')">Al fondo</button></div><label>Tipo <input appUiControl [value]="item.type" disabled /></label>
         <label *ngIf="item.type==='text'">Texto <textarea appUiControl [(ngModel)]="item.text" rows="2"></textarea></label>
+        <ng-container *ngIf="item.type==='text' || item.type==='field'"><label>Interlineado <input appUiControl type="number" min="0.8" max="3" step="0.1" [(ngModel)]="item.lineHeight" /></label><label>Espaciado de letras (px) <input appUiControl type="number" min="-2" max="10" step="0.1" [(ngModel)]="item.letterSpacing" /></label><label class="check-row"><input type="checkbox" [(ngModel)]="item.underline" /> Subrayado</label><label>Transformación <app-ui-select ariaLabel="Transformación de texto" [options]="[{value:'none',label:'Normal'},{value:'uppercase',label:'Mayúsculas'},{value:'lowercase',label:'Minúsculas'},{value:'capitalize',label:'Iniciales mayúsculas'}]" [value]="item.textTransform || 'none'" (valueChange)="item.textTransform=$any($event)" /></label></ng-container>
         <ng-container *ngIf="item.type==='image'">
           <label class="check-row"><input type="checkbox" [ngModel]="item.useCompanyLogo===true" (ngModelChange)="onCompanyLogoToggle(item,$event)" /> Usar logo de mi empresa</label>
           <div class="company-logo-preview" *ngIf="item.useCompanyLogo && companyLogoUrl"><img [src]="companyLogoUrl" alt="Logo actual de la empresa" /><span>Logo configurado en OmniStock</span></div>
           <label *ngIf="!item.useCompanyLogo">URL de imagen <input appUiControl type="url" [(ngModel)]="item.imageUrl" placeholder="https://…" /></label>
+          <label>Ajuste de imagen <app-ui-select ariaLabel="Ajuste de imagen" [options]="[{value:'contain',label:'Contener'},{value:'cover',label:'Cubrir'},{value:'fill',label:'Estirar'}]" [value]="item.objectFit || 'contain'" (valueChange)="item.objectFit=$any($event)" /></label><label>Opacidad <input appUiControl type="range" min="0" max="1" step="0.05" [(ngModel)]="item.opacity" /></label>
           <p class="property-hint" *ngIf="item.useCompanyLogo && !companyLogoUrl">Esta empresa no tiene un logo disponible en su configuración.</p>
         </ng-container>
         <label *ngIf="item.type==='field'">Etiqueta <input appUiControl [(ngModel)]="item.label" maxlength="120" placeholder="Ej. RUC:" /></label>
