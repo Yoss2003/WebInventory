@@ -394,7 +394,8 @@ body.omni-document-preview-open app-main-layout mat-sidenav-content {
   margin: 0;
 }
 body.omni-document-preview-open app-main-layout .main-content,
-body.omni-document-preview-open app-main-layout .route-transition-host {
+body.omni-document-preview-open app-main-layout .route-transition-host,
+body.omni-document-preview-open app-main-layout app-document-print-preview {
   display: block;
   width: 100%;
   height: 100%;
