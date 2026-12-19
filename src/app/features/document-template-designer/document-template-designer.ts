@@ -186,6 +186,10 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       if (handle.includes('s')) height += dy;
       if (handle.includes('w')) { x += dx; width -= dx; }
       if (handle.includes('n')) { y += dy; height -= dy; }
+      if (x < 0) { width += x; x = 0; }
+      if (y < 0) { height += y; y = 0; }
+      x = Math.min(x, this.template.page.width - 18);
+      y = Math.min(y, this.template.page.height - 12);
       const maxWidth = item.type === 'qr' ? Math.min(227, this.template.page.width - x) : this.template.page.width - x;
       const maxHeight = item.type === 'qr' ? Math.min(227, this.template.page.height - y) : this.template.page.height - y;
       width = Math.max(18, Math.min(maxWidth, width));
@@ -221,11 +225,22 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     if(sy){y+=sy.delta;guides.push({axis:'y',position:sy.position});}
     return {x,y,guides};
   }
+  @HostListener('focusin', ['$event'])
+  capturePropertyEdit(event: FocusEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('.properties input,.properties textarea,.properties app-ui-select')) this.commitHistory();
+  }
   @HostListener('document:keydown', ['$event'])
   handleKeyboardShortcuts(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target && (target.closest('input,textarea,select,[contenteditable="true"]'))) return;
+    const isEditingText = !!target?.closest('input,textarea,select,[contenteditable="true"]');
     const key = event.key.toLowerCase();
+    if (isEditingText && (event.ctrlKey || event.metaKey) && (key === 'n' || key === 'k')) {
+      event.preventDefault();
+      this.toggleFormat(key === 'n' ? 'bold' : 'italic');
+      return;
+    }
+    if (isEditingText) return;
     if (event.ctrlKey || event.metaKey) {
       if (['z','y','c','v','k','n'].includes(key)) event.preventDefault();
       if (key === 'z' && event.shiftKey) this.redo();
@@ -233,8 +248,8 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       else if (key === 'y') this.redo();
       else if (key === 'c' && this.selected) this.clipboardElement = structuredClone(this.selected);
       else if (key === 'v' && this.clipboardElement) this.pasteClipboard();
-      else if (key === 'k' && this.selected) { this.commitHistory(); this.selected!.italic = !this.selected!.italic; }
-      else if (key === 'n' && this.selected) { this.commitHistory(); this.selected!.bold = !this.selected!.bold; }
+      else if (key === 'k' && this.selected) this.toggleFormat('italic');
+      else if (key === 'n' && this.selected) this.toggleFormat('bold');
       return;
     }
     if (key === 'delete' || key === 'backspace') { if (this.selected) { event.preventDefault(); this.removeSelected(); } }
@@ -276,9 +291,13 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   trackById(_: number, item: PrintElement): string { return item.id; }
   displayField(field?: string): string { return this.fieldOptions.find(x=>x.value===field)?.label ?? field ?? ''; }
+  toggleFormat(format: 'bold' | 'italic'): void {
+    const item = this.selected; if (!item) return;
+    this.commitHistory();
+    item[format] = !item[format];
+  }
   toggleTableColumn(column: string, checked: boolean): void {
     const item = this.selected; if (!item || item.type !== 'table') return;
-    this.commitHistory();
     const columns = new Set(item.tableColumns ?? ['description','quantity','unit','unitPrice','total']);
     if (checked) columns.add(column); else columns.delete(column);
     item.tableColumns = this.tableColumnOptions.map(option => option.value).filter(value => columns.has(value));
