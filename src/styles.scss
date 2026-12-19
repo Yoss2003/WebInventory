@@ -354,7 +354,8 @@ body {
     background: #fff;
   }
   body.omni-document-printing app-main-layout .sidenav,
-  body.omni-document-printing app-main-layout .top-toolbar {
+  body.omni-document-printing app-main-layout .top-toolbar,
+  body.omni-document-printing app-main-layout .mat-drawer-backdrop {
     display: none;
   }
   body.omni-document-printing app-main-layout .main-content,
