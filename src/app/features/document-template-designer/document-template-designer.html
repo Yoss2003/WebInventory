@@ -16,54 +16,10 @@
     </div>
     <span class="toolbar-spacer"></span>
     <button type="button" appUiButton="secondary" (click)="printPreview()"><mat-icon>print</mat-icon> Vista de impresión</button>
-    <button *ngIf="isManager" type="button" appUiButton="primary" [disabled]="loading || saving || analyzingImage" (click)="save()">{{saving?'Guardando…':'Guardar diseño compartido'}}</button>
+    <button type="button" appUiButton="secondary" (click)="openDesigns()"><mat-icon>dashboard_customize</mat-icon> Diseños</button>
+    <button *ngIf="isManager" type="button" appUiButton="primary" [disabled]="loading || saving || analyzingImage" (click)="save()"><mat-icon>save</mat-icon>{{saving?'Guardando…':'Guardar diseño'}}</button>
   </div>
 
-  <section class="preset-gallery panel" aria-label="Diseños compartidos de la empresa">
-    <div class="preset-gallery-heading">
-      <div><h3>Diseños de la empresa</h3><p>Hasta cuatro diseños compartidos. Cada uno conserva una variante para factura y otra para boleta.</p></div>
-      <span>{{companyDesigns.length}} / 4 diseños</span>
-      <button *ngIf="isManager" type="button" appUiButton="secondary" (click)="createCompanyDesignDraft()" [disabled]="companyDesigns.length>=4 || loading || saving">
-        <mat-icon>add</mat-icon> Nuevo diseño
-      </button>
-    </div>
-    <div class="preset-cards" *ngIf="companyDesigns.length; else emptyDesignGallery">
-      <article class="preset-card-shell" *ngFor="let design of companyDesigns">
-        <button type="button" appUiButton="ghost" class="preset-card"
-          [class.active]="selectedDesignId===design.id" (click)="selectCompanyDesign(design)"
-          [attr.aria-pressed]="selectedDesignId===design.id">
-          <span class="preset-thumbnail preset-thumbnail--corporate">
-            <span class="mini-brand"></span><span class="mini-doc-title"></span><span class="mini-meta"></span>
-            <span class="mini-customer"></span><span class="mini-table"><i></i><i></i><i></i></span>
-            <span class="mini-total"></span><span class="mini-qr"></span>
-          </span>
-          <span class="preset-card-copy"><strong>{{design.name}}</strong>
-            <small>Factura: {{design.isActiveForInvoice ? 'Activa' : 'Disponible'}} · Boleta: {{design.isActiveForReceipt ? 'Activa' : 'Disponible'}}</small>
-          </span>
-          <mat-icon *ngIf="selectedDesignId===design.id">check_circle</mat-icon>
-        </button>
-      </article>
-    </div>
-    <ng-template #emptyDesignGallery>
-      <p class="property-hint">Todavía no hay diseños compartidos. Crea el primero para configurar la factura y la boleta de la empresa.</p>
-    </ng-template>
-    <div class="design-management" *ngIf="isManager && (selectedDesignId>0 || companyDesigns.length<4)">
-      <label>Nombre del diseño
-        <input appUiControl type="text" maxlength="80" [(ngModel)]="designName" placeholder="Ej. Diseño corporativo" />
-      </label>
-      <div class="design-management-actions">
-        <input #designImageInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onDesignImageSelected($event)" />
-        <button type="button" appUiButton="secondary" (click)="designImageInput.click()" [disabled]="analyzingImage">
-          <mat-icon>image_search</mat-icon>{{analyzingImage ? 'Reconociendo…' : 'Reconocer imagen para ' + (documentType==='01' ? 'factura' : 'boleta')}}
-        </button>
-        <button type="button" appUiButton="secondary" (click)="setCompanyDesignActive()" [disabled]="!selectedDesignId">
-          Usar en {{documentType==='01' ? 'facturas' : 'boletas'}}
-        </button>
-        <button type="button" appUiButton="ghost" (click)="deleteCompanyDesign()" [disabled]="!selectedDesignId">Eliminar diseño</button>
-      </div>
-      <small>El reconocimiento genera una propuesta editable. Revisa posiciones, campos y tabla antes de guardar.</small>
-    </div>
-  </section>
   <div class="shortcut-feedback" *ngIf="shortcutFeedback" role="status" aria-live="polite">{{shortcutFeedback}}</div>
   <div class="designer-workspace" *ngIf="!loading; else loadingState">
     <aside class="toolbox panel">
@@ -173,4 +129,54 @@
     </aside>
   </div>
   <ng-template #loadingState><div class="loading-panel">Cargando plantilla…</div></ng-template>
+
+  <ng-template #designsModal>
+    <app-modal-shell type="selector" title="Diseños" subtitle="Selecciona, crea o administra los diseños compartidos de factura y boleta." icon="dashboard_customize" [footerActions]="[]" (closeRequested)="closeDesigns()">
+      <div class="designs-modal-content" aria-label="Diseños compartidos de la empresa">
+    <div class="preset-gallery-heading">
+      <div><h3>Diseños de la empresa</h3><p>Hasta cuatro diseños compartidos. Cada uno conserva una variante para factura y otra para boleta.</p></div>
+      <span>{{companyDesigns.length}} / 4 diseños</span>
+      <button *ngIf="isManager" type="button" appUiButton="secondary" (click)="createCompanyDesignDraft()" [disabled]="companyDesigns.length>=4 || loading || saving">
+        <mat-icon>add</mat-icon> Nuevo diseño
+      </button>
+    </div>
+    <div class="preset-cards" *ngIf="companyDesigns.length; else emptyDesignGallery">
+      <article class="preset-card-shell" *ngFor="let design of companyDesigns">
+        <button type="button" appUiButton="ghost" class="preset-card"
+          [class.active]="selectedDesignId===design.id" (click)="selectCompanyDesign(design)"
+          [attr.aria-pressed]="selectedDesignId===design.id">
+          <span class="preset-thumbnail preset-thumbnail--corporate">
+            <span class="mini-brand"></span><span class="mini-doc-title"></span><span class="mini-meta"></span>
+            <span class="mini-customer"></span><span class="mini-table"><i></i><i></i><i></i></span>
+            <span class="mini-total"></span><span class="mini-qr"></span>
+          </span>
+          <span class="preset-card-copy"><strong>{{design.name}}</strong>
+            <small>Factura: {{design.isActiveForInvoice ? 'Activa' : 'Disponible'}} · Boleta: {{design.isActiveForReceipt ? 'Activa' : 'Disponible'}}</small>
+          </span>
+          <mat-icon *ngIf="selectedDesignId===design.id">check_circle</mat-icon>
+        </button>
+      </article>
+    </div>
+    <ng-template #emptyDesignGallery>
+      <p class="property-hint">Todavía no hay diseños compartidos. Crea el primero para configurar la factura y la boleta de la empresa.</p>
+    </ng-template>
+    <div class="design-management" *ngIf="isManager && (selectedDesignId>0 || companyDesigns.length<4)">
+      <label>Nombre del diseño
+        <input appUiControl type="text" maxlength="80" [(ngModel)]="designName" placeholder="Ej. Diseño corporativo" />
+      </label>
+      <div class="design-management-actions">
+        <input #designImageInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onDesignImageSelected($event)" />
+        <button type="button" appUiButton="secondary" (click)="designImageInput.click()" [disabled]="analyzingImage">
+          <mat-icon>image_search</mat-icon>{{analyzingImage ? 'Reconociendo…' : 'Reconocer imagen para ' + (documentType==='01' ? 'factura' : 'boleta')}}
+        </button>
+        <button type="button" appUiButton="secondary" (click)="setCompanyDesignActive()" [disabled]="!selectedDesignId">
+          Usar en {{documentType==='01' ? 'facturas' : 'boletas'}}
+        </button>
+        <button type="button" appUiButton="ghost" (click)="deleteCompanyDesign()" [disabled]="!selectedDesignId">Eliminar diseño</button>
+      </div>
+      <small>El reconocimiento genera una propuesta editable. Revisa posiciones, campos y tabla antes de guardar.</small>
+    </div>
+  </div>
+    </app-modal-shell>
+  </ng-template>
 </section>
