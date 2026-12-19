@@ -78,3 +78,38 @@
 .designer-page-header app-ui-page-heading{flex:0 1 auto;min-width:0}
 .designer-page-header .inv-info-button{flex:0 0 28px;margin:0}
 @media(max-width:600px){.designer-page-header{align-items:center}}
+
+/* La vista no agrega un encabezado propio: el contexto informativo pertenece a Elementos. */
+.toolbox-heading .inv-info-button{flex:0 0 28px;margin:0}
+.preset-gallery{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;max-height:210px}
+.preset-gallery-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.preset-gallery-heading h3{margin:0;font-size:13px}
+.preset-gallery-heading p{margin:3px 0 0;color:var(--inv-muted-strong);font-size:10px}
+.preset-gallery-heading>span{flex:0 0 auto;color:var(--inv-muted-strong);font-size:10px}
+.preset-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-height:0;overflow:auto}
+.preset-card{display:flex;align-items:center;gap:9px;min-width:0;padding:7px;border:1px solid var(--inv-border);border-radius:9px;background:var(--inv-panel-raised);color:var(--inv-text);text-align:left;cursor:pointer}
+.preset-card:hover{border-color:var(--inv-brand);background:var(--inv-panel-hover)}
+.preset-card.active{border-color:var(--inv-company-accent,var(--inv-brand));box-shadow:0 0 0 1px var(--inv-company-accent,var(--inv-brand))}
+.preset-card>mat-icon{flex:0 0 auto;color:var(--inv-brand);font-size:18px}
+.preset-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.preset-card-copy strong{font-size:11px}
+.preset-card-copy small{color:var(--inv-muted-strong);font-size:9px;line-height:1.3}
+.preset-thumbnail{position:relative;display:block;flex:0 0 44px;width:44px;height:58px;overflow:hidden;border:1px solid #d5dbe2;border-radius:3px;background:#fff}
+.preset-thumbnail>span{position:absolute;display:block}
+.mini-brand{left:4px;top:6px;width:19px;height:4px;background:#536779}
+.mini-doc-title{right:4px;top:6px;width:14px;height:5px;background:#294e6b}
+.mini-meta{left:4px;top:14px;width:36px;height:6px;border-top:1px solid #cbd2dc;border-bottom:1px solid #cbd2dc}
+.mini-customer{left:4px;top:25px;width:36px;height:5px;background:#e4e9ee}
+.mini-table{left:4px;top:34px;width:36px;height:12px;border-top:2px solid #71869a;border-bottom:1px solid #cbd2dc}
+.mini-table i{display:block;height:2px;margin:2px;background:#d9e0e7}
+.mini-total{right:4px;top:49px;width:15px;height:3px;background:#294e6b}
+.mini-qr{left:4px;bottom:3px;width:6px;height:6px;border:1px solid #333;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0/3px 3px}
+.preset-thumbnail--minimal .mini-brand{width:25px;height:3px;background:#444}.preset-thumbnail--minimal .mini-doc-title{width:11px;background:#666}.preset-thumbnail--minimal .mini-table{border-top:1px solid #777;border-bottom:1px solid #ddd}
+.preset-thumbnail--executive .mini-brand{left:4px;top:5px;width:25px;height:9px;background:#18324b}.preset-thumbnail--executive .mini-doc-title{top:5px;background:#2b6f77}.preset-thumbnail--executive .mini-total{width:19px;height:5px;background:#2b6f77}
+.preset-thumbnail--compact .mini-brand{top:4px}.preset-thumbnail--compact .mini-meta{top:12px}.preset-thumbnail--compact .mini-customer{top:21px}.preset-thumbnail--compact .mini-table{top:29px;height:17px}.preset-thumbnail--compact .mini-total{top:49px}
+.shortcut-feedback{position:fixed;z-index:1200;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;border:1px solid var(--inv-border-strong);border-radius:999px;background:var(--inv-panel-raised);color:var(--inv-text);box-shadow:0 8px 28px #0002;font-size:12px;font-weight:600;pointer-events:none;animation:shortcut-feedback-in 140ms ease-out}
+@keyframes shortcut-feedback-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:1100px){.preset-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.preset-gallery{max-height:260px}}
+@media(max-width:700px){.preset-cards{grid-template-columns:1fr 1fr}.preset-card{align-items:flex-start}.preset-thumbnail{flex-basis:38px;width:38px;height:52px}.preset-gallery{max-height:300px}}
+@media(max-width:430px){.preset-cards{grid-template-columns:1fr}.preset-gallery{max-height:340px}}
+@media print{.preset-gallery,.shortcut-feedback{display:none}}
