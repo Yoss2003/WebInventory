@@ -292,3 +292,10 @@
 }
 .properties input[type=range],.designer-toolbar input[type=range],.reference-width-control input[type=range]{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:0;margin:0}
 .properties input[type=range]::-webkit-slider-runnable-track,.designer-toolbar input[type=range]::-webkit-slider-runnable-track,.reference-width-control input[type=range]::-webkit-slider-runnable-track{box-sizing:border-box}
+
+/* Igualar el scrollbar al patrón compartido de OmniStock. */
+.panel,.canvas-area,.layer-list,.reference-image-viewport,.designs-modal-content .preset-cards{scrollbar-width:thin;scrollbar-color:var(--inv-brand) transparent}
+.panel::-webkit-scrollbar,.canvas-area::-webkit-scrollbar,.layer-list::-webkit-scrollbar,.reference-image-viewport::-webkit-scrollbar,.designs-modal-content .preset-cards::-webkit-scrollbar{width:8px;height:8px}
+.panel::-webkit-scrollbar-track,.canvas-area::-webkit-scrollbar-track,.layer-list::-webkit-scrollbar-track,.reference-image-viewport::-webkit-scrollbar-track,.designs-modal-content .preset-cards::-webkit-scrollbar-track{background:transparent}
+.panel::-webkit-scrollbar-thumb,.canvas-area::-webkit-scrollbar-thumb,.layer-list::-webkit-scrollbar-thumb,.reference-image-viewport::-webkit-scrollbar-thumb,.designs-modal-content .preset-cards::-webkit-scrollbar-thumb{background:var(--inv-brand);border-radius:10px}
+.panel::-webkit-scrollbar-thumb:hover,.canvas-area::-webkit-scrollbar-thumb:hover,.layer-list::-webkit-scrollbar-thumb:hover,.reference-image-viewport::-webkit-scrollbar-thumb:hover,.designs-modal-content .preset-cards::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--inv-company-accent) 80%,var(--inv-text))}
