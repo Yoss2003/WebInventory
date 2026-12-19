@@ -11,7 +11,8 @@ export interface PrintElement {
   align?: 'left' | 'center' | 'right'; color?: string; background?: string;
   useCompanyLogo?: boolean; lineStyle?: 'solid' | 'dashed' | 'dotted' | 'double';
   tableStyle?: 'classic' | 'minimal' | 'striped' | 'boxed'; tableColumns?: string[];
-  cells?: string[][]; cellAlignments?: ('left' | 'center' | 'right')[][];
+  cells?: string[][]; cellAlignments?: ('left' | 'center' | 'right')[][]; cellVerticalAlignments?: ('top' | 'middle' | 'bottom')[][];
+  cellBorders?: {top:boolean;right:boolean;bottom:boolean;left:boolean}[][]; cellPadding?: number; columnWidths?: number[];
   children?: PrintElement[]; borderColor?: string; borderWidth?: number; borderRadius?: number;
   borderStyle?: 'solid' | 'dashed' | 'dotted' | 'none'; padding?: number; rowGap?: number;
   name?: string; locked?: boolean; hidden?: boolean; opacity?: number; objectFit?: 'contain' | 'cover' | 'fill';
