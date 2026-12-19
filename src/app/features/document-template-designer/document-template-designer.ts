@@ -13,11 +13,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
 import { ToastService } from '../../shared/toast/toast.service';
 import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTemplate, CompanyDocumentDesign } from '../../core/services/document-print-templates';
+import { LoadingIndicatorComponent } from '../../shared/loading/loading-indicator';
 
 @Component({
   selector: 'app-document-template-designer',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, UiButtonDirective, UiControlDirective, UiSelectComponent, ModalShellComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, UiButtonDirective, UiControlDirective, UiSelectComponent, ModalShellComponent, LoadingIndicatorComponent],
   templateUrl: './document-template-designer.html',
   styleUrl: './document-template-designer.scss'
 })
