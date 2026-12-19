@@ -316,7 +316,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.template.elements = [...this.template.elements, element];
     this.selectedId = id; this.selectedIds = [id];
   }
-  select(element: PrintElement): void { this.selectedId = element.id; this.selectedIds = [element.id]; }
+  select(element: PrintElement): void { this.selectedId = element.id; if(this.selectedIds.length<=1 || !this.selectedIds.includes(element.id))this.selectedIds=[element.id]; }
   deselect(): void { this.selectedId = null; this.selectedIds = []; this.marquee = null; }
   startCanvasPointer(event: PointerEvent): void {
     if ((event.target as HTMLElement).closest('.design-element')) return;
@@ -355,6 +355,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     const bounds=this.contentBounds; const first=sorted[0],last=sorted[sorted.length-1];
     const bounds=this.contentBounds; const start=horizontal?bounds.left:bounds.top; const end=horizontal?bounds.right:bounds.bottom;
     const total=sorted.reduce((sum,item)=>sum+(horizontal?item.width:item.height),0); const gap=(end-start-total)/(sorted.length-1);
+    if(gap<0){this.toast.error('Los elementos seleccionados no caben dentro de los márgenes configurados.');return;}
     let cursor=start; for(const item of sorted){if(horizontal)item.x=cursor;else item.y=cursor;cursor+=(horizontal?item.width:item.height)+gap;}
     // Keep the distribution inside the configured content area.
     const min=horizontal?bounds.left:bounds.top,max=horizontal?bounds.right:bounds.bottom;
@@ -655,7 +656,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     requestAnimationFrame(() => window.print());
   }
   trackById(_: number, item: PrintElement): string { return item.id; }
-  displayField(field?: string): string { const label=this.fieldOptions.find(x=>x.value===field)?.label ?? field ?? ''; return `[${label.toLocaleLowerCase('es-PE')}]`; }
+  displayField(field?: string): string { const labels:Record<string,string>={issuerName:'razón social',issuerRuc:'RUC',issuerAddress:'dirección del emisor',customerName:'nombre del cliente',customerDocument:'documento del cliente',documentNumber:'número de factura',issueDate:'fecha de emisión',currency:'moneda',subtotal:'subtotal',tax:'IGV',total:'total',amountInWords:'importe en letras'};return `[${labels[field??'']??field??'dato'}]`; }
   toggleFormat(format: 'bold' | 'italic'): void {
     const item = this.selected; if (!item) return;
     this.commitHistory();
