@@ -58,6 +58,9 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   referenceImageName = '';
   activeGridCell: {id:string;row:number;col:number} | null = null;
   showReference = true;
+  referenceOverlay = false;
+  referenceOverlayOpacity = 0.35;
+  referencePreviewWidth = 230;
   private referenceObjectUrl: string | null = null;
   private groupDragOrigins: { id: string; x: number; y: number }[] = [];
   private drag?: { id: string; pointerX: number; pointerY: number; originX: number; originY: number; originWidth: number; originHeight: number; mode: 'move' | 'resize'; handle?: string };
