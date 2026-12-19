@@ -333,3 +333,76 @@ body {
     transform: translate(var(--sx), var(--sy)) scale(1.1);
   }
 }
+
+/* Print mode for document templates: keep only the A4 sheet, never the app shell. */
+@media print {
+  body.omni-document-printing {
+    background: #fff;
+    color: #202938;
+  }
+  body.omni-document-printing app-main-layout,
+  body.omni-document-printing app-main-layout .sidenav-container,
+  body.omni-document-printing app-main-layout mat-sidenav-content {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    transform: none;
+    background: #fff;
+  }
+  body.omni-document-printing app-main-layout .sidenav,
+  body.omni-document-printing app-main-layout .top-toolbar,
+  body.omni-document-printing app-main-layout .mat-drawer-backdrop {
+    display: none;
+  }
+  body.omni-document-printing app-main-layout .main-content,
+  body.omni-document-printing app-main-layout .route-transition-host {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+}
+
+
+@media screen {
+/* The print-preview route is a focused workspace: retain its own back/print actions,
+   but remove the global navigation and toolbar around the A4 sheet. */
+body.omni-document-preview-open app-main-layout .sidenav,
+body.omni-document-preview-open app-main-layout .top-toolbar,
+body.omni-document-preview-open app-main-layout .mat-drawer-backdrop {
+  display: none;
+}
+body.omni-document-preview-open app-main-layout .sidenav-container {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+body.omni-document-preview-open app-main-layout mat-sidenav-content {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  margin: 0;
+}
+body.omni-document-preview-open app-main-layout .main-content,
+body.omni-document-preview-open app-main-layout .route-transition-host,
+body.omni-document-preview-open app-main-layout app-document-print-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+}
+
+}

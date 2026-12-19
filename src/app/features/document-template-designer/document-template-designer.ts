@@ -1,22 +1,30 @@
 import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { Component, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
-import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
+import { UiSelectComponent } from '../../shared/ui/components/ui-select/ui-select.component';
+import { AuthService } from '../../core/services/auth.service';
+import { CompanyPublicService } from '../../core/services/companies';
 import { ToastService } from '../../shared/toast/toast.service';
 import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
 
 @Component({
   selector: 'app-document-template-designer',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiButtonDirective, UiControlDirective, UiPageHeadingComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, UiButtonDirective, UiControlDirective, UiSelectComponent],
   templateUrl: './document-template-designer.html',
   styleUrl: './document-template-designer.scss'
 })
 export class DocumentTemplateDesignerComponent implements OnInit {
   private readonly api = inject(DocumentPrintTemplateService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+  private readonly companies = inject(CompanyPublicService);
+  companyLogoUrl: string | null = null;
+  showHelp = false;
+  private clipboardElement: PrintElement | null = null;
   @ViewChild('canvas') canvas?: ElementRef<HTMLElement>;
   documentType: PrintDocumentType = '01';
   template: PrintTemplate = this.defaultTemplate('01');
@@ -29,9 +37,26 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   zoom = 0.72;
   isPrinting = false;
   guides: { axis: 'x' | 'y'; position: number }[] = [];
-  private drag?: { id: string; pointerX: number; pointerY: number; originX: number; originY: number };
+  private drag?: { id: string; pointerX: number; pointerY: number; originX: number; originY: number; originWidth: number; originHeight: number; mode: 'move' | 'resize'; handle?: string };
   private history: PrintTemplate[] = [];
   private future: PrintTemplate[] = [];
+  readonly tableColumnOptions = [
+    { value: 'description', label: 'Descripción' }, { value: 'code', label: 'Código' },
+    { value: 'quantity', label: 'Cantidad' }, { value: 'unit', label: 'Unidad' },
+    { value: 'unitPrice', label: 'Precio unitario' }, { value: 'taxableBase', label: 'Base imponible' },
+    { value: 'tax', label: 'IGV' }, { value: 'total', label: 'Importe' }
+  ];
+  readonly tableStyleOptions = [
+    { value: 'classic', label: 'Clásica' }, { value: 'minimal', label: 'Minimalista' },
+    { value: 'striped', label: 'Filas alternadas' }, { value: 'boxed', label: 'Cuadrícula' }
+  ];
+  readonly lineStyleOptions = [
+    { value: 'solid', label: 'Continua' }, { value: 'dashed', label: 'Discontinua' },
+    { value: 'dotted', label: 'Punteada' }, { value: 'double', label: 'Doble' }
+  ];
+  readonly alignOptions = [
+    { value: 'left', label: 'Izquierda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Derecha' }
+  ];
   readonly fieldOptions = [
     { value: 'issuerName', label: 'Razón social del emisor' }, { value: 'issuerRuc', label: 'RUC del emisor' },
     { value: 'issuerAddress', label: 'Dirección del emisor' }, { value: 'customerName', label: 'Cliente' },
@@ -47,7 +72,17 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   get wrapperStyle(): Record<string, string> {
     return { width: `${this.template.page.width * (this.isPrinting ? 1 : this.zoom)}px`, height: `${this.template.page.height * (this.isPrinting ? 1 : this.zoom)}px` };
   }
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    this.load();
+    const companyId = Number(this.auth.getSession()?.companyId);
+    this.companies.getActiveCompanies().subscribe({
+      next: rows => {
+        const company = rows.find(item => Number(item.id) === companyId);
+        this.companyLogoUrl = this.companies.publicLogoUrl(company?.logoUrl);
+      },
+      error: () => { this.companyLogoUrl = null; }
+    });
+  }
   load(): void {
     this.loading = true;
     this.api.get(this.documentType).subscribe({
@@ -81,7 +116,10 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     const element: PrintElement = { id, type, x: 80, y: 320 + this.template.elements.length * 12,
       width: type === 'line' ? 500 : type === 'qr' ? 100 : 260, height: type === 'line' ? 2 : type === 'qr' ? 100 : type === 'table' ? 180 : 32,
       text: type === 'text' ? 'Nuevo texto' : type === 'table' ? 'Detalle de productos' : undefined,
-      field: type === 'field' ? 'documentNumber' : undefined, fontSize: 12, align: 'left', color: '#202938' };
+      field: type === 'field' ? 'documentNumber' : undefined, fontSize: 12, align: 'left', color: '#202938',
+      ...(type === 'image' ? { useCompanyLogo: true } : {}),
+      ...(type === 'line' ? { lineStyle: 'solid' as const } : {}),
+      ...(type === 'table' ? { tableStyle: 'classic' as const, tableColumns: ['description','quantity','unit','unitPrice','total'] } : {}) };
     this.template.elements = [...this.template.elements, element];
     this.selectedId = id;
   }
@@ -89,13 +127,19 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   removeSelected(): void {
     if (!this.selectedId) return;
     const item = this.selected;
+    if (!item) return;
+    const remaining = this.template.elements.filter(element => element.id !== item.id);
     const requiredFields = ['issuerName', 'issuerRuc', 'documentNumber', 'issueDate', 'total'];
-    if (item?.type === 'qr' || item?.type === 'table' || (item?.type === 'field' && requiredFields.includes(item.field ?? ''))) {
-      this.toast.error('Este elemento es obligatorio en la representación impresa y no se puede eliminar.');
+    const removesLastTable = item.type === 'table' && !remaining.some(element => element.type === 'table');
+    const removesLastQr = item.type === 'qr' && !remaining.some(element => element.type === 'qr');
+    const removesLastRequiredField = item.type === 'field' && requiredFields.includes(item.field ?? '') &&
+      !remaining.some(element => element.type === 'field' && element.field === item.field);
+    if (removesLastTable || removesLastQr || removesLastRequiredField) {
+      this.toast.error('Debe conservar al menos una tabla, un QR y cada campo tributario obligatorio.');
       return;
     }
     this.commitHistory();
-    this.template.elements = this.template.elements.filter(x => x.id !== this.selectedId);
+    this.template.elements = remaining;
     this.selectedId = null;
   }
   duplicateSelected(): void {
@@ -121,17 +165,50 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     event.preventDefault(); event.stopPropagation(); this.commitHistory(); this.select(item);
     const rect = this.canvas?.nativeElement.getBoundingClientRect();
     const scale = rect ? rect.width / this.template.page.width : this.zoom;
-    this.drag = { id: item.id, pointerX: event.clientX, pointerY: event.clientY, originX: item.x, originY: item.y };
+    this.drag = { id: item.id, pointerX: event.clientX, pointerY: event.clientY, originX: item.x, originY: item.y, originWidth: item.width, originHeight: item.height, mode: 'move' };
     this.dragScale = scale || this.zoom;
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   }
   private dragScale = 1;
+  startResize(event: PointerEvent, item: PrintElement, handle: string): void {
+    event.preventDefault(); event.stopPropagation(); this.commitHistory(); this.select(item);
+    const rect = this.canvas?.nativeElement.getBoundingClientRect();
+    this.dragScale = (rect ? rect.width / this.template.page.width : this.zoom) || this.zoom;
+    this.drag = { id: item.id, pointerX: event.clientX, pointerY: event.clientY, originX: item.x, originY: item.y,
+      originWidth: item.width, originHeight: item.height, mode: 'resize', handle };
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  }
   @HostListener('document:pointermove', ['$event'])
   moveDrag(event: PointerEvent): void {
     if (!this.drag) return;
     const item = this.template.elements.find(x => x.id === this.drag!.id); if (!item) return;
-    let x = this.drag.originX + (event.clientX - this.drag.pointerX) / this.dragScale;
-    let y = this.drag.originY + (event.clientY - this.drag.pointerY) / this.dragScale;
+    const dx = (event.clientX - this.drag.pointerX) / this.dragScale;
+    const dy = (event.clientY - this.drag.pointerY) / this.dragScale;
+    if (this.drag.mode === 'resize') {
+      const handle = this.drag.handle ?? 'se';
+      const minWidth = 18;
+      const minHeight = item.type === 'line' ? 2 : 12;
+      const maxQrSize = item.type === 'qr' ? 227 : Number.POSITIVE_INFINITY;
+      const right = this.drag.originX + this.drag.originWidth;
+      const bottom = this.drag.originY + this.drag.originHeight;
+      let x = this.drag.originX, y = this.drag.originY;
+      let width = this.drag.originWidth, height = this.drag.originHeight;
+      if (handle.includes('e')) width = Math.max(minWidth, Math.min(Math.min(maxQrSize, this.template.page.width - x), this.drag.originWidth + dx));
+      if (handle.includes('w')) {
+        width = Math.max(minWidth, Math.min(Math.min(maxQrSize, right), this.drag.originWidth - dx));
+        x = right - width;
+      }
+      if (handle.includes('s')) height = Math.max(minHeight, Math.min(Math.min(maxQrSize, this.template.page.height - y), this.drag.originHeight + dy));
+      if (handle.includes('n')) {
+        height = Math.max(minHeight, Math.min(Math.min(maxQrSize, bottom), this.drag.originHeight - dy));
+        y = bottom - height;
+      }
+      item.x = x; item.y = y; item.width = width; item.height = height;
+      this.guides = [];
+      return;
+    }
+    let x = this.drag.originX + dx;
+    let y = this.drag.originY + dy;
     const snap = this.snapPosition(item, x, y);
     x = snap.x; y = snap.y; this.guides = snap.guides;
     item.x = Math.max(0, Math.min(this.template.page.width - item.width, x));
@@ -157,6 +234,43 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     if(sy){y+=sy.delta;guides.push({axis:'y',position:sy.position});}
     return {x,y,guides};
   }
+  @HostListener('focusin', ['$event'])
+  capturePropertyEdit(event: FocusEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('.properties input,.properties textarea,.properties app-ui-select')) this.commitHistory();
+  }
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardShortcuts(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    const isEditingText = !!target?.closest('input,textarea,select,app-ui-select,[contenteditable="true"]');
+    const key = event.key.toLowerCase();
+    if (isEditingText && (event.ctrlKey || event.metaKey) && (key === 'n' || key === 'k')) {
+      event.preventDefault();
+      this.toggleFormat(key === 'n' ? 'bold' : 'italic');
+      return;
+    }
+    if (isEditingText) return;
+    if (event.ctrlKey || event.metaKey) {
+      if (['z','y','c','v','k','n'].includes(key)) event.preventDefault();
+      if (key === 'z' && event.shiftKey) this.redo();
+      else if (key === 'z') this.undo();
+      else if (key === 'y') this.redo();
+      else if (key === 'c' && this.selected) this.clipboardElement = structuredClone(this.selected);
+      else if (key === 'v' && this.clipboardElement) this.pasteClipboard();
+      else if (key === 'k' && this.selected) this.toggleFormat('italic');
+      else if (key === 'n' && this.selected) this.toggleFormat('bold');
+      return;
+    }
+    if (key === 'delete' || key === 'backspace') { if (this.selected) { event.preventDefault(); this.removeSelected(); } }
+  }
+  private pasteClipboard(): void {
+    if (!this.clipboardElement) return;
+    this.commitHistory();
+    const copy = { ...structuredClone(this.clipboardElement), id: `element-${Date.now()}-${Math.floor(Math.random()*10000)}`,
+      x: Math.min(this.clipboardElement.x + 18, this.template.page.width - this.clipboardElement.width),
+      y: Math.min(this.clipboardElement.y + 18, this.template.page.height - this.clipboardElement.height) };
+    this.template.elements = [...this.template.elements, copy]; this.selectedId = copy.id;
+  }
   undo(): void {
     const previous=this.history.pop(); if(!previous)return;
     this.future.push(structuredClone(this.template)); this.template=previous;
@@ -177,11 +291,36 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   printPreview(): void {
     this.isPrinting = true;
-    window.addEventListener('afterprint', () => { this.isPrinting = false; }, { once: true });
-    window.print();
+    document.body.classList.add('omni-document-printing');
+    window.addEventListener('afterprint', () => {
+      this.isPrinting = false;
+      document.body.classList.remove('omni-document-printing');
+    }, { once: true });
+    requestAnimationFrame(() => window.print());
   }
   trackById(_: number, item: PrintElement): string { return item.id; }
   displayField(field?: string): string { return this.fieldOptions.find(x=>x.value===field)?.label ?? field ?? ''; }
+  toggleFormat(format: 'bold' | 'italic'): void {
+    const item = this.selected; if (!item) return;
+    this.commitHistory();
+    item[format] = !item[format];
+  }
+  toggleTableColumn(column: string, checked: boolean): void {
+    const item = this.selected; if (!item || item.type !== 'table') return;
+    const columns = new Set(item.tableColumns ?? ['description','quantity','unit','unitPrice','total']);
+    if (checked) columns.add(column);
+    else {
+      if (columns.size <= 1) { this.toast.error('La tabla debe conservar al menos una columna visible.'); return; }
+      columns.delete(column);
+    }
+    item.tableColumns = this.tableColumnOptions.map(option => option.value).filter(value => columns.has(value));
+  }
+  isTableColumnVisible(item: PrintElement, column: string): boolean {
+    return (item.tableColumns ?? ['description','quantity','unit','unitPrice','total']).includes(column);
+  }
+  onCompanyLogoToggle(item: PrintElement, checked: boolean): void {
+    item.useCompanyLogo = checked;
+  }
   private defaultTemplate(type: PrintDocumentType): PrintTemplate {
     const title=type==='01'?'FACTURA ELECTRÓNICA':'BOLETA DE VENTA ELECTRÓNICA';
     return { page:{width:794,height:1123,unit:'px',format:'A4'}, elements:[

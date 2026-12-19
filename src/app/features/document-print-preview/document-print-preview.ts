@@ -1,9 +1,11 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgZone, OnInit, inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { DocumentPrintTemplateService, DocumentPrintData, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
 import { ToastService } from '../../shared/toast/toast.service';
+import { AuthService } from '../../core/services/auth.service';
+import { CompanyPublicService } from '../../core/services/companies';
 import { BarcodeFormat, EncodeHintType, QRCodeDecoderErrorCorrectionLevel, QRCodeWriter } from '@zxing/library';
 
 @Component({
@@ -13,11 +15,14 @@ import { BarcodeFormat, EncodeHintType, QRCodeDecoderErrorCorrectionLevel, QRCod
   templateUrl: './document-print-preview.html',
   styleUrl: './document-print-preview.scss'
 })
-export class DocumentPrintPreviewComponent implements OnInit {
+export class DocumentPrintPreviewComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(DocumentPrintTemplateService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+  private readonly companies = inject(CompanyPublicService);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly zone = inject(NgZone);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
@@ -25,6 +30,7 @@ export class DocumentPrintPreviewComponent implements OnInit {
   template: PrintTemplate | null = null;
   loading = true;
   qrImageUrl: string | null = null;
+  companyLogoUrl: string | null = null;
 
   get pageIndexes(): number[] {
     return Array.from({ length: this.pageCount }, (_, index) => index);
@@ -51,6 +57,12 @@ export class DocumentPrintPreviewComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) document.body.classList.add('omni-document-preview-open');
+    const companyId = Number(this.auth.getSession()?.companyId);
+    this.companies.getActiveCompanies().subscribe({
+      next: rows => { this.companyLogoUrl = this.companies.publicLogoUrl(rows.find(item => Number(item.id) === companyId)?.logoUrl); },
+      error: () => { this.companyLogoUrl = null; }
+    });
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!Number.isInteger(id) || id <= 0) {
       this.finishLoadingWithError('El identificador del comprobante no es válido.');
@@ -159,12 +171,24 @@ export class DocumentPrintPreviewComponent implements OnInit {
     return new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   }
 
+  isColumnVisible(element: PrintElement, column: string): boolean {
+    return (element.tableColumns ?? ['description','quantity','unit','unitPrice','total']).includes(column);
+  }
+
   trackById(_: number, item: PrintElement): string {
     return item.id;
   }
 
   print(): void {
+    document.body.classList.add('omni-document-printing');
+    window.addEventListener('afterprint', () => document.body.classList.remove('omni-document-printing'), { once: true });
     window.print();
+  }
+
+  ngOnDestroy(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.remove('omni-document-preview-open', 'omni-document-printing');
+    }
   }
 
   back(): void {
