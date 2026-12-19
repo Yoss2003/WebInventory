@@ -1,5 +1,5 @@
 <section class="designer-page" [class.is-loading]="loading">
-  <div class="designer-toolbar">
+  <div class="designer-toolbar" [attr.inert]="loading ? '' : null" [attr.aria-busy]="loading">
     <div class="toolbar-group document-picker">
       <label id="document-type-label">Documento</label>
       <app-ui-select ariaLabel="Tipo de documento" [options]="[{value:'01',label:'Factura A4'},{value:'03',label:'Boleta A4'}]" [value]="documentType" (valueChange)="changeType($any($event))" />
@@ -25,7 +25,7 @@
   </div>
 
   <div class="shortcut-feedback" *ngIf="shortcutFeedback" role="status" aria-live="polite">{{shortcutFeedback}}</div>
-  <div class="designer-workspace" [class.toolbox-collapsed]="toolboxCollapsed" [class.properties-collapsed]="propertiesCollapsed" [class.workspace-loading]="loading">
+  <div class="designer-workspace" [class.toolbox-collapsed]="toolboxCollapsed" [class.properties-collapsed]="propertiesCollapsed" [class.workspace-loading]="loading" [attr.inert]="loading ? '' : null" [attr.aria-busy]="loading">
     <aside class="toolbox panel">
       <div class="toolbox-heading"><h3>Elementos</h3><button type="button" class="inv-info-button" matTooltip="Agrega textos, campos dinámicos, imágenes, tablas, líneas y códigos QR. Arrastra cada elemento en la hoja y usa sus controladores para ajustar el tamaño." matTooltipPosition="above" aria-label="Información sobre los elementos"><mat-icon aria-hidden="true">info_outline</mat-icon></button></div>
       <div class="toolbox-grid">
