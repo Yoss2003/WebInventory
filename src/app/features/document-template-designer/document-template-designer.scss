@@ -71,3 +71,7 @@
 .zoom-group input[type=range]::-moz-range-track{height:4px;border-radius:999px;background:var(--inv-border-strong)}
 .zoom-group input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border:2px solid var(--inv-panel);border-radius:50%;background:var(--inv-company-accent,var(--inv-brand));box-shadow:0 0 0 1px var(--inv-brand)}
 .zoom-group input[type=range]::-moz-range-thumb{width:10px;height:10px;border:2px solid var(--inv-panel);border-radius:50%;background:var(--inv-company-accent,var(--inv-brand));box-shadow:0 0 0 1px var(--inv-brand)}
+
+.document-picker{flex:0 1 210px;min-width:175px}
+.document-picker app-ui-select{flex:1 1 auto;min-width:0}
+@media(max-width:700px){.document-picker{flex:1 1 100%;min-width:0}}
