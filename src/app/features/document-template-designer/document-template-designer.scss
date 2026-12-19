@@ -275,3 +275,11 @@
 .panel,.canvas-area,.layer-list,.reference-image-viewport,.designs-modal-content .preset-cards{scrollbar-width:thin;scrollbar-color:var(--inv-border-strong) transparent}
 .panel::-webkit-scrollbar,.canvas-area::-webkit-scrollbar,.layer-list::-webkit-scrollbar,.reference-image-viewport::-webkit-scrollbar,.designs-modal-content .preset-cards::-webkit-scrollbar{width:7px;height:7px}
 .panel::-webkit-scrollbar-thumb,.canvas-area::-webkit-scrollbar-thumb,.layer-list::-webkit-scrollbar-thumb,.reference-image-viewport::-webkit-scrollbar-thumb,.designs-modal-content .preset-cards::-webkit-scrollbar-thumb{border-radius:999px;background:var(--inv-border-strong);border:2px solid transparent;background-clip:padding-box}
+
+.designer-page.is-loading .designer-toolbar{pointer-events:none;opacity:.7}
+.designer-page.is-loading .designer-workspace{pointer-events:none}
+.designer-page.is-loading .canvas-loading{pointer-events:none;animation:designer-loading-pulse 1.25s ease-in-out infinite alternate}
+@keyframes designer-loading-pulse{from{opacity:.65}to{opacity:1}}
+.alignment-reference label{flex-direction:row!important;align-items:center;gap:5px}
+.alignment-reference input[type=checkbox]{width:auto!important;accent-color:var(--inv-company-accent,var(--inv-brand))}
+.property-accordion .property-accordion{margin-top:8px}
