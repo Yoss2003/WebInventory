@@ -407,6 +407,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   align(mode: 'left'|'center'|'right'|'top'|'middle'|'bottom'): void {
     const item = this.selected; if (!item) return;
+    if(item.locked){this.toast.error('Desbloquea el elemento antes de alinearlo.');return;}
     this.commitHistory();
     const bounds=this.contentBounds;
     if (mode === 'left') item.x = bounds.left;
@@ -423,7 +424,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     event.preventDefault(); event.stopPropagation(); this.commitHistory();
     if(!this.selectedIds.includes(item.id)){this.selectedIds=[item.id];this.selectedId=item.id;}
     else this.selectedId=item.id;
-    this.groupDragOrigins=this.selectedElements.map(x=>({id:x.id,x:x.x,y:x.y}));
+    this.groupDragOrigins=this.selectedElements.filter(x=>!x.locked).map(x=>({id:x.id,x:x.x,y:x.y}));
     const rect = this.canvas?.nativeElement.getBoundingClientRect();
     const scale = rect ? rect.width / this.template.page.width : this.zoom;
     this.drag = { id: item.id, pointerX: event.clientX, pointerY: event.clientY, originX: item.x, originY: item.y, originWidth: item.width, originHeight: item.height, mode: 'move' };
@@ -432,6 +433,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   private dragScale = 1;
   startResize(event: PointerEvent, item: PrintElement, handle: string): void {
+    if(item.locked)return;
     event.preventDefault(); event.stopPropagation(); this.commitHistory(); this.select(item);
     const rect = this.canvas?.nativeElement.getBoundingClientRect();
     this.dragScale = (rect ? rect.width / this.template.page.width : this.zoom) || this.zoom;
