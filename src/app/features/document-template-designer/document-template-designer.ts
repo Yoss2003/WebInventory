@@ -115,6 +115,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   get pageStyle(): Record<string, string> {
     return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.isPrinting ? 1 : this.zoom})` };
   }
+  get safeAreaStyle():Record<string,string>{const b=this.contentBounds;return {left:`${b.left}px`,top:`${b.top}px`,width:`${b.right-b.left}px`,height:`${b.bottom-b.top}px`};}
   get wrapperStyle(): Record<string, string> {
     return { width: `${this.template.page.width * (this.isPrinting ? 1 : this.zoom)}px`, height: `${this.template.page.height * (this.isPrinting ? 1 : this.zoom)}px` };
   }
