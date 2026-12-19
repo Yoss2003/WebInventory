@@ -81,7 +81,7 @@
 
 /* La vista no agrega un encabezado propio: el contexto informativo pertenece a Elementos. */
 .toolbox-heading .inv-info-button{flex:0 0 28px;margin:0}
-.preset-gallery{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;max-height:210px}
+.preset-gallery{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;max-height:310px;overflow:auto}
 .preset-gallery-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .preset-gallery-heading h3{margin:0;font-size:13px}
 .preset-gallery-heading p{margin:3px 0 0;color:var(--inv-muted-strong);font-size:10px}
@@ -113,3 +113,11 @@
 @media(max-width:700px){.preset-cards{grid-template-columns:1fr 1fr}.preset-card{align-items:flex-start}.preset-thumbnail{flex-basis:38px;width:38px;height:52px}.preset-gallery{max-height:300px}}
 @media(max-width:430px){.preset-cards{grid-template-columns:1fr}.preset-gallery{max-height:340px}}
 @media print{.preset-gallery,.shortcut-feedback{display:none}}
+
+.preset-card-shell{min-width:0}
+.preset-card{width:100%;min-height:76px}
+.design-management{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;padding-top:9px;border-top:1px solid var(--inv-border)}
+.design-management>label{display:flex;flex:1 1 180px;flex-direction:column;gap:5px;color:var(--inv-muted);font-size:11px}
+.design-management-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.design-management>small{flex:1 1 100%;color:var(--inv-muted);font-size:10px}
+@media(max-width:700px){.preset-gallery{max-height:380px}.design-management-actions{width:100%}.design-management-actions button{flex:1 1 auto}}
