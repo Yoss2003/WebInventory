@@ -54,6 +54,10 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   guides: { axis: 'x' | 'y'; position: number }[] = [];
   selectedIds: string[] = [];
   marquee: { startX: number; startY: number; x: number; y: number; width: number; height: number } | null = null;
+  marqueePulse:{x:number;y:number}|null=null;
+  marginLock:'none'|'vertical'|'horizontal'|'all'='none';
+  referenceZoom=1;
+  private childDrag?:{parentId:string;childId:string;pointerX:number;pointerY:number;originX:number;originY:number;scale:number};
   referenceImageUrl: string | null = null;
   referenceImageName = '';
   activeGridCell: {id:string;row:number;col:number} | null = null;
@@ -114,6 +118,11 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   get selectedElements(): PrintElement[] { return this.template.elements.filter(x => this.selectedIds.includes(x.id)); }
   isSelected(id: string): boolean { return this.selectedIds.includes(id); }
   get pageMargins() { return this.template.page.margins ?? (this.template.page.margins={top:24,right:24,bottom:24,left:24}); }
+  get verticalMargin():number{return this.pageMargins.top;} set verticalMargin(v:number){const n=this.clampMargin(v);this.pageMargins.top=n;this.pageMargins.bottom=n;}
+  get horizontalMargin():number{return this.pageMargins.left;} set horizontalMargin(v:number){const n=this.clampMargin(v);this.pageMargins.left=n;this.pageMargins.right=n;}
+  get uniformMargin():number{return this.pageMargins.top;} set uniformMargin(v:number){const n=this.clampMargin(v);this.pageMargins.top=n;this.pageMargins.right=n;this.pageMargins.bottom=n;this.pageMargins.left=n;}
+  private clampMargin(v:number):number{return Math.max(0,Math.min(300,Number(v)||0));}
+  setMarginLock(mode:'vertical'|'horizontal'|'all',enabled:boolean):void{this.marginLock=enabled?mode:'none';if(enabled){if(mode==='vertical')this.verticalMargin=this.pageMargins.top;if(mode==='horizontal')this.horizontalMargin=this.pageMargins.left;if(mode==='all')this.uniformMargin=this.pageMargins.top;}}
   get contentBounds() { const m=this.pageMargins; return {left:m.left,top:m.top,right:this.template.page.width-m.right,bottom:this.template.page.height-m.bottom}; }
   get pageStyle(): Record<string, string> {
     return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.isPrinting ? 1 : this.zoom})` };
@@ -273,9 +282,10 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
           const parsed = JSON.parse(result.templateJson) as PrintTemplate;
           if (!parsed.page || !Array.isArray(parsed.elements) || parsed.elements.length === 0) throw new Error('invalid');
           // Replace the current composition atomically; do not append AI elements to the loaded preset.
+          const normalizedElements=this.groupRecognizedChildren(parsed.elements);
           this.template = {
-            page: { width: 794, height: 1123, unit: 'px', format: 'A4', margins: {top:24,right:24,bottom:24,left:24} },
-            elements: parsed.elements.map(element => ({ ...element }))
+            page: { width: 794, height: 1123, unit: 'px', format: 'A4', margins: parsed.page.margins ?? {top:24,right:24,bottom:24,left:24} },
+            elements: normalizedElements
           };
           this.savedTemplateJson = '';
           this.history = [];
@@ -299,6 +309,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
       }
     });
   }
+  private groupRecognizedChildren(elements:PrintElement[]):PrintElement[]{const remaining=elements.map(item=>structuredClone(item));for(const container of remaining.filter(item=>item.type==='container')){container.children??=[];const inside=remaining.filter(item=>item.id!==container.id&&item.type!=='container'&&['text','field','image','line'].includes(item.type)&&item.x>=container.x&&item.y>=container.y&&item.x+item.width<=container.x+container.width&&item.y+item.height<=container.y+container.height);for(const item of inside){const exists=container.children.some(child=>child.type===item.type&&((child.type==='text'&&child.text===item.text)||(child.type==='field'&&child.field===item.field)||(child.type==='image'&&child.imageUrl===item.imageUrl)));if(!exists)container.children.push({...item,id:'child-'+item.id,x:item.x-container.x,y:item.y-container.y});const i=remaining.findIndex(x=>x.id===item.id);if(i>=0)remaining.splice(i,1);}}return remaining;}
   changeType(value: string): void {
     if (value !== '01' && value !== '03') return;
     if (this.hasUnsavedChanges) { this.toast.error('Guarda los cambios de esta plantilla antes de cambiar de documento.'); return; }
@@ -333,7 +344,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     const scale=rect.width/this.template.page.width || this.zoom;
     const x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale));
     const y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));
-    this.marquee={startX:x,startY:y,x,y,width:0,height:0};
+    this.marquee={startX:x,startY:y,x,y,width:0,height:0};this.marqueePulse={x,y};
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   }
   onReferenceImageSelected(event: Event): void {
@@ -344,11 +355,10 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.referenceObjectUrl=URL.createObjectURL(file); this.referenceImageUrl=this.referenceObjectUrl; this.referenceImageName=file.name; this.showReference=true;
   }
   clearReferenceImage(): void { if(this.referenceObjectUrl)URL.revokeObjectURL(this.referenceObjectUrl); this.referenceObjectUrl=null; this.referenceImageUrl=null; this.referenceImageName=''; }
-  addContainerText(item:PrintElement):void { if(item.type!=='container')return;item.children??=[];const y=12+item.children.length*28;if(y+24>item.height-4||item.children.length>=50){this.toast.error('Aumenta el tamaño del contenedor para agregar más contenido.');return;}this.commitHistory();item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'text',x:Math.min(12,Math.max(0,item.width-2)),y,width:Math.max(2,item.width-24),height:24,text:'Nuevo texto',fontSize:12,align:'left',color:'#202938'}); }
-  addContainerField(item:PrintElement):void { if(item.type!=='container')return;item.children??=[];const y=12+item.children.length*28;if(y+24>item.height-4||item.children.length>=50){this.toast.error('Aumenta el tamaño del contenedor para agregar más contenido.');return;}this.commitHistory();item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'field',x:Math.min(12,Math.max(0,item.width-2)),y,width:Math.max(2,item.width-24),height:24,field:'customerName',fontSize:12,align:'left',color:'#202938'}); }
-  addContainerImage(item:PrintElement):void { if(item.type!=='container')return;item.children??=[];const y=12+item.children.length*28;if(y+24>item.height-4){this.toast.error('Aumenta el tamaño del contenedor para agregar más contenido.');return;}this.commitHistory();item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'image',x:12,y,width:Math.max(2,item.width-24),height:24,objectFit:'contain'}); }
-  addContainerLine(item:PrintElement):void { if(item.type!=='container')return;item.children??=[];const y=12+item.children.length*28;if(y+2>item.height-4){this.toast.error('Aumenta el tamaño del contenedor para agregar más contenido.');return;}this.commitHistory();item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'line',x:12,y,width:Math.max(2,item.width-24),height:2,lineStyle:'solid',color:'#9aa4b2'}); }
-  removeContainerChild(item:PrintElement,childId:string):void { if(item.type!=='container')return;this.commitHistory();item.children=(item.children??[]).filter(child=>child.id!==childId); }
+  private addContainerChild(item:PrintElement,type:'text'|'field'|'image'|'line'):void{if(item.type!=='container')return;item.children??=[];if(item.children.length>=50){this.toast.error('El contenedor alcanzó el límite de 50 elementos.');return;}this.commitHistory();const n=item.children.length,offset=(n%8)*10;const child:any={id:`child-${Date.now()}-${n}`,type,x:Math.max(0,Math.min(item.width-40,16+offset)),y:Math.max(0,Math.min(item.height-30,16+offset)),width:Math.max(24,Math.min(item.width-32,type==='image'?112:Math.min(220,item.width-32))),height:type==='image'?72:type==='line'?2:28,...(type==='text'?{text:'Nuevo texto',fontSize:12,align:'left',color:'#202938'}:{}),...(type==='field'?{field:'customerName',fontSize:12,align:'left',color:'#202938'}:{}),...(type==='image'?{objectFit:'contain'}:{}),...(type==='line'?{lineStyle:'solid',color:'#9aa4b2'}:{})};item.children.push(child);}
+  addContainerText(item:PrintElement):void{this.addContainerChild(item,'text');} addContainerField(item:PrintElement):void{this.addContainerChild(item,'field');} addContainerImage(item:PrintElement):void{this.addContainerChild(item,'image');} addContainerLine(item:PrintElement):void{this.addContainerChild(item,'line');}
+  startContainerChildDrag(event:PointerEvent,parent:PrintElement,child:any):void{if((event.target as HTMLElement).closest('input,button,textarea,select'))return;event.preventDefault();event.stopPropagation();this.commitHistory();this.select(parent);const rect=this.canvas?.nativeElement.getBoundingClientRect(),scale=(rect?rect.width/this.template.page.width:this.zoom)||this.zoom;this.childDrag={parentId:parent.id,childId:child.id,pointerX:event.clientX,pointerY:event.clientY,originX:child.x,originY:child.y,scale};(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);}
+  removeContainerChild(item:PrintElement,childId:string):void{if(item.type!=='container')return;this.commitHistory();item.children=(item.children??[]).filter(child=>child.id!==childId);}
   private clampContainerChildren(item:PrintElement):void { if(item.type!=='container')return;for(const child of item.children??[]){child.x=Math.max(0,Math.min(item.width-2,child.x));child.y=Math.max(0,Math.min(item.height-2,child.y));child.width=Math.max(2,Math.min(child.width,item.width-child.x));child.height=Math.max(2,Math.min(child.height,item.height-child.y));} }
   addGridRow(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.length??0)>=30||item.y+item.height+32>this.template.page.height){this.toast.error('La tabla alcanzó el límite de filas o de espacio disponible.');return;} this.commitHistory(); const cols=item.cells?.[0]?.length??3; item.cells=[...(item.cells??[]),Array.from({length:cols},()=> '')]; item.height+=32; }
   addGridColumn(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.[0]?.length??0)>=20||item.x+item.width+90>this.template.page.width){this.toast.error('La tabla alcanzó el límite de columnas o de espacio disponible.');return;} this.commitHistory(); item.cells=(item.cells??[]).map(row=>[...row,'']); item.width+=90; }
@@ -363,6 +373,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   setActiveGridCellVerticalAlign(value:'top'|'middle'|'bottom'):void{const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();item.cellVerticalAlignments??=[];item.cellVerticalAlignments[active.row]??=[];item.cellVerticalAlignments[active.row][active.col]=value;}
   gridColumns(item: PrintElement): number[] { return Array.from({length:item.cells?.[0]?.length??3},(_,i)=>i); }
   alignGridCell(item: PrintElement,row:number,col:number,align:'left'|'center'|'right'): void { item.cellAlignments??=[]; item.cellAlignments[row]??=[]; item.cellAlignments[row][col]=align; }
+  distributeBetweenExtremes(mode:'horizontal'|'vertical'):void{const items=this.selectedElements;if(items.length<3)return;if(items.some(x=>x.locked)){this.toast.error('Desbloquea los elementos antes de distribuirlos.');return;}const horizontal=mode==='horizontal',sorted=[...items].sort((a,b)=>(horizontal?a.x-b.x:a.y-b.y)),first=sorted[0],last=sorted[sorted.length-1],start=horizontal?first.x+first.width:first.y+first.height,end=horizontal?last.x:last.y,total=sorted.slice(1,-1).reduce((n,x)=>n+(horizontal?x.width:x.height),0),gap=(end-start-total)/(sorted.length-1);if(gap<0){this.toast.error('Los elementos intermedios no caben entre los extremos.');return;}this.commitHistory();let cursor=start;for(const item of sorted.slice(1,-1)){if(horizontal)item.x=cursor;else item.y=cursor;cursor+=(horizontal?item.width:item.height)+gap;}}
   distribute(mode:'horizontal'|'vertical'): void {
     const items=this.selectedElements; if(items.length<3)return;
     if(items.some(item=>item.locked)){this.toast.error('Desbloquea los elementos antes de distribuirlos.');return;}
@@ -384,25 +395,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     const minY=Math.min(...items.map(x=>x.y)),maxY=Math.max(...items.map(x=>x.y+x.height));
     for(const item of items){if(mode==='left')item.x+=b.left-minX;if(mode==='right')item.x+=b.right-maxX;if(mode==='center')item.x+=(b.left+b.right-minX-maxX)/2;if(mode==='top')item.y+=b.top-minY;if(mode==='bottom')item.y+=b.bottom-maxY;if(mode==='middle')item.y+=(b.top+b.bottom-minY-maxY)/2;}
   }
-  removeSelected(): void {
-    if (!this.selectedId) return;
-    const item = this.selected;
-    if (!item) return;
-    if(item.locked){this.toast.error('Desbloquea el elemento antes de eliminarlo.');return;}
-    const remaining = this.template.elements.filter(element => element.id !== item.id);
-    const requiredFields = ['issuerName', 'issuerRuc', 'documentNumber', 'issueDate', 'total'];
-    const removesLastTable = item.type === 'table' && !remaining.some(element => element.type === 'table');
-    const removesLastQr = item.type === 'qr' && !remaining.some(element => element.type === 'qr');
-    const removesLastRequiredField = item.type === 'field' && requiredFields.includes(item.field ?? '') &&
-      !remaining.some(element => element.type === 'field' && element.field === item.field);
-    if (removesLastTable || removesLastQr || removesLastRequiredField) {
-      this.toast.error('Debe conservar al menos una tabla, un QR y cada campo tributario obligatorio.');
-      return;
-    }
-    this.commitHistory();
-    this.template.elements = remaining;
-    this.deselect();
-  }
+  removeSelected():void{const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);if(!ids.length)return;const chosen=this.template.elements.filter(x=>ids.includes(x.id));if(chosen.some(x=>x.locked)){this.toast.error('Desbloquea los elementos bloqueados antes de eliminar la selección.');return;}const remaining=this.template.elements.filter(x=>!ids.includes(x.id)),required=['issuerName','issuerRuc','documentNumber','issueDate','total'];if((chosen.some(x=>x.type==='table')&&!remaining.some(x=>x.type==='table'))||(chosen.some(x=>x.type==='qr')&&!remaining.some(x=>x.type==='qr'))||chosen.some(x=>x.type==='field'&&required.includes(x.field??'')&&!remaining.some(y=>y.type==='field'&&y.field===x.field))){this.toast.error('La selección eliminaría la última tabla, el último QR o un campo tributario obligatorio.');return;}this.commitHistory();this.template.elements=remaining;this.deselect();}
   duplicateSelected(): void {
     const item = this.selected;
     if (!item) return;
@@ -449,12 +442,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   @HostListener('document:pointermove', ['$event'])
   moveDrag(event: PointerEvent): void {
-    if (this.marquee) {
-      const rect=this.canvas?.nativeElement.getBoundingClientRect(); if(!rect)return; const scale=rect.width/this.template.page.width||this.zoom;
-      const x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale)); const y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));
-      this.marquee={...this.marquee,x:Math.min(x,this.marquee.startX),y:Math.min(y,this.marquee.startY),width:Math.abs(x-this.marquee.startX),height:Math.abs(y-this.marquee.startY)};
-      const box=this.marquee; this.selectedIds=this.template.elements.filter(e=>e.x<box.x+box.width&&e.x+e.width>box.x&&e.y<box.y+box.height&&e.y+e.height>box.y).map(e=>e.id); this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:null; return;
-    }
+    if(this.childDrag){const parent=this.template.elements.find(x=>x.id===this.childDrag!.parentId),child=parent?.children?.find(x=>x.id===this.childDrag!.childId);if(child){const dx=(event.clientX-this.childDrag.pointerX)/this.childDrag.scale,dy=(event.clientY-this.childDrag.pointerY)/this.childDrag.scale;child.x=Math.max(0,Math.min((parent?.width??0)-child.width,this.childDrag.originX+dx));child.y=Math.max(0,Math.min((parent?.height??0)-child.height,this.childDrag.originY+dy));}return;}
+    if(this.marquee){let rect=this.canvas?.nativeElement.getBoundingClientRect();if(!rect)return;const area=this.canvas.nativeElement.closest('.canvas-area') as HTMLElement|null,edge=44,speed=18;if(area){const r=area.getBoundingClientRect();if(event.clientY>r.bottom-edge)area.scrollTop+=speed;else if(event.clientY<r.top+edge)area.scrollTop-=speed;if(event.clientX>r.right-edge)area.scrollLeft+=speed;else if(event.clientX<r.left+edge)area.scrollLeft-=speed;rect=this.canvas.nativeElement.getBoundingClientRect();}const scale=rect.width/this.template.page.width||this.zoom,x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale)),y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));this.marquee={...this.marquee,x:Math.min(x,this.marquee.startX),y:Math.min(y,this.marquee.startY),width:Math.abs(x-this.marquee.startX),height:Math.abs(y-this.marquee.startY)};this.marqueePulse={x,y};const box=this.marquee;this.selectedIds=this.template.elements.filter(e=>!e.hidden&&!e.locked&&e.x<box.x+box.width&&e.x+e.width>box.x&&e.y<box.y+box.height&&e.y+e.height>box.y).map(e=>e.id);this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:null;return;}
     if (!this.drag) return;
     const item = this.template.elements.find(x => x.id === this.drag!.id); if (!item) return;
     const dx = (event.clientX - this.drag.pointerX) / this.dragScale;
@@ -492,7 +481,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     item.y = Math.max(0, Math.min(this.template.page.height - item.height, y));
   }
   @HostListener('document:pointerup')
-  endDrag(): void { this.drag = undefined; this.groupDragOrigins=[]; this.marquee=null; this.guides = []; }
+  endDrag():void{this.drag=undefined;this.childDrag=undefined;this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
   private snapPosition(item: PrintElement, x: number, y: number): {x:number;y:number;guides:{axis:'x'|'y';position:number}[]} {
     const threshold = 7, guides: {axis:'x'|'y';position:number}[] = [];
     const xs = [0, 397, 794, ...this.template.elements.filter(e=>e.id!==item.id).flatMap(e=>[e.x,e.x+e.width/2,e.x+e.width])];
@@ -523,12 +512,12 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     const key = event.key.toLowerCase();
     const modifier = event.ctrlKey || event.metaKey;
     if (modifier && event.altKey && key === 'd') { event.preventDefault(); this.deselect(); this.showShortcutFeedback('Selección cancelada'); return; }
-    if (modifier && (key === 'n' || key === 'k')) {
+    if (modifier && (key === 'n' || key === 'k' || key === 'u')) {
       if (!this.selected || (isEditingText && !['input','textarea'].includes(target?.tagName.toLowerCase() ?? ''))) return;
       event.preventDefault();
-      const format = key === 'n' ? 'bold' : 'italic';
+      const format = key === 'n' ? 'bold' : key === 'k' ? 'italic' : 'underline';
       this.toggleFormat(format);
-      this.showShortcutFeedback(format === 'bold' ? 'Negrita aplicada' : 'Cursiva aplicada');
+      this.showShortcutFeedback(format === 'bold' ? 'Negrita aplicada' : format === 'italic' ? 'Cursiva aplicada' : 'Subrayado aplicado');
       return;
     }
     if (isEditingText) return;
@@ -541,12 +530,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
       else if (key === 'v' && this.clipboardElement) { this.pasteClipboard(); this.showShortcutFeedback('Elemento pegado'); }
       return;
     }
-    if ((key === 'delete' || key === 'backspace') && this.selected) {
-      event.preventDefault();
-      const before = this.template.elements.length;
-      this.removeSelected();
-      if (this.template.elements.length < before) this.showShortcutFeedback('Elemento eliminado');
-    }
+    if ((key === 'delete' || key === 'backspace') && this.selectedIds.length) {event.preventDefault();const before=this.template.elements.length;this.removeSelected();if(this.template.elements.length<before)this.showShortcutFeedback(`${before-this.template.elements.length} elemento(s) eliminado(s)`);}
   }
   private showShortcutFeedback(message: string): void {
     this.shortcutFeedback = message;
@@ -677,7 +661,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   trackById(_: number, item: PrintElement): string { return item.id; }
   displayField(field?: string): string { const labels:Record<string,string>={issuerName:'razón social',issuerRuc:'RUC',issuerAddress:'dirección del emisor',customerName:'nombre del cliente',customerDocument:'documento del cliente',documentNumber:'número de factura',issueDate:'fecha de emisión',currency:'moneda',subtotal:'subtotal',tax:'IGV',total:'total',amountInWords:'importe en letras'};return `[${labels[field??'']??field??'dato'}]`; }
-  toggleFormat(format: 'bold' | 'italic'): void {
+  toggleFormat(format: 'bold' | 'italic' | 'underline'): void {
     const item = this.selected; if (!item) return;
     this.commitHistory();
     item[format] = !item[format];
