@@ -333,3 +333,39 @@ body {
     transform: translate(var(--sx), var(--sy)) scale(1.1);
   }
 }
+
+/* Print mode for document templates: keep only the A4 sheet, never the app shell. */
+@media print {
+  body.omni-document-printing {
+    background: #fff !important;
+    color: #202938 !important;
+  }
+  body.omni-document-printing app-main-layout,
+  body.omni-document-printing app-main-layout .sidenav-container,
+  body.omni-document-printing app-main-layout mat-sidenav-content {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    background: #fff !important;
+  }
+  body.omni-document-printing app-main-layout .sidenav,
+  body.omni-document-printing app-main-layout .top-toolbar {
+    display: none !important;
+  }
+  body.omni-document-printing app-main-layout .main-content,
+  body.omni-document-printing app-main-layout .route-transition-host {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+}
