@@ -180,21 +180,24 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     const dy = (event.clientY - this.drag.pointerY) / this.dragScale;
     if (this.drag.mode === 'resize') {
       const handle = this.drag.handle ?? 'se';
+      const minWidth = 18;
+      const minHeight = item.type === 'line' ? 2 : 12;
+      const maxQrSize = item.type === 'qr' ? 227 : Number.POSITIVE_INFINITY;
+      const right = this.drag.originX + this.drag.originWidth;
+      const bottom = this.drag.originY + this.drag.originHeight;
       let x = this.drag.originX, y = this.drag.originY;
       let width = this.drag.originWidth, height = this.drag.originHeight;
-      if (handle.includes('e')) width += dx;
-      if (handle.includes('s')) height += dy;
-      if (handle.includes('w')) { x += dx; width -= dx; }
-      if (handle.includes('n')) { y += dy; height -= dy; }
-      if (x < 0) { width += x; x = 0; }
-      if (y < 0) { height += y; y = 0; }
-      x = Math.min(x, this.template.page.width - 18);
-      y = Math.min(y, this.template.page.height - 12);
-      const maxWidth = item.type === 'qr' ? Math.min(227, this.template.page.width - x) : this.template.page.width - x;
-      const maxHeight = item.type === 'qr' ? Math.min(227, this.template.page.height - y) : this.template.page.height - y;
-      width = Math.max(18, Math.min(maxWidth, width));
-      height = Math.max(item.type === 'line' ? 2 : 12, Math.min(maxHeight, height));
-      item.x = Math.max(0, x); item.y = Math.max(0, y); item.width = width; item.height = height;
+      if (handle.includes('e')) width = Math.max(minWidth, Math.min(Math.min(maxQrSize, this.template.page.width - x), this.drag.originWidth + dx));
+      if (handle.includes('w')) {
+        width = Math.max(minWidth, Math.min(Math.min(maxQrSize, right), this.drag.originWidth - dx));
+        x = right - width;
+      }
+      if (handle.includes('s')) height = Math.max(minHeight, Math.min(Math.min(maxQrSize, this.template.page.height - y), this.drag.originHeight + dy));
+      if (handle.includes('n')) {
+        height = Math.max(minHeight, Math.min(Math.min(maxQrSize, bottom), this.drag.originHeight - dy));
+        y = bottom - height;
+      }
+      item.x = x; item.y = y; item.width = width; item.height = height;
       this.guides = [];
       return;
     }
