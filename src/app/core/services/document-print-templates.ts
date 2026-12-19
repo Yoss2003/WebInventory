@@ -21,10 +21,16 @@ export interface DocumentPrintData { documentType: PrintDocumentType; documentNu
 export interface PrintTemplateResponse {
   documentType: PrintDocumentType; templateJson: string; version: number; updatedAtUtc: string;
 }
+export interface CompanyDocumentDesign {
+  id: number; name: string; invoiceTemplateJson: string; receiptTemplateJson: string;
+  isActiveForInvoice: boolean; isActiveForReceipt: boolean; version: number;
+  createdAtUtc: string; updatedAtUtc: string;
+}
 @Injectable({ providedIn: 'root' })
 export class DocumentPrintTemplateService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_URL}/document-print-templates`;
+  private readonly designsUrl = `${API_URL}/company-document-designs`;
   get(type: PrintDocumentType): Observable<PrintTemplateResponse> {
     return this.http.get<PrintTemplateResponse>(`${this.url}/${type}`);
   }
@@ -35,5 +41,27 @@ export class DocumentPrintTemplateService {
     return this.http.put<PrintTemplateResponse>(`${this.url}/${type}`, {
       templateJson: JSON.stringify(template), expectedVersion
     });
+  }
+  getCompanyDesigns(): Observable<CompanyDocumentDesign[]> {
+    return this.http.get<CompanyDocumentDesign[]>(this.designsUrl);
+  }
+  saveCompanyDesign(designId: number, request: {
+    name: string; invoiceTemplateJson: string; receiptTemplateJson: string; expectedVersion: number;
+  }): Observable<CompanyDocumentDesign> {
+    return designId > 0
+      ? this.http.put<CompanyDocumentDesign>(`${this.designsUrl}/${designId}`, request)
+      : this.http.post<CompanyDocumentDesign>(this.designsUrl, request);
+  }
+  deleteCompanyDesign(designId: number): Observable<void> {
+    return this.http.delete<void>(`${this.designsUrl}/${designId}`);
+  }
+  setActiveCompanyDesign(designId: number, type: PrintDocumentType): Observable<CompanyDocumentDesign> {
+    return this.http.put<CompanyDocumentDesign>(`${this.designsUrl}/${designId}/active/${type}`, {});
+  }
+  analyzeDesignImage(image: File, type: PrintDocumentType): Observable<{ templateJson: string }> {
+    const form = new FormData();
+    form.append('image', image);
+    form.append('documentType', type);
+    return this.http.post<{ templateJson: string }>(`${this.designsUrl}/analyze`, form);
   }
 }
