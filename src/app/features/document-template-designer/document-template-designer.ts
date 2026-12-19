@@ -1,10 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Component, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 import { UiSelectComponent } from '../../shared/ui/components/ui-select/ui-select.component';
+import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
+import { InvInfoTooltipDirective } from '../../shared/ui/directives/inv-info-tooltip.directive';
 import { AuthService } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
 import { ToastService } from '../../shared/toast/toast.service';
@@ -13,7 +16,7 @@ import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTem
 @Component({
   selector: 'app-document-template-designer',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, UiButtonDirective, UiControlDirective, UiSelectComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, UiPageHeadingComponent, UiButtonDirective, UiControlDirective, UiSelectComponent],
   templateUrl: './document-template-designer.html',
   styleUrl: './document-template-designer.scss'
 })
@@ -23,7 +26,6 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly companies = inject(CompanyPublicService);
   companyLogoUrl: string | null = null;
-  showHelp = false;
   private clipboardElement: PrintElement | null = null;
   @ViewChild('canvas') canvas?: ElementRef<HTMLElement>;
   documentType: PrintDocumentType = '01';
@@ -40,6 +42,16 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   private drag?: { id: string; pointerX: number; pointerY: number; originX: number; originY: number; originWidth: number; originHeight: number; mode: 'move' | 'resize'; handle?: string };
   private history: PrintTemplate[] = [];
   private future: PrintTemplate[] = [];
+  readonly fontFamilyOptions = [
+    { value: 'Arial, sans-serif', label: 'Arial' },
+    { value: 'Helvetica, sans-serif', label: 'Helvetica' },
+    { value: 'Verdana, sans-serif', label: 'Verdana' },
+    { value: 'Tahoma, sans-serif', label: 'Tahoma' },
+    { value: 'Trebuchet MS, sans-serif', label: 'Trebuchet MS' },
+    { value: 'Georgia, serif', label: 'Georgia' },
+    { value: 'Times New Roman, serif', label: 'Times New Roman' },
+    { value: 'Courier New, monospace', label: 'Courier New' }
+  ];
   readonly tableColumnOptions = [
     { value: 'description', label: 'Descripción' }, { value: 'code', label: 'Código' },
     { value: 'quantity', label: 'Cantidad' }, { value: 'unit', label: 'Unidad' },
