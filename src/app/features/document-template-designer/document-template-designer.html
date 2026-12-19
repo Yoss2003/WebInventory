@@ -40,13 +40,14 @@
     </aside>
 
     <main class="canvas-area">
-      <div class="reference-preview" *ngIf="referenceImageUrl && showReference">
+      <div class="reference-preview" *ngIf="referenceImageUrl && showReference" [style.width.px]="referencePreviewWidth" [style.flex-basis.px]="referencePreviewWidth">
         <div class="reference-preview-header"><strong>Imagen original</strong><span>{{referenceImageName}}</span><button type="button" appUiButton="ghost" (click)="showReference=false" aria-label="Ocultar referencia">Ocultar</button><button type="button" appUiButton="ghost" (click)="clearReferenceImage()" aria-label="Quitar referencia">×</button></div>
-        <img [src]="referenceImageUrl" alt="Imagen original del comprobante" />
+        <label class="reference-width-control">Ancho de referencia <input appUiControl type="range" min="140" max="360" step="10" [(ngModel)]="referencePreviewWidth" /></label><label class="check-row"><input type="checkbox" [(ngModel)]="referenceOverlay" /> Superponer sobre la hoja</label><label *ngIf="referenceOverlay">Transparencia <input appUiControl type="range" min="0.1" max="0.8" step="0.05" [(ngModel)]="referenceOverlayOpacity" /></label><img [src]="referenceImageUrl" alt="Imagen original del comprobante" />
       </div>
       <div class="canvas-wrapper" [ngStyle]="wrapperStyle">
         <div #canvas class="document-canvas" [ngStyle]="pageStyle" (pointerdown)="startCanvasPointer($event)">
           <div class="canvas-brand-sample">PREVISUALIZACIÓN · DATOS DE EJEMPLO</div>
+          <img *ngIf="referenceImageUrl && referenceOverlay" class="reference-overlay" [src]="referenceImageUrl" [style.opacity]="referenceOverlayOpacity" alt="" />
           <div class="page-safe-area-guide" [ngStyle]="safeAreaStyle"></div>
           <div *ngFor="let element of template.elements; let elementIndex=index; trackBy: trackById"
             class="design-element" [class.selected]="isSelected(element.id)"
