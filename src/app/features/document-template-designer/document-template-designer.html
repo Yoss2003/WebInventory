@@ -26,12 +26,12 @@
         <button type="button" class="info-trigger" (click)="showHelp=!showHelp" [attr.aria-expanded]="showHelp" aria-label="Información sobre el editor" title="Información"><mat-icon>info_outline</mat-icon></button>
       </div>
       <div class="toolbox-grid">
-        <button type="button" appUiButton="secondary" (click)="addElement('text')" title="Agregar texto" aria-label="Agregar texto"><mat-icon>title</mat-icon><span>Texto</span></button>
-        <button type="button" appUiButton="secondary" (click)="addElement('field')" title="Agregar campo dinámico" aria-label="Agregar campo dinámico"><mat-icon>data_object</mat-icon><span>Campo</span></button>
-        <button type="button" appUiButton="secondary" (click)="addElement('image')" title="Agregar logotipo o imagen" aria-label="Agregar imagen"><mat-icon>image</mat-icon><span>Imagen</span></button>
-        <button type="button" appUiButton="secondary" (click)="addElement('table')" title="Agregar tabla" aria-label="Agregar tabla"><mat-icon>table_chart</mat-icon><span>Tabla</span></button>
-        <button type="button" appUiButton="secondary" (click)="addElement('line')" title="Agregar línea" aria-label="Agregar línea"><mat-icon>horizontal_rule</mat-icon><span>Línea</span></button>
-        <button type="button" appUiButton="secondary" (click)="addElement('qr')" title="Agregar código QR" aria-label="Agregar código QR"><mat-icon>qr_code_2</mat-icon><span>QR</span></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('text')" title="Agregar texto" aria-label="Agregar texto"><mat-icon>title</mat-icon></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('field')" title="Agregar campo dinámico" aria-label="Agregar campo dinámico"><mat-icon>data_object</mat-icon></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('image')" title="Agregar logotipo o imagen" aria-label="Agregar imagen"><mat-icon>image</mat-icon></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('table')" title="Agregar tabla" aria-label="Agregar tabla"><mat-icon>table_chart</mat-icon></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('line')" title="Agregar línea" aria-label="Agregar línea"><mat-icon>horizontal_rule</mat-icon></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('qr')" title="Agregar código QR" aria-label="Agregar código QR"><mat-icon>qr_code_2</mat-icon></button>
       </div>
       <div class="designer-help" *ngIf="showHelp">Arrastra los elementos en la hoja. Las guías aparecen al alinearlos con otros elementos o con el centro de la página. Usa los controladores de las esquinas y los lados para cambiar su tamaño.</div>
     </aside>
