@@ -100,8 +100,8 @@
           <app-ui-select ariaLabel="Alineación del elemento" [options]="alignOptions" [value]="item.align || 'left'" (valueChange)="item.align=$any($event)" />
         </label>
         <div class="format-tools">
-          <button type="button" appUiButton="secondary" [class.format-active]="item.bold" (click)="item.bold=!item.bold" title="Negrita (Ctrl+N)" aria-label="Negrita"><mat-icon>format_bold</mat-icon><span>Negrita</span></button>
-          <button type="button" appUiButton="secondary" [class.format-active]="item.italic" (click)="item.italic=!item.italic" title="Cursiva (Ctrl+K)" aria-label="Cursiva"><mat-icon>format_italic</mat-icon><span>Cursiva</span></button>
+          <button type="button" appUiButton="secondary" [class.format-active]="item.bold" (click)="toggleFormat('bold')" title="Negrita (Ctrl+N)" aria-label="Negrita"><mat-icon>format_bold</mat-icon><span>Negrita</span></button>
+          <button type="button" appUiButton="secondary" [class.format-active]="item.italic" (click)="toggleFormat('italic')" title="Cursiva (Ctrl+K)" aria-label="Cursiva"><mat-icon>format_italic</mat-icon><span>Cursiva</span></button>
         </div>
         <h4>Alinear en la hoja</h4>
         <div class="align-grid">
