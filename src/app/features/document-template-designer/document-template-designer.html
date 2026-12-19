@@ -23,7 +23,7 @@
     <aside class="toolbox panel">
       <div class="toolbox-heading">
         <h3>Elementos</h3>
-        <button type="button" class="info-trigger" (click)="showHelp=!showHelp" [attr.aria-expanded]="showHelp" aria-label="Información sobre el editor" title="Información"><mat-icon>info_outline</mat-icon></button>
+        <button type="button" appUiButton="ghost" class="info-trigger" (click)="showHelp=!showHelp" [attr.aria-expanded]="showHelp" aria-label="Información sobre el editor" title="Información"><mat-icon>info_outline</mat-icon></button>
       </div>
       <div class="toolbox-grid">
         <button type="button" appUiButton="secondary" (click)="addElement('text')" title="Agregar texto" aria-label="Agregar texto"><mat-icon>title</mat-icon></button>
@@ -59,7 +59,7 @@
             <div *ngIf="element.type==='qr'" class="sample-qr">QR</div>
             <div *ngIf="element.type==='line'" class="sample-line" [class]="'sample-line line-style-' + (element.lineStyle || 'solid')"></div>
             <ng-container *ngIf="selectedId===element.id">
-              <button *ngFor="let handle of ['nw','n','ne','e','se','s','sw','w']" type="button" class="resize-handle" [class]="'resize-handle resize-handle--'+handle" (pointerdown)="startResize($event,element,handle)" [attr.aria-label]="'Cambiar tamaño '+handle"></button>
+              <button *ngFor="let handle of ['nw','n','ne','e','se','s','sw','w']" type="button" appUiButton="ghost" class="resize-handle" [class]="'resize-handle resize-handle--'+handle" (pointerdown)="startResize($event,element,handle)" [attr.aria-label]="'Cambiar tamaño '+handle"></button>
             </ng-container>
           </div>
           <div *ngFor="let guide of guides" class="alignment-guide" [class.vertical]="guide.axis==='x'" [class.horizontal]="guide.axis==='y'" [ngStyle]="guide.axis==='x'?{left:guide.position+'px'}:{top:guide.position+'px'}"></div>
