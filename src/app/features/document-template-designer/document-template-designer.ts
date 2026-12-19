@@ -57,7 +57,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   marquee: { startX: number; startY: number; x: number; y: number; width: number; height: number } | null = null;
   marqueePulse:{x:number;y:number}|null=null;
   marginLockX=false; marginLockY=false; marginLockGeneral=false;
-  alignReference:'margins'|'elements'='margins'; toolboxCollapsed=false; propertiesCollapsed=false; mobileView:'canvas'|'elements'|'properties'='canvas';
+  alignReference:'margins'|'elements'='margins'; toolboxCollapsed=false; propertiesCollapsed=false; mobileView:'canvas'|'elements'|'properties'='canvas'; mobileViewportWidth=typeof window!=='undefined'?window.innerWidth:1024;
   previewWithCompanyData=false; companyPreviewData:any=null;
   referenceZoom=1;
   private childDrag?:{parentId:string;childId:string;pointerX:number;pointerY:number;originX:number;originY:number;originWidth?:number;originHeight?:number;scale:number;mode?:'move'|'resize'};
@@ -131,7 +131,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   setPageMargin(side:'top'|'right'|'bottom'|'left',value:number):void{const n=this.clampMargin(value);if(this.marginLockGeneral){this.uniformMargin=n;return;}if(side==='top'||side==='bottom'){if(this.marginLockX)this.verticalMargin=n;else this.pageMargins[side]=n;}else if(this.marginLockY)this.horizontalMargin=n;else this.pageMargins[side]=n;}
   setAlignReference(mode:'margins'|'elements',enabled:boolean):void{if(enabled)this.alignReference=mode;else if(this.alignReference===mode)this.alignReference=mode==='margins'?'elements':'margins';}
   get contentBounds() { const m=this.pageMargins; return {left:m.left,top:m.top,right:this.template.page.width-m.right,bottom:this.template.page.height-m.bottom}; }
-  private get effectiveZoom():number{if(this.isPrinting)return 1;if(typeof window==='undefined'||window.innerWidth>700)return this.zoom;const fit=Math.min(1,(window.innerWidth-40)/this.template.page.width);return fit*(this.zoom/0.72);}
+  @HostListener('window:resize') onViewportResize():void{this.mobileViewportWidth=window.innerWidth;}
+  private get effectiveZoom():number{if(this.isPrinting)return 1;if(this.mobileViewportWidth>700)return this.zoom;const fit=Math.min(1,(this.mobileViewportWidth-40)/this.template.page.width);return fit*(this.zoom/0.72);}
   get pageStyle(): Record<string, string> {
     return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.effectiveZoom})` };
   }
