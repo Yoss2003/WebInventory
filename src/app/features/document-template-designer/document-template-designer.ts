@@ -334,6 +334,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.referenceObjectUrl=URL.createObjectURL(file); this.referenceImageUrl=this.referenceObjectUrl; this.referenceImageName=file.name; this.showReference=true;
   }
   clearReferenceImage(): void { if(this.referenceObjectUrl)URL.revokeObjectURL(this.referenceObjectUrl); this.referenceObjectUrl=null; this.referenceImageUrl=null; this.referenceImageName=''; }
+  addContainerText(item:PrintElement):void { if(item.type!=='container')return;this.commitHistory();item.children??=[];item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'text',x:12,y:12+item.children.length*28,width:Math.max(40,item.width-24),height:24,text:'Nuevo texto',fontSize:12,align:'left',color:'#202938'}); }
+  removeContainerChild(item:PrintElement,childId:string):void { if(item.type!=='container')return;this.commitHistory();item.children=(item.children??[]).filter(child=>child.id!==childId); }
   addGridRow(item: PrintElement): void { if(item.type!=='grid')return; this.commitHistory(); const cols=item.cells?.[0]?.length??3; item.cells=[...(item.cells??[]),Array.from({length:cols},()=> '')]; item.height+=32; }
   addGridColumn(item: PrintElement): void { if(item.type!=='grid')return; this.commitHistory(); item.cells=(item.cells??[]).map(row=>[...row,'']); item.width+=90; }
   removeGridRow(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.slice(0,-1); item.height=Math.max(40,item.height-32); }
