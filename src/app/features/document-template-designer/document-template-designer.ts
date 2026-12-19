@@ -410,10 +410,10 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.commitHistory();
     const bounds=this.contentBounds;
     if (mode === 'left') item.x = bounds.left;
-    if (mode === 'center') item.x = (this.template.page.width - item.width) / 2;
+    if (mode === 'center') item.x = (bounds.left + bounds.right - item.width) / 2;
     if (mode === 'right') item.x = bounds.right - item.width;
     if (mode === 'top') item.y = bounds.top;
-    if (mode === 'middle') item.y = (this.template.page.height - item.height) / 2;
+    if (mode === 'middle') item.y = (bounds.top + bounds.bottom - item.height) / 2;
     if (mode === 'bottom') item.y = bounds.bottom - item.height;
     this.guides = [];
   }
