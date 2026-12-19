@@ -128,6 +128,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   setMarginLockY(v:boolean):void{this.marginLockY=v;if(v)this.horizontalMargin=this.pageMargins.left;}
   setMarginLockGeneral(v:boolean):void{this.marginLockGeneral=v;this.marginLockX=v;this.marginLockY=v;if(v)this.uniformMargin=this.pageMargins.top;}
   setPageMargin(side:'top'|'right'|'bottom'|'left',value:number):void{const n=this.clampMargin(value);if(this.marginLockGeneral){this.uniformMargin=n;return;}if(side==='top'||side==='bottom'){if(this.marginLockX)this.verticalMargin=n;else this.pageMargins[side]=n;}else if(this.marginLockY)this.horizontalMargin=n;else this.pageMargins[side]=n;}
+  setAlignReference(mode:'margins'|'elements',enabled:boolean):void{if(enabled)this.alignReference=mode;else if(this.alignReference===mode)this.alignReference=mode==='margins'?'elements':'margins';}
   get contentBounds() { const m=this.pageMargins; return {left:m.left,top:m.top,right:this.template.page.width-m.right,bottom:this.template.page.height-m.bottom}; }
   get pageStyle(): Record<string, string> {
     return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.isPrinting ? 1 : this.zoom})` };
@@ -507,6 +508,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   @HostListener('document:keydown', ['$event'])
   handleKeyboardShortcuts(event: KeyboardEvent): void {
+    if(this.loading)return;
     const target = event.target as HTMLElement | null;
     const isEditingText = !!target?.closest('input,textarea,select,app-ui-select,[contenteditable="true"]');
     const key = event.key.toLowerCase();
