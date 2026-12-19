@@ -57,7 +57,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   marquee: { startX: number; startY: number; x: number; y: number; width: number; height: number } | null = null;
   marqueePulse:{x:number;y:number}|null=null;
   marginLockX=false; marginLockY=false; marginLockGeneral=false;
-  alignReference:'margins'|'elements'='margins'; toolboxCollapsed=false; propertiesCollapsed=false;
+  alignReference:'margins'|'elements'='margins'; toolboxCollapsed=false; propertiesCollapsed=false; mobileView:'canvas'|'elements'|'properties'='canvas';
   previewWithCompanyData=false; companyPreviewData:any=null;
   referenceZoom=1;
   private childDrag?:{parentId:string;childId:string;pointerX:number;pointerY:number;originX:number;originY:number;originWidth?:number;originHeight?:number;scale:number;mode?:'move'|'resize'};
@@ -125,18 +125,19 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   get horizontalMargin():number{return this.pageMargins.left;} set horizontalMargin(v:number){const n=this.clampMargin(v);this.pageMargins.left=n;this.pageMargins.right=n;}
   get uniformMargin():number{return this.pageMargins.top;} set uniformMargin(v:number){const n=this.clampMargin(v);this.pageMargins.top=n;this.pageMargins.right=n;this.pageMargins.bottom=n;this.pageMargins.left=n;}
   private clampMargin(v:number):number{return Math.max(0,Math.min(300,Number(v)||0));}
-  setMarginLockX(v:boolean):void{this.marginLockX=v;if(v)this.verticalMargin=this.pageMargins.top;}
-  setMarginLockY(v:boolean):void{this.marginLockY=v;if(v)this.horizontalMargin=this.pageMargins.left;}
-  setMarginLockGeneral(v:boolean):void{this.marginLockGeneral=v;this.marginLockX=v;this.marginLockY=v;if(v)this.uniformMargin=this.pageMargins.top;}
+  setMarginLockX(v:boolean):void{this.marginLockX=v;if(v){this.marginLockY=false;this.marginLockGeneral=false;this.verticalMargin=this.pageMargins.top;}}
+  setMarginLockY(v:boolean):void{this.marginLockY=v;if(v){this.marginLockX=false;this.marginLockGeneral=false;this.horizontalMargin=this.pageMargins.left;}}
+  setMarginLockGeneral(v:boolean):void{this.marginLockGeneral=v;if(v){this.marginLockX=false;this.marginLockY=false;this.uniformMargin=this.pageMargins.top;}}
   setPageMargin(side:'top'|'right'|'bottom'|'left',value:number):void{const n=this.clampMargin(value);if(this.marginLockGeneral){this.uniformMargin=n;return;}if(side==='top'||side==='bottom'){if(this.marginLockX)this.verticalMargin=n;else this.pageMargins[side]=n;}else if(this.marginLockY)this.horizontalMargin=n;else this.pageMargins[side]=n;}
   setAlignReference(mode:'margins'|'elements',enabled:boolean):void{if(enabled)this.alignReference=mode;else if(this.alignReference===mode)this.alignReference=mode==='margins'?'elements':'margins';}
   get contentBounds() { const m=this.pageMargins; return {left:m.left,top:m.top,right:this.template.page.width-m.right,bottom:this.template.page.height-m.bottom}; }
+  private get effectiveZoom():number{if(this.isPrinting)return 1;if(typeof window==='undefined'||window.innerWidth>700)return this.zoom;const fit=Math.min(1,(window.innerWidth-40)/this.template.page.width);return fit*(this.zoom/0.72);}
   get pageStyle(): Record<string, string> {
-    return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.isPrinting ? 1 : this.zoom})` };
+    return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.effectiveZoom})` };
   }
   get safeAreaStyle():Record<string,string>{const b=this.contentBounds;return {left:`${b.left}px`,top:`${b.top}px`,width:`${b.right-b.left}px`,height:`${b.bottom-b.top}px`};}
   get wrapperStyle(): Record<string, string> {
-    return { width: `${this.template.page.width * (this.isPrinting ? 1 : this.zoom)}px`, height: `${this.template.page.height * (this.isPrinting ? 1 : this.zoom)}px` };
+    return { width: `${this.template.page.width * this.effectiveZoom}px`, height: `${this.template.page.height * this.effectiveZoom}px` };
   }
   ngOnInit(): void {
     const roleId = this.auth.getSession()?.roleId;
