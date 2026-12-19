@@ -240,3 +240,5 @@
 .page-safe-area-guide{position:absolute;z-index:0;box-sizing:border-box;border:1px dashed #93a3b8;pointer-events:none;opacity:.55}
 
 .reference-width-control{display:flex;align-items:center;gap:8px;padding:4px 2px;color:var(--inv-muted-strong);font-size:10px}.reference-width-control input{flex:1;min-width:0}.reference-overlay{position:absolute;z-index:9999;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+
+.container-child img{display:block;width:100%;height:100%}.container-child .sample-line{position:relative;width:100%;height:100%}
