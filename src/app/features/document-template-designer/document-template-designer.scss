@@ -218,7 +218,7 @@
 
 /* Advanced A4 layout controls */
 .reference-upload{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.reference-preview{position:relative;flex:0 0 210px;max-width:210px;max-height:calc(100% - 20px);overflow:auto;padding:8px;border:1px solid var(--inv-border);border-radius:9px;background:var(--inv-panel);align-self:flex-start}
+ .reference-preview{position:relative;flex:0 0 auto;max-width:360px;min-width:140px;max-height:calc(100% - 20px);overflow:auto;padding:8px;border:1px solid var(--inv-border);border-radius:9px;background:var(--inv-panel);align-self:flex-start}
 .reference-preview-header{position:sticky;top:0;display:flex;align-items:center;gap:5px;padding:4px;background:var(--inv-panel);font-size:10px;z-index:2}
 .reference-preview-header strong{white-space:nowrap}.reference-preview-header span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:var(--inv-muted)}
 .reference-preview-header button{min-width:24px;padding:3px}.reference-preview img{display:block;width:100%;height:auto;object-fit:contain}
@@ -238,3 +238,5 @@
 .layer-list{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}.layer-row{display:grid;grid-template-columns:minmax(0,1fr) 25px 25px 25px 25px;align-items:center;gap:2px;padding:3px;border:1px solid var(--inv-border);border-radius:7px;background:var(--inv-panel-raised)}.layer-row button{min-width:24px;min-height:26px;padding:2px;font-size:11px}.layer-name{display:flex;flex-direction:column;align-items:flex-start;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.layer-name small{font-size:9px;color:var(--inv-muted)}.layer-name.active{color:var(--inv-brand);font-weight:700}.reference-upload{white-space:nowrap}
 
 .page-safe-area-guide{position:absolute;z-index:0;box-sizing:border-box;border:1px dashed #93a3b8;pointer-events:none;opacity:.55}
+
+.reference-width-control{display:flex;align-items:center;gap:8px;padding:4px 2px;color:var(--inv-muted-strong);font-size:10px}.reference-width-control input{flex:1;min-width:0}.reference-overlay{position:absolute;z-index:9999;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
