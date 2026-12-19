@@ -305,7 +305,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   addElement(type: PrintElement['type']): void {
     this.commitHistory();
     const id = `element-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-    const element: PrintElement = { id, type, x: 80, y: 320 + this.template.elements.length * 12,
+    const element: PrintElement = { id, type, name: type==='grid'?'Tabla vacía':type==='container'?'Contenedor':type==='field'?'Campo dinámico':type==='text'?'Texto':type==='table'?'Tabla de productos':type==='image'?'Imagen':type==='qr'?'Código QR':'Línea', x: 80, y: 320 + this.template.elements.length * 12,
       width: type === 'line' ? 500 : type === 'qr' ? 100 : type === 'grid' ? 360 : type === 'container' ? 320 : 260, height: type === 'line' ? 2 : type === 'qr' ? 100 : type === 'table' ? 180 : type === 'grid' ? 150 : type === 'container' ? 180 : 32,
       text: type === 'text' ? 'Nuevo texto' : type === 'table' ? 'Detalle de productos' : undefined,
       field: type === 'field' ? 'documentNumber' : undefined, fontSize: 12, align: 'left', color: '#202938',
@@ -318,6 +318,9 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.selectedId = id; this.selectedIds = [id];
   }
   select(element: PrintElement): void { this.selectedId = element.id; if(this.selectedIds.length<=1 || !this.selectedIds.includes(element.id))this.selectedIds=[element.id]; }
+  moveLayer(item:PrintElement,direction:'up'|'down'|'front'|'back'):void { const index=this.template.elements.findIndex(x=>x.id===item.id);if(index<0)return;this.commitHistory();const target=direction==='front'?this.template.elements.length-1:direction==='back'?0:direction==='up'?Math.min(this.template.elements.length-1,index+1):Math.max(0,index-1);if(target===index)return;this.template.elements.splice(index,1);this.template.elements.splice(target,0,item); }
+  toggleLayerLock(item:PrintElement):void { this.commitHistory();item.locked=!item.locked; }
+  toggleLayerVisibility(item:PrintElement):void { this.commitHistory();item.hidden=!item.hidden;if(item.hidden&&this.selectedIds.includes(item.id))this.deselect(); }
   deselect(): void { this.selectedId = null; this.selectedIds = []; this.marquee = null; }
   startCanvasPointer(event: PointerEvent): void {
     if ((event.target as HTMLElement).closest('.design-element')) return;
@@ -374,6 +377,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     if (!this.selectedId) return;
     const item = this.selected;
     if (!item) return;
+    if(item.locked){this.toast.error('Desbloquea el elemento antes de eliminarlo.');return;}
     const remaining = this.template.elements.filter(element => element.id !== item.id);
     const requiredFields = ['issuerName', 'issuerRuc', 'documentNumber', 'issueDate', 'total'];
     const removesLastTable = item.type === 'table' && !remaining.some(element => element.type === 'table');
@@ -391,6 +395,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   duplicateSelected(): void {
     const item = this.selected;
     if (!item) return;
+    if(item.locked){this.toast.error('Desbloquea el elemento antes de duplicarlo.');return;}
     this.commitHistory();
     const copy = { ...item, id: `element-${Date.now()}`, x: Math.min(item.x + 18, 794 - item.width), y: Math.min(item.y + 18, 1123 - item.height) };
     this.template.elements = [...this.template.elements, copy]; this.selectedId = copy.id;
@@ -408,6 +413,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.guides = [];
   }
   startDrag(event: PointerEvent, item: PrintElement): void {
+    if(item.locked){this.select(item);return;}
     if ((event.target as HTMLElement).closest('input,button,select,textarea')) return;
     event.preventDefault(); event.stopPropagation(); this.commitHistory();
     if(!this.selectedIds.includes(item.id)){this.selectedIds=[item.id];this.selectedId=item.id;}
