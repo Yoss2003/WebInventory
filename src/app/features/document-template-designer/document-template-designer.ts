@@ -359,6 +359,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   alignGridCell(item: PrintElement,row:number,col:number,align:'left'|'center'|'right'): void { item.cellAlignments??=[]; item.cellAlignments[row]??=[]; item.cellAlignments[row][col]=align; }
   distribute(mode:'horizontal'|'vertical'): void {
     const items=this.selectedElements; if(items.length<3)return;
+    if(items.some(item=>item.locked)){this.toast.error('Desbloquea los elementos antes de distribuirlos.');return;}
     this.commitHistory(); const horizontal=mode==='horizontal'; const sorted=[...items].sort((a,b)=>(horizontal?a.x-b.x:a.y-b.y));
     const bounds=this.contentBounds; const start=horizontal?bounds.left:bounds.top; const end=horizontal?bounds.right:bounds.bottom;
     const total=sorted.reduce((sum,item)=>sum+(horizontal?item.width:item.height),0); const gap=(end-start-total)/(sorted.length-1);
@@ -372,7 +373,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     for(const item of sorted){if(horizontal)item.x+=shift;else item.y+=shift;}
   }
   alignSelection(mode:'left'|'center'|'right'|'top'|'middle'|'bottom'): void {
-    const items=this.selectedElements;if(!items.length)return;this.commitHistory();const b=this.contentBounds;
+    const items=this.selectedElements;if(!items.length)return;if(items.some(item=>item.locked)){this.toast.error('Desbloquea los elementos antes de alinearlos.');return;}this.commitHistory();const b=this.contentBounds;
     const minX=Math.min(...items.map(x=>x.x)),maxX=Math.max(...items.map(x=>x.x+x.width));
     const minY=Math.min(...items.map(x=>x.y)),maxY=Math.max(...items.map(x=>x.y+x.height));
     for(const item of items){if(mode==='left')item.x+=b.left-minX;if(mode==='right')item.x+=b.right-maxX;if(mode==='center')item.x+=(b.left+b.right-minX-maxX)/2;if(mode==='top')item.y+=b.top-minY;if(mode==='bottom')item.y+=b.bottom-maxY;if(mode==='middle')item.y+=(b.top+b.bottom-minY-maxY)/2;}
@@ -401,7 +402,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     if (!item) return;
     if(item.locked){this.toast.error('Desbloquea el elemento antes de duplicarlo.');return;}
     this.commitHistory();
-    const copy = { ...item, id: `element-${Date.now()}`, x: Math.min(item.x + 18, 794 - item.width), y: Math.min(item.y + 18, 1123 - item.height) };
+    const copy = { ...item, id: `element-${Date.now()}`, name: `${item.name || item.type} (copia)`, locked:false, x: Math.min(item.x + 18, 794 - item.width), y: Math.min(item.y + 18, 1123 - item.height) };
     this.template.elements = [...this.template.elements, copy]; this.selectedId = copy.id;
   }
   align(mode: 'left'|'center'|'right'|'top'|'middle'|'bottom'): void {
