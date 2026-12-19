@@ -51,6 +51,7 @@ export class DocumentPrintPreviewComponent implements OnInit, OnDestroy {
   }
 
   showOnPage(element: PrintElement, pageIndex: number): boolean {
+    if (element.hidden) return false;
     if (pageIndex === this.pageCount - 1) return true;
     if (element.type === 'qr' || element.id === 'printedLegend') return false;
     return !(element.type === 'field' && ['subtotal', 'tax', 'total', 'amountInWords'].includes(element.field ?? ''));
