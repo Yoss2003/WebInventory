@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Component, ElementRef, HostListener, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
@@ -21,7 +21,7 @@ import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTem
   templateUrl: './document-template-designer.html',
   styleUrl: './document-template-designer.scss'
 })
-export class DocumentTemplateDesignerComponent implements OnInit {
+export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   private readonly api = inject(DocumentPrintTemplateService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
@@ -52,6 +52,17 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   zoom = 0.72;
   isPrinting = false;
   guides: { axis: 'x' | 'y'; position: number }[] = [];
+  selectedIds: string[] = [];
+  marquee: { startX: number; startY: number; x: number; y: number; width: number; height: number } | null = null;
+  referenceImageUrl: string | null = null;
+  referenceImageName = '';
+  activeGridCell: {id:string;row:number;col:number} | null = null;
+  showReference = true;
+  referenceOverlay = false;
+  referenceOverlayOpacity = 0.35;
+  referencePreviewWidth = 230;
+  private referenceObjectUrl: string | null = null;
+  private groupDragOrigins: { id: string; x: number; y: number }[] = [];
   private drag?: { id: string; pointerX: number; pointerY: number; originX: number; originY: number; originWidth: number; originHeight: number; mode: 'move' | 'resize'; handle?: string };
   private history: PrintTemplate[] = [];
   private future: PrintTemplate[] = [];
@@ -100,9 +111,14 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     { value: 'amountInWords', label: 'Importe en letras' }
   ];
   get selected(): PrintElement | undefined { return this.template.elements.find(x => x.id === this.selectedId); }
+  get selectedElements(): PrintElement[] { return this.template.elements.filter(x => this.selectedIds.includes(x.id)); }
+  isSelected(id: string): boolean { return this.selectedIds.includes(id); }
+  get pageMargins() { return this.template.page.margins ?? (this.template.page.margins={top:24,right:24,bottom:24,left:24}); }
+  get contentBounds() { const m=this.pageMargins; return {left:m.left,top:m.top,right:this.template.page.width-m.right,bottom:this.template.page.height-m.bottom}; }
   get pageStyle(): Record<string, string> {
     return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.isPrinting ? 1 : this.zoom})` };
   }
+  get safeAreaStyle():Record<string,string>{const b=this.contentBounds;return {left:`${b.left}px`,top:`${b.top}px`,width:`${b.right-b.left}px`,height:`${b.bottom-b.top}px`};}
   get wrapperStyle(): Record<string, string> {
     return { width: `${this.template.page.width * (this.isPrinting ? 1 : this.zoom)}px`, height: `${this.template.page.height * (this.isPrinting ? 1 : this.zoom)}px` };
   }
@@ -154,10 +170,10 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     });
   }
   private applyLoadedTemplate(json: string): void {
-    try { this.template = JSON.parse(json) as PrintTemplate; }
+    try { this.template = JSON.parse(json) as PrintTemplate; this.template.page.margins ??= {top:24,right:24,bottom:24,left:24}; }
     catch { this.template = this.defaultTemplate(this.documentType); this.toast.error('La plantilla guardada no se pudo interpretar.'); }
     this.savedTemplateJson = JSON.stringify(this.template);
-    this.history = []; this.future = []; this.selectedId = null; this.activePresetId = ''; this.loading = false;
+    this.history = []; this.future = []; this.selectedId = null; this.selectedIds = []; this.activePresetId = ''; this.loading = false;
   }
   openDesigns(): void {
     if (!this.designsModal) return;
@@ -249,6 +265,8 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       this.toast.error('Selecciona una imagen JPG, PNG o WEBP de máximo 10 MB.'); return;
     }
     this.analyzingImage = true;
+    if(this.referenceObjectUrl)URL.revokeObjectURL(this.referenceObjectUrl);
+    this.referenceObjectUrl=URL.createObjectURL(file);this.referenceImageUrl=this.referenceObjectUrl;this.referenceImageName=file.name;this.showReference=true;
     this.api.analyzeDesignImage(file, this.documentType).subscribe({
       next: result => {
         try {
@@ -256,13 +274,13 @@ export class DocumentTemplateDesignerComponent implements OnInit {
           if (!parsed.page || !Array.isArray(parsed.elements) || parsed.elements.length === 0) throw new Error('invalid');
           // Replace the current composition atomically; do not append AI elements to the loaded preset.
           this.template = {
-            page: { width: 794, height: 1123, unit: 'px', format: 'A4' },
+            page: { width: 794, height: 1123, unit: 'px', format: 'A4', margins: {top:24,right:24,bottom:24,left:24} },
             elements: parsed.elements.map(element => ({ ...element }))
           };
           this.savedTemplateJson = '';
           this.history = [];
           this.future = [];
-          this.selectedId = null;
+          this.selectedId = null; this.selectedIds=[];
           this.activePresetId = '';
           this.guides = [];
           this.drag = undefined;
@@ -291,21 +309,86 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   addElement(type: PrintElement['type']): void {
     this.commitHistory();
     const id = `element-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-    const element: PrintElement = { id, type, x: 80, y: 320 + this.template.elements.length * 12,
-      width: type === 'line' ? 500 : type === 'qr' ? 100 : 260, height: type === 'line' ? 2 : type === 'qr' ? 100 : type === 'table' ? 180 : 32,
+    const element: PrintElement = { id, type, name: type==='grid'?'Tabla vacía':type==='container'?'Contenedor':type==='field'?'Campo dinámico':type==='text'?'Texto':type==='table'?'Tabla de productos':type==='image'?'Imagen':type==='qr'?'Código QR':'Línea', x: 80, y: 320 + this.template.elements.length * 12,
+      width: type === 'line' ? 500 : type === 'qr' ? 100 : type === 'grid' ? 360 : type === 'container' ? 320 : 260, height: type === 'line' ? 2 : type === 'qr' ? 100 : type === 'table' ? 180 : type === 'grid' ? 150 : type === 'container' ? 180 : 32,
       text: type === 'text' ? 'Nuevo texto' : type === 'table' ? 'Detalle de productos' : undefined,
       field: type === 'field' ? 'documentNumber' : undefined, fontSize: 12, align: 'left', color: '#202938',
       ...(type === 'image' ? { useCompanyLogo: true } : {}),
       ...(type === 'line' ? { lineStyle: 'solid' as const } : {}),
-      ...(type === 'table' ? { tableStyle: 'classic' as const, tableColumns: ['description','quantity','unit','unitPrice','total'] } : {}) };
+      ...(type === 'table' ? { tableStyle: 'classic' as const, tableColumns: ['description','quantity','unit','unitPrice','total'] } : {}),
+      ...(type === 'grid' ? { cells: Array.from({length:3},()=>Array.from({length:3},()=>'')), borderColor:'#9aa4b2', borderWidth:1, borderStyle:'solid' as const, padding:6 } : {}),
+      ...(type === 'container' ? { children: [], background:'#f7f9fb', borderColor:'#cbd5e1', borderWidth:1, borderRadius:8, borderStyle:'solid' as const, padding:12, rowGap:8 } : {}) };
     this.template.elements = [...this.template.elements, element];
-    this.selectedId = id;
+    this.selectedId = id; this.selectedIds = [id];
   }
-  select(element: PrintElement): void { this.selectedId = element.id; }
+  select(element: PrintElement): void { this.selectedId = element.id; if(this.selectedIds.length<=1 || !this.selectedIds.includes(element.id))this.selectedIds=[element.id]; }
+  moveLayer(item:PrintElement,direction:'up'|'down'|'front'|'back'):void { const index=this.template.elements.findIndex(x=>x.id===item.id);if(index<0)return;this.commitHistory();const target=direction==='front'?this.template.elements.length-1:direction==='back'?0:direction==='up'?Math.min(this.template.elements.length-1,index+1):Math.max(0,index-1);if(target===index)return;this.template.elements.splice(index,1);this.template.elements.splice(target,0,item); }
+  toggleLayerLock(item:PrintElement):void { this.commitHistory();item.locked=!item.locked; }
+  toggleLayerVisibility(item:PrintElement):void { this.commitHistory();item.hidden=!item.hidden;if(item.hidden&&this.selectedIds.includes(item.id))this.deselect(); }
+  deselect(): void { this.selectedId = null; this.selectedIds = []; this.marquee = null; }
+  startCanvasPointer(event: PointerEvent): void {
+    if ((event.target as HTMLElement).closest('.design-element')) return;
+    event.preventDefault(); this.deselect();
+    const rect=this.canvas?.nativeElement.getBoundingClientRect(); if(!rect)return;
+    const scale=rect.width/this.template.page.width || this.zoom;
+    const x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale));
+    const y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));
+    this.marquee={startX:x,startY:y,x,y,width:0,height:0};
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  }
+  onReferenceImageSelected(event: Event): void {
+    const input=event.target as HTMLInputElement; const file=input.files?.[0]; input.value='';
+    if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size>10*1024*1024){this.toast.error('Selecciona JPG, PNG o WEBP de máximo 10 MB.');return;}
+    if(this.referenceObjectUrl)URL.revokeObjectURL(this.referenceObjectUrl);
+    this.referenceObjectUrl=URL.createObjectURL(file); this.referenceImageUrl=this.referenceObjectUrl; this.referenceImageName=file.name; this.showReference=true;
+  }
+  clearReferenceImage(): void { if(this.referenceObjectUrl)URL.revokeObjectURL(this.referenceObjectUrl); this.referenceObjectUrl=null; this.referenceImageUrl=null; this.referenceImageName=''; }
+  addContainerText(item:PrintElement):void { if(item.type!=='container')return;item.children??=[];const y=12+item.children.length*28;if(y+24>item.height-4||item.children.length>=50){this.toast.error('Aumenta el tamaño del contenedor para agregar más contenido.');return;}this.commitHistory();item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'text',x:Math.min(12,Math.max(0,item.width-2)),y,width:Math.max(2,item.width-24),height:24,text:'Nuevo texto',fontSize:12,align:'left',color:'#202938'}); }
+  addContainerField(item:PrintElement):void { if(item.type!=='container')return;item.children??=[];const y=12+item.children.length*28;if(y+24>item.height-4||item.children.length>=50){this.toast.error('Aumenta el tamaño del contenedor para agregar más contenido.');return;}this.commitHistory();item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'field',x:Math.min(12,Math.max(0,item.width-2)),y,width:Math.max(2,item.width-24),height:24,field:'customerName',fontSize:12,align:'left',color:'#202938'}); }
+  addContainerImage(item:PrintElement):void { if(item.type!=='container')return;item.children??=[];const y=12+item.children.length*28;if(y+24>item.height-4){this.toast.error('Aumenta el tamaño del contenedor para agregar más contenido.');return;}this.commitHistory();item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'image',x:12,y,width:Math.max(2,item.width-24),height:24,objectFit:'contain'}); }
+  addContainerLine(item:PrintElement):void { if(item.type!=='container')return;item.children??=[];const y=12+item.children.length*28;if(y+2>item.height-4){this.toast.error('Aumenta el tamaño del contenedor para agregar más contenido.');return;}this.commitHistory();item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'line',x:12,y,width:Math.max(2,item.width-24),height:2,lineStyle:'solid',color:'#9aa4b2'}); }
+  removeContainerChild(item:PrintElement,childId:string):void { if(item.type!=='container')return;this.commitHistory();item.children=(item.children??[]).filter(child=>child.id!==childId); }
+  private clampContainerChildren(item:PrintElement):void { if(item.type!=='container')return;for(const child of item.children??[]){child.x=Math.max(0,Math.min(item.width-2,child.x));child.y=Math.max(0,Math.min(item.height-2,child.y));child.width=Math.max(2,Math.min(child.width,item.width-child.x));child.height=Math.max(2,Math.min(child.height,item.height-child.y));} }
+  addGridRow(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.length??0)>=30||item.y+item.height+32>this.template.page.height){this.toast.error('La tabla alcanzó el límite de filas o de espacio disponible.');return;} this.commitHistory(); const cols=item.cells?.[0]?.length??3; item.cells=[...(item.cells??[]),Array.from({length:cols},()=> '')]; item.height+=32; }
+  addGridColumn(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.[0]?.length??0)>=20||item.x+item.width+90>this.template.page.width){this.toast.error('La tabla alcanzó el límite de columnas o de espacio disponible.');return;} this.commitHistory(); item.cells=(item.cells??[]).map(row=>[...row,'']); item.width+=90; }
+  removeGridRow(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.slice(0,-1); item.height=Math.max(40,item.height-32); }
+  removeGridColumn(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.[0]?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.map(row=>row.slice(0,-1)); item.width=Math.max(60,item.width-90); }
+  gridRows(item: PrintElement): string[][] { return item.cells ?? (item.cells=[['','',''],['','',''],['','','']]); }
+  setGridCell(item:PrintElement,row:number,col:number,value:string):void { if(item.type!=='grid')return; item.cells??=[];item.cells[row]??=[];item.cells[row][col]=value; }
+  selectGridCell(item:PrintElement,row:number,col:number):void { this.activeGridCell={id:item.id,row,col}; }
+  setActiveGridCellAlign(align:'left'|'center'|'right'):void { const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();this.alignGridCell(item,active.row,active.col,align); }
+  gridCellStyle(item:PrintElement,row:number,col:number):Record<string,string>{const borders=item.cellBorders?.[row]?.[col]??{top:true,right:true,bottom:true,left:true};const width=`${item.borderWidth??1}px`;const color=item.borderColor||'#9aa4b2';const side=(enabled:boolean)=>enabled?`${width} solid ${color}`:'0 solid transparent';return {'border-top':side(borders.top),'border-right':side(borders.right),'border-bottom':side(borders.bottom),'border-left':side(borders.left),'padding':`${item.cellPadding??6}px`,'vertical-align':item.cellVerticalAlignments?.[row]?.[col]??'middle'};}
+  toggleActiveGridCellBorder(side:'top'|'right'|'bottom'|'left'):void{const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();item.cellBorders??=[];item.cellBorders[active.row]??=[];item.cellBorders[active.row][active.col]??={top:true,right:true,bottom:true,left:true};const current=item.cellBorders[active.row][active.col];current[side]=!current[side];}
+  setActiveGridCellVerticalAlign(value:'top'|'middle'|'bottom'):void{const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();item.cellVerticalAlignments??=[];item.cellVerticalAlignments[active.row]??=[];item.cellVerticalAlignments[active.row][active.col]=value;}
+  gridColumns(item: PrintElement): number[] { return Array.from({length:item.cells?.[0]?.length??3},(_,i)=>i); }
+  alignGridCell(item: PrintElement,row:number,col:number,align:'left'|'center'|'right'): void { item.cellAlignments??=[]; item.cellAlignments[row]??=[]; item.cellAlignments[row][col]=align; }
+  distribute(mode:'horizontal'|'vertical'): void {
+    const items=this.selectedElements; if(items.length<3)return;
+    if(items.some(item=>item.locked)){this.toast.error('Desbloquea los elementos antes de distribuirlos.');return;}
+    this.commitHistory(); const horizontal=mode==='horizontal'; const sorted=[...items].sort((a,b)=>(horizontal?a.x-b.x:a.y-b.y));
+    const bounds=this.contentBounds; const start=horizontal?bounds.left:bounds.top; const end=horizontal?bounds.right:bounds.bottom;
+    const total=sorted.reduce((sum,item)=>sum+(horizontal?item.width:item.height),0); const gap=(end-start-total)/(sorted.length-1);
+    if(gap<0){this.toast.error('Los elementos seleccionados no caben dentro de los márgenes configurados.');return;}
+    let cursor=start; for(const item of sorted){if(horizontal)item.x=cursor;else item.y=cursor;cursor+=(horizontal?item.width:item.height)+gap;}
+    // Keep the distribution inside the configured content area.
+    const min=horizontal?bounds.left:bounds.top,max=horizontal?bounds.right:bounds.bottom;
+    const low=horizontal?Math.min(...sorted.map(x=>x.x)):Math.min(...sorted.map(x=>x.y));
+    const high=horizontal?Math.max(...sorted.map(x=>x.x+x.width)):Math.max(...sorted.map(x=>x.y+x.height));
+    const shift=low<min?min-low:high>max?max-high:0;
+    for(const item of sorted){if(horizontal)item.x+=shift;else item.y+=shift;}
+  }
+  alignSelection(mode:'left'|'center'|'right'|'top'|'middle'|'bottom'): void {
+    const items=this.selectedElements;if(!items.length)return;if(items.some(item=>item.locked)){this.toast.error('Desbloquea los elementos antes de alinearlos.');return;}this.commitHistory();const b=this.contentBounds;
+    const minX=Math.min(...items.map(x=>x.x)),maxX=Math.max(...items.map(x=>x.x+x.width));
+    const minY=Math.min(...items.map(x=>x.y)),maxY=Math.max(...items.map(x=>x.y+x.height));
+    for(const item of items){if(mode==='left')item.x+=b.left-minX;if(mode==='right')item.x+=b.right-maxX;if(mode==='center')item.x+=(b.left+b.right-minX-maxX)/2;if(mode==='top')item.y+=b.top-minY;if(mode==='bottom')item.y+=b.bottom-maxY;if(mode==='middle')item.y+=(b.top+b.bottom-minY-maxY)/2;}
+  }
   removeSelected(): void {
     if (!this.selectedId) return;
     const item = this.selected;
     if (!item) return;
+    if(item.locked){this.toast.error('Desbloquea el elemento antes de eliminarlo.');return;}
     const remaining = this.template.elements.filter(element => element.id !== item.id);
     const requiredFields = ['issuerName', 'issuerRuc', 'documentNumber', 'issueDate', 'total'];
     const removesLastTable = item.type === 'table' && !remaining.some(element => element.type === 'table');
@@ -318,29 +401,36 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     }
     this.commitHistory();
     this.template.elements = remaining;
-    this.selectedId = null;
+    this.deselect();
   }
   duplicateSelected(): void {
     const item = this.selected;
     if (!item) return;
+    if(item.locked){this.toast.error('Desbloquea el elemento antes de duplicarlo.');return;}
     this.commitHistory();
-    const copy = { ...item, id: `element-${Date.now()}`, x: Math.min(item.x + 18, 794 - item.width), y: Math.min(item.y + 18, 1123 - item.height) };
+    const copy = { ...item, id: `element-${Date.now()}`, name: `${item.name || item.type} (copia)`, locked:false, x: Math.min(item.x + 18, 794 - item.width), y: Math.min(item.y + 18, 1123 - item.height) };
     this.template.elements = [...this.template.elements, copy]; this.selectedId = copy.id;
   }
   align(mode: 'left'|'center'|'right'|'top'|'middle'|'bottom'): void {
     const item = this.selected; if (!item) return;
+    if(item.locked){this.toast.error('Desbloquea el elemento antes de alinearlo.');return;}
     this.commitHistory();
-    if (mode === 'left') item.x = 24;
-    if (mode === 'center') item.x = (this.template.page.width - item.width) / 2;
-    if (mode === 'right') item.x = this.template.page.width - item.width - 24;
-    if (mode === 'top') item.y = 24;
-    if (mode === 'middle') item.y = (this.template.page.height - item.height) / 2;
-    if (mode === 'bottom') item.y = this.template.page.height - item.height - 24;
+    const bounds=this.contentBounds;
+    if (mode === 'left') item.x = bounds.left;
+    if (mode === 'center') item.x = (bounds.left + bounds.right - item.width) / 2;
+    if (mode === 'right') item.x = bounds.right - item.width;
+    if (mode === 'top') item.y = bounds.top;
+    if (mode === 'middle') item.y = (bounds.top + bounds.bottom - item.height) / 2;
+    if (mode === 'bottom') item.y = bounds.bottom - item.height;
     this.guides = [];
   }
   startDrag(event: PointerEvent, item: PrintElement): void {
+    if(item.locked){this.select(item);return;}
     if ((event.target as HTMLElement).closest('input,button,select,textarea')) return;
-    event.preventDefault(); event.stopPropagation(); this.commitHistory(); this.select(item);
+    event.preventDefault(); event.stopPropagation(); this.commitHistory();
+    if(!this.selectedIds.includes(item.id)){this.selectedIds=[item.id];this.selectedId=item.id;}
+    else this.selectedId=item.id;
+    this.groupDragOrigins=this.selectedElements.filter(x=>!x.locked).map(x=>({id:x.id,x:x.x,y:x.y}));
     const rect = this.canvas?.nativeElement.getBoundingClientRect();
     const scale = rect ? rect.width / this.template.page.width : this.zoom;
     this.drag = { id: item.id, pointerX: event.clientX, pointerY: event.clientY, originX: item.x, originY: item.y, originWidth: item.width, originHeight: item.height, mode: 'move' };
@@ -349,6 +439,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   private dragScale = 1;
   startResize(event: PointerEvent, item: PrintElement, handle: string): void {
+    if(item.locked)return;
     event.preventDefault(); event.stopPropagation(); this.commitHistory(); this.select(item);
     const rect = this.canvas?.nativeElement.getBoundingClientRect();
     this.dragScale = (rect ? rect.width / this.template.page.width : this.zoom) || this.zoom;
@@ -358,6 +449,12 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   @HostListener('document:pointermove', ['$event'])
   moveDrag(event: PointerEvent): void {
+    if (this.marquee) {
+      const rect=this.canvas?.nativeElement.getBoundingClientRect(); if(!rect)return; const scale=rect.width/this.template.page.width||this.zoom;
+      const x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale)); const y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));
+      this.marquee={...this.marquee,x:Math.min(x,this.marquee.startX),y:Math.min(y,this.marquee.startY),width:Math.abs(x-this.marquee.startX),height:Math.abs(y-this.marquee.startY)};
+      const box=this.marquee; this.selectedIds=this.template.elements.filter(e=>e.x<box.x+box.width&&e.x+e.width>box.x&&e.y<box.y+box.height&&e.y+e.height>box.y).map(e=>e.id); this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:null; return;
+    }
     if (!this.drag) return;
     const item = this.template.elements.find(x => x.id === this.drag!.id); if (!item) return;
     const dx = (event.clientX - this.drag.pointerX) / this.dragScale;
@@ -382,9 +479,11 @@ export class DocumentTemplateDesignerComponent implements OnInit {
         y = bottom - height;
       }
       item.x = x; item.y = y; item.width = width; item.height = height;
+      if(item.type==='container')this.clampContainerChildren(item);
       this.guides = [];
       return;
     }
+    if(this.groupDragOrigins.length>1){for(const origin of this.groupDragOrigins){const target=this.template.elements.find(x=>x.id===origin.id);if(target){target.x=Math.max(0,Math.min(this.template.page.width-target.width,origin.x+dx));target.y=Math.max(0,Math.min(this.template.page.height-target.height,origin.y+dy));}}return;}
     let x = this.drag.originX + dx;
     let y = this.drag.originY + dy;
     const snap = this.snapPosition(item, x, y);
@@ -393,7 +492,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     item.y = Math.max(0, Math.min(this.template.page.height - item.height, y));
   }
   @HostListener('document:pointerup')
-  endDrag(): void { this.drag = undefined; this.guides = []; }
+  endDrag(): void { this.drag = undefined; this.groupDragOrigins=[]; this.marquee=null; this.guides = []; }
   private snapPosition(item: PrintElement, x: number, y: number): {x:number;y:number;guides:{axis:'x'|'y';position:number}[]} {
     const threshold = 7, guides: {axis:'x'|'y';position:number}[] = [];
     const xs = [0, 397, 794, ...this.template.elements.filter(e=>e.id!==item.id).flatMap(e=>[e.x,e.x+e.width/2,e.x+e.width])];
@@ -415,7 +514,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   @HostListener('focusin', ['$event'])
   capturePropertyEdit(event: FocusEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('.properties input,.properties textarea,.properties app-ui-select')) this.commitHistory();
+    if (target?.closest('.properties input,.properties textarea,.properties app-ui-select,.editable-grid input')) this.commitHistory();
   }
   @HostListener('document:keydown', ['$event'])
   handleKeyboardShortcuts(event: KeyboardEvent): void {
@@ -423,6 +522,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     const isEditingText = !!target?.closest('input,textarea,select,app-ui-select,[contenteditable="true"]');
     const key = event.key.toLowerCase();
     const modifier = event.ctrlKey || event.metaKey;
+    if (modifier && event.altKey && key === 'd') { event.preventDefault(); this.deselect(); this.showShortcutFeedback('Selección cancelada'); return; }
     if (modifier && (key === 'n' || key === 'k')) {
       if (!this.selected || (isEditingText && !['input','textarea'].includes(target?.tagName.toLowerCase() ?? ''))) return;
       event.preventDefault();
@@ -536,7 +636,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       set('printedLegend',{x:210,y:1050,width:544,height:24,fontSize:10,color:palette.accent});
     }
     this.template = template;
-    this.selectedId = null;
+    this.selectedId = null; this.selectedIds=[];
     this.activePresetId = presetId;
     this.showShortcutFeedback('Diseño «' + (this.presetOptions.find(item => item.id === presetId)?.name ?? 'preestablecido') + '» aplicado');
   }
@@ -576,7 +676,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     requestAnimationFrame(() => window.print());
   }
   trackById(_: number, item: PrintElement): string { return item.id; }
-  displayField(field?: string): string { return this.fieldOptions.find(x=>x.value===field)?.label ?? field ?? ''; }
+  displayField(field?: string): string { const labels:Record<string,string>={issuerName:'razón social',issuerRuc:'RUC',issuerAddress:'dirección del emisor',customerName:'nombre del cliente',customerDocument:'documento del cliente',documentNumber:'número de factura',issueDate:'fecha de emisión',currency:'moneda',subtotal:'subtotal',tax:'IGV',total:'total',amountInWords:'importe en letras'};return `[${labels[field??'']??field??'dato'}]`; }
   toggleFormat(format: 'bold' | 'italic'): void {
     const item = this.selected; if (!item) return;
     this.commitHistory();
@@ -598,9 +698,10 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   onCompanyLogoToggle(item: PrintElement, checked: boolean): void {
     item.useCompanyLogo = checked;
   }
+  ngOnDestroy(): void { this.clearReferenceImage(); if(this.shortcutFeedbackTimer)clearTimeout(this.shortcutFeedbackTimer); }
   private defaultTemplate(type: PrintDocumentType): PrintTemplate {
     const title=type==='01'?'FACTURA ELECTRÓNICA':'BOLETA DE VENTA ELECTRÓNICA';
-    return { page:{width:794,height:1123,unit:'px',format:'A4'}, elements:[
+    return { page:{width:794,height:1123,unit:'px',format:'A4',margins:{top:24,right:24,bottom:24,left:24}}, elements:[
       {id:'issuer',type:'field',x:40,y:38,width:360,height:30,field:'issuerName',fontSize:18,bold:true},
       {id:'title',type:'text',x:420,y:38,width:334,height:34,text:title,fontSize:18,bold:true,align:'right'},
       {id:'address',type:'field',x:40,y:78,width:360,height:42,field:'issuerAddress',fontSize:11},

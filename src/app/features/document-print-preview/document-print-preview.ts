@@ -51,6 +51,7 @@ export class DocumentPrintPreviewComponent implements OnInit, OnDestroy {
   }
 
   showOnPage(element: PrintElement, pageIndex: number): boolean {
+    if (element.hidden) return false;
     if (pageIndex === this.pageCount - 1) return true;
     if (element.type === 'qr' || element.id === 'printedLegend') return false;
     return !(element.type === 'field' && ['subtotal', 'tax', 'total', 'amountInWords'].includes(element.field ?? ''));
@@ -171,6 +172,7 @@ export class DocumentPrintPreviewComponent implements OnInit, OnDestroy {
     return new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   }
 
+  gridCellStyle(element:PrintElement,row:number,col:number):Record<string,string>{const borders=element.cellBorders?.[row]?.[col]??{top:true,right:true,bottom:true,left:true};const width=`${element.borderWidth??1}px`;const color=element.borderColor||'#9aa4b2';const side=(enabled:boolean)=>enabled?`${width} solid ${color}`:'0 solid transparent';return {'border-top':side(borders.top),'border-right':side(borders.right),'border-bottom':side(borders.bottom),'border-left':side(borders.left),'padding':`${element.cellPadding??6}px`,'vertical-align':element.cellVerticalAlignments?.[row]?.[col]??'middle'};}
   isColumnVisible(element: PrintElement, column: string): boolean {
     return (element.tableColumns ?? ['description','quantity','unit','unitPrice','total']).includes(column);
   }

@@ -15,6 +15,8 @@
       <span>{{(zoom*100)|number:'1.0-0'}}%</span>
     </div>
     <span class="toolbar-spacer"></span>
+    <button *ngIf="referenceImageUrl && !showReference" type="button" appUiButton="secondary" (click)="showReference=true">Mostrar referencia</button>
+    <label class="reference-upload" appUiButton="secondary"><mat-icon>image</mat-icon> Imagen de referencia<input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onReferenceImageSelected($event)" /></label>
     <button type="button" appUiButton="secondary" (click)="printPreview()"><mat-icon>print</mat-icon> Vista de impresión</button>
     <button type="button" appUiButton="secondary" (click)="openDesigns()"><mat-icon>dashboard_customize</mat-icon> Diseños</button>
     <button *ngIf="isManager" type="button" appUiButton="primary" [disabled]="loading || saving || analyzingImage" (click)="save()"><mat-icon>save</mat-icon>{{saving?'Guardando…':'Guardar diseño'}}</button>
@@ -28,25 +30,38 @@
         <button type="button" appUiButton="secondary" (click)="addElement('text')" title="Agregar texto" aria-label="Agregar texto"><mat-icon>title</mat-icon></button>
         <button type="button" appUiButton="secondary" (click)="addElement('field')" title="Agregar campo dinámico" aria-label="Agregar campo dinámico"><mat-icon>data_object</mat-icon></button>
         <button type="button" appUiButton="secondary" (click)="addElement('image')" title="Agregar logotipo o imagen" aria-label="Agregar imagen"><mat-icon>image</mat-icon></button>
-        <button type="button" appUiButton="secondary" (click)="addElement('table')" title="Agregar tabla" aria-label="Agregar tabla"><mat-icon>table_chart</mat-icon></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('table')" title="Agregar tabla de productos" aria-label="Agregar tabla de productos"><mat-icon>table_chart</mat-icon></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('grid')" title="Agregar tabla vacía editable" aria-label="Agregar tabla vacía"><mat-icon>grid_on</mat-icon></button>
+        <button type="button" appUiButton="secondary" (click)="addElement('container')" title="Agregar contenedor" aria-label="Agregar contenedor"><mat-icon>crop_square</mat-icon></button>
         <button type="button" appUiButton="secondary" (click)="addElement('line')" title="Agregar línea" aria-label="Agregar línea"><mat-icon>horizontal_rule</mat-icon></button>
         <button type="button" appUiButton="secondary" (click)="addElement('qr')" title="Agregar código QR" aria-label="Agregar código QR"><mat-icon>qr_code_2</mat-icon></button>
       </div>
+      <h4>Capas</h4><div class="layer-list"><div class="layer-row" *ngFor="let layer of template.elements;let layerIndex=index"><button type="button" appUiButton="ghost" class="layer-name" (click)="select(layer)" [class.active]="isSelected(layer.id)">{{layer.name || layer.type}}<small>{{layer.type}}</small></button><button type="button" appUiButton="ghost" (click)="moveLayer(layer,'up')" [disabled]="layerIndex===template.elements.length-1" aria-label="Subir capa">↑</button><button type="button" appUiButton="ghost" (click)="moveLayer(layer,'down')" [disabled]="layerIndex===0" aria-label="Bajar capa">↓</button><button type="button" appUiButton="ghost" (click)="toggleLayerVisibility(layer)" [attr.aria-label]="layer.hidden?'Mostrar capa':'Ocultar capa'">{{layer.hidden?'◉':'○'}}</button><button type="button" appUiButton="ghost" (click)="toggleLayerLock(layer)" [attr.aria-label]="layer.locked?'Desbloquear capa':'Bloquear capa'">{{layer.locked?'🔒':'◇'}}</button></div></div>
     </aside>
 
     <main class="canvas-area">
+      <div class="reference-preview" *ngIf="referenceImageUrl && showReference" [style.width.px]="referencePreviewWidth" [style.flex-basis.px]="referencePreviewWidth">
+        <div class="reference-preview-header"><strong>Imagen original</strong><span>{{referenceImageName}}</span><button type="button" appUiButton="ghost" (click)="showReference=false" aria-label="Ocultar referencia">Ocultar</button><button type="button" appUiButton="ghost" (click)="clearReferenceImage()" aria-label="Quitar referencia">×</button></div>
+        <label class="reference-width-control">Ancho de referencia <input appUiControl type="range" min="140" max="360" step="10" [(ngModel)]="referencePreviewWidth" /></label><label class="check-row"><input type="checkbox" [(ngModel)]="referenceOverlay" /> Superponer sobre la hoja</label><label *ngIf="referenceOverlay">Transparencia <input appUiControl type="range" min="0.1" max="0.8" step="0.05" [(ngModel)]="referenceOverlayOpacity" /></label><img [src]="referenceImageUrl" alt="Imagen original del comprobante" />
+      </div>
       <div class="canvas-wrapper" [ngStyle]="wrapperStyle">
-        <div #canvas class="document-canvas" [ngStyle]="pageStyle" (pointerdown)="$event.stopPropagation()">
+        <div #canvas class="document-canvas" [ngStyle]="pageStyle" (pointerdown)="startCanvasPointer($event)">
           <div class="canvas-brand-sample">PREVISUALIZACIÓN · DATOS DE EJEMPLO</div>
-          <div *ngFor="let element of template.elements; trackBy: trackById"
-            class="design-element" [class.selected]="selectedId===element.id"
+          <img *ngIf="referenceImageUrl && referenceOverlay" class="reference-overlay" [src]="referenceImageUrl" [style.opacity]="referenceOverlayOpacity" alt="" />
+          <div class="page-safe-area-guide" [ngStyle]="safeAreaStyle"></div>
+          <div *ngFor="let element of template.elements; let elementIndex=index; trackBy: trackById"
+            class="design-element" [class.selected]="isSelected(element.id)"
             [class.table-style-minimal]="element.type==='table' && element.tableStyle==='minimal'"
             [class.table-style-striped]="element.type==='table' && element.tableStyle==='striped'"
             [class.table-style-boxed]="element.type==='table' && element.tableStyle==='boxed'"
-            [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}"
+            [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent','z-index':elementIndex,opacity:element.opacity??1,'line-height':element.lineHeight||1.25,'letter-spacing':(element.letterSpacing||0)+'px','text-decoration':element.underline?'underline':'none','text-transform':element.textTransform||'none',display:element.hidden?'none':'block'}"
             (pointerdown)="startDrag($event,element)" (click)="select(element)">
             <span *ngIf="element.type==='text'">{{element.text}}</span>
             <span *ngIf="element.type==='field'">{{element.label ? element.label + ' ' : ''}}{{displayField(element.field)}} · {{element.field==='total'?'S/ 17.70':element.field==='issuerRuc'?'10739680838':element.field==='documentNumber'?'F001-00000001':element.field==='issueDate'?'18/12/2026':'Vista de ejemplo'}}</span>
+            <div *ngIf="element.type==='grid'" class="editable-grid" [style.border-color]="element.borderColor || '#9aa4b2'" [style.border-width.px]="element.borderWidth || 1" [style.border-style]="element.borderStyle || 'solid'">
+              <table [style.border-spacing]="'0 ' + (element.rowGap || 0) + 'px'"><tbody><tr *ngFor="let row of gridRows(element);let rowIndex=index"><td *ngFor="let cell of row;let colIndex=index" [ngStyle]="gridCellStyle(element,rowIndex,colIndex)" [style.text-align]="element.cellAlignments?.[rowIndex]?.[colIndex] || 'left'"><input appUiControl [ngModel]="cell" (focus)="selectGridCell(element,rowIndex,colIndex)" (ngModelChange)="setGridCell(element,rowIndex,colIndex,$event)" [attr.aria-label]="'Fila '+(rowIndex+1)+', columna '+(colIndex+1)" /></td></tr></tbody></table>
+            </div>
+            <div *ngIf="element.type==='container'" class="container-placeholder" [style.border-color]="element.borderColor || '#cbd5e1'" [style.border-width.px]="element.borderWidth || 1" [style.border-style]="element.borderStyle || 'solid'" [style.border-radius.px]="element.borderRadius || 0" [style.padding.px]="element.padding || 12" [style.background]="element.background || '#f7f9fb'"><div *ngFor="let child of (element.children || [])" class="container-child" [ngStyle]="{left:child.x+'px',top:child.y+'px',width:child.width+'px',height:child.height+'px','font-size':(child.fontSize||12)+'px','text-align':child.align||'left',color:child.color||'#202938'}"><span *ngIf="child.type==='text'">{{child.text}}</span><span *ngIf="child.type==='field'">{{displayField(child.field)}}</span><img *ngIf="child.type==='image' && child.imageUrl" [src]="child.imageUrl" [style.object-fit]="child.objectFit || 'contain'" /><div *ngIf="child.type==='line'" class="sample-line" [class]="'sample-line line-style-' + (child.lineStyle || 'solid')"></div></div><span class="container-empty-label" *ngIf="!(element.children?.length)">Contenedor vacío</span></div>
             <div *ngIf="element.type==='table'" class="sample-table">
               <table [class]=" 'sample-table-grid sample-table-grid--' + (element.tableStyle || 'classic') ">
                 <thead><tr>
@@ -62,15 +77,16 @@
                 </tr></tbody>
               </table>
             </div>
-            <img *ngIf="element.type==='image' && element.useCompanyLogo && companyLogoUrl" class="design-image" [src]="companyLogoUrl" alt="Logo de la empresa" />
-            <img *ngIf="element.type==='image' && !element.useCompanyLogo && element.imageUrl" class="design-image" [src]="element.imageUrl" alt="" />
+            <img *ngIf="element.type==='image' && element.useCompanyLogo && companyLogoUrl" class="design-image" [style.object-fit]="element.objectFit || 'contain'" [src]="companyLogoUrl" alt="Logo de la empresa" />
+            <img *ngIf="element.type==='image' && !element.useCompanyLogo && element.imageUrl" class="design-image" [style.object-fit]="element.objectFit || 'contain'" [src]="element.imageUrl" alt="" />
             <div *ngIf="element.type==='image' && ((!element.useCompanyLogo && !element.imageUrl) || (element.useCompanyLogo && !companyLogoUrl))" class="sample-placeholder">{{element.useCompanyLogo?'LOGO DE EMPRESA NO DISPONIBLE':'IMAGEN'}}</div>
             <div *ngIf="element.type==='qr'" class="sample-qr">QR</div>
             <div *ngIf="element.type==='line'" class="sample-line" [class]="'sample-line line-style-' + (element.lineStyle || 'solid')"></div>
-            <ng-container *ngIf="selectedId===element.id">
+            <ng-container *ngIf="isSelected(element.id) && selectedIds.length===1">
               <button *ngFor="let handle of ['nw','n','ne','e','se','s','sw','w']" type="button" appUiButton="ghost" class="resize-handle" [class]="'resize-handle resize-handle--'+handle" (pointerdown)="startResize($event,element,handle)" [attr.aria-label]="'Cambiar tamaño '+handle"></button>
             </ng-container>
           </div>
+          <div *ngIf="marquee" class="selection-marquee" [ngStyle]="{left:marquee.x+'px',top:marquee.y+'px',width:marquee.width+'px',height:marquee.height+'px'}"></div>
           <div *ngFor="let guide of guides" class="alignment-guide" [class.vertical]="guide.axis==='x'" [class.horizontal]="guide.axis==='y'" [ngStyle]="guide.axis==='x'?{left:guide.position+'px'}:{top:guide.position+'px'}"></div>
         </div>
       </div>
@@ -78,13 +94,17 @@
 
     <aside class="properties panel">
       <h3>Propiedades</h3>
+      <h4>Márgenes de hoja (px)</h4><div class="property-grid margin-grid"><label>Superior<input appUiControl type="number" min="0" max="300" [(ngModel)]="pageMargins.top" /></label><label>Derecho<input appUiControl type="number" min="0" max="300" [(ngModel)]="pageMargins.right" /></label><label>Inferior<input appUiControl type="number" min="0" max="300" [(ngModel)]="pageMargins.bottom" /></label><label>Izquierdo<input appUiControl type="number" min="0" max="300" [(ngModel)]="pageMargins.left" /></label></div>
+      <section class="multi-selection-tools" *ngIf="selectedIds.length>1"><strong>{{selectedIds.length}} elementos seleccionados</strong><h4>Distribuir uniformemente</h4><div class="grid-actions"><button type="button" appUiButton="secondary" (click)="distribute('horizontal')">Horizontal</button><button type="button" appUiButton="secondary" (click)="distribute('vertical')">Vertical</button></div><h4>Alinear al área útil</h4><div class="align-grid"><button type="button" appUiButton="secondary" (click)="alignSelection('left')">Izquierda</button><button type="button" appUiButton="secondary" (click)="alignSelection('center')">Centro</button><button type="button" appUiButton="secondary" (click)="alignSelection('right')">Derecha</button><button type="button" appUiButton="secondary" (click)="alignSelection('top')">Arriba</button><button type="button" appUiButton="secondary" (click)="alignSelection('middle')">Medio</button><button type="button" appUiButton="secondary" (click)="alignSelection('bottom')">Abajo</button></div><button type="button" appUiButton="ghost" (click)="deselect()">Deseleccionar (Ctrl+Alt+D)</button></section>
       <ng-container *ngIf="selected as item; else noSelection">
-        <label>Tipo <input appUiControl [value]="item.type" disabled /></label>
+        <label>Nombre de capa <input appUiControl [(ngModel)]="item.name" maxlength="80" /></label><div class="grid-actions"><button type="button" appUiButton="secondary" (click)="toggleLayerVisibility(item)">{{item.hidden?'Mostrar':'Ocultar'}}</button><button type="button" appUiButton="secondary" (click)="toggleLayerLock(item)">{{item.locked?'Desbloquear':'Bloquear'}}</button><button type="button" appUiButton="secondary" (click)="moveLayer(item,'front')">Al frente</button><button type="button" appUiButton="secondary" (click)="moveLayer(item,'back')">Al fondo</button></div><label>Tipo <input appUiControl [value]="item.type" disabled /></label><p *ngIf="item.confidence" class="property-hint">Confianza IA: {{item.confidence==='high'?'Alta':item.confidence==='medium'?'Media':'Baja'}}</p>
         <label *ngIf="item.type==='text'">Texto <textarea appUiControl [(ngModel)]="item.text" rows="2"></textarea></label>
+        <ng-container *ngIf="item.type==='text' || item.type==='field'"><label>Interlineado <input appUiControl type="number" min="0.8" max="3" step="0.1" [(ngModel)]="item.lineHeight" /></label><label>Espaciado de letras (px) <input appUiControl type="number" min="-2" max="10" step="0.1" [(ngModel)]="item.letterSpacing" /></label><label class="check-row"><input type="checkbox" [(ngModel)]="item.underline" /> Subrayado</label><label>Transformación <app-ui-select ariaLabel="Transformación de texto" [options]="[{value:'none',label:'Normal'},{value:'uppercase',label:'Mayúsculas'},{value:'lowercase',label:'Minúsculas'},{value:'capitalize',label:'Iniciales mayúsculas'}]" [value]="item.textTransform || 'none'" (valueChange)="item.textTransform=$any($event)" /></label></ng-container>
         <ng-container *ngIf="item.type==='image'">
           <label class="check-row"><input type="checkbox" [ngModel]="item.useCompanyLogo===true" (ngModelChange)="onCompanyLogoToggle(item,$event)" /> Usar logo de mi empresa</label>
           <div class="company-logo-preview" *ngIf="item.useCompanyLogo && companyLogoUrl"><img [src]="companyLogoUrl" alt="Logo actual de la empresa" /><span>Logo configurado en OmniStock</span></div>
           <label *ngIf="!item.useCompanyLogo">URL de imagen <input appUiControl type="url" [(ngModel)]="item.imageUrl" placeholder="https://…" /></label>
+          <label>Ajuste de imagen <app-ui-select ariaLabel="Ajuste de imagen" [options]="[{value:'contain',label:'Contener'},{value:'cover',label:'Cubrir'},{value:'fill',label:'Estirar'}]" [value]="item.objectFit || 'contain'" (valueChange)="item.objectFit=$any($event)" /></label><label>Opacidad <input appUiControl type="range" min="0" max="1" step="0.05" [(ngModel)]="item.opacity" /></label>
           <p class="property-hint" *ngIf="item.useCompanyLogo && !companyLogoUrl">Esta empresa no tiene un logo disponible en su configuración.</p>
         </ng-container>
         <label *ngIf="item.type==='field'">Etiqueta <input appUiControl [(ngModel)]="item.label" maxlength="120" placeholder="Ej. RUC:" /></label>
@@ -93,6 +113,14 @@
         </label>
         <ng-container *ngIf="item.type==='line'">
           <label>Tipo de línea <app-ui-select ariaLabel="Tipo de línea" [options]="lineStyleOptions" [value]="item.lineStyle || 'solid'" (valueChange)="item.lineStyle=$any($event)" /></label>
+        </ng-container>
+        <ng-container *ngIf="item.type==='grid'">
+          <h4>Tabla editable</h4><div class="grid-actions"><button type="button" appUiButton="secondary" (click)="addGridRow(item)">+ Fila</button><button type="button" appUiButton="secondary" (click)="removeGridRow(item)">− Fila</button><button type="button" appUiButton="secondary" (click)="addGridColumn(item)">+ Columna</button><button type="button" appUiButton="secondary" (click)="removeGridColumn(item)">− Columna</button></div>
+          <label>Color de borde <input type="color" [(ngModel)]="item.borderColor" /></label><label>Grosor de borde <input appUiControl type="number" min="0" max="8" step="0.5" [(ngModel)]="item.borderWidth" /></label>
+          <label>Separación de filas <input appUiControl type="number" min="0" max="24" [(ngModel)]="item.rowGap" /></label><label>Padding de celda <input appUiControl type="number" min="0" max="30" [(ngModel)]="item.cellPadding" /></label><div *ngIf="activeGridCell?.id===item.id" class="grid-actions"><span>Texto de celda</span><button type="button" appUiButton="secondary" (click)="setActiveGridCellAlign('left')">Izquierda</button><button type="button" appUiButton="secondary" (click)="setActiveGridCellAlign('center')">Centro</button><button type="button" appUiButton="secondary" (click)="setActiveGridCellAlign('right')">Derecha</button></div><div class="grid-actions"><button type="button" appUiButton="secondary" (click)="toggleActiveGridCellBorder('top')">Borde superior</button><button type="button" appUiButton="secondary" (click)="toggleActiveGridCellBorder('right')">Borde derecho</button><button type="button" appUiButton="secondary" (click)="toggleActiveGridCellBorder('bottom')">Borde inferior</button><button type="button" appUiButton="secondary" (click)="toggleActiveGridCellBorder('left')">Borde izquierdo</button></div><label>Alineación vertical <app-ui-select ariaLabel="Alineación vertical de celda" [options]="[{value:'top',label:'Arriba'},{value:'middle',label:'Centro'},{value:'bottom',label:'Abajo'}]" [value]="item.cellVerticalAlignments?.[activeGridCell?.row ?? 0]?.[activeGridCell?.col ?? 0] || 'middle'" (valueChange)="setActiveGridCellVerticalAlign($any($event))" /></label>
+        </ng-container>
+        <ng-container *ngIf="item.type==='container'">
+          <h4>Contenedor</h4><div class="grid-actions"><button type="button" appUiButton="secondary" (click)="addContainerText(item)">Agregar texto</button><button type="button" appUiButton="secondary" (click)="addContainerField(item)">Agregar campo</button><button type="button" appUiButton="secondary" (click)="addContainerImage(item)">Agregar imagen</button><button type="button" appUiButton="secondary" (click)="addContainerLine(item)">Agregar línea</button></div><div class="container-child-editor" *ngFor="let child of (item.children || []);let childIndex=index"><label *ngIf="child.type==='text'">Texto interno {{childIndex+1}}<textarea appUiControl [(ngModel)]="child.text" rows="2"></textarea></label><label *ngIf="child.type==='field'">Campo dinámico<app-ui-select ariaLabel="Campo dinámico interno" [options]="fieldOptions" [value]="child.field || 'customerName'" (valueChange)="child.field=$any($event)" /></label><label *ngIf="child.type==='image'">URL de imagen interna<input appUiControl type="url" [(ngModel)]="child.imageUrl" placeholder="https://…" /></label><label *ngIf="child.type==='line'">Estilo de línea<app-ui-select ariaLabel="Estilo de línea interna" [options]="lineStyleOptions" [value]="child.lineStyle || 'solid'" (valueChange)="child.lineStyle=$any($event)" /></label><label>Alineación del texto<app-ui-select ariaLabel="Alineación del texto interno" [options]="alignOptions" [value]="child.align || 'left'" (valueChange)="child.align=$any($event)" /></label><button type="button" appUiButton="ghost" (click)="removeContainerChild(item,child.id)">Quitar texto</button></div><label>Radio de esquinas <input appUiControl type="number" min="0" max="48" [(ngModel)]="item.borderRadius" /></label><label>Padding <input appUiControl type="number" min="0" max="40" [(ngModel)]="item.padding" /></label><label>Separación interna <input appUiControl type="number" min="0" max="40" [(ngModel)]="item.rowGap" /></label><label>Color de borde <input type="color" [(ngModel)]="item.borderColor" /></label>
         </ng-container>
         <ng-container *ngIf="item.type==='table'">
           <label>Diseño de tabla <app-ui-select ariaLabel="Diseño de tabla" [options]="tableStyleOptions" [value]="item.tableStyle || 'classic'" (valueChange)="item.tableStyle=$any($event)" /></label>
@@ -115,6 +143,7 @@
           <button type="button" appUiButton="secondary" [class.format-active]="item.bold" (click)="toggleFormat('bold')" title="Negrita (Ctrl+N)" aria-label="Negrita"><mat-icon>format_bold</mat-icon><span>Negrita</span></button>
           <button type="button" appUiButton="secondary" [class.format-active]="item.italic" (click)="toggleFormat('italic')" title="Cursiva (Ctrl+K)" aria-label="Cursiva"><mat-icon>format_italic</mat-icon><span>Cursiva</span></button>
         </div>
+        <ng-container *ngIf="selectedIds.length>1"><h4>Distribución uniforme</h4><div class="align-grid"><button type="button" appUiButton="secondary" (click)="distribute('horizontal')">Espacio horizontal</button><button type="button" appUiButton="secondary" (click)="distribute('vertical')">Espacio vertical</button></div><h4>Alinear selección a márgenes</h4><div class="align-grid"><button type="button" appUiButton="secondary" (click)="alignSelection('left')">Izquierda</button><button type="button" appUiButton="secondary" (click)="alignSelection('center')">Centro</button><button type="button" appUiButton="secondary" (click)="alignSelection('right')">Derecha</button><button type="button" appUiButton="secondary" (click)="alignSelection('top')">Arriba</button><button type="button" appUiButton="secondary" (click)="alignSelection('middle')">Medio</button><button type="button" appUiButton="secondary" (click)="alignSelection('bottom')">Abajo</button></div></ng-container>
         <h4>Alinear en la hoja</h4>
         <div class="align-grid">
           <button type="button" appUiButton="secondary" (click)="align('left')" title="Izquierda">⇤</button><button type="button" appUiButton="secondary" (click)="align('center')" title="Centro horizontal">↔</button><button type="button" appUiButton="secondary" (click)="align('right')" title="Derecha">⇥</button>
@@ -125,7 +154,7 @@
           <button type="button" appUiButton="danger" (click)="removeSelected()">Eliminar</button>
         </div>
       </ng-container>
-      <ng-template #noSelection><p class="hint">Selecciona un elemento del documento para editar sus propiedades.</p></ng-template>
+      <ng-template #noSelection><p class="hint">Selecciona un elemento del documento para editar sus propiedades. Puedes arrastrar sobre un área vacía para seleccionar varios elementos.</p><div *ngIf="referenceImageUrl && !showReference"><button type="button" appUiButton="secondary" (click)="showReference=true">Mostrar imagen de referencia</button></div></ng-template>
     </aside>
   </div>
   <ng-template #loadingState><div class="loading-panel">Cargando plantilla…</div></ng-template>

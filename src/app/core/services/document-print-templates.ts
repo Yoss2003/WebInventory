@@ -4,16 +4,22 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../config/api.config';
 
 export type PrintDocumentType = '01' | '03';
-export type PrintElementType = 'text' | 'field' | 'image' | 'table' | 'line' | 'qr';
+export type PrintElementType = 'text' | 'field' | 'image' | 'table' | 'grid' | 'container' | 'line' | 'qr';
 export interface PrintElement {
   id: string; type: PrintElementType; x: number; y: number; width: number; height: number;
   text?: string; label?: string; field?: string; imageUrl?: string; fontSize?: number; fontFamily?: string; bold?: boolean; italic?: boolean;
   align?: 'left' | 'center' | 'right'; color?: string; background?: string;
   useCompanyLogo?: boolean; lineStyle?: 'solid' | 'dashed' | 'dotted' | 'double';
   tableStyle?: 'classic' | 'minimal' | 'striped' | 'boxed'; tableColumns?: string[];
+  cells?: string[][]; cellAlignments?: ('left' | 'center' | 'right')[][]; cellVerticalAlignments?: ('top' | 'middle' | 'bottom')[][];
+  cellBorders?: {top:boolean;right:boolean;bottom:boolean;left:boolean}[][]; cellPadding?: number; columnWidths?: number[];
+  children?: PrintElement[]; borderColor?: string; borderWidth?: number; borderRadius?: number;
+  borderStyle?: 'solid' | 'dashed' | 'dotted' | 'none'; padding?: number; rowGap?: number;
+  name?: string; locked?: boolean; hidden?: boolean; opacity?: number; objectFit?: 'contain' | 'cover' | 'fill'; confidence?: 'high' | 'medium' | 'low';
+  lineHeight?: number; letterSpacing?: number; underline?: boolean; textTransform?: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 }
 export interface PrintTemplate {
-  page: { width: number; height: number; unit: 'px'; format: 'A4' };
+  page: { width: number; height: number; unit: 'px'; format: 'A4'; margins?: { top: number; right: number; bottom: number; left: number } };
   elements: PrintElement[];
 }
 export interface DocumentPrintItem { description: string; code: string; unit: string; quantity: number; unitPrice: number; taxableBase: number; tax: number; total: number; }

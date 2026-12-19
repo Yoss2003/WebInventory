@@ -214,3 +214,31 @@
   .designs-modal-content .design-management-actions{display:grid;grid-template-columns:1fr;align-items:stretch}
   .designs-modal-content .design-management-actions button{width:100%;justify-content:center}
 }
+
+
+/* Advanced A4 layout controls */
+.reference-upload{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+ .reference-preview{position:relative;flex:0 0 auto;max-width:360px;min-width:140px;max-height:calc(100% - 20px);overflow:auto;padding:8px;border:1px solid var(--inv-border);border-radius:9px;background:var(--inv-panel);align-self:flex-start}
+.reference-preview-header{position:sticky;top:0;display:flex;align-items:center;gap:5px;padding:4px;background:var(--inv-panel);font-size:10px;z-index:2}
+.reference-preview-header strong{white-space:nowrap}.reference-preview-header span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:var(--inv-muted)}
+.reference-preview-header button{min-width:24px;padding:3px}.reference-preview img{display:block;width:100%;height:auto;object-fit:contain}
+.selection-marquee{position:absolute;z-index:100;pointer-events:none;border:1px solid var(--inv-brand);background:color-mix(in srgb,var(--inv-brand) 12%,transparent)}
+.design-element:has(.editable-grid){padding:0}.editable-grid{width:100%;height:100%;overflow:hidden;background:#fff}
+.editable-grid table{width:100%;height:100%;border-collapse:separate;table-layout:fixed}
+.editable-grid td{border:1px solid #9aa4b2;padding:2px;min-width:0}
+.editable-grid input{display:block;width:100%;min-width:0;height:100%;padding:3px;border:0;background:transparent;color:#202938;font:inherit;font-size:inherit;text-align:inherit;outline-offset:-2px}
+.container-placeholder{width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#657386;font:11px Arial,sans-serif;background:#f7f9fb}
+.grid-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.margin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1100px){.reference-preview{flex-basis:160px;max-width:160px}}
+@media(max-width:700px){.canvas-area{flex-wrap:wrap;align-content:flex-start}.reference-preview{order:0;flex:1 1 100%;max-width:none;max-height:220px}.reference-preview img{max-height:180px;object-fit:contain}}
+
+.container-placeholder{position:relative;display:block;overflow:hidden}.container-child{position:absolute;box-sizing:border-box;overflow:hidden;white-space:pre-wrap}.container-empty-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#657386;font:11px Arial,sans-serif}.container-child-editor{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--inv-border);border-radius:8px}.multi-selection-tools{display:flex;flex-direction:column;gap:8px;padding:9px;border:1px solid var(--inv-brand-border);border-radius:8px;background:var(--inv-brand-soft)}
+
+.layer-list{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}.layer-row{display:grid;grid-template-columns:minmax(0,1fr) 25px 25px 25px 25px;align-items:center;gap:2px;padding:3px;border:1px solid var(--inv-border);border-radius:7px;background:var(--inv-panel-raised)}.layer-row button{min-width:24px;min-height:26px;padding:2px;font-size:11px}.layer-name{display:flex;flex-direction:column;align-items:flex-start;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.layer-name small{font-size:9px;color:var(--inv-muted)}.layer-name.active{color:var(--inv-brand);font-weight:700}.reference-upload{white-space:nowrap}
+
+.page-safe-area-guide{position:absolute;z-index:0;box-sizing:border-box;border:1px dashed #93a3b8;pointer-events:none;opacity:.55}
+
+.reference-width-control{display:flex;align-items:center;gap:8px;padding:4px 2px;color:var(--inv-muted-strong);font-size:10px}.reference-width-control input{flex:1;min-width:0}.reference-overlay{position:absolute;z-index:9999;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+
+.container-child img{display:block;width:100%;height:100%}.container-child .sample-line{position:relative;width:100%;height:100%}
