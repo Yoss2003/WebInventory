@@ -290,7 +290,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       this.isPrinting = false;
       document.body.classList.remove('omni-document-printing');
     }, { once: true });
-    window.print();
+    requestAnimationFrame(() => window.print());
   }
   trackById(_: number, item: PrintElement): string { return item.id; }
   displayField(field?: string): string { return this.fieldOptions.find(x=>x.value===field)?.label ?? field ?? ''; }
@@ -302,7 +302,11 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   toggleTableColumn(column: string, checked: boolean): void {
     const item = this.selected; if (!item || item.type !== 'table') return;
     const columns = new Set(item.tableColumns ?? ['description','quantity','unit','unitPrice','total']);
-    if (checked) columns.add(column); else columns.delete(column);
+    if (checked) columns.add(column);
+    else {
+      if (columns.size <= 1) { this.toast.error('La tabla debe conservar al menos una columna visible.'); return; }
+      columns.delete(column);
+    }
     item.tableColumns = this.tableColumnOptions.map(option => option.value).filter(value => columns.has(value));
   }
   isTableColumnVisible(item: PrintElement, column: string): boolean {
@@ -310,7 +314,6 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   onCompanyLogoToggle(item: PrintElement, checked: boolean): void {
     item.useCompanyLogo = checked;
-    if (checked) item.imageUrl = undefined;
   }
   private defaultTemplate(type: PrintDocumentType): PrintTemplate {
     const title=type==='01'?'FACTURA ELECTRÓNICA':'BOLETA DE VENTA ELECTRÓNICA';
