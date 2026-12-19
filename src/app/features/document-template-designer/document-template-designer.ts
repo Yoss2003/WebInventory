@@ -186,8 +186,10 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       if (handle.includes('s')) height += dy;
       if (handle.includes('w')) { x += dx; width -= dx; }
       if (handle.includes('n')) { y += dy; height -= dy; }
-      width = Math.max(18, Math.min(this.template.page.width - x, width));
-      height = Math.max(12, Math.min(this.template.page.height - y, height));
+      const maxWidth = item.type === 'qr' ? Math.min(227, this.template.page.width - x) : this.template.page.width - x;
+      const maxHeight = item.type === 'qr' ? Math.min(227, this.template.page.height - y) : this.template.page.height - y;
+      width = Math.max(18, Math.min(maxWidth, width));
+      height = Math.max(item.type === 'line' ? 2 : 12, Math.min(maxHeight, height));
       item.x = Math.max(0, x); item.y = Math.max(0, y); item.width = width; item.height = height;
       this.guides = [];
       return;
