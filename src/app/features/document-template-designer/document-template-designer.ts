@@ -117,7 +117,8 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     this.api.getCompanyDesigns().subscribe({
       next: designs => {
         this.companyDesigns = designs;
-        const active = designs.find(x => this.documentType === '01' ? x.isActiveForInvoice : x.isActiveForReceipt);
+        const previouslySelected = designs.find(x => x.id === this.selectedDesignId);
+        const active = previouslySelected ?? designs.find(x => this.documentType === '01' ? x.isActiveForInvoice : x.isActiveForReceipt);
         if (active) {
           this.selectedDesignId = active.id;
           this.designName = active.name;
