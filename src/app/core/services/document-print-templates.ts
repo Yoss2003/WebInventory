@@ -14,6 +14,8 @@ export interface PrintElement {
   cells?: string[][]; cellAlignments?: ('left' | 'center' | 'right')[][];
   children?: PrintElement[]; borderColor?: string; borderWidth?: number; borderRadius?: number;
   borderStyle?: 'solid' | 'dashed' | 'dotted' | 'none'; padding?: number; rowGap?: number;
+  name?: string; locked?: boolean; hidden?: boolean; opacity?: number; objectFit?: 'contain' | 'cover' | 'fill';
+  lineHeight?: number; letterSpacing?: number; underline?: boolean; textTransform?: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 }
 export interface PrintTemplate {
   page: { width: number; height: number; unit: 'px'; format: 'A4'; margins?: { top: number; right: number; bottom: number; left: number } };
