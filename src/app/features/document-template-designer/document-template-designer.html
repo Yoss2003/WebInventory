@@ -22,7 +22,7 @@
   <section class="preset-gallery panel" aria-label="Galería de diseños preestablecidos">
     <div class="preset-gallery-heading"><div><h3>Diseños preestablecidos</h3><p>Selecciona una composición como punto de partida. Después podrás mover y personalizar cada elemento.</p></div><span>{{presetOptions.length}} diseños</span></div>
     <div class="preset-cards">
-      <button type="button" class="preset-card" *ngFor="let preset of presetOptions" [class.active]="activePresetId===preset.id" (click)="applyPreset(preset.id)" [attr.aria-pressed]="activePresetId===preset.id">
+      <button type="button" appUiButton="ghost" class="preset-card" *ngFor="let preset of presetOptions" [class.active]="activePresetId===preset.id" (click)="applyPreset(preset.id)" [attr.aria-pressed]="activePresetId===preset.id">
         <span class="preset-thumbnail" [class]="'preset-thumbnail preset-thumbnail--'+preset.id">
           <span class="mini-brand"></span><span class="mini-doc-title"></span><span class="mini-meta"></span><span class="mini-customer"></span><span class="mini-table"><i></i><i></i><i></i></span><span class="mini-total"></span><span class="mini-qr"></span>
         </span>
