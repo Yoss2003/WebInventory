@@ -10,7 +10,7 @@
   <main class="print-stage" *ngIf="data && template">
     <article *ngFor="let pageIndex of pageIndexes;let last=last" class="print-sheet" [class.last-page]="last" [ngStyle]="{width:template.page.width+'px',height:template.page.height+'px'}">
       <div *ngFor="let element of template.elements;trackBy:trackById" class="print-element" [hidden]="!showOnPage(element,pageIndex)"
-        [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}">
+        [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}">
         <span *ngIf="element.type==='text'">{{element.text}}</span>
         <span *ngIf="element.type==='field'">{{element.label ? element.label + ' ' : ''}}{{fieldValue(element.field)}}</span>
         <div *ngIf="element.type==='table'" class="print-items">

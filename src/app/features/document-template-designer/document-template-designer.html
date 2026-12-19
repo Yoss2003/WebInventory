@@ -1,4 +1,10 @@
 <section class="designer-page">
+  <header class="designer-page-header">
+    <app-ui-page-heading icon="design_services" title="Diseño de documentos" subtitle="Personaliza la representación A4 de tus facturas y boletas." />
+    <button type="button" class="inv-info-button" matTooltip="Arrastra los elementos para moverlos; utiliza los controladores para cambiar su tamaño. Ajusta tipografía, tamaño, color y alineación desde Propiedades. Los cambios se guardan por tipo de comprobante y empresa. Atajos: Ctrl+Z deshacer, Ctrl+Y rehacer, Ctrl+C copiar, Ctrl+V pegar, Ctrl+N negrita, Ctrl+K cursiva y Suprimir eliminar." matTooltipPosition="above" aria-label="Información sobre el diseñador de documentos">
+      <mat-icon aria-hidden="true">info_outline</mat-icon>
+    </button>
+  </header>
   <div class="designer-toolbar">
     <div class="toolbar-group document-picker">
       <label id="document-type-label">Documento</label>
@@ -21,10 +27,7 @@
 
   <div class="designer-workspace" *ngIf="!loading; else loadingState">
     <aside class="toolbox panel">
-      <div class="toolbox-heading">
-        <h3>Elementos</h3>
-        <button type="button" appUiButton="ghost" class="info-trigger" (click)="showHelp=!showHelp" [attr.aria-expanded]="showHelp" aria-label="Información sobre el editor" title="Información"><mat-icon>info_outline</mat-icon></button>
-      </div>
+      <div class="toolbox-heading"><h3>Elementos</h3></div>
       <div class="toolbox-grid">
         <button type="button" appUiButton="secondary" (click)="addElement('text')" title="Agregar texto" aria-label="Agregar texto"><mat-icon>title</mat-icon></button>
         <button type="button" appUiButton="secondary" (click)="addElement('field')" title="Agregar campo dinámico" aria-label="Agregar campo dinámico"><mat-icon>data_object</mat-icon></button>
@@ -33,7 +36,6 @@
         <button type="button" appUiButton="secondary" (click)="addElement('line')" title="Agregar línea" aria-label="Agregar línea"><mat-icon>horizontal_rule</mat-icon></button>
         <button type="button" appUiButton="secondary" (click)="addElement('qr')" title="Agregar código QR" aria-label="Agregar código QR"><mat-icon>qr_code_2</mat-icon></button>
       </div>
-      <div class="designer-help" *ngIf="showHelp">Arrastra los elementos en la hoja. Las guías aparecen al alinearlos con otros elementos o con el centro de la página. Usa los controladores de las esquinas y los lados para cambiar su tamaño. Atajos: Ctrl+Z deshacer, Ctrl+Y rehacer, Ctrl+C copiar, Ctrl+V pegar, Ctrl+K cursiva, Ctrl+N negrita y Suprimir eliminar.</div>
     </aside>
 
     <main class="canvas-area">
@@ -45,7 +47,7 @@
             [class.table-style-minimal]="element.type==='table' && element.tableStyle==='minimal'"
             [class.table-style-striped]="element.type==='table' && element.tableStyle==='striped'"
             [class.table-style-boxed]="element.type==='table' && element.tableStyle==='boxed'"
-            [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}"
+            [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}"
             (pointerdown)="startDrag($event,element)" (click)="select(element)">
             <span *ngIf="element.type==='text'">{{element.text}}</span>
             <span *ngIf="element.type==='field'">{{element.label ? element.label + ' ' : ''}}{{displayField(element.field)}} · {{element.field==='total'?'S/ 17.70':element.field==='issuerRuc'?'10739680838':element.field==='documentNumber'?'F001-00000001':element.field==='issueDate'?'18/12/2026':'Vista de ejemplo'}}</span>
@@ -102,6 +104,9 @@
             <label *ngFor="let column of tableColumnOptions" class="check-row"><input type="checkbox" [checked]="isTableColumnVisible(item,column.value)" (change)="toggleTableColumn(column.value,$any($event.target).checked)" />{{column.label}}</label>
           </fieldset>
         </ng-container>
+        <label *ngIf="item.type==='text' || item.type==='field'">Fuente de texto
+          <app-ui-select ariaLabel="Fuente de texto" [options]="fontFamilyOptions" [value]="item.fontFamily || 'Arial, sans-serif'" (valueChange)="item.fontFamily=$any($event)" />
+        </label>
         <div class="property-grid">
           <label *ngIf="item.type!=='line'">Tamaño de texto <input appUiControl type="number" [(ngModel)]="item.fontSize" min="6" max="48" /></label>
           <label class="color-field">Color de texto <span class="color-control"><input type="color" [(ngModel)]="item.color" /><span>{{item.color || '#202938'}}</span></span></label>
