@@ -127,13 +127,19 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   removeSelected(): void {
     if (!this.selectedId) return;
     const item = this.selected;
+    if (!item) return;
+    const remaining = this.template.elements.filter(element => element.id !== item.id);
     const requiredFields = ['issuerName', 'issuerRuc', 'documentNumber', 'issueDate', 'total'];
-    if ((item?.id === 'qr' || item?.id === 'table') || (item?.type === 'field' && requiredFields.includes(item.field ?? ''))) {
-      this.toast.error('Este elemento es obligatorio en la representación impresa y no se puede eliminar.');
+    const removesLastTable = item.type === 'table' && !remaining.some(element => element.type === 'table');
+    const removesLastQr = item.type === 'qr' && !remaining.some(element => element.type === 'qr');
+    const removesLastRequiredField = item.type === 'field' && requiredFields.includes(item.field ?? '') &&
+      !remaining.some(element => element.type === 'field' && element.field === item.field);
+    if (removesLastTable || removesLastQr || removesLastRequiredField) {
+      this.toast.error('Debe conservar al menos una tabla, un QR y cada campo tributario obligatorio.');
       return;
     }
     this.commitHistory();
-    this.template.elements = this.template.elements.filter(x => x.id !== this.selectedId);
+    this.template.elements = remaining;
     this.selectedId = null;
   }
   duplicateSelected(): void {
