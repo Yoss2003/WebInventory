@@ -62,7 +62,7 @@
 .company-logo-preview{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid var(--inv-border);border-radius:8px;background:var(--inv-panel-raised);font-size:10px;color:var(--inv-muted-strong)}
 .company-logo-preview img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:5px}
 .property-hint{margin:0;color:var(--inv-muted-strong);font-size:10px;line-height:1.4}
-.sample-table--minimal{border:0!important}.sample-table--minimal hr{border-top-style:dotted}.sample-table--striped{background:repeating-linear-gradient(to bottom,#fff 0 25px,#eef1f5 25px 50px)}.sample-table--boxed{border:1px solid #64748b!important;outline:1px solid #cbd2dc}
+.sample-table--minimal{border:0}.sample-table--minimal hr{border-top-style:dotted}.sample-table--striped{background:repeating-linear-gradient(to bottom,#fff 0 25px,#eef1f5 25px 50px)}.sample-table--boxed{border:1px solid #64748b;outline:1px solid #cbd2dc}
 .sample-table--boxed hr{border-top:1px solid #64748b}
 @media(max-width:1100px){.toolbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.toolbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.properties .table-columns{grid-template-columns:1fr 1fr}.designer-toolbar .document-picker{flex:1 1 100%}}
