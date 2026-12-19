@@ -299,3 +299,8 @@
 .panel::-webkit-scrollbar-track,.canvas-area::-webkit-scrollbar-track,.layer-list::-webkit-scrollbar-track,.reference-image-viewport::-webkit-scrollbar-track,.designs-modal-content .preset-cards::-webkit-scrollbar-track{background:transparent}
 .panel::-webkit-scrollbar-thumb,.canvas-area::-webkit-scrollbar-thumb,.layer-list::-webkit-scrollbar-thumb,.reference-image-viewport::-webkit-scrollbar-thumb,.designs-modal-content .preset-cards::-webkit-scrollbar-thumb{background:var(--inv-brand);border-radius:10px}
 .panel::-webkit-scrollbar-thumb:hover,.canvas-area::-webkit-scrollbar-thumb:hover,.layer-list::-webkit-scrollbar-thumb:hover,.reference-image-viewport::-webkit-scrollbar-thumb:hover,.designs-modal-content .preset-cards::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--inv-company-accent) 80%,var(--inv-text))}
+
+@media print{
+ .design-element.selected{border:0;outline:0}
+ .editable-grid,.editable-grid table,.editable-grid td{border:0}
+}
