@@ -340,8 +340,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   addContainerText(item:PrintElement):void { if(item.type!=='container')return;this.commitHistory();item.children??=[];item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'text',x:12,y:12+item.children.length*28,width:Math.max(40,item.width-24),height:24,text:'Nuevo texto',fontSize:12,align:'left',color:'#202938'}); }
   addContainerField(item:PrintElement):void { if(item.type!=='container')return;this.commitHistory();item.children??=[];item.children.push({id:`child-${Date.now()}-${item.children.length}`,type:'field',x:12,y:12+item.children.length*28,width:Math.max(40,item.width-24),height:24,field:'customerName',fontSize:12,align:'left',color:'#202938'}); }
   removeContainerChild(item:PrintElement,childId:string):void { if(item.type!=='container')return;this.commitHistory();item.children=(item.children??[]).filter(child=>child.id!==childId); }
-  addGridRow(item: PrintElement): void { if(item.type!=='grid')return; this.commitHistory(); const cols=item.cells?.[0]?.length??3; item.cells=[...(item.cells??[]),Array.from({length:cols},()=> '')]; item.height+=32; }
-  addGridColumn(item: PrintElement): void { if(item.type!=='grid')return; this.commitHistory(); item.cells=(item.cells??[]).map(row=>[...row,'']); item.width+=90; }
+  addGridRow(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.length??0)>=30||item.y+item.height+32>this.template.page.height){this.toast.error('La tabla alcanzó el límite de filas o de espacio disponible.');return;} this.commitHistory(); const cols=item.cells?.[0]?.length??3; item.cells=[...(item.cells??[]),Array.from({length:cols},()=> '')]; item.height+=32; }
+  addGridColumn(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.[0]?.length??0)>=20||item.x+item.width+90>this.template.page.width){this.toast.error('La tabla alcanzó el límite de columnas o de espacio disponible.');return;} this.commitHistory(); item.cells=(item.cells??[]).map(row=>[...row,'']); item.width+=90; }
   removeGridRow(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.slice(0,-1); item.height=Math.max(40,item.height-32); }
   removeGridColumn(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.[0]?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.map(row=>row.slice(0,-1)); item.width=Math.max(60,item.width-90); }
   gridRows(item: PrintElement): string[][] { return item.cells ?? (item.cells=[['','',''],['','',''],['','','']]); }
@@ -494,7 +494,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   @HostListener('focusin', ['$event'])
   capturePropertyEdit(event: FocusEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('.properties input,.properties textarea,.properties app-ui-select')) this.commitHistory();
+    if (target?.closest('.properties input,.properties textarea,.properties app-ui-select,.editable-grid input')) this.commitHistory();
   }
   @HostListener('document:keydown', ['$event'])
   handleKeyboardShortcuts(event: KeyboardEvent): void {
