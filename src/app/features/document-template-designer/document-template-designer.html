@@ -46,6 +46,7 @@
       <div class="canvas-wrapper" [ngStyle]="wrapperStyle">
         <div #canvas class="document-canvas" [ngStyle]="pageStyle" (pointerdown)="startCanvasPointer($event)">
           <div class="canvas-brand-sample">PREVISUALIZACIÓN · DATOS DE EJEMPLO</div>
+          <div class="page-safe-area-guide" [ngStyle]="safeAreaStyle"></div>
           <div *ngFor="let element of template.elements; let elementIndex=index; trackBy: trackById"
             class="design-element" [class.selected]="isSelected(element.id)"
             [class.table-style-minimal]="element.type==='table' && element.tableStyle==='minimal'"
