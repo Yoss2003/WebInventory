@@ -283,3 +283,12 @@
 .alignment-reference label{flex-direction:row!important;align-items:center;gap:5px}
 .alignment-reference input[type=checkbox]{width:auto!important;accent-color:var(--inv-company-accent,var(--inv-brand))}
 .property-accordion .property-accordion{margin-top:8px}
+
+@media(max-width:1100px){
+ .designer-workspace.toolbox-collapsed{grid-template-columns:0 minmax(0,1fr)}
+ .designer-workspace.properties-collapsed{grid-template-columns:150px minmax(0,1fr)}
+ .designer-workspace.toolbox-collapsed.properties-collapsed{grid-template-columns:0 minmax(0,1fr)}
+ .designer-workspace.properties-collapsed .properties{display:none}
+}
+.properties input[type=range],.designer-toolbar input[type=range],.reference-width-control input[type=range]{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:0;margin:0}
+.properties input[type=range]::-webkit-slider-runnable-track,.designer-toolbar input[type=range]::-webkit-slider-runnable-track,.reference-width-control input[type=range]::-webkit-slider-runnable-track{box-sizing:border-box}
