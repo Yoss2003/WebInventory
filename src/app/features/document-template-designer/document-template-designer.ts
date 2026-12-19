@@ -236,7 +236,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   @HostListener('document:keydown', ['$event'])
   handleKeyboardShortcuts(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
-    const isEditingText = !!target?.closest('input,textarea,select,[contenteditable="true"]');
+    const isEditingText = !!target?.closest('input,textarea,select,app-ui-select,[contenteditable="true"]');
     const key = event.key.toLowerCase();
     if (isEditingText && (event.ctrlKey || event.metaKey) && (key === 'n' || key === 'k')) {
       event.preventDefault();
