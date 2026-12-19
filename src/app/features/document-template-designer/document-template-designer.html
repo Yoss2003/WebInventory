@@ -15,7 +15,7 @@
       <span>{{(zoom*100)|number:'1.0-0'}}%</span>
     </div>
     <span class="toolbar-spacer"></span>
-    <label class="reference-upload" appUiButton="secondary"><mat-icon>image</mat-icon> Imagen de referencia<input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onReferenceImageSelected($event)" /></label>
+    <input #referenceImageInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onReferenceImageSelected($event)" /><button type="button" appUiButton="secondary" class="reference-upload" (click)="referenceImageInput.click()"><mat-icon>image</mat-icon> Imagen de referencia</button>
     <button type="button" appUiButton="secondary" (click)="printPreview()"><mat-icon>print</mat-icon> Vista de impresión</button>
     <button type="button" appUiButton="secondary" (click)="openDesigns()"><mat-icon>dashboard_customize</mat-icon> Diseños</button>
     <button *ngIf="isManager" type="button" appUiButton="primary" [disabled]="loading || saving || analyzingImage" (click)="save()"><mat-icon>save</mat-icon>{{saving?'Guardando…':'Guardar diseño'}}</button>
