@@ -6,7 +6,6 @@ import { FormsModule } from '@angular/forms';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 import { UiSelectComponent } from '../../shared/ui/components/ui-select/ui-select.component';
-import { UiPageHeadingComponent } from '../../shared/ui/components/ui-page-heading.component';
 import { InvInfoTooltipDirective } from '../../shared/ui/directives/inv-info-tooltip.directive';
 import { AuthService } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
@@ -16,7 +15,7 @@ import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTem
 @Component({
   selector: 'app-document-template-designer',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, UiPageHeadingComponent, UiButtonDirective, UiControlDirective, UiSelectComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, UiButtonDirective, UiControlDirective, UiSelectComponent],
   templateUrl: './document-template-designer.html',
   styleUrl: './document-template-designer.scss'
 })
@@ -48,7 +47,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     { id: 'executive', name: 'Ejecutivo', description: 'Bloque lateral para identidad y totales.' },
     { id: 'compact', name: 'Comercial', description: 'Distribución compacta para lectura rápida.' }
   ];
-  activePresetId = 'corporate';
+  activePresetId = '';
   shortcutFeedback = '';
   private shortcutFeedbackTimer?: ReturnType<typeof setTimeout>;
   readonly fontFamilyOptions = [
@@ -112,7 +111,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
         catch { this.template = this.defaultTemplate(this.documentType); this.toast.error('La plantilla guardada no se pudo interpretar.'); }
         this.version = result.version;
         this.savedTemplateJson = JSON.stringify(this.template);
-        this.history = []; this.future = []; this.selectedId = null; this.loading = false;
+        this.history = []; this.future = []; this.selectedId = null; this.activePresetId = ''; this.loading = false;
       },
       error: () => { this.loading = false; this.toast.error('No se pudo cargar el diseño de impresión.'); }
     });
