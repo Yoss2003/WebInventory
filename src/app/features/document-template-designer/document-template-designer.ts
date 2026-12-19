@@ -212,7 +212,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   createCompanyDesignDraft(): void {
     if(!this.isManager||this.companyDesigns.length>=4||this.designName.trim().length<2)return;
     this.selectedDesignId=0;this.savedDesignName='';this.designVersion=0;
-    if(this.documentType==='01')this.invoiceDesignJson=JSON.stringify(this.template);else this.receiptDesignJson=JSON.stringify(this.template);
+    this.invoiceDesignJson=this.documentType==='01'?JSON.stringify(this.template):JSON.stringify(this.defaultTemplate('01'));
+    this.receiptDesignJson=this.documentType==='03'?JSON.stringify(this.template):JSON.stringify(this.defaultTemplate('03'));
     this.savedTemplateJson='';this.toast.success('Diseño nuevo preparado. Pulsa Guardar diseño para conservarlo.');
   }
   saveCompanyDesign(): void {
