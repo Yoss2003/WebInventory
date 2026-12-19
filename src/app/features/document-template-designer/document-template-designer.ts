@@ -102,7 +102,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     return { width: `${this.template.page.width * (this.isPrinting ? 1 : this.zoom)}px`, height: `${this.template.page.height * (this.isPrinting ? 1 : this.zoom)}px` };
   }
   ngOnInit(): void {
-    this.isManager = (this.auth.getSession()?.roleId ?? 0) <= 2 && (this.auth.getSession()?.roleId ?? 0) > 0;
+    this.isManager = this.auth.getSession()?.roleId === 2;
     this.load();
     const companyId = Number(this.auth.getSession()?.companyId);
     this.companies.getActiveCompanies().subscribe({
