@@ -1,10 +1,4 @@
 <section class="designer-page">
-  <header class="designer-page-header">
-    <app-ui-page-heading icon="design_services" title="Diseño de documentos" subtitle="Personaliza la representación A4 de tus facturas y boletas." />
-    <button type="button" class="inv-info-button" matTooltip="Arrastra los elementos para moverlos; utiliza los controladores para cambiar su tamaño. Ajusta tipografía, tamaño, color y alineación desde Propiedades. Los cambios se guardan por tipo de comprobante y empresa. Atajos: Ctrl+Z deshacer, Ctrl+Y rehacer, Ctrl+C copiar, Ctrl+V pegar, Ctrl+N negrita, Ctrl+K cursiva y Suprimir eliminar." matTooltipPosition="above" aria-label="Información sobre el diseñador de documentos">
-      <mat-icon aria-hidden="true">info_outline</mat-icon>
-    </button>
-  </header>
   <div class="designer-toolbar">
     <div class="toolbar-group document-picker">
       <label id="document-type-label">Documento</label>
@@ -25,9 +19,22 @@
     <button type="button" appUiButton="primary" [disabled]="loading || saving" (click)="save()">{{saving?'Guardando…':'Guardar plantilla'}}</button>
   </div>
 
+  <section class="preset-gallery panel" aria-label="Galería de diseños preestablecidos">
+    <div class="preset-gallery-heading"><div><h3>Diseños preestablecidos</h3><p>Selecciona una composición como punto de partida. Después podrás mover y personalizar cada elemento.</p></div><span>{{presetOptions.length}} diseños</span></div>
+    <div class="preset-cards">
+      <button type="button" class="preset-card" *ngFor="let preset of presetOptions" [class.active]="activePresetId===preset.id" (click)="applyPreset(preset.id)" [attr.aria-pressed]="activePresetId===preset.id">
+        <span class="preset-thumbnail" [class]="'preset-thumbnail preset-thumbnail--'+preset.id">
+          <span class="mini-brand"></span><span class="mini-doc-title"></span><span class="mini-meta"></span><span class="mini-customer"></span><span class="mini-table"><i></i><i></i><i></i></span><span class="mini-total"></span><span class="mini-qr"></span>
+        </span>
+        <span class="preset-card-copy"><strong>{{preset.name}}</strong><small>{{preset.description}}</small></span>
+        <mat-icon *ngIf="activePresetId===preset.id">check_circle</mat-icon>
+      </button>
+    </div>
+  </section>
+  <div class="shortcut-feedback" *ngIf="shortcutFeedback" role="status" aria-live="polite">{{shortcutFeedback}}</div>
   <div class="designer-workspace" *ngIf="!loading; else loadingState">
     <aside class="toolbox panel">
-      <div class="toolbox-heading"><h3>Elementos</h3></div>
+      <div class="toolbox-heading"><h3>Elementos</h3><button type="button" class="inv-info-button" matTooltip="Agrega textos, campos dinámicos, imágenes, tablas, líneas y códigos QR. Arrastra cada elemento en la hoja y usa sus controladores para ajustar el tamaño." matTooltipPosition="above" aria-label="Información sobre los elementos"><mat-icon aria-hidden="true">info_outline</mat-icon></button></div>
       <div class="toolbox-grid">
         <button type="button" appUiButton="secondary" (click)="addElement('text')" title="Agregar texto" aria-label="Agregar texto"><mat-icon>title</mat-icon></button>
         <button type="button" appUiButton="secondary" (click)="addElement('field')" title="Agregar campo dinámico" aria-label="Agregar campo dinámico"><mat-icon>data_object</mat-icon></button>

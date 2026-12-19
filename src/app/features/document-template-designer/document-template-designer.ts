@@ -42,6 +42,15 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   private drag?: { id: string; pointerX: number; pointerY: number; originX: number; originY: number; originWidth: number; originHeight: number; mode: 'move' | 'resize'; handle?: string };
   private history: PrintTemplate[] = [];
   private future: PrintTemplate[] = [];
+  readonly presetOptions = [
+    { id: 'corporate', name: 'Corporativo', description: 'Encabezado equilibrado y datos ordenados.' },
+    { id: 'minimal', name: 'Minimalista', description: 'Líneas limpias y jerarquía tipográfica.' },
+    { id: 'executive', name: 'Ejecutivo', description: 'Bloque lateral para identidad y totales.' },
+    { id: 'compact', name: 'Comercial', description: 'Distribución compacta para lectura rápida.' }
+  ];
+  activePresetId = 'corporate';
+  shortcutFeedback = '';
+  private shortcutFeedbackTimer?: ReturnType<typeof setTimeout>;
   readonly fontFamilyOptions = [
     { value: 'Arial, sans-serif', label: 'Arial' },
     { value: 'Helvetica, sans-serif', label: 'Helvetica' },
@@ -256,24 +265,123 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     const target = event.target as HTMLElement | null;
     const isEditingText = !!target?.closest('input,textarea,select,app-ui-select,[contenteditable="true"]');
     const key = event.key.toLowerCase();
-    if (isEditingText && (event.ctrlKey || event.metaKey) && (key === 'n' || key === 'k')) {
+    const modifier = event.ctrlKey || event.metaKey;
+    if (modifier && (key === 'n' || key === 'k')) {
+      if (!this.selected || (isEditingText && !['input','textarea'].includes(target?.tagName.toLowerCase() ?? ''))) return;
       event.preventDefault();
-      this.toggleFormat(key === 'n' ? 'bold' : 'italic');
+      const format = key === 'n' ? 'bold' : 'italic';
+      this.toggleFormat(format);
+      this.showShortcutFeedback(format === 'bold' ? 'Negrita aplicada' : 'Cursiva aplicada');
       return;
     }
     if (isEditingText) return;
-    if (event.ctrlKey || event.metaKey) {
-      if (['z','y','c','v','k','n'].includes(key)) event.preventDefault();
-      if (key === 'z' && event.shiftKey) this.redo();
-      else if (key === 'z') this.undo();
-      else if (key === 'y') this.redo();
-      else if (key === 'c' && this.selected) this.clipboardElement = structuredClone(this.selected);
-      else if (key === 'v' && this.clipboardElement) this.pasteClipboard();
-      else if (key === 'k' && this.selected) this.toggleFormat('italic');
-      else if (key === 'n' && this.selected) this.toggleFormat('bold');
+    if (modifier) {
+      if (['z','y','c','v'].includes(key)) event.preventDefault();
+      if (key === 'z' && event.shiftKey) { if (this.future.length) { this.redo(); this.showShortcutFeedback('Rehacer'); } }
+      else if (key === 'z') { if (this.history.length) { this.undo(); this.showShortcutFeedback('Deshacer'); } }
+      else if (key === 'y') { if (this.future.length) { this.redo(); this.showShortcutFeedback('Rehacer'); } }
+      else if (key === 'c' && this.selected) { this.clipboardElement = structuredClone(this.selected); this.showShortcutFeedback('Elemento copiado'); }
+      else if (key === 'v' && this.clipboardElement) { this.pasteClipboard(); this.showShortcutFeedback('Elemento pegado'); }
       return;
     }
-    if (key === 'delete' || key === 'backspace') { if (this.selected) { event.preventDefault(); this.removeSelected(); } }
+    if ((key === 'delete' || key === 'backspace') && this.selected) {
+      event.preventDefault();
+      const before = this.template.elements.length;
+      this.removeSelected();
+      if (this.template.elements.length < before) this.showShortcutFeedback('Elemento eliminado');
+    }
+  }
+  private showShortcutFeedback(message: string): void {
+    this.shortcutFeedback = message;
+    if (this.shortcutFeedbackTimer) clearTimeout(this.shortcutFeedbackTimer);
+    this.shortcutFeedbackTimer = setTimeout(() => this.shortcutFeedback = '', 1500);
+  }
+  applyPreset(presetId: string): void {
+    if (this.loading || this.saving) return;
+    this.commitHistory();
+    const template = this.defaultTemplate(this.documentType);
+    const byId = new Map(template.elements.map(element => [element.id, element]));
+    const set = (id: string, values: Partial<PrintElement>) => Object.assign(byId.get(id)!, values);
+    const palette = presetId === 'executive' ? { ink: '#18324b', accent: '#2b6f77', soft: '#eaf1f3' }
+      : presetId === 'minimal' ? { ink: '#252525', accent: '#555555', soft: '#f3f3f3' }
+      : presetId === 'compact' ? { ink: '#25364a', accent: '#3566a8', soft: '#edf2fa' }
+      : { ink: '#202938', accent: '#315b7d', soft: '#edf2f6' };
+    for (const element of template.elements) {
+      if (element.type === 'field' || element.type === 'text') element.color = palette.ink;
+    }
+    if (presetId === 'minimal') {
+      set('issuer',{x:40,y:36,width:420,height:34,fontSize:20});
+      set('title',{x:470,y:42,width:284,height:28,fontSize:14,color:palette.accent});
+      set('address',{x:40,y:76,width:430,height:38,fontSize:10});
+      set('ruc',{x:500,y:82,width:254,height:22,fontSize:11});
+      set('number',{x:500,y:110,width:254,height:24,fontSize:14});
+      set('customer',{x:40,y:180,width:460,height:24,fontSize:12});
+      set('customerDoc',{x:40,y:210,width:460,height:20,fontSize:10});
+      set('date',{x:520,y:180,width:234,height:20,fontSize:10});
+      set('currency',{x:520,y:208,width:234,height:20,fontSize:10});
+      set('table',{x:40,y:270,width:714,height:440,fontSize:10,tableStyle:'minimal'});
+      set('amountWords',{x:40,y:750,width:400,height:54,fontSize:9});
+      set('subtotal',{x:490,y:760,width:264,height:22,fontSize:11});
+      set('tax',{x:490,y:788,width:264,height:22,fontSize:11});
+      set('total',{x:490,y:820,width:264,height:28,fontSize:15});
+      set('qr',{x:40,y:930,width:120,height:120});
+      set('printedLegend',{x:180,y:1035,width:574,height:22,fontSize:9,color:palette.accent});
+    } else if (presetId === 'executive') {
+      set('issuer',{x:40,y:42,width:410,height:42,fontSize:22});
+      set('title',{x:490,y:40,width:264,height:30,fontSize:16});
+      set('address',{x:40,y:92,width:400,height:44,fontSize:10});
+      set('ruc',{x:490,y:82,width:264,height:22,fontSize:13});
+      set('number',{x:490,y:112,width:264,height:30,fontSize:17});
+      set('customer',{x:40,y:205,width:430,height:26,fontSize:13});
+      set('customerDoc',{x:40,y:238,width:430,height:22,fontSize:10});
+      set('date',{x:500,y:205,width:254,height:22,fontSize:10});
+      set('currency',{x:500,y:235,width:254,height:22,fontSize:10});
+      set('table',{x:40,y:300,width:714,height:430,fontSize:11,tableStyle:'boxed'});
+      set('amountWords',{x:40,y:765,width:420,height:54,fontSize:10});
+      set('subtotal',{x:500,y:770,width:254,height:22,fontSize:11,background:palette.soft});
+      set('tax',{x:500,y:800,width:254,height:22,fontSize:11,background:palette.soft});
+      set('total',{x:480,y:835,width:274,height:36,fontSize:18,bold:true,color:palette.accent,background:palette.soft});
+      set('qr',{x:40,y:930,width:140,height:140});
+      set('printedLegend',{x:205,y:1040,width:549,height:22,fontSize:10,color:palette.accent});
+    } else if (presetId === 'compact') {
+      set('issuer',{x:40,y:30,width:380,height:28,fontSize:16});
+      set('title',{x:430,y:30,width:324,height:28,fontSize:15});
+      set('address',{x:40,y:64,width:380,height:34,fontSize:9});
+      set('ruc',{x:430,y:64,width:324,height:20,fontSize:11});
+      set('number',{x:430,y:88,width:324,height:24,fontSize:14});
+      set('customer',{x:40,y:145,width:440,height:22,fontSize:11});
+      set('customerDoc',{x:40,y:170,width:440,height:18,fontSize:9});
+      set('date',{x:500,y:145,width:254,height:18,fontSize:9});
+      set('currency',{x:500,y:168,width:254,height:18,fontSize:9});
+      set('table',{x:40,y:225,width:714,height:500,fontSize:10,tableStyle:'striped'});
+      set('amountWords',{x:40,y:760,width:410,height:44,fontSize:9});
+      set('subtotal',{x:500,y:755,width:254,height:20,fontSize:10});
+      set('tax',{x:500,y:780,width:254,height:20,fontSize:10});
+      set('total',{x:500,y:810,width:254,height:28,fontSize:15,bold:true,color:palette.accent});
+      set('qr',{x:40,y:925,width:130,height:130});
+      set('printedLegend',{x:190,y:1030,width:564,height:20,fontSize:9});
+    } else {
+      set('issuer',{x:40,y:38,width:360,height:30,fontSize:18});
+      set('title',{x:420,y:38,width:334,height:34,fontSize:18,color:palette.accent});
+      set('address',{x:40,y:78,width:360,height:42,fontSize:11});
+      set('ruc',{x:420,y:82,width:334,height:24,fontSize:13});
+      set('number',{x:420,y:116,width:334,height:28,fontSize:16});
+      set('customer',{x:40,y:190,width:500,height:26,fontSize:13});
+      set('customerDoc',{x:40,y:222,width:500,height:24,fontSize:11});
+      set('date',{x:560,y:190,width:194,height:24,fontSize:11});
+      set('currency',{x:560,y:222,width:194,height:24,fontSize:11});
+      set('table',{x:40,y:285,width:714,height:470,fontSize:11,tableStyle:'classic'});
+      set('amountWords',{x:40,y:800,width:420,height:56,fontSize:10});
+      set('subtotal',{x:500,y:800,width:254,height:24,fontSize:12});
+      set('tax',{x:500,y:830,width:254,height:24,fontSize:12});
+      set('total',{x:500,y:870,width:254,height:32,fontSize:17,bold:true,color:palette.accent});
+      set('qr',{x:40,y:930,width:150,height:150});
+      set('printedLegend',{x:210,y:1050,width:544,height:24,fontSize:10,color:palette.accent});
+    }
+    this.template = template;
+    this.selectedId = null;
+    this.activePresetId = presetId;
+    this.showShortcutFeedback('Diseño «' + (this.presetOptions.find(item => item.id === presetId)?.name ?? 'preestablecido') + '» aplicado');
   }
   private pasteClipboard(): void {
     if (!this.clipboardElement) return;
