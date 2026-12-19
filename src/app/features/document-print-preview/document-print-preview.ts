@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgZone, OnInit, inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { DocumentPrintTemplateService, DocumentPrintData, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
@@ -15,13 +15,14 @@ import { BarcodeFormat, EncodeHintType, QRCodeDecoderErrorCorrectionLevel, QRCod
   templateUrl: './document-print-preview.html',
   styleUrl: './document-print-preview.scss'
 })
-export class DocumentPrintPreviewComponent implements OnInit {
+export class DocumentPrintPreviewComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(DocumentPrintTemplateService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
   private readonly companies = inject(CompanyPublicService);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly zone = inject(NgZone);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
@@ -56,6 +57,7 @@ export class DocumentPrintPreviewComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) document.body.classList.add('omni-document-preview-open');
     const companyId = Number(this.auth.getSession()?.companyId);
     this.companies.getActiveCompanies().subscribe({
       next: rows => { this.companyLogoUrl = this.companies.publicLogoUrl(rows.find(item => Number(item.id) === companyId)?.logoUrl); },
@@ -181,6 +183,12 @@ export class DocumentPrintPreviewComponent implements OnInit {
     document.body.classList.add('omni-document-printing');
     window.addEventListener('afterprint', () => document.body.classList.remove('omni-document-printing'), { once: true });
     window.print();
+  }
+
+  ngOnDestroy(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.remove('omni-document-preview-open', 'omni-document-printing');
+    }
   }
 
   back(): void {
