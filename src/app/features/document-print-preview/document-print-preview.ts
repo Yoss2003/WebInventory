@@ -4,6 +4,8 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { DocumentPrintTemplateService, DocumentPrintData, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
 import { ToastService } from '../../shared/toast/toast.service';
+import { AuthService } from '../../core/services/auth.service';
+import { CompanyPublicService } from '../../core/services/companies';
 import { BarcodeFormat, EncodeHintType, QRCodeDecoderErrorCorrectionLevel, QRCodeWriter } from '@zxing/library';
 
 @Component({
@@ -18,6 +20,8 @@ export class DocumentPrintPreviewComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly api = inject(DocumentPrintTemplateService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+  private readonly companies = inject(CompanyPublicService);
   private readonly zone = inject(NgZone);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
@@ -25,6 +29,7 @@ export class DocumentPrintPreviewComponent implements OnInit {
   template: PrintTemplate | null = null;
   loading = true;
   qrImageUrl: string | null = null;
+  companyLogoUrl: string | null = null;
 
   get pageIndexes(): number[] {
     return Array.from({ length: this.pageCount }, (_, index) => index);
@@ -51,6 +56,11 @@ export class DocumentPrintPreviewComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const companyId = Number(this.auth.getSession()?.companyId);
+    this.companies.getActiveCompanies().subscribe({
+      next: rows => { this.companyLogoUrl = this.companies.publicLogoUrl(rows.find(item => Number(item.id) === companyId)?.logoUrl); },
+      error: () => { this.companyLogoUrl = null; }
+    });
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!Number.isInteger(id) || id <= 0) {
       this.finishLoadingWithError('El identificador del comprobante no es válido.');
@@ -159,11 +169,17 @@ export class DocumentPrintPreviewComponent implements OnInit {
     return new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   }
 
+  isColumnVisible(element: PrintElement, column: string): boolean {
+    return (element.tableColumns ?? ['description','quantity','unit','unitPrice','total']).includes(column);
+  }
+
   trackById(_: number, item: PrintElement): string {
     return item.id;
   }
 
   print(): void {
+    document.body.classList.add('omni-document-printing');
+    window.addEventListener('afterprint', () => document.body.classList.remove('omni-document-printing'), { once: true });
     window.print();
   }
 
