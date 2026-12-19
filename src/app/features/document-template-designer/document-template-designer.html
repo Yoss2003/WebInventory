@@ -2,7 +2,7 @@
   <div class="designer-toolbar">
     <div class="toolbar-group document-picker">
       <label id="document-type-label">Documento</label>
-      <app-ui-select ariaLabel="Tipo de documento" [options]="[{value:'01',label:'Factura A4'},{value:'03',label:'Boleta A4'}]" [value]="documentType" (valueChange)="changeType($event)" />
+      <app-ui-select ariaLabel="Tipo de documento" [options]="[{value:'01',label:'Factura A4'},{value:'03',label:'Boleta A4'}]" [value]="documentType" (valueChange)="changeType($any($event))" />
     </div>
     <div class="toolbar-group history-tools">
       <button type="button" appUiButton="secondary" (click)="undo()" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><mat-icon>undo</mat-icon></button>
@@ -83,10 +83,10 @@
           <app-ui-select ariaLabel="Información del campo" [options]="fieldOptions" [value]="item.field || 'documentNumber'" (valueChange)="item.field=$event?.toString()" />
         </label>
         <ng-container *ngIf="item.type==='line'">
-          <label>Tipo de línea <app-ui-select ariaLabel="Tipo de línea" [options]="lineStyleOptions" [value]="item.lineStyle || 'solid'" (valueChange)="item.lineStyle=$event?.toString() as any" /></label>
+          <label>Tipo de línea <app-ui-select ariaLabel="Tipo de línea" [options]="lineStyleOptions" [value]="item.lineStyle || 'solid'" (valueChange)="item.lineStyle=$any($event)" /></label>
         </ng-container>
         <ng-container *ngIf="item.type==='table'">
-          <label>Diseño de tabla <app-ui-select ariaLabel="Diseño de tabla" [options]="tableStyleOptions" [value]="item.tableStyle || 'classic'" (valueChange)="item.tableStyle=$event?.toString() as any" /></label>
+          <label>Diseño de tabla <app-ui-select ariaLabel="Diseño de tabla" [options]="tableStyleOptions" [value]="item.tableStyle || 'classic'" (valueChange)="item.tableStyle=$any($event)" /></label>
           <fieldset class="table-columns"><legend>Columnas visibles</legend>
             <label *ngFor="let column of tableColumnOptions" class="check-row"><input type="checkbox" [checked]="isTableColumnVisible(item,column.value)" (change)="toggleTableColumn(column.value,$any($event.target).checked)" />{{column.label}}</label>
           </fieldset>
@@ -97,7 +97,7 @@
           <label class="color-field">Fondo <span class="color-control"><input type="color" [(ngModel)]="item.background" /><span>{{item.background || 'Transparente'}}</span></span></label>
         </div>
         <label *ngIf="item.type!=='line' && item.type!=='qr'">Alineación
-          <app-ui-select ariaLabel="Alineación del elemento" [options]="alignOptions" [value]="item.align || 'left'" (valueChange)="item.align=$event?.toString() as any" />
+          <app-ui-select ariaLabel="Alineación del elemento" [options]="alignOptions" [value]="item.align || 'left'" (valueChange)="item.align=$any($event)" />
         </label>
         <div class="format-tools">
           <button type="button" appUiButton="secondary" [class.format-active]="item.bold" (click)="item.bold=!item.bold" title="Negrita (Ctrl+N)" aria-label="Negrita"><mat-icon>format_bold</mat-icon><span>Negrita</span></button>
