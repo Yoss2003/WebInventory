@@ -224,7 +224,7 @@
 .reference-preview-header button{min-width:24px;padding:3px}.reference-preview img{display:block;width:100%;height:auto;object-fit:contain}
 .selection-marquee{position:absolute;z-index:100;pointer-events:none;border:1px solid var(--inv-brand);background:color-mix(in srgb,var(--inv-brand) 12%,transparent)}
 .design-element:has(.editable-grid){padding:0}.editable-grid{width:100%;height:100%;overflow:hidden;background:#fff}
-.editable-grid table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+.editable-grid table{width:100%;height:100%;border-collapse:separate;table-layout:fixed}
 .editable-grid td{border:1px solid #9aa4b2;padding:2px;min-width:0}
 .editable-grid input{display:block;width:100%;min-width:0;height:100%;padding:3px;border:0;background:transparent;color:#202938;font:inherit;font-size:inherit;text-align:inherit;outline-offset:-2px}
 .container-placeholder{width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#657386;font:11px Arial,sans-serif;background:#f7f9fb}
