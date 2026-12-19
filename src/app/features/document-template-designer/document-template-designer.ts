@@ -253,19 +253,32 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       next: result => {
         try {
           const parsed = JSON.parse(result.templateJson) as PrintTemplate;
-          if (!parsed.page || !Array.isArray(parsed.elements)) throw new Error('invalid');
-          this.template = parsed;
+          if (!parsed.page || !Array.isArray(parsed.elements) || parsed.elements.length === 0) throw new Error('invalid');
+          // Replace the current composition atomically; do not append AI elements to the loaded preset.
+          this.template = {
+            page: { width: 794, height: 1123, unit: 'px', format: 'A4' },
+            elements: parsed.elements.map(element => ({ ...element }))
+          };
           this.savedTemplateJson = '';
+          this.history = [];
+          this.future = [];
           this.selectedId = null;
           this.activePresetId = '';
+          this.guides = [];
+          this.drag = undefined;
           this.analyzingImage = false;
-          this.toast.success('Diseño reconocido. Revisa y ajusta los elementos antes de guardarlo.');
+          this.closeDesigns();
+          this.toast.success('Diseño reconocido y aplicado. Revisa la vista A4 y pulsa “Guardar diseño” para conservarlo.');
         } catch {
           this.analyzingImage = false;
-          this.toast.error('La composición reconocida no tiene una estructura válida.');
+          this.toast.error('Gemini devolvió una composición que no se puede utilizar. Prueba con una imagen completa, bien iluminada y sin perspectiva.');
         }
       },
-      error: err => { this.analyzingImage = false; this.toast.error(String(err?.error?.error || 'No se pudo reconocer la imagen.')); }
+      error: err => {
+        this.analyzingImage = false;
+        const message = String(err?.error?.error || 'No se pudo reconocer la imagen.');
+        this.toast.error(message);
+      }
     });
   }
   changeType(value: string): void {
