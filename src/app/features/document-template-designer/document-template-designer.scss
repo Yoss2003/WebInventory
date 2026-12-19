@@ -25,7 +25,7 @@
 @media(max-width:700px){.designer-page{height:auto;min-height:100%}.designer-workspace{display:flex;flex-direction:column;overflow:visible}.toolbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.toolbox h3,.toolbox .hint{grid-column:1/-1}.canvas-area{min-height:620px;justify-content:flex-start}.properties{display:flex;max-height:none}.toolbar-spacer{display:none}.designer-toolbar{align-items:flex-start}.zoom-group{flex:1 1 100%}}
 @media print{
   :host{height:auto}
-  .designer-page > app-ui-page-heading,.designer-page > .designer-toolbar,.toolbox,.properties{display:none}
+  .designer-page > .designer-page-header,.designer-page > .designer-toolbar,.toolbox,.properties{display:none}
   .designer-workspace{display:block;overflow:visible}
   .canvas-area{display:block;padding:0;border:0;overflow:visible;background:#fff}
   .canvas-wrapper{width:794px;height:1123px}
