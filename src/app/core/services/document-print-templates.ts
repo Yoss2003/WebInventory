@@ -9,6 +9,8 @@ export interface PrintElement {
   id: string; type: PrintElementType; x: number; y: number; width: number; height: number;
   text?: string; label?: string; field?: string; imageUrl?: string; fontSize?: number; bold?: boolean; italic?: boolean;
   align?: 'left' | 'center' | 'right'; color?: string; background?: string;
+  useCompanyLogo?: boolean; lineStyle?: 'solid' | 'dashed' | 'dotted' | 'double';
+  tableStyle?: 'classic' | 'minimal' | 'striped' | 'boxed'; tableColumns?: string[];
 }
 export interface PrintTemplate {
   page: { width: number; height: number; unit: 'px'; format: 'A4' };
