@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Component, ElementRef, HostListener, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
@@ -21,7 +21,7 @@ import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTem
   templateUrl: './document-template-designer.html',
   styleUrl: './document-template-designer.scss'
 })
-export class DocumentTemplateDesignerComponent implements OnInit {
+export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   private readonly api = inject(DocumentPrintTemplateService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
@@ -56,6 +56,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   marquee: { startX: number; startY: number; x: number; y: number; width: number; height: number } | null = null;
   referenceImageUrl: string | null = null;
   referenceImageName = '';
+  activeGridCell: {id:string;row:number;col:number} | null = null;
   showReference = true;
   private referenceObjectUrl: string | null = null;
   private groupDragOrigins: { id: string; x: number; y: number }[] = [];
@@ -164,7 +165,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     });
   }
   private applyLoadedTemplate(json: string): void {
-    try { this.template = JSON.parse(json) as PrintTemplate; }
+    try { this.template = JSON.parse(json) as PrintTemplate; this.template.page.margins ??= {top:24,right:24,bottom:24,left:24}; }
     catch { this.template = this.defaultTemplate(this.documentType); this.toast.error('La plantilla guardada no se pudo interpretar.'); }
     this.savedTemplateJson = JSON.stringify(this.template);
     this.history = []; this.future = []; this.selectedId = null; this.selectedIds = []; this.activePresetId = ''; this.loading = false;
@@ -339,13 +340,15 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   removeGridColumn(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.[0]?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.map(row=>row.slice(0,-1)); item.width=Math.max(60,item.width-90); }
   gridRows(item: PrintElement): string[][] { return item.cells ?? (item.cells=[['','',''],['','',''],['','','']]); }
   setGridCell(item:PrintElement,row:number,col:number,value:string):void { if(item.type!=='grid')return; item.cells??=[];item.cells[row]??=[];item.cells[row][col]=value; }
+  selectGridCell(item:PrintElement,row:number,col:number):void { this.activeGridCell={id:item.id,row,col}; }
+  setActiveGridCellAlign(align:'left'|'center'|'right'):void { const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();this.alignGridCell(item,active.row,active.col,align); }
   gridColumns(item: PrintElement): number[] { return Array.from({length:item.cells?.[0]?.length??3},(_,i)=>i); }
   alignGridCell(item: PrintElement,row:number,col:number,align:'left'|'center'|'right'): void { item.cellAlignments??=[]; item.cellAlignments[row]??=[]; item.cellAlignments[row][col]=align; }
   distribute(mode:'horizontal'|'vertical'): void {
     const items=this.selectedElements; if(items.length<3)return;
     this.commitHistory(); const horizontal=mode==='horizontal'; const sorted=[...items].sort((a,b)=>(horizontal?a.x-b.x:a.y-b.y));
     const bounds=this.contentBounds; const first=sorted[0],last=sorted[sorted.length-1];
-    const start=horizontal?first.x:first.y; const end=horizontal?last.x+last.width:last.y+last.height;
+    const bounds=this.contentBounds; const start=horizontal?bounds.left:bounds.top; const end=horizontal?bounds.right:bounds.bottom;
     const total=sorted.reduce((sum,item)=>sum+(horizontal?item.width:item.height),0); const gap=(end-start-total)/(sorted.length-1);
     let cursor=start; for(const item of sorted){if(horizontal)item.x=cursor;else item.y=cursor;cursor+=(horizontal?item.width:item.height)+gap;}
     // Keep the distribution inside the configured content area.
@@ -606,7 +609,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
       set('printedLegend',{x:210,y:1050,width:544,height:24,fontSize:10,color:palette.accent});
     }
     this.template = template;
-    this.selectedId = null;
+    this.selectedId = null; this.selectedIds=[];
     this.activePresetId = presetId;
     this.showShortcutFeedback('Diseño «' + (this.presetOptions.find(item => item.id === presetId)?.name ?? 'preestablecido') + '» aplicado');
   }
