@@ -10,7 +10,7 @@ import { InvInfoTooltipDirective } from '../../shared/ui/directives/inv-info-too
 import { AuthService } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
 import { ToastService } from '../../shared/toast/toast.service';
-import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTemplate } from '../../core/services/document-print-templates';
+import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTemplate, CompanyDocumentDesign } from '../../core/services/document-print-templates';
 
 @Component({
   selector: 'app-document-template-designer',
@@ -25,6 +25,14 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly companies = inject(CompanyPublicService);
   companyLogoUrl: string | null = null;
+  companyDesigns: CompanyDocumentDesign[] = [];
+  selectedDesignId = 0;
+  designName = '';
+  isManager = false;
+  analyzingImage = false;
+  private invoiceDesignJson = '';
+  private receiptDesignJson = '';
+  private designVersion = 0;
   private clipboardElement: PrintElement | null = null;
   @ViewChild('canvas') canvas?: ElementRef<HTMLElement>;
   documentType: PrintDocumentType = '01';
@@ -93,6 +101,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     return { width: `${this.template.page.width * (this.isPrinting ? 1 : this.zoom)}px`, height: `${this.template.page.height * (this.isPrinting ? 1 : this.zoom)}px` };
   }
   ngOnInit(): void {
+    this.isManager = (this.auth.getSession()?.roleId ?? 0) <= 2 && (this.auth.getSession()?.roleId ?? 0) > 0;
     this.load();
     const companyId = Number(this.auth.getSession()?.companyId);
     this.companies.getActiveCompanies().subscribe({
@@ -105,15 +114,135 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   load(): void {
     this.loading = true;
-    this.api.get(this.documentType).subscribe({
-      next: result => {
-        try { this.template = JSON.parse(result.templateJson) as PrintTemplate; }
-        catch { this.template = this.defaultTemplate(this.documentType); this.toast.error('La plantilla guardada no se pudo interpretar.'); }
-        this.version = result.version;
-        this.savedTemplateJson = JSON.stringify(this.template);
-        this.history = []; this.future = []; this.selectedId = null; this.activePresetId = ''; this.loading = false;
+    this.api.getCompanyDesigns().subscribe({
+      next: designs => {
+        this.companyDesigns = designs;
+        const active = designs.find(x => this.documentType === '01' ? x.isActiveForInvoice : x.isActiveForReceipt);
+        if (active) {
+          this.selectedDesignId = active.id;
+          this.designName = active.name;
+          this.designVersion = active.version;
+          this.invoiceDesignJson = active.invoiceTemplateJson;
+          this.receiptDesignJson = active.receiptTemplateJson;
+          const json = this.documentType === '01' ? active.invoiceTemplateJson : active.receiptTemplateJson;
+          this.applyLoadedTemplate(json);
+          return;
+        }
+        this.selectedDesignId = 0;
+        this.designName = '';
+        this.api.get(this.documentType).subscribe({
+          next: result => { this.version = result.version; this.applyLoadedTemplate(result.templateJson); },
+          error: () => { this.loading = false; this.toast.error('No se pudo cargar el diseño de impresión.'); }
+        });
       },
-      error: () => { this.loading = false; this.toast.error('No se pudo cargar el diseño de impresión.'); }
+      error: () => {
+        this.api.get(this.documentType).subscribe({
+          next: result => { this.version = result.version; this.applyLoadedTemplate(result.templateJson); },
+          error: () => { this.loading = false; this.toast.error('No se pudo cargar el diseño de impresión.'); }
+        });
+      }
+    });
+  }
+  private applyLoadedTemplate(json: string): void {
+    try { this.template = JSON.parse(json) as PrintTemplate; }
+    catch { this.template = this.defaultTemplate(this.documentType); this.toast.error('La plantilla guardada no se pudo interpretar.'); }
+    this.savedTemplateJson = JSON.stringify(this.template);
+    this.history = []; this.future = []; this.selectedId = null; this.activePresetId = ''; this.loading = false;
+  }
+  selectCompanyDesign(design: CompanyDocumentDesign): void {
+    if (this.hasUnsavedChanges) { this.toast.error('Guarda los cambios antes de cambiar de diseño.'); return; }
+    this.selectedDesignId = design.id;
+    this.designName = design.name;
+    this.designVersion = design.version;
+    this.invoiceDesignJson = design.invoiceTemplateJson;
+    this.receiptDesignJson = design.receiptTemplateJson;
+    this.applyLoadedTemplate(this.documentType === '01' ? design.invoiceTemplateJson : design.receiptTemplateJson);
+  }
+  createCompanyDesignDraft(): void {
+    if (!this.isManager || this.companyDesigns.length >= 4) return;
+    if (this.hasUnsavedChanges) { this.toast.error('Guarda los cambios actuales antes de crear otro diseño.'); return; }
+    this.selectedDesignId = 0;
+    this.designName = `Diseño ${this.companyDesigns.length + 1}`;
+    this.designVersion = 0;
+    this.invoiceDesignJson = JSON.stringify(this.defaultTemplate('01'));
+    this.receiptDesignJson = JSON.stringify(this.defaultTemplate('03'));
+    this.template = JSON.parse(this.documentType === '01' ? this.invoiceDesignJson : this.receiptDesignJson) as PrintTemplate;
+    this.savedTemplateJson = JSON.stringify(this.template);
+    this.selectedId = null;
+  }
+  saveCompanyDesign(): void {
+    if (!this.isManager || this.saving || this.loading) return;
+    if (this.designName.trim().length < 2) { this.toast.error('Escribe un nombre para el diseño.'); return; }
+    if (this.selectedDesignId === 0 && this.companyDesigns.length >= 4) {
+      this.toast.error('La empresa ya tiene cuatro diseños.'); return;
+    }
+    if (this.documentType === '01') this.invoiceDesignJson = JSON.stringify(this.template);
+    else this.receiptDesignJson = JSON.stringify(this.template);
+    this.saving = true;
+    this.api.saveCompanyDesign(this.selectedDesignId, {
+      name: this.designName.trim(),
+      invoiceTemplateJson: this.invoiceDesignJson || JSON.stringify(this.defaultTemplate('01')),
+      receiptTemplateJson: this.receiptDesignJson || JSON.stringify(this.defaultTemplate('03')),
+      expectedVersion: this.designVersion
+    }).subscribe({
+      next: saved => {
+        this.companyDesigns = this.companyDesigns.filter(x => x.id !== saved.id).concat(saved).sort((a,b) => a.id-b.id);
+        this.selectedDesignId = saved.id;
+        this.designVersion = saved.version;
+        this.invoiceDesignJson = saved.invoiceTemplateJson;
+        this.receiptDesignJson = saved.receiptTemplateJson;
+        this.savedTemplateJson = JSON.stringify(this.template);
+        this.saving = false;
+        this.toast.success('Diseño compartido guardado para toda la empresa.');
+      },
+      error: err => { this.saving = false; this.toast.error(String(err?.error?.error || 'No se pudo guardar el diseño.')); }
+    });
+  }
+  deleteCompanyDesign(): void {
+    if (!this.isManager || !this.selectedDesignId) return;
+    this.api.deleteCompanyDesign(this.selectedDesignId).subscribe({
+      next: () => { this.companyDesigns = this.companyDesigns.filter(x => x.id !== this.selectedDesignId); this.selectedDesignId = 0; this.designName = ''; this.load(); this.toast.success('Diseño eliminado.'); },
+      error: err => this.toast.error(String(err?.error?.error || 'No se pudo eliminar el diseño.'))
+    });
+  }
+  setCompanyDesignActive(): void {
+    if (!this.isManager || !this.selectedDesignId) return;
+    this.api.setActiveCompanyDesign(this.selectedDesignId, this.documentType).subscribe({
+      next: saved => {
+        this.companyDesigns = this.companyDesigns.map(x => x.id === saved.id ? saved : {
+          ...x, ...(this.documentType === '01' ? { isActiveForInvoice: false } : { isActiveForReceipt: false })
+        });
+        this.toast.success(`Diseño establecido para ${this.documentType === '01' ? 'facturas' : 'boletas'} de toda la empresa.`);
+      },
+      error: err => this.toast.error(String(err?.error?.error || 'No se pudo activar el diseño.'))
+    });
+  }
+  onDesignImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !this.isManager) return;
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      this.toast.error('Selecciona una imagen JPG, PNG o WEBP de máximo 10 MB.'); return;
+    }
+    this.analyzingImage = true;
+    this.api.analyzeDesignImage(file, this.documentType).subscribe({
+      next: result => {
+        try {
+          const parsed = JSON.parse(result.templateJson) as PrintTemplate;
+          if (!parsed.page || !Array.isArray(parsed.elements)) throw new Error('invalid');
+          this.template = parsed;
+          this.savedTemplateJson = '';
+          this.selectedId = null;
+          this.activePresetId = '';
+          this.analyzingImage = false;
+          this.toast.success('Diseño reconocido. Revisa y ajusta los elementos antes de guardarlo.');
+        } catch {
+          this.analyzingImage = false;
+          this.toast.error('La composición reconocida no tiene una estructura válida.');
+        }
+      },
+      error: err => { this.analyzingImage = false; this.toast.error(String(err?.error?.error || 'No se pudo reconocer la imagen.')); }
     });
   }
   changeType(value: string): void {
@@ -122,14 +251,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     this.documentType = value;
     this.load();
   }
-  save(): void {
-    if (this.saving || this.loading) return;
-    this.saving = true;
-    this.api.save(this.documentType, this.template, this.version).subscribe({
-      next: result => { this.version = result.version; this.savedTemplateJson = JSON.stringify(this.template); this.saving = false; this.toast.success('Plantilla guardada.'); },
-      error: err => { this.saving = false; this.toast.error(String(err?.error?.error || 'No se pudo guardar la plantilla.')); }
-    });
-  }
+  save(): void { this.saveCompanyDesign(); }
   addElement(type: PrintElement['type']): void {
     this.commitHistory();
     const id = `element-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
