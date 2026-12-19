@@ -28,6 +28,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   companyDesigns: CompanyDocumentDesign[] = [];
   selectedDesignId = 0;
   designName = '';
+  private savedDesignName = '';
   isManager = false;
   analyzingImage = false;
   private invoiceDesignJson = '';
@@ -40,7 +41,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   version = 0;
   loading = true;
   private savedTemplateJson = '';
-  get hasUnsavedChanges(): boolean { return JSON.stringify(this.template) !== this.savedTemplateJson; }
+  get hasUnsavedChanges(): boolean { return JSON.stringify(this.template) !== this.savedTemplateJson || this.designName !== this.savedDesignName; }
   saving = false;
   selectedId: string | null = null;
   zoom = 0.72;
@@ -122,6 +123,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
         if (active) {
           this.selectedDesignId = active.id;
           this.designName = active.name;
+          this.savedDesignName = active.name;
           this.designVersion = active.version;
           this.invoiceDesignJson = active.invoiceTemplateJson;
           this.receiptDesignJson = active.receiptTemplateJson;
@@ -131,6 +133,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
         }
         this.selectedDesignId = 0;
         this.designName = '';
+        this.savedDesignName = '';
         this.api.get(this.documentType).subscribe({
           next: result => { this.version = result.version; this.applyLoadedTemplate(result.templateJson); },
           error: () => { this.loading = false; this.toast.error('No se pudo cargar el diseño de impresión.'); }
@@ -154,6 +157,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     if (this.hasUnsavedChanges) { this.toast.error('Guarda los cambios antes de cambiar de diseño.'); return; }
     this.selectedDesignId = design.id;
     this.designName = design.name;
+    this.savedDesignName = design.name;
     this.designVersion = design.version;
     this.invoiceDesignJson = design.invoiceTemplateJson;
     this.receiptDesignJson = design.receiptTemplateJson;
@@ -164,6 +168,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     if (this.hasUnsavedChanges) { this.toast.error('Guarda los cambios actuales antes de crear otro diseño.'); return; }
     this.selectedDesignId = 0;
     this.designName = `Diseño ${this.companyDesigns.length + 1}`;
+    this.savedDesignName = this.designName;
     this.designVersion = 0;
     this.invoiceDesignJson = JSON.stringify(this.defaultTemplate('01'));
     this.receiptDesignJson = JSON.stringify(this.defaultTemplate('03'));
@@ -190,6 +195,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
         this.companyDesigns = this.companyDesigns.filter(x => x.id !== saved.id).concat(saved).sort((a,b) => a.id-b.id);
         this.selectedDesignId = saved.id;
         this.designVersion = saved.version;
+        this.savedDesignName = saved.name;
         this.invoiceDesignJson = saved.invoiceTemplateJson;
         this.receiptDesignJson = saved.receiptTemplateJson;
         this.savedTemplateJson = JSON.stringify(this.template);
@@ -202,7 +208,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   deleteCompanyDesign(): void {
     if (!this.isManager || !this.selectedDesignId) return;
     this.api.deleteCompanyDesign(this.selectedDesignId).subscribe({
-      next: () => { this.companyDesigns = this.companyDesigns.filter(x => x.id !== this.selectedDesignId); this.selectedDesignId = 0; this.designName = ''; this.load(); this.toast.success('Diseño eliminado.'); },
+      next: () => { this.companyDesigns = this.companyDesigns.filter(x => x.id !== this.selectedDesignId); this.selectedDesignId = 0; this.designName = ''; this.savedDesignName = ''; this.load(); this.toast.success('Diseño eliminado.'); },
       error: err => this.toast.error(String(err?.error?.error || 'No se pudo eliminar el diseño.'))
     });
   }
