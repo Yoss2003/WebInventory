@@ -1,12 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Component, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UiButtonDirective } from '../../shared/ui/directives/ui-button.directive';
 import { UiControlDirective } from '../../shared/ui/directives/ui-control.directive';
 import { UiSelectComponent } from '../../shared/ui/components/ui-select/ui-select.component';
 import { InvInfoTooltipDirective } from '../../shared/ui/directives/inv-info-tooltip.directive';
+import { ModalStandardService } from '../../shared/ui/services/modal-standard.service';
+import { ModalShellComponent } from '../../shared/ui/components/modal-shell/modal-shell.component';
 import { AuthService } from '../../core/services/auth.service';
 import { CompanyPublicService } from '../../core/services/companies';
 import { ToastService } from '../../shared/toast/toast.service';
@@ -15,7 +17,7 @@ import { DocumentPrintTemplateService, PrintDocumentType, PrintElement, PrintTem
 @Component({
   selector: 'app-document-template-designer',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, UiButtonDirective, UiControlDirective, UiSelectComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, InvInfoTooltipDirective, UiButtonDirective, UiControlDirective, UiSelectComponent, ModalShellComponent],
   templateUrl: './document-template-designer.html',
   styleUrl: './document-template-designer.scss'
 })
@@ -24,6 +26,9 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
   private readonly companies = inject(CompanyPublicService);
+  private readonly modalStandards = inject(ModalStandardService);
+  private designsDialogRef: { close: () => void } | null = null;
+  @ViewChild('designsModal') designsModal?: TemplateRef<unknown>;
   companyLogoUrl: string | null = null;
   companyDesigns: CompanyDocumentDesign[] = [];
   selectedDesignId = 0;
@@ -102,7 +107,8 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     return { width: `${this.template.page.width * (this.isPrinting ? 1 : this.zoom)}px`, height: `${this.template.page.height * (this.isPrinting ? 1 : this.zoom)}px` };
   }
   ngOnInit(): void {
-    this.isManager = this.auth.getSession()?.roleId === 2;
+    const roleId = this.auth.getSession()?.roleId;
+    this.isManager = roleId === 1 || roleId === 2;
     this.load();
     const companyId = Number(this.auth.getSession()?.companyId);
     this.companies.getActiveCompanies().subscribe({
@@ -153,6 +159,13 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     this.savedTemplateJson = JSON.stringify(this.template);
     this.history = []; this.future = []; this.selectedId = null; this.activePresetId = ''; this.loading = false;
   }
+  openDesigns(): void {
+    if (!this.designsModal) return;
+    const ref = this.modalStandards.openTemplate(this.designsModal, 'selector', { width: '920px', maxWidth: 'calc(100vw - 24px)' });
+    this.designsDialogRef = ref;
+    ref.afterClosed().subscribe(() => { this.designsDialogRef = null; });
+  }
+  closeDesigns(): void { this.designsDialogRef?.close(); }
   selectCompanyDesign(design: CompanyDocumentDesign): void {
     if (this.hasUnsavedChanges) { this.toast.error('Guarda los cambios antes de cambiar de diseño.'); return; }
     this.selectedDesignId = design.id;
@@ -162,6 +175,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     this.invoiceDesignJson = design.invoiceTemplateJson;
     this.receiptDesignJson = design.receiptTemplateJson;
     this.applyLoadedTemplate(this.documentType === '01' ? design.invoiceTemplateJson : design.receiptTemplateJson);
+    this.closeDesigns();
   }
   createCompanyDesignDraft(): void {
     if (!this.isManager || this.companyDesigns.length >= 4) return;
@@ -175,6 +189,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
     this.template = JSON.parse(this.documentType === '01' ? this.invoiceDesignJson : this.receiptDesignJson) as PrintTemplate;
     this.savedTemplateJson = JSON.stringify(this.template);
     this.selectedId = null;
+    this.closeDesigns();
   }
   saveCompanyDesign(): void {
     if (!this.isManager || this.saving || this.loading) return;
@@ -201,6 +216,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
         this.savedTemplateJson = JSON.stringify(this.template);
         this.saving = false;
         this.toast.success('Diseño compartido guardado para toda la empresa.');
+        this.closeDesigns();
       },
       error: err => { this.saving = false; this.toast.error(String(err?.error?.error || 'No se pudo guardar el diseño.')); }
     });
