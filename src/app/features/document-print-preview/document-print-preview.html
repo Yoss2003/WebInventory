@@ -13,6 +13,8 @@
         [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}">
         <span *ngIf="element.type==='text'">{{element.text}}</span>
         <span *ngIf="element.type==='field'">{{element.label ? element.label + ' ' : ''}}{{fieldValue(element.field)}}</span>
+        <div *ngIf="element.type==='grid'" class="print-grid" [style.border-color]="element.borderColor || '#9aa4b2'" [style.border-width.px]="element.borderWidth || 1" [style.border-style]="element.borderStyle || 'solid'"><table><tbody><tr *ngFor="let row of (element.cells || []) ;let rowIndex=index"><td *ngFor="let cell of row;let colIndex=index" [style.text-align]="element.cellAlignments?.[rowIndex]?.[colIndex] || 'left'">{{cell}}</td></tr></tbody></table></div>
+        <div *ngIf="element.type==='container'" class="print-container" [style.background]="element.background || '#f7f9fb'" [style.border-color]="element.borderColor || '#cbd5e1'" [style.border-width.px]="element.borderWidth || 1" [style.border-style]="element.borderStyle || 'solid'" [style.border-radius.px]="element.borderRadius || 0"></div>
         <div *ngIf="element.type==='table'" class="print-items">
           <table [class]="'print-items-table print-items-table--' + (element.tableStyle || 'classic')"><thead><tr>
 <th *ngIf="isColumnVisible(element,'description')">Descripción</th><th *ngIf="isColumnVisible(element,'code')">Código</th>
