@@ -110,7 +110,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   get selected(): PrintElement | undefined { return this.template.elements.find(x => x.id === this.selectedId); }
   get selectedElements(): PrintElement[] { return this.template.elements.filter(x => this.selectedIds.includes(x.id)); }
   isSelected(id: string): boolean { return this.selectedIds.includes(id); }
-  get contentBounds() { const m=this.template.page.margins ?? {top:24,right:24,bottom:24,left:24}; return {left:m.left,top:m.top,right:this.template.page.width-m.right,bottom:this.template.page.height-m.bottom}; }
+  get pageMargins() { return this.template.page.margins ?? (this.template.page.margins={top:24,right:24,bottom:24,left:24}); }
+  get contentBounds() { const m=this.pageMargins; return {left:m.left,top:m.top,right:this.template.page.width-m.right,bottom:this.template.page.height-m.bottom}; }
   get pageStyle(): Record<string, string> {
     return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.isPrinting ? 1 : this.zoom})` };
   }
@@ -352,7 +353,6 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   distribute(mode:'horizontal'|'vertical'): void {
     const items=this.selectedElements; if(items.length<3)return;
     this.commitHistory(); const horizontal=mode==='horizontal'; const sorted=[...items].sort((a,b)=>(horizontal?a.x-b.x:a.y-b.y));
-    const bounds=this.contentBounds; const first=sorted[0],last=sorted[sorted.length-1];
     const bounds=this.contentBounds; const start=horizontal?bounds.left:bounds.top; const end=horizontal?bounds.right:bounds.bottom;
     const total=sorted.reduce((sum,item)=>sum+(horizontal?item.width:item.height),0); const gap=(end-start-total)/(sorted.length-1);
     if(gap<0){this.toast.error('Los elementos seleccionados no caben dentro de los márgenes configurados.');return;}
