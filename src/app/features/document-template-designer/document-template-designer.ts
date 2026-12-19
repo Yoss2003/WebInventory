@@ -55,9 +55,11 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   selectedIds: string[] = [];
   marquee: { startX: number; startY: number; x: number; y: number; width: number; height: number } | null = null;
   marqueePulse:{x:number;y:number}|null=null;
-  marginLock:'none'|'vertical'|'horizontal'|'all'='none';
+  marginLockX=false; marginLockY=false; marginLockGeneral=false;
+  alignReference:'margins'|'elements'='margins'; toolboxCollapsed=false; propertiesCollapsed=false;
+  previewWithCompanyData=false; companyPreviewData:any=null;
   referenceZoom=1;
-  private childDrag?:{parentId:string;childId:string;pointerX:number;pointerY:number;originX:number;originY:number;scale:number};
+  private childDrag?:{parentId:string;childId:string;pointerX:number;pointerY:number;originX:number;originY:number;originWidth?:number;originHeight?:number;scale:number;mode?:'move'|'resize'};
   referenceImageUrl: string | null = null;
   referenceImageName = '';
   activeGridCell: {id:string;row:number;col:number} | null = null;
@@ -122,7 +124,10 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   get horizontalMargin():number{return this.pageMargins.left;} set horizontalMargin(v:number){const n=this.clampMargin(v);this.pageMargins.left=n;this.pageMargins.right=n;}
   get uniformMargin():number{return this.pageMargins.top;} set uniformMargin(v:number){const n=this.clampMargin(v);this.pageMargins.top=n;this.pageMargins.right=n;this.pageMargins.bottom=n;this.pageMargins.left=n;}
   private clampMargin(v:number):number{return Math.max(0,Math.min(300,Number(v)||0));}
-  setMarginLock(mode:'vertical'|'horizontal'|'all',enabled:boolean):void{this.marginLock=enabled?mode:'none';if(enabled){if(mode==='vertical')this.verticalMargin=this.pageMargins.top;if(mode==='horizontal')this.horizontalMargin=this.pageMargins.left;if(mode==='all')this.uniformMargin=this.pageMargins.top;}}
+  setMarginLockX(v:boolean):void{this.marginLockX=v;if(v)this.verticalMargin=this.pageMargins.top;}
+  setMarginLockY(v:boolean):void{this.marginLockY=v;if(v)this.horizontalMargin=this.pageMargins.left;}
+  setMarginLockGeneral(v:boolean):void{this.marginLockGeneral=v;this.marginLockX=v;this.marginLockY=v;if(v)this.uniformMargin=this.pageMargins.top;}
+  setPageMargin(side:'top'|'right'|'bottom'|'left',value:number):void{const n=this.clampMargin(value);if(this.marginLockGeneral){this.uniformMargin=n;return;}if(side==='top'||side==='bottom'){if(this.marginLockX)this.verticalMargin=n;else this.pageMargins[side]=n;}else if(this.marginLockY)this.horizontalMargin=n;else this.pageMargins[side]=n;}
   get contentBounds() { const m=this.pageMargins; return {left:m.left,top:m.top,right:this.template.page.width-m.right,bottom:this.template.page.height-m.bottom}; }
   get pageStyle(): Record<string, string> {
     return { width: `${this.template.page.width}px`, height: `${this.template.page.height}px`, transform: `scale(${this.isPrinting ? 1 : this.zoom})` };
@@ -139,6 +144,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.companies.getActiveCompanies().subscribe({
       next: rows => {
         const company = rows.find(item => Number(item.id) === companyId);
+        this.companyPreviewData=company??null;
         this.companyLogoUrl = this.companies.publicLogoUrl(company?.logoUrl);
       },
       error: () => { this.companyLogoUrl = null; }
@@ -203,18 +209,10 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.closeDesigns();
   }
   createCompanyDesignDraft(): void {
-    if (!this.isManager || this.companyDesigns.length >= 4) return;
-    if (this.hasUnsavedChanges) { this.toast.error('Guarda los cambios actuales antes de crear otro diseño.'); return; }
-    this.selectedDesignId = 0;
-    this.designName = `Diseño ${this.companyDesigns.length + 1}`;
-    this.savedDesignName = this.designName;
-    this.designVersion = 0;
-    this.invoiceDesignJson = JSON.stringify(this.defaultTemplate('01'));
-    this.receiptDesignJson = JSON.stringify(this.defaultTemplate('03'));
-    this.template = JSON.parse(this.documentType === '01' ? this.invoiceDesignJson : this.receiptDesignJson) as PrintTemplate;
-    this.savedTemplateJson = JSON.stringify(this.template);
-    this.selectedId = null;
-    this.closeDesigns();
+    if(!this.isManager||this.companyDesigns.length>=4||this.designName.trim().length<2)return;
+    this.selectedDesignId=0;this.savedDesignName='';this.designVersion=0;
+    if(this.documentType==='01')this.invoiceDesignJson=JSON.stringify(this.template);else this.receiptDesignJson=JSON.stringify(this.template);
+    this.savedTemplateJson='';this.toast.success('Diseño nuevo preparado. Pulsa Guardar diseño para conservarlo.');
   }
   saveCompanyDesign(): void {
     if (!this.isManager || this.saving || this.loading) return;
@@ -316,7 +314,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.documentType = value;
     this.load();
   }
-  save(): void { this.saveCompanyDesign(); }
+  save(): void { this.openDesigns(); }
   addElement(type: PrintElement['type']): void {
     this.commitHistory();
     const id = `element-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -358,6 +356,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   private addContainerChild(item:PrintElement,type:'text'|'field'|'image'|'line'):void{if(item.type!=='container')return;item.children??=[];if(item.children.length>=50){this.toast.error('El contenedor alcanzó el límite de 50 elementos.');return;}this.commitHistory();const n=item.children.length,offset=(n%8)*10;const child:any={id:`child-${Date.now()}-${n}`,type,x:Math.max(0,Math.min(item.width-40,16+offset)),y:Math.max(0,Math.min(item.height-30,16+offset)),width:Math.max(24,Math.min(item.width-32,type==='image'?112:Math.min(220,item.width-32))),height:type==='image'?72:type==='line'?2:28,...(type==='text'?{text:'Nuevo texto',fontSize:12,align:'left',color:'#202938'}:{}),...(type==='field'?{field:'customerName',fontSize:12,align:'left',color:'#202938'}:{}),...(type==='image'?{objectFit:'contain'}:{}),...(type==='line'?{lineStyle:'solid',color:'#9aa4b2'}:{})};item.children.push(child);}
   addContainerText(item:PrintElement):void{this.addContainerChild(item,'text');} addContainerField(item:PrintElement):void{this.addContainerChild(item,'field');} addContainerImage(item:PrintElement):void{this.addContainerChild(item,'image');} addContainerLine(item:PrintElement):void{this.addContainerChild(item,'line');}
   startContainerChildDrag(event:PointerEvent,parent:PrintElement,child:any):void{if((event.target as HTMLElement).closest('input,button,textarea,select'))return;event.preventDefault();event.stopPropagation();this.commitHistory();this.select(parent);const rect=this.canvas?.nativeElement.getBoundingClientRect(),scale=(rect?rect.width/this.template.page.width:this.zoom)||this.zoom;this.childDrag={parentId:parent.id,childId:child.id,pointerX:event.clientX,pointerY:event.clientY,originX:child.x,originY:child.y,scale};(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);}
+  resizeContainerChild(event:PointerEvent,parent:PrintElement,child:any):void{event.preventDefault();event.stopPropagation();this.commitHistory();const rect=this.canvas?.nativeElement.getBoundingClientRect(),scale=(rect?rect.width/this.template.page.width:this.zoom)||this.zoom;this.childDrag={parentId:parent.id,childId:child.id,pointerX:event.clientX,pointerY:event.clientY,originX:child.x,originY:child.y,originWidth:child.width,originHeight:child.height,scale,mode:'resize'};(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);}
   removeContainerChild(item:PrintElement,childId:string):void{if(item.type!=='container')return;this.commitHistory();item.children=(item.children??[]).filter(child=>child.id!==childId);}
   private clampContainerChildren(item:PrintElement):void { if(item.type!=='container')return;for(const child of item.children??[]){child.x=Math.max(0,Math.min(item.width-2,child.x));child.y=Math.max(0,Math.min(item.height-2,child.y));child.width=Math.max(2,Math.min(child.width,item.width-child.x));child.height=Math.max(2,Math.min(child.height,item.height-child.y));} }
   addGridRow(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.length??0)>=30||item.y+item.height+32>this.template.page.height){this.toast.error('La tabla alcanzó el límite de filas o de espacio disponible.');return;} this.commitHistory(); const cols=item.cells?.[0]?.length??3; item.cells=[...(item.cells??[]),Array.from({length:cols},()=> '')]; item.height+=32; }
@@ -365,10 +364,11 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   removeGridRow(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.slice(0,-1); item.height=Math.max(40,item.height-32); }
   removeGridColumn(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.[0]?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.map(row=>row.slice(0,-1)); item.width=Math.max(60,item.width-90); }
   gridRows(item: PrintElement): string[][] { return item.cells ?? (item.cells=[['','',''],['','',''],['','','']]); }
+  trackByIndex(index:number):number{return index;}
   setGridCell(item:PrintElement,row:number,col:number,value:string):void { if(item.type!=='grid')return; item.cells??=[];item.cells[row]??=[];item.cells[row][col]=value; }
   selectGridCell(item:PrintElement,row:number,col:number):void { this.activeGridCell={id:item.id,row,col}; }
   setActiveGridCellAlign(align:'left'|'center'|'right'):void { const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();this.alignGridCell(item,active.row,active.col,align); }
-  gridCellStyle(item:PrintElement,row:number,col:number):Record<string,string>{const borders=item.cellBorders?.[row]?.[col]??{top:true,right:true,bottom:true,left:true};const width=`${item.borderWidth??1}px`;const color=item.borderColor||'#9aa4b2';const side=(enabled:boolean)=>enabled?`${width} solid ${color}`:'0 solid transparent';return {'border-top':side(borders.top),'border-right':side(borders.right),'border-bottom':side(borders.bottom),'border-left':side(borders.left),'padding':`${item.cellPadding??6}px`,'vertical-align':item.cellVerticalAlignments?.[row]?.[col]??'middle'};}
+  gridCellStyle(item:PrintElement,row:number,col:number):Record<string,string>{const borders=item.cellBorders?.[row]?.[col]??{top:true,right:true,bottom:true,left:true};const width=`${item.borderWidth??1}px`;const color=item.borderColor||'#9aa4b2';const side=(enabled:boolean)=>enabled?`${width} solid ${color}`:'none';return {'border-top':side(borders.top),'border-right':side(borders.right),'border-bottom':side(borders.bottom),'border-left':side(borders.left),'padding':`${item.cellPadding??6}px`,'vertical-align':item.cellVerticalAlignments?.[row]?.[col]??'middle'};}
   toggleActiveGridCellBorder(side:'top'|'right'|'bottom'|'left'):void{const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();item.cellBorders??=[];item.cellBorders[active.row]??=[];item.cellBorders[active.row][active.col]??={top:true,right:true,bottom:true,left:true};const current=item.cellBorders[active.row][active.col];current[side]=!current[side];}
   isActiveGridCellBorder(side:'top'|'right'|'bottom'|'left'):boolean{const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return false;return item.cellBorders?.[active.row]?.[active.col]?.[side]??true;}
   setActiveGridCellVerticalAlign(value:'top'|'middle'|'bottom'):void{const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();item.cellVerticalAlignments??=[];item.cellVerticalAlignments[active.row]??=[];item.cellVerticalAlignments[active.row][active.col]=value;}
@@ -392,9 +392,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   alignSelection(mode:'left'|'center'|'right'|'top'|'middle'|'bottom'): void {
     const items=this.selectedElements;if(!items.length)return;if(items.some(item=>item.locked)){this.toast.error('Desbloquea los elementos antes de alinearlos.');return;}this.commitHistory();const b=this.contentBounds;
-    const minX=Math.min(...items.map(x=>x.x)),maxX=Math.max(...items.map(x=>x.x+x.width));
-    const minY=Math.min(...items.map(x=>x.y)),maxY=Math.max(...items.map(x=>x.y+x.height));
-    for(const item of items){if(mode==='left')item.x+=b.left-minX;if(mode==='right')item.x+=b.right-maxX;if(mode==='center')item.x+=(b.left+b.right-minX-maxX)/2;if(mode==='top')item.y+=b.top-minY;if(mode==='bottom')item.y+=b.bottom-maxY;if(mode==='middle')item.y+=(b.top+b.bottom-minY-maxY)/2;}
+    const group={left:Math.min(...items.map(x=>x.x)),right:Math.max(...items.map(x=>x.x+x.width)),top:Math.min(...items.map(x=>x.y)),bottom:Math.max(...items.map(x=>x.y+x.height))};
+    for(const item of items){const t=this.alignReference==='margins'?b:group;if(mode==='left')item.x=t.left;if(mode==='right')item.x=t.right-item.width;if(mode==='center')item.x=(t.left+t.right-item.width)/2;if(mode==='top')item.y=t.top;if(mode==='bottom')item.y=t.bottom-item.height;if(mode==='middle')item.y=(t.top+t.bottom-item.height)/2;}
   }
   removeSelected():void{const ids=this.selectedIds.length?this.selectedIds:(this.selectedId?[this.selectedId]:[]);if(!ids.length)return;const chosen=this.template.elements.filter(x=>ids.includes(x.id));if(chosen.some(x=>x.locked)){this.toast.error('Desbloquea los elementos bloqueados antes de eliminar la selección.');return;}const remaining=this.template.elements.filter(x=>!ids.includes(x.id)),required=['issuerName','issuerRuc','documentNumber','issueDate','total'];if((chosen.some(x=>x.type==='table')&&!remaining.some(x=>x.type==='table'))||(chosen.some(x=>x.type==='qr')&&!remaining.some(x=>x.type==='qr'))||chosen.some(x=>x.type==='field'&&required.includes(x.field??'')&&!remaining.some(y=>y.type==='field'&&y.field===x.field))){this.toast.error('La selección eliminaría la última tabla, el último QR o un campo tributario obligatorio.');return;}this.commitHistory();this.template.elements=remaining;this.deselect();}
   duplicateSelected(): void {
@@ -443,7 +442,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   @HostListener('document:pointermove', ['$event'])
   moveDrag(event: PointerEvent): void {
-    if(this.childDrag){const parent=this.template.elements.find(x=>x.id===this.childDrag!.parentId),child=parent?.children?.find(x=>x.id===this.childDrag!.childId);if(child){const dx=(event.clientX-this.childDrag.pointerX)/this.childDrag.scale,dy=(event.clientY-this.childDrag.pointerY)/this.childDrag.scale;child.x=Math.max(0,Math.min((parent?.width??0)-child.width,this.childDrag.originX+dx));child.y=Math.max(0,Math.min((parent?.height??0)-child.height,this.childDrag.originY+dy));}return;}
+    if(this.childDrag){const parent=this.template.elements.find(x=>x.id===this.childDrag!.parentId),child=parent?.children?.find(x=>x.id===this.childDrag!.childId);if(child&&parent){const dx=(event.clientX-this.childDrag.pointerX)/this.childDrag.scale,dy=(event.clientY-this.childDrag.pointerY)/this.childDrag.scale;if(this.childDrag.mode==='resize'){child.width=Math.max(12,Math.min(parent.width-child.x,(this.childDrag.originWidth??child.width)+dx));child.height=Math.max(child.type==='line'?2:12,Math.min(parent.height-child.y,(this.childDrag.originHeight??child.height)+dy));}else{child.x=Math.max(0,Math.min(parent.width-child.width,this.childDrag.originX+dx));child.y=Math.max(0,Math.min(parent.height-child.height,this.childDrag.originY+dy));}}return;}
     if(this.marquee){const canvasElement=this.canvas?.nativeElement;if(!canvasElement)return;let rect=canvasElement.getBoundingClientRect();const area=canvasElement.closest('.canvas-area') as HTMLElement|null,edge=44,speed=18;if(area){const r=area.getBoundingClientRect();if(event.clientY>r.bottom-edge)area.scrollTop+=speed;else if(event.clientY<r.top+edge)area.scrollTop-=speed;if(event.clientX>r.right-edge)area.scrollLeft+=speed;else if(event.clientX<r.left+edge)area.scrollLeft-=speed;rect=canvasElement.getBoundingClientRect();}const scale=rect.width/this.template.page.width||this.zoom,x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale)),y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));this.marquee={...this.marquee,x:Math.min(x,this.marquee.startX),y:Math.min(y,this.marquee.startY),width:Math.abs(x-this.marquee.startX),height:Math.abs(y-this.marquee.startY)};this.marqueePulse={x,y};const box=this.marquee;this.selectedIds=this.template.elements.filter(e=>!e.hidden&&!e.locked&&e.x<box.x+box.width&&e.x+e.width>box.x&&e.y<box.y+box.height&&e.y+e.height>box.y).map(e=>e.id);this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:null;return;}
     if (!this.drag) return;
     const item = this.template.elements.find(x => x.id === this.drag!.id); if (!item) return;
@@ -661,7 +660,12 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     requestAnimationFrame(() => window.print());
   }
   trackById(_: number, item: PrintElement): string { return item.id; }
-  displayField(field?: string): string { const labels:Record<string,string>={issuerName:'razón social',issuerRuc:'RUC',issuerAddress:'dirección del emisor',customerName:'nombre del cliente',customerDocument:'documento del cliente',documentNumber:'número de factura',issueDate:'fecha de emisión',currency:'moneda',subtotal:'subtotal',tax:'IGV',total:'total',amountInWords:'importe en letras'};return `[${labels[field??'']??field??'dato'}]`; }
+  displayField(field?: string): string {
+    const sample:Record<string,string>={issuerName:'Comercial Andina S.A.C.',issuerRuc:'20601234567',issuerAddress:'Av. Los Próceres 123, Lima',customerName:'Cliente de ejemplo',customerDocument:'71234567',documentNumber:this.documentType==='01'?'F001-00000001':'B001-00000001',issueDate:'19/12/2026',currency:'PEN',subtotal:'100.00',tax:'18.00',total:'118.00',amountInWords:'CIENTO DIECIOCHO Y 00/100 SOLES'};
+    if(this.previewWithCompanyData&&this.companyPreviewData){const c=this.companyPreviewData;const values:Record<string,unknown>={issuerName:c.legalName??c.businessName??c.companyName??c.name,issuerRuc:c.ruc??c.taxId??c.documentNumber,issuerAddress:c.address??c.fiscalAddress};const v=values[field??''];if(v!==undefined&&v!==null&&String(v).trim())return String(v);}
+    return sample[field??'']??`[${field??'dato'}]`;
+  }
+  toggleCompanyPreview():void{this.previewWithCompanyData=!this.previewWithCompanyData;this.toast.success(this.previewWithCompanyData?'Vista con datos de empresa aplicada; los datos faltantes se simulan.':'Vista de datos simulados aplicada.');}
   toggleFormat(format: 'bold' | 'italic' | 'underline'): void {
     const item = this.selected; if (!item) return;
     this.commitHistory();
