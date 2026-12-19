@@ -10,7 +10,7 @@
   <main class="print-stage" *ngIf="data && template">
     <article *ngFor="let pageIndex of pageIndexes;let last=last" class="print-sheet" [class.last-page]="last" [ngStyle]="{width:template.page.width+'px',height:template.page.height+'px'}">
       <div *ngFor="let element of template.elements;trackBy:trackById" class="print-element" [hidden]="!showOnPage(element,pageIndex)"
-        [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent'}">
+        [ngStyle]="{left:element.x+'px',top:element.y+'px',width:element.width+'px',height:element.height+'px','font-size':(element.fontSize||12)+'px','font-family':element.fontFamily || 'Arial, sans-serif','font-weight':element.bold?'700':'400','font-style':element.italic?'italic':'normal','text-align':element.align||'left',color:element.color||'#202938',background:element.background||'transparent',opacity:element.opacity??1,'line-height':element.lineHeight||1.25,'letter-spacing':(element.letterSpacing||0)+'px','text-decoration':element.underline?'underline':'none','text-transform':element.textTransform||'none',display:element.hidden?'none':'block'}">
         <span *ngIf="element.type==='text'">{{element.text}}</span>
         <span *ngIf="element.type==='field'">{{element.label ? element.label + ' ' : ''}}{{fieldValue(element.field)}}</span>
         <div *ngIf="element.type==='grid'" class="print-grid" [style.border-color]="element.borderColor || '#9aa4b2'" [style.border-width.px]="element.borderWidth || 1" [style.border-style]="element.borderStyle || 'solid'"><table><tbody><tr *ngFor="let row of (element.cells || []) ;let rowIndex=index"><td *ngFor="let cell of row;let colIndex=index" [style.text-align]="element.cellAlignments?.[rowIndex]?.[colIndex] || 'left'">{{cell}}</td></tr></tbody></table></div>
@@ -28,8 +28,8 @@
 <td *ngIf="isColumnVisible(element,'tax')">{{money(item.tax)}}</td><td *ngIf="isColumnVisible(element,'total')">{{money(item.total)}}</td>
 </tr></tbody></table>
         </div>
-        <img *ngIf="element.type==='image' && element.useCompanyLogo && companyLogoUrl" class="print-image" [src]="companyLogoUrl" alt="Logo de la empresa" />
-        <img *ngIf="element.type==='image' && !element.useCompanyLogo && element.imageUrl" class="print-image" [src]="element.imageUrl" alt="" />
+        <img *ngIf="element.type==='image' && element.useCompanyLogo && companyLogoUrl" class="print-image" [style.object-fit]="element.objectFit || 'contain'" [src]="companyLogoUrl" alt="Logo de la empresa" />
+        <img *ngIf="element.type==='image' && !element.useCompanyLogo && element.imageUrl" class="print-image" [style.object-fit]="element.objectFit || 'contain'" [src]="element.imageUrl" alt="" />
         <img *ngIf="element.type==='qr' && qrImageUrl" class="print-qr" [src]="qrImageUrl" alt="Código QR del comprobante" />
         <div *ngIf="element.type==='line'" class="print-line" [class]="'print-line line-style-' + (element.lineStyle || 'solid')"></div>
       </div>
