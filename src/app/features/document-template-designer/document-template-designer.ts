@@ -265,7 +265,11 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   }
   printPreview(): void {
     this.isPrinting = true;
-    window.addEventListener('afterprint', () => { this.isPrinting = false; }, { once: true });
+    document.body.classList.add('omni-document-printing');
+    window.addEventListener('afterprint', () => {
+      this.isPrinting = false;
+      document.body.classList.remove('omni-document-printing');
+    }, { once: true });
     window.print();
   }
   trackById(_: number, item: PrintElement): string { return item.id; }
