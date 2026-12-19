@@ -133,13 +133,17 @@
   <ng-template #designsModal>
     <app-modal-shell type="selector" title="Diseños" subtitle="Selecciona, crea o administra los diseños compartidos de factura y boleta." icon="dashboard_customize" [footerActions]="[]" (closeRequested)="closeDesigns()">
       <div class="designs-modal-content" aria-label="Diseños compartidos de la empresa">
-    <div class="preset-gallery-heading">
-      <div><h3>Diseños de la empresa</h3><p>Hasta cuatro diseños compartidos. Cada uno conserva una variante para factura y otra para boleta.</p></div>
-      <span>{{companyDesigns.length}} / 4 diseños</span>
-      <button *ngIf="isManager" type="button" appUiButton="secondary" (click)="createCompanyDesignDraft()" [disabled]="companyDesigns.length>=4 || loading || saving">
-        <mat-icon>add</mat-icon> Nuevo diseño
-      </button>
-    </div>
+        <section class="designs-gallery-section" aria-label="Galería de diseños">
+          <div class="designs-modal-heading">
+            <div class="designs-modal-copy">
+              <h3>Diseños de la empresa</h3>
+              <p>Hasta cuatro diseños compartidos. Cada uno conserva una variante para factura y otra para boleta.</p>
+            </div>
+            <span class="designs-count">{{companyDesigns.length}} / 4</span>
+            <button *ngIf="isManager" type="button" appUiButton="secondary" (click)="createCompanyDesignDraft()" [disabled]="companyDesigns.length>=4 || loading || saving">
+              <mat-icon>add</mat-icon> Nuevo diseño
+            </button>
+          </div>
     <div class="preset-cards" *ngIf="companyDesigns.length; else emptyDesignGallery">
       <article class="preset-card-shell" *ngFor="let design of companyDesigns">
         <button type="button" appUiButton="ghost" class="preset-card"
@@ -156,11 +160,12 @@
           <mat-icon *ngIf="selectedDesignId===design.id">check_circle</mat-icon>
         </button>
       </article>
-    </div>
+      </div>
+        </section>
     <ng-template #emptyDesignGallery>
       <p class="property-hint">Todavía no hay diseños compartidos. Crea el primero para configurar la factura y la boleta de la empresa.</p>
     </ng-template>
-    <div class="design-management" *ngIf="isManager && (selectedDesignId>0 || companyDesigns.length<4)">
+    <section class="design-management" *ngIf="isManager && (selectedDesignId>0 || companyDesigns.length<4)">
       <label>Nombre del diseño
         <input appUiControl type="text" maxlength="80" [(ngModel)]="designName" placeholder="Ej. Diseño corporativo" />
       </label>
@@ -175,7 +180,7 @@
         <button type="button" appUiButton="ghost" (click)="deleteCompanyDesign()" [disabled]="!selectedDesignId">Eliminar diseño</button>
       </div>
       <small>El reconocimiento genera una propuesta editable. Revisa posiciones, campos y tabla antes de guardar.</small>
-    </div>
+    </section>
   </div>
     </app-modal-shell>
   </ng-template>
