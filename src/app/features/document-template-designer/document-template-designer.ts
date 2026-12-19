@@ -338,6 +338,7 @@ export class DocumentTemplateDesignerComponent implements OnInit {
   removeGridRow(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.slice(0,-1); item.height=Math.max(40,item.height-32); }
   removeGridColumn(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.[0]?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.map(row=>row.slice(0,-1)); item.width=Math.max(60,item.width-90); }
   gridRows(item: PrintElement): string[][] { return item.cells ?? (item.cells=[['','',''],['','',''],['','','']]); }
+  setGridCell(item:PrintElement,row:number,col:number,value:string):void { if(item.type!=='grid')return; item.cells??=[];item.cells[row]??=[];item.cells[row][col]=value; }
   gridColumns(item: PrintElement): number[] { return Array.from({length:item.cells?.[0]?.length??3},(_,i)=>i); }
   alignGridCell(item: PrintElement,row:number,col:number,align:'left'|'center'|'right'): void { item.cellAlignments??=[]; item.cellAlignments[row]??=[]; item.cellAlignments[row][col]=align; }
   distribute(mode:'horizontal'|'vertical'): void {
