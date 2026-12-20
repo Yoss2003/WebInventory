@@ -15,7 +15,7 @@ export interface PrintElement {
   cellBorders?: {top:boolean;right:boolean;bottom:boolean;left:boolean}[][]; cellPadding?: number; columnWidths?: number[];
   children?: PrintElement[]; borderColor?: string; borderWidth?: number; borderRadius?: number;
   borderStyle?: 'solid' | 'dashed' | 'dotted' | 'none'; padding?: number; rowGap?: number;
-  name?: string; locked?: boolean; hidden?: boolean; opacity?: number; objectFit?: 'contain' | 'cover' | 'fill'; confidence?: 'high' | 'medium' | 'low';
+  name?: string; locked?: boolean; hidden?: boolean; opacity?: number; objectFit?: 'contain' | 'cover' | 'fill' | 'none'; headerBackground?: string; headerColor?: string; confidence?: 'high' | 'medium' | 'low';
   lineHeight?: number; letterSpacing?: number; underline?: boolean; textTransform?: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 }
 export interface PrintTemplate {

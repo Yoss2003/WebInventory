@@ -40,7 +40,12 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   private invoiceDesignJson = '';
   private receiptDesignJson = '';
   private designVersion = 0;
-  private clipboardElement: PrintElement | null = null;
+  clipboardElement: PrintElement | null = null;
+  private pendingMarqueeTimer?: ReturnType<typeof setTimeout>;
+  private pendingMarquee?: {x:number;y:number;pointerId:number;target:HTMLElement};
+  private referencePan?: {x:number;y:number;scrollLeft:number;scrollTop:number};
+  childSelectedIds:string[]=[];
+  private childGroupOrigins:{id:string;x:number;y:number}[]=[];
   @ViewChild('canvas') canvas?: ElementRef<HTMLElement>;
   documentType: PrintDocumentType = '01';
   template: PrintTemplate = this.defaultTemplate('01');
@@ -60,6 +65,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   alignReference:'margins'|'elements'='margins'; toolboxCollapsed=false; propertiesCollapsed=false; mobileView:'canvas'|'elements'|'properties'='canvas'; mobileViewportWidth=typeof window!=='undefined'?window.innerWidth:1024;
   previewWithCompanyData=false; companyPreviewData:any=null;
   referenceZoom=1;
+  referenceFitMode:'contain'|'cover'|'fill'|'natural'='contain';
   private childDrag?:{parentId:string;childId:string;pointerX:number;pointerY:number;originX:number;originY:number;originWidth?:number;originHeight?:number;scale:number;mode?:'move'|'resize'};
   referenceImageUrl: string | null = null;
   referenceImageName = '';
@@ -119,7 +125,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   ];
   get selected(): PrintElement | undefined { return this.template.elements.find(x => x.id === this.selectedId); }
   get selectedElements(): PrintElement[] { return this.template.elements.filter(x => this.selectedIds.includes(x.id)); }
-  isSelected(id: string): boolean { return this.selectedIds.includes(id); }
+  isSelected(id: string): boolean { return !this.isPrinting && this.selectedIds.includes(id); }
   get pageMargins() { return this.template.page.margins ?? (this.template.page.margins={top:24,right:24,bottom:24,left:24}); }
   get verticalMargin():number{return this.pageMargins.top;} set verticalMargin(v:number){const n=this.clampMargin(v);this.pageMargins.top=n;this.pageMargins.bottom=n;}
   get horizontalMargin():number{return this.pageMargins.left;} set horizontalMargin(v:number){const n=this.clampMargin(v);this.pageMargins.left=n;this.pageMargins.right=n;}
@@ -210,14 +216,21 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.invoiceDesignJson = design.invoiceTemplateJson;
     this.receiptDesignJson = design.receiptTemplateJson;
     this.applyLoadedTemplate(this.documentType === '01' ? design.invoiceTemplateJson : design.receiptTemplateJson);
+    this.api.setActiveCompanyDesign(design.id,this.documentType).subscribe({next:saved=>{this.companyDesigns=this.companyDesigns.map(x=>x.id===saved.id?saved:{...x,...(this.documentType==='01'?{isActiveForInvoice:false}:{isActiveForReceipt:false})});},error:err=>this.toast.error(String(err?.error?.error||'No se pudo actualizar el diseño activo.'))});
     this.closeDesigns();
   }
   createCompanyDesignDraft(): void {
-    if(!this.isManager||this.companyDesigns.length>=4||this.designName.trim().length<2)return;
-    this.selectedDesignId=0;this.savedDesignName='';this.designVersion=0;
+    if(!this.isManager||this.companyDesigns.length>=4)return;
+    this.selectedDesignId=0;this.designName='';this.savedDesignName='';this.designVersion=0;
+    this.template=this.defaultTemplate(this.documentType);
     this.invoiceDesignJson=this.documentType==='01'?JSON.stringify(this.template):JSON.stringify(this.defaultTemplate('01'));
     this.receiptDesignJson=this.documentType==='03'?JSON.stringify(this.template):JSON.stringify(this.defaultTemplate('03'));
-    this.savedTemplateJson='';this.toast.success('Diseño nuevo preparado. Pulsa Guardar diseño para conservarlo.');
+    this.savedTemplateJson='';this.history=[];this.future=[];this.selectedId=null;this.selectedIds=[];
+    this.toast.success('Documento en blanco preparado. Escribe el nombre y confirma para continuar.');
+  }
+  confirmCompanyDesignName():void{
+    if(!this.designName.trim()||this.designName.trim().length<2){this.toast.error('Escribe un nombre de al menos 2 caracteres.');return;}
+    this.designName=this.designName.trim();this.savedDesignName='';this.savedTemplateJson='';this.toast.success('Nombre confirmado. Ahora puedes editar y guardar el diseño.');this.closeDesigns();
   }
   saveCompanyDesign(): void {
     if (!this.isManager || this.saving || this.loading) return;
@@ -319,7 +332,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.documentType = value;
     this.load();
   }
-  save(): void { this.openDesigns(); }
+  save(): void { if(!this.isManager||this.loading||this.saving||!this.hasUnsavedChanges)return;this.saveCompanyDesign(); }
   addElement(type: PrintElement['type']): void {
     this.commitHistory();
     const id = `element-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -335,11 +348,11 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.template.elements = [...this.template.elements, element];
     this.selectedId = id; this.selectedIds = [id];
   }
-  select(element: PrintElement): void { this.selectedId = element.id; if(this.selectedIds.length<=1 || !this.selectedIds.includes(element.id))this.selectedIds=[element.id]; }
+  select(element: PrintElement): void { this.selectedId = element.id; this.childSelectedIds=[]; if(this.selectedIds.length<=1 || !this.selectedIds.includes(element.id))this.selectedIds=[element.id]; }
   moveLayer(item:PrintElement,direction:'up'|'down'|'front'|'back'):void { const index=this.template.elements.findIndex(x=>x.id===item.id);if(index<0)return;this.commitHistory();const target=direction==='front'?this.template.elements.length-1:direction==='back'?0:direction==='up'?Math.min(this.template.elements.length-1,index+1):Math.max(0,index-1);if(target===index)return;this.template.elements.splice(index,1);this.template.elements.splice(target,0,item); }
   toggleLayerLock(item:PrintElement):void { this.commitHistory();item.locked=!item.locked; }
   toggleLayerVisibility(item:PrintElement):void { this.commitHistory();item.hidden=!item.hidden;if(item.hidden&&this.selectedIds.includes(item.id))this.deselect(); }
-  deselect(): void { this.selectedId = null; this.selectedIds = []; this.marquee = null; }
+  deselect(): void { this.selectedId = null; this.selectedIds = []; this.childSelectedIds=[]; this.activeGridCell=null; this.marquee = null; }
   startCanvasPointer(event: PointerEvent): void {
     if ((event.target as HTMLElement).closest('.design-element')) return;
     event.preventDefault(); this.deselect();
@@ -347,9 +360,23 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     const scale=rect.width/this.template.page.width || this.zoom;
     const x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale));
     const y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));
-    this.marquee={startX:x,startY:y,x,y,width:0,height:0};this.marqueePulse={x,y};
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    const target=event.currentTarget as HTMLElement;
+    this.pendingMarquee={x,y,pointerId:event.pointerId,target};
+    if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer);
+    this.pendingMarqueeTimer=setTimeout(()=>{
+      const pending=this.pendingMarquee;if(!pending)return;
+      this.marquee={startX:pending.x,startY:pending.y,x:pending.x,y:pending.y,width:0,height:0};
+      this.marqueePulse={x:pending.x,y:pending.y};
+      pending.target.setPointerCapture?.(pending.pointerId);
+      this.pendingMarquee=undefined;this.pendingMarqueeTimer=undefined;
+    },400);
   }
+  startReferencePan(event:PointerEvent):void{if(event.button!==0)return;event.preventDefault();const viewport=event.currentTarget as HTMLElement;this.referencePan={x:event.clientX,y:event.clientY,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};viewport.setPointerCapture?.(event.pointerId);viewport.classList.add('is-panning');}
+  moveReferencePan(event:PointerEvent):void{if(!this.referencePan)return;const viewport=event.currentTarget as HTMLElement;viewport.scrollLeft=this.referencePan.scrollLeft-(event.clientX-this.referencePan.x);viewport.scrollTop=this.referencePan.scrollTop-(event.clientY-this.referencePan.y);}
+  endReferencePan():void{this.referencePan=undefined;}
+  fitSelectedToContent():void{const item=this.selected;if(!item)return;const target=item.type==='text'?item.text??'':item.type==='field'?this.displayField(item.field):item.type==='image'?null:item.type==='line'?null:item.type==='grid'?null:item.type==='table'?null:item.type==='container'?null:null;if(target!==null){const font=Math.max(6,item.fontSize??12);const lines=String(target).split(/\\r?\\n/);const width=Math.max(24,Math.ceil(Math.max(...lines.map(x=>x.length),1)*font*.58)+8);const height=Math.max(16,Math.ceil(lines.length*font*(item.lineHeight??1.25))+6);this.commitHistory();item.width=width;item.height=height;return;}this.toast.error('El ajuste automático solo está disponible para texto y campos dinámicos.');}
+  copyElementProperties():void{const item=this.selected;if(!item)return;this.clipboardElement=structuredClone(item);this.toast.success('Propiedades copiadas.');}
+  pasteElementProperties():void{const source=this.clipboardElement,target=this.selected;if(!source||!target)return;if(source.type!==target.type){this.toast.error('Solo puedes pegar propiedades entre elementos del mismo tipo.');return;}this.commitHistory();const excluded=new Set(['id','name','x','y','width','height','children','cells','imageUrl','useCompanyLogo','field','text']);for(const key of Object.keys(source) as (keyof PrintElement)[]){if(!excluded.has(String(key))) (target as any)[key]=(source as any)[key];}this.toast.success('Propiedades aplicadas al elemento.');}
   onReferenceImageSelected(event: Event): void {
     const input=event.target as HTMLInputElement; const file=input.files?.[0]; input.value='';
     if(!file)return;
@@ -360,10 +387,13 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   clearReferenceImage(): void { if(this.referenceObjectUrl)URL.revokeObjectURL(this.referenceObjectUrl); this.referenceObjectUrl=null; this.referenceImageUrl=null; this.referenceImageName=''; }
   private addContainerChild(item:PrintElement,type:'text'|'field'|'image'|'line'):void{if(item.type!=='container')return;item.children??=[];if(item.children.length>=50){this.toast.error('El contenedor alcanzó el límite de 50 elementos.');return;}this.commitHistory();const n=item.children.length,offset=(n%8)*10;const child:any={id:`child-${Date.now()}-${n}`,type,x:Math.max(0,Math.min(item.width-40,16+offset)),y:Math.max(0,Math.min(item.height-30,16+offset)),width:Math.max(24,Math.min(item.width-32,type==='image'?112:Math.min(220,item.width-32))),height:type==='image'?72:type==='line'?2:28,...(type==='text'?{text:'Nuevo texto',fontSize:12,align:'left',color:'#202938'}:{}),...(type==='field'?{field:'customerName',fontSize:12,align:'left',color:'#202938'}:{}),...(type==='image'?{objectFit:'contain'}:{}),...(type==='line'?{lineStyle:'solid',color:'#9aa4b2'}:{})};item.children.push(child);}
   addContainerText(item:PrintElement):void{this.addContainerChild(item,'text');} addContainerField(item:PrintElement):void{this.addContainerChild(item,'field');} addContainerImage(item:PrintElement):void{this.addContainerChild(item,'image');} addContainerLine(item:PrintElement):void{this.addContainerChild(item,'line');}
-  startContainerChildDrag(event:PointerEvent,parent:PrintElement,child:any):void{if((event.target as HTMLElement).closest('input,button,textarea,select'))return;event.preventDefault();event.stopPropagation();this.commitHistory();this.select(parent);const rect=this.canvas?.nativeElement.getBoundingClientRect(),scale=(rect?rect.width/this.template.page.width:this.zoom)||this.zoom;this.childDrag={parentId:parent.id,childId:child.id,pointerX:event.clientX,pointerY:event.clientY,originX:child.x,originY:child.y,scale};(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);}
+  startContainerChildDrag(event:PointerEvent,parent:PrintElement,child:any):void{if((event.target as HTMLElement).closest('input,button,textarea,select'))return;event.preventDefault();event.stopPropagation();this.commitHistory();if(this.selectedId!==parent.id)this.childSelectedIds=[];this.selectedId=parent.id;this.selectedIds=[parent.id];if(event.ctrlKey||event.metaKey||event.shiftKey){this.childSelectedIds=this.childSelectedIds.includes(child.id)?this.childSelectedIds.filter(id=>id!==child.id):[...this.childSelectedIds,child.id];}else if(!this.childSelectedIds.includes(child.id))this.childSelectedIds=[child.id];const rect=this.canvas?.nativeElement.getBoundingClientRect(),scale=(rect?rect.width/this.template.page.width:this.zoom)||this.zoom;this.childDrag={parentId:parent.id,childId:child.id,pointerX:event.clientX,pointerY:event.clientY,originX:child.x,originY:child.y,scale};this.childGroupOrigins=this.childSelectedIds.map(id=>{const selected=parent.children?.find(x=>x.id===id);return selected?{id,x:selected.x,y:selected.y}:null;}).filter((x):x is {id:string;x:number;y:number}=>!!x);if(!this.childGroupOrigins.length)this.childGroupOrigins=[{id:child.id,x:child.x,y:child.y}];(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);}
   resizeContainerChild(event:PointerEvent,parent:PrintElement,child:any):void{event.preventDefault();event.stopPropagation();this.commitHistory();const rect=this.canvas?.nativeElement.getBoundingClientRect(),scale=(rect?rect.width/this.template.page.width:this.zoom)||this.zoom;this.childDrag={parentId:parent.id,childId:child.id,pointerX:event.clientX,pointerY:event.clientY,originX:child.x,originY:child.y,originWidth:child.width,originHeight:child.height,scale,mode:'resize'};(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);}
   removeContainerChild(item:PrintElement,childId:string):void{if(item.type!=='container')return;this.commitHistory();item.children=(item.children??[]).filter(child=>child.id!==childId);}
   private clampContainerChildren(item:PrintElement):void { if(item.type!=='container')return;for(const child of item.children??[]){child.x=Math.max(0,Math.min(item.width-2,child.x));child.y=Math.max(0,Math.min(item.height-2,child.y));child.width=Math.max(2,Math.min(child.width,item.width-child.x));child.height=Math.max(2,Math.min(child.height,item.height-child.y));} }
+  private snapContainerChild(parent:PrintElement,child:any,x:number,y:number):{x:number;y:number;guides:{axis:'x'|'y';position:number}[]}{const threshold=5,targets=(parent.children??[]).filter(x=>x.id!==child.id),gx:number[]=[],gy:number[]=[];const xEdges=[x,x+child.width/2,x+child.width],yEdges=[y,y+child.height/2,y+child.height];for(const other of targets){gx.push(other.x,other.x+other.width/2,other.x+other.width);gy.push(other.y,other.y+other.height/2,other.y+other.height);}gx.push(0,parent.width/2,parent.width);gy.push(0,parent.height/2,parent.height);let bestX:{delta:number;position:number}|null=null,bestY:{delta:number;position:number}|null=null;for(const edge of xEdges)for(const target of gx){const delta=target-edge;if(Math.abs(delta)<=threshold&&(!bestX||Math.abs(delta)<Math.abs(bestX.delta)))bestX={delta,position:target};}for(const edge of yEdges)for(const target of gy){const delta=target-edge;if(Math.abs(delta)<=threshold&&(!bestY||Math.abs(delta)<Math.abs(bestY.delta)))bestY={delta,position:target};}if(bestX)x+=bestX.delta;if(bestY)y+=bestY.delta;const guides:{axis:'x'|'y';position:number}[]=[];if(bestX)guides.push({axis:'x',position:parent.x+bestX.position});if(bestY)guides.push({axis:'y',position:parent.y+bestY.position});return{x,y,guides};}
+  alignContainerChildren(mode:'left'|'center'|'right'|'top'|'middle'|'bottom'):void{const parent=this.selected;if(!parent||parent.type!=='container'||this.childSelectedIds.length<2)return;const children=(parent.children??[]).filter(x=>this.childSelectedIds.includes(x.id));if(children.length<2)return;this.commitHistory();const bounds={left:0,top:0,right:parent.width,bottom:parent.height};for(const child of children){if(mode==='left')child.x=bounds.left;if(mode==='right')child.x=bounds.right-child.width;if(mode==='center')child.x=(bounds.right-child.width)/2;if(mode==='top')child.y=bounds.top;if(mode==='bottom')child.y=bounds.bottom-child.height;if(mode==='middle')child.y=(bounds.bottom-child.height)/2;}}
+  distributeContainerChildren(mode:'horizontal'|'vertical'):void{const parent=this.selected;if(!parent||parent.type!=='container'||this.childSelectedIds.length<3)return;const horizontal=mode==='horizontal',children=(parent.children??[]).filter(x=>this.childSelectedIds.includes(x.id)).sort((a,b)=>(horizontal?a.x-b.x:a.y-b.y));const first=children[0],last=children[children.length-1],start=horizontal?first.x+first.width:first.y+first.height,end=horizontal?last.x:last.y,total=children.slice(1,-1).reduce((n,x)=>n+(horizontal?x.width:x.height),0),gap=(end-start-total)/(children.length-1);if(gap<0){this.toast.error('Los elementos internos no caben entre los extremos.');return;}this.commitHistory();let cursor=start;for(const child of children.slice(1,-1)){if(horizontal)child.x=cursor;else child.y=cursor;cursor+=(horizontal?child.width:child.height)+gap;}}
   addGridRow(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.length??0)>=30||item.y+item.height+32>this.template.page.height){this.toast.error('La tabla alcanzó el límite de filas o de espacio disponible.');return;} this.commitHistory(); const cols=item.cells?.[0]?.length??3; item.cells=[...(item.cells??[]),Array.from({length:cols},()=> '')]; item.height+=32; }
   addGridColumn(item: PrintElement): void { if(item.type!=='grid')return; if((item.cells?.[0]?.length??0)>=20||item.x+item.width+90>this.template.page.width){this.toast.error('La tabla alcanzó el límite de columnas o de espacio disponible.');return;} this.commitHistory(); item.cells=(item.cells??[]).map(row=>[...row,'']); item.width+=90; }
   removeGridRow(item: PrintElement): void { if(item.type!=='grid'||(item.cells?.length??0)<=1)return; this.commitHistory(); item.cells=item.cells!.slice(0,-1); item.height=Math.max(40,item.height-32); }
@@ -371,7 +401,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   gridRows(item: PrintElement): string[][] { return item.cells ?? (item.cells=[['','',''],['','',''],['','','']]); }
   trackByIndex(index:number):number{return index;}
   setGridCell(item:PrintElement,row:number,col:number,value:string):void { if(item.type!=='grid')return; item.cells??=[];item.cells[row]??=[];item.cells[row][col]=value; }
-  selectGridCell(item:PrintElement,row:number,col:number):void { this.activeGridCell={id:item.id,row,col}; }
+  selectGridCell(item:PrintElement,row:number,col:number):void { this.select(item);this.activeGridCell={id:item.id,row,col}; }
   setActiveGridCellAlign(align:'left'|'center'|'right'):void { const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();this.alignGridCell(item,active.row,active.col,align); }
   gridCellStyle(item:PrintElement,row:number,col:number):Record<string,string>{const borders=item.cellBorders?.[row]?.[col]??{top:true,right:true,bottom:true,left:true};const width=`${item.borderWidth??1}px`;const color=item.borderColor||'#9aa4b2';const side=(enabled:boolean)=>enabled?`${width} solid ${color}`:'none';return {'border-top':side(borders.top),'border-right':side(borders.right),'border-bottom':side(borders.bottom),'border-left':side(borders.left),'padding':`${item.cellPadding??6}px`,'vertical-align':item.cellVerticalAlignments?.[row]?.[col]??'middle'};}
   toggleActiveGridCellBorder(side:'top'|'right'|'bottom'|'left'):void{const active=this.activeGridCell;const item=this.template.elements.find(x=>x.id===active?.id);if(!item||item.type!=='grid'||!active)return;this.commitHistory();item.cellBorders??=[];item.cellBorders[active.row]??=[];item.cellBorders[active.row][active.col]??={top:true,right:true,bottom:true,left:true};const current=item.cellBorders[active.row][active.col];current[side]=!current[side];}
@@ -425,6 +455,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   startDrag(event: PointerEvent, item: PrintElement): void {
     if(item.locked){this.select(item);return;}
     if ((event.target as HTMLElement).closest('input,button,select,textarea')) return;
+    this.childSelectedIds=[];
+    if(item.type!=='grid'||!(event.target as HTMLElement).closest('.editable-grid input'))this.activeGridCell=null;
     event.preventDefault(); event.stopPropagation(); this.commitHistory();
     if(!this.selectedIds.includes(item.id)){this.selectedIds=[item.id];this.selectedId=item.id;}
     else this.selectedId=item.id;
@@ -447,7 +479,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   @HostListener('document:pointermove', ['$event'])
   moveDrag(event: PointerEvent): void {
-    if(this.childDrag){const parent=this.template.elements.find(x=>x.id===this.childDrag!.parentId),child=parent?.children?.find(x=>x.id===this.childDrag!.childId);if(child&&parent){const dx=(event.clientX-this.childDrag.pointerX)/this.childDrag.scale,dy=(event.clientY-this.childDrag.pointerY)/this.childDrag.scale;if(this.childDrag.mode==='resize'){child.width=Math.max(12,Math.min(parent.width-child.x,(this.childDrag.originWidth??child.width)+dx));child.height=Math.max(child.type==='line'?2:12,Math.min(parent.height-child.y,(this.childDrag.originHeight??child.height)+dy));}else{child.x=Math.max(0,Math.min(parent.width-child.width,this.childDrag.originX+dx));child.y=Math.max(0,Math.min(parent.height-child.height,this.childDrag.originY+dy));}}return;}
+    if(this.childDrag){const parent=this.template.elements.find(x=>x.id===this.childDrag!.parentId),child=parent?.children?.find(x=>x.id===this.childDrag!.childId);if(child&&parent){const dx=(event.clientX-this.childDrag.pointerX)/this.childDrag.scale,dy=(event.clientY-this.childDrag.pointerY)/this.childDrag.scale;if(this.childDrag.mode==='resize'){child.width=Math.max(12,Math.min(parent.width-child.x,(this.childDrag.originWidth??child.width)+dx));child.height=Math.max(child.type==='line'?2:12,Math.min(parent.height-child.y,(this.childDrag.originHeight??child.height)+dy));}else{for(const origin of this.childGroupOrigins){const target=parent.children?.find(x=>x.id===origin.id);if(target){let x=Math.max(0,Math.min(parent.width-target.width,origin.x+dx)),y=Math.max(0,Math.min(parent.height-target.height,origin.y+dy));if(this.childGroupOrigins.length===1){const snap=this.snapContainerChild(parent,target,x,y);x=snap.x;y=snap.y;this.guides=snap.guides;}target.x=x;target.y=y;}}}}return;}
     if(this.marquee){const canvasElement=this.canvas?.nativeElement;if(!canvasElement)return;let rect=canvasElement.getBoundingClientRect();const area=canvasElement.closest('.canvas-area') as HTMLElement|null,edge=44,speed=18;if(area){const r=area.getBoundingClientRect();if(event.clientY>r.bottom-edge)area.scrollTop+=speed;else if(event.clientY<r.top+edge)area.scrollTop-=speed;if(event.clientX>r.right-edge)area.scrollLeft+=speed;else if(event.clientX<r.left+edge)area.scrollLeft-=speed;rect=canvasElement.getBoundingClientRect();}const scale=rect.width/this.template.page.width||this.zoom,x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale)),y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));this.marquee={...this.marquee,x:Math.min(x,this.marquee.startX),y:Math.min(y,this.marquee.startY),width:Math.abs(x-this.marquee.startX),height:Math.abs(y-this.marquee.startY)};this.marqueePulse={x,y};const box=this.marquee;this.selectedIds=this.template.elements.filter(e=>!e.hidden&&!e.locked&&e.x<box.x+box.width&&e.x+e.width>box.x&&e.y<box.y+box.height&&e.y+e.height>box.y).map(e=>e.id);this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:null;return;}
     if (!this.drag) return;
     const item = this.template.elements.find(x => x.id === this.drag!.id); if (!item) return;
@@ -486,7 +518,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     item.y = Math.max(0, Math.min(this.template.page.height - item.height, y));
   }
   @HostListener('document:pointerup')
-  endDrag():void{this.drag=undefined;this.childDrag=undefined;this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
+  endDrag():void{if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer);this.pendingMarqueeTimer=undefined;this.pendingMarquee=undefined;this.drag=undefined;this.childDrag=undefined;this.childGroupOrigins=[];this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
   private snapPosition(item: PrintElement, x: number, y: number): {x:number;y:number;guides:{axis:'x'|'y';position:number}[]} {
     const threshold = 7, guides: {axis:'x'|'y';position:number}[] = [];
     const xs = [0, 397, 794, ...this.template.elements.filter(e=>e.id!==item.id).flatMap(e=>[e.x,e.x+e.width/2,e.x+e.width])];
@@ -693,7 +725,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   onCompanyLogoToggle(item: PrintElement, checked: boolean): void {
     item.useCompanyLogo = checked;
   }
-  ngOnDestroy(): void { this.clearReferenceImage(); if(this.shortcutFeedbackTimer)clearTimeout(this.shortcutFeedbackTimer); }
+  ngOnDestroy(): void { this.clearReferenceImage(); if(this.shortcutFeedbackTimer)clearTimeout(this.shortcutFeedbackTimer);if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer); }
   private defaultTemplate(type: PrintDocumentType): PrintTemplate {
     const title=type==='01'?'FACTURA ELECTRÓNICA':'BOLETA DE VENTA ELECTRÓNICA';
     return { page:{width:794,height:1123,unit:'px',format:'A4',margins:{top:24,right:24,bottom:24,left:24}}, elements:[

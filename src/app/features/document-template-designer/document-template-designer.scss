@@ -409,3 +409,76 @@
  .properties .margin-locks{gap:3px}
  .properties .margin-locks label{font-size:9px}
 }
+
+
+/* Refinamientos de interacción y distribución del diseñador A4. */
+.canvas-area{position:relative}
+.panel-toggle{position:absolute;top:12px;z-index:80;width:34px;min-width:34px;height:34px;padding:3px;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
+.panel-toggle-left{left:8px}
+.panel-toggle-right{right:8px}
+.panel-toggle mat-icon{margin:0;font-size:20px}
+.reference-panel{transform-origin:top center;will-change:max-height,opacity,transform}
+.reference-panel-collapsed{transform:translateY(-8px)}
+.reference-image-viewport{cursor:grab;user-select:none;touch-action:pan-x pan-y}
+.reference-image-viewport.is-panning{cursor:grabbing}
+.reference-image-viewport img{user-select:none;-webkit-user-drag:none}
+.property-accordion>summary mat-icon{overflow:visible;flex-shrink:0}
+.property-accordion .grid-actions.cell-border-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cell-border-tools button{width:100%;min-width:0;height:34px;padding:3px;display:grid;place-items:center}
+.design-management-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.design-management-actions>button:first-of-type{margin-right:auto}
+.design-management-actions>button:not(:first-of-type){margin-left:0}
+.designs-modal-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.designs-modal-heading>button{margin-left:auto}
+.design-management{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.design-management>label{min-width:0}
+.design-management>button{justify-self:end}
+.container-child-editor{border:1px solid var(--inv-border);border-radius:9px;padding:12px;margin:12px 0;background:var(--inv-panel)}
+.container-child-editor>label,.container-child-editor>.property-grid{margin-bottom:10px}
+.container-child-editor>button{margin-top:6px}
+.properties label,.properties .property-grid,.properties .grid-actions,.properties .format-tools{margin-bottom:8px}
+.properties .property-grid{gap:10px}
+.properties .format-tools{gap:7px}
+.properties button mat-icon{flex:0 0 auto;overflow:visible}
+.properties input[type=checkbox]{accent-color:var(--inv-company-accent,var(--inv-brand));width:16px;height:16px;min-width:16px}
+.editable-grid{background:transparent}
+.editable-grid td{background:var(--grid-cell-background,transparent);color:inherit}
+.editable-grid input{width:100%;height:100%;padding:2px;border:0;background:transparent;color:inherit;font:inherit}
+.sample-table thead th{background:inherit;color:inherit}
+@media(max-width:700px){
+ .panel-toggle{top:8px}
+ .panel-toggle-left{left:8px}
+ .panel-toggle-right{right:8px}
+ .reference-image-viewport{max-height:180px;overflow:auto}
+ .design-management{grid-template-columns:minmax(0,1fr)}
+ .design-management-actions{justify-content:flex-end}
+ .design-management-actions>button:first-of-type{margin-right:auto}
+}
+@media(prefers-reduced-motion:reduce){.reference-panel{will-change:auto}}
+
+.container-child{box-sizing:border-box;border:1px solid transparent;outline:0}
+.container-child-selected{border:1px dashed var(--inv-company-accent,var(--inv-brand));background:color-mix(in srgb,var(--inv-company-accent,var(--inv-brand)) 5%,transparent)}
+.container-child-resize{width:12px;height:12px;min-width:12px;padding:0;margin:0;right:-6px;bottom:-6px;border-radius:3px}
+.child-format-tools{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,34px);gap:6px;align-items:end;margin:8px 0}
+.child-format-tools label{min-width:0}
+.child-format-tools button{min-width:34px;height:34px;padding:3px}
+.child-alignment-tools{border:1px solid var(--inv-border);border-radius:8px;padding:9px;margin:10px 0;background:var(--inv-panel)}
+.child-alignment-tools>strong{display:block;margin-bottom:7px}
+.child-alignment-tools .align-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:7px}
+.child-alignment-tools button{min-width:0;min-height:32px;padding:4px}
+
+.sample-table{overflow:hidden;min-width:0}
+.sample-table-grid{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:inherit;width:100%;background:transparent;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sample-table-grid thead th{background:inherit;color:inherit;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sample-table-grid tbody td{background:transparent;color:inherit}
+.sample-table-grid th,.sample-table-grid td{background-clip:padding-box}
+.editable-grid,.editable-grid table,.editable-grid td,.editable-grid input{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.properties input[type=checkbox],.designs-modal-content input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;min-width:16px;border:1.5px solid var(--inv-border-strong);border-radius:4px;background:var(--inv-panel-raised);display:inline-grid;place-content:center;vertical-align:middle;cursor:pointer;transition:background 140ms ease,border-color 140ms ease,box-shadow 140ms ease}
+.properties input[type=checkbox]::before,.designs-modal-content input[type=checkbox]::before{content:"";width:8px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) scale(0);transform-origin:center;transition:transform 120ms ease}
+.properties input[type=checkbox]:checked,.designs-modal-content input[type=checkbox]:checked{background:var(--inv-company-accent,var(--inv-brand));border-color:var(--inv-company-accent,var(--inv-brand))}
+.properties input[type=checkbox]:checked::before,.designs-modal-content input[type=checkbox]:checked::before{transform:rotate(-45deg) scale(1)}
+.properties input[type=checkbox]:focus-visible,.designs-modal-content input[type=checkbox]:focus-visible{outline:2px solid var(--inv-company-accent,var(--inv-brand));outline-offset:2px}
+.container-child{border:1px dashed var(--inv-border-strong)}
+.container-child-selected{border:1px solid var(--inv-company-accent,var(--inv-brand))}
+.container-child-editor>summary{cursor:pointer;font-size:12px;font-weight:650;padding:5px 0;margin-bottom:8px}
+.container-child-editor[open]>summary{border-bottom:1px solid var(--inv-border)}
