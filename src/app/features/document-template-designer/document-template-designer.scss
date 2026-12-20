@@ -619,7 +619,7 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
   .canvas-area.reference-visible .canvas-wrapper{transform:translateX(90px)}
 }
 @media print{
-  .panel-toggle-dock,.reference-panel,.reference-expand{display:none!important}
-  .canvas-area.reference-visible .canvas-wrapper{transform:none!important}
-  .canvas-area{overflow:visible!important;border:0!important;padding:0!important}
+  .panel-toggle-dock,.reference-panel,.reference-expand{display:none}
+  .canvas-area.reference-visible .canvas-wrapper{transform:none}
+  .canvas-area{overflow:visible;border:0;padding:0}
 }
