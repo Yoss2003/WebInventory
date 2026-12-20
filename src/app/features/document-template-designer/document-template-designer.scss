@@ -581,3 +581,7 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
 .canvas-area.is-panning .document-canvas{cursor:grabbing}
 @media(max-width:1100px){.reference-panel{flex-basis:250px;width:250px}}
 @media(max-width:700px){.canvas-area{gap:10px}.reference-panel{position:sticky;top:8px;flex-basis:220px;width:220px;height:calc(100% - 16px)}.reference-panel .reference-image-viewport{height:220px}}
+
+.reference-expand{box-sizing:border-box;flex:0 0 300px;width:300px;max-width:300px}
+@media(max-width:1100px){.reference-expand{flex-basis:250px;width:250px;max-width:250px}}
+@media(max-width:700px){.reference-expand{flex-basis:220px;width:220px;max-width:220px}}
