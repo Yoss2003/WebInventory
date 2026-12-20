@@ -171,8 +171,7 @@
         <div class="property-actions">
           <button type="button" appUiButton="secondary" (click)="fitSelectedToContent()" [disabled]="!selected || (selected.type!=='text' && selected.type!=='field')" matTooltip="Ajustar el selector al contenido"><mat-icon>fit_screen</mat-icon> Ajustar al contenido</button>
           <div class="property-copy-actions"><button type="button" appUiButton="secondary" (click)="copyElementProperties()" [disabled]="!selected" matTooltip="Copiar propiedades"><mat-icon>content_copy</mat-icon> Copiar propiedades</button><button type="button" appUiButton="secondary" (click)="pasteElementProperties()" [disabled]="!selected || !clipboardElement || clipboardElement.type!==selected.type" matTooltip="Pegar propiedades"><mat-icon>content_paste</mat-icon> Pegar propiedades</button></div>
-          <button type="button" appUiButton="secondary" class="action-icon-button" (click)="duplicateSelected()" matTooltip="Duplicar" aria-label="Duplicar"><mat-icon>content_copy</mat-icon></button>
-          <button type="button" appUiButton="danger" class="action-icon-button" (click)="removeSelected()" matTooltip="Eliminar" aria-label="Eliminar"><mat-icon>delete</mat-icon></button>
+          <div class="element-action-buttons"><button type="button" appUiButton="secondary" class="action-icon-button" (click)="duplicateSelected()" matTooltip="Duplicar" aria-label="Duplicar"><mat-icon>content_copy</mat-icon></button><button type="button" appUiButton="danger" class="action-icon-button" (click)="removeSelected()" matTooltip="Eliminar" aria-label="Eliminar"><mat-icon>delete</mat-icon></button></div>
         </div></details>
       </ng-container></details>
       <ng-template #noSelection><p class="hint">Selecciona un elemento del documento para editar sus propiedades.</p></ng-template>
