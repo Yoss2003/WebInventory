@@ -340,6 +340,19 @@ body {
     background: #fff;
     color: #202938;
   }
+  body.omni-document-printing .panel-toggle-dock,
+  body.omni-document-printing .reference-panel,
+  body.omni-document-printing .reference-expand {
+    display: none;
+  }
+  body.omni-document-printing .canvas-area.reference-visible .canvas-wrapper {
+    transform: none;
+  }
+  body.omni-document-printing .canvas-area {
+    overflow: visible;
+    border: 0;
+    padding: 0;
+  }
   body.omni-document-printing app-main-layout,
   body.omni-document-printing app-main-layout .sidenav-container,
   body.omni-document-printing app-main-layout mat-sidenav-content {
