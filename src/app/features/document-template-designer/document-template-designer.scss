@@ -309,8 +309,8 @@
 .mobile-editor-nav{display:none}
 .property-accordion>summary{list-style:none}
 .property-accordion>summary::-webkit-details-marker{display:none}
-.property-accordion>summary mat-icon{margin-left:auto;flex:0 0 auto;transition:transform 180ms ease}
-.property-accordion[open]>summary mat-icon{transform:rotate(180deg)}
+.property-accordion>summary .accordion-chevron{margin-left:auto;flex:0 0 18px;transition:transform 180ms ease}
+.property-accordion[open]>summary .accordion-chevron{transform:rotate(180deg)}
 .selection-origin-pulse{animation:selection-origin-pulse 650ms ease-out 1 forwards}
 @media(max-width:700px){
  :host{height:auto;min-height:100%;display:block}
