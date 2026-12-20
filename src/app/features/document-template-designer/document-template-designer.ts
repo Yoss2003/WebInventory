@@ -216,6 +216,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.invoiceDesignJson = design.invoiceTemplateJson;
     this.receiptDesignJson = design.receiptTemplateJson;
     this.applyLoadedTemplate(this.documentType === '01' ? design.invoiceTemplateJson : design.receiptTemplateJson);
+    this.api.setActiveCompanyDesign(design.id,this.documentType).subscribe({next:saved=>{this.companyDesigns=this.companyDesigns.map(x=>x.id===saved.id?saved:{...x,...(this.documentType==='01'?{isActiveForInvoice:false}:{isActiveForReceipt:false})});},error:err=>this.toast.error(String(err?.error?.error||'No se pudo actualizar el diseño activo.'))});
     this.closeDesigns();
   }
   createCompanyDesignDraft(): void {
@@ -370,7 +371,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
       this.pendingMarquee=undefined;this.pendingMarqueeTimer=undefined;
     },400);
   }
-  startReferencePan(event:PointerEvent):void{if(event.button!==0)return;const viewport=event.currentTarget as HTMLElement;this.referencePan={x:event.clientX,y:event.clientY,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};viewport.setPointerCapture?.(event.pointerId);viewport.classList.add('is-panning');}
+  startReferencePan(event:PointerEvent):void{if(event.button!==0)return;event.preventDefault();const viewport=event.currentTarget as HTMLElement;this.referencePan={x:event.clientX,y:event.clientY,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};viewport.setPointerCapture?.(event.pointerId);viewport.classList.add('is-panning');}
   moveReferencePan(event:PointerEvent):void{if(!this.referencePan)return;const viewport=event.currentTarget as HTMLElement;viewport.scrollLeft=this.referencePan.scrollLeft-(event.clientX-this.referencePan.x);viewport.scrollTop=this.referencePan.scrollTop-(event.clientY-this.referencePan.y);}
   endReferencePan():void{this.referencePan=undefined;}
   fitSelectedToContent():void{const item=this.selected;if(!item)return;const target=item.type==='text'?item.text??'':item.type==='field'?this.displayField(item.field):item.type==='image'?null:item.type==='line'?null:item.type==='grid'?null:item.type==='table'?null:item.type==='container'?null:null;if(target!==null){const font=Math.max(6,item.fontSize??12);const lines=String(target).split(/\\r?\\n/);const width=Math.max(24,Math.ceil(Math.max(...lines.map(x=>x.length),1)*font*.58)+8);const height=Math.max(16,Math.ceil(lines.length*font*(item.lineHeight??1.25))+6);this.commitHistory();item.width=width;item.height=height;return;}this.toast.error('El ajuste automático solo está disponible para texto y campos dinámicos.');}
