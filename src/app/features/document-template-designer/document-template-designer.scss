@@ -836,3 +836,36 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
     max-height:none;
   }
 }
+
+
+/* Keep the reference panel footprint stable when sheet overlay is enabled. */
+.panel-toggle-dock>.reference-panel{
+  height:min(520px,calc(100dvh - 100px));
+  max-height:min(520px,calc(100dvh - 100px));
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+.panel-toggle-dock>.reference-panel.reference-panel-collapsed{
+  height:0;
+  max-height:0;
+}
+.panel-toggle-dock .reference-zoom-control input[type=range]{
+  grid-column:1/-1;
+  grid-row:2;
+  justify-self:stretch;
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+@media(max-width:700px){
+  .panel-toggle-dock>.reference-panel{
+    height:min(520px,calc(100dvh - 90px));
+    max-height:min(520px,calc(100dvh - 90px));
+  }
+  .panel-toggle-dock>.reference-panel.reference-panel-collapsed{
+    height:0;
+    max-height:0;
+  }
+}
