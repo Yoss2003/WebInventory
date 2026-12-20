@@ -545,3 +545,10 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
 @media(prefers-reduced-motion:reduce){details.property-accordion::details-content,details.property-accordion[open]>:not(summary){transition:none;animation:none}}
 @media(max-width:1100px){.designer-workspace{grid-template-columns:170px minmax(0,1fr) 230px}}
 @media(max-width:700px){.designer-workspace{display:flex;flex-direction:column}.reference-panel,.reference-expand{position:relative;left:auto;top:auto;width:100%;max-width:none}.panel-toggle{position:sticky}.designer-workspace .toolbox{width:100%}}
+
+.container-child-editor .child-format-tools{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+.container-child-editor .child-format-tools>label{display:flex;flex-direction:column;gap:5px;width:100%}
+.container-child-editor .child-text-style-buttons{display:flex;align-items:center;gap:7px}
+.container-child-editor .child-text-style-buttons button{flex:1;min-width:0;height:34px}
+.container-child-editor::details-content{block-size:0;overflow:clip;transition:block-size 220ms ease,content-visibility 220ms allow-discrete}
+.container-child-editor[open]::details-content{block-size:auto}
