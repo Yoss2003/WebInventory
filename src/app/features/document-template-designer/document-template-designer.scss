@@ -531,7 +531,7 @@
 .child-alignment-guide.vertical{top:0;bottom:0;width:1px}
 .child-alignment-guide.horizontal{left:0;right:0;height:1px}
 .editable-grid{border-radius:inherit}
-.editable-grid table{border-collapse:separate!important;border-spacing:0}
+.editable-grid table{border-collapse:separate;border-spacing:0}
 .editable-grid td{background-clip:padding-box}
 .editable-grid input:focus{outline:0;box-shadow:none}
 .sample-table{overflow:hidden;border-radius:inherit}
