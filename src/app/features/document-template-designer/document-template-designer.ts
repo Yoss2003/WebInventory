@@ -521,7 +521,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     item.y = Math.max(0, Math.min(this.template.page.height - item.height, y));
   }
   @HostListener('document:pointerup')
-  endDrag():void{if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer);this.pendingMarqueeTimer=undefined;this.pendingMarquee=undefined;this.drag=undefined;this.childDrag=undefined;this.childGroupOrigins=[];this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
+  endDrag():void{if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer);this.pendingMarqueeTimer=undefined;this.pendingMarquee=undefined;this.drag=undefined;this.childDrag=undefined;this.childGroupOrigins=[];this.childGuides=[];this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
   private snapPosition(item: PrintElement, x: number, y: number): {x:number;y:number;guides:{axis:'x'|'y';position:number}[]} {
     const threshold = 7, guides: {axis:'x'|'y';position:number}[] = [];
     const xs = [0, 397, 794, ...this.template.elements.filter(e=>e.id!==item.id).flatMap(e=>[e.x,e.x+e.width/2,e.x+e.width])];
