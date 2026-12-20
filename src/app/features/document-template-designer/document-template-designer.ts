@@ -455,6 +455,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   startDrag(event: PointerEvent, item: PrintElement): void {
     if(item.locked){this.select(item);return;}
     if ((event.target as HTMLElement).closest('input,button,select,textarea')) return;
+    this.childSelectedIds=[];
     if(item.type!=='grid'||!(event.target as HTMLElement).closest('.editable-grid input'))this.activeGridCell=null;
     event.preventDefault(); event.stopPropagation(); this.commitHistory();
     if(!this.selectedIds.includes(item.id)){this.selectedIds=[item.id];this.selectedId=item.id;}
