@@ -585,3 +585,41 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
 .reference-expand{box-sizing:border-box;flex:0 0 300px;width:300px;max-width:300px}
 @media(max-width:1100px){.reference-expand{flex-basis:250px;width:250px;max-width:250px}}
 @media(max-width:700px){.reference-expand{flex-basis:220px;width:220px;max-width:220px}}
+
+/* Keep reference controls in the sticky workspace dock; they never participate in page layout. */
+.canvas-area{position:relative;display:block;overflow:auto;isolation:isolate}
+.panel-toggle-dock{position:sticky;top:10px;z-index:120;display:flex;align-items:center;gap:8px;width:100%;height:38px;margin:0 0 -38px;padding:0;box-sizing:border-box;pointer-events:none}
+.panel-toggle-dock>.panel-toggle,.panel-toggle-dock>.reference-expand{position:relative;inset:auto;top:auto;left:auto;right:auto;flex:0 0 auto;margin:0;pointer-events:auto}
+.panel-toggle-dock>.panel-toggle-right{margin-left:auto}
+.panel-toggle-dock>.reference-expand{width:auto;max-width:min(300px,calc(100% - 100px));min-height:34px;padding-inline:12px;white-space:nowrap}
+.reference-panel{position:absolute;top:46px;left:42px;right:auto;z-index:110;display:block;box-sizing:border-box;width:300px;max-width:min(300px,calc(100% - 84px));max-height:min(620px,calc(100dvh - 150px));height:auto;min-width:0;margin:0;padding:8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--inv-panel);border:1px solid var(--inv-border);border-radius:10px;box-shadow:0 8px 24px #0003;opacity:1;transform:none;pointer-events:auto}
+.reference-panel .reference-preview{position:relative;display:block;box-sizing:border-box;width:100%;max-width:none;min-width:0;max-height:none;margin:0;padding:0;overflow:visible;background:transparent;border:0}
+.reference-panel .reference-preview-header{position:sticky;top:-8px;z-index:2;display:flex;align-items:center;gap:6px;min-width:0;padding:8px 0;background:var(--inv-panel)}
+.reference-panel .reference-preview-header strong{min-width:0;flex:1}
+.reference-panel .reference-preview-header span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reference-panel .reference-preview-body{display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:4px}
+.reference-panel .reference-image-viewport{position:relative;display:block;box-sizing:border-box;width:100%;height:250px;max-height:none;margin:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border:1px solid var(--inv-border);border-radius:7px;background:var(--inv-panel-subtle)}
+.reference-panel .reference-image-viewport img{display:block;max-width:none;height:auto;flex:none}
+.reference-panel .reference-width-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0;width:100%;box-sizing:border-box}
+.reference-panel .reference-width-control input{grid-column:1/-1;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.reference-panel-overlay .reference-preview-body{gap:12px}
+.canvas-area.reference-visible .canvas-wrapper{transform:translateX(155px)}
+.property-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.property-actions>.property-copy-actions{display:contents}
+.property-actions>button,.property-actions>.property-copy-actions>button{width:100%;min-width:0;justify-content:flex-start}
+@media(max-width:1100px){
+  .reference-panel{width:250px;max-width:min(250px,calc(100% - 84px))}
+  .canvas-area.reference-visible .canvas-wrapper{transform:translateX(125px)}
+}
+@media(max-width:700px){
+  .panel-toggle-dock{top:6px}
+  .panel-toggle-dock>.reference-expand{max-width:calc(100% - 92px);overflow:hidden;text-overflow:ellipsis}
+  .reference-panel{top:44px;left:42px;width:220px;max-width:calc(100% - 84px);max-height:calc(100dvh - 120px)}
+  .reference-panel .reference-image-viewport{height:200px}
+  .canvas-area.reference-visible .canvas-wrapper{transform:translateX(90px)}
+}
+@media print{
+  .panel-toggle-dock,.reference-panel,.reference-expand{display:none}
+  .canvas-area.reference-visible .canvas-wrapper{transform:none}
+  .canvas-area{overflow:visible;border:0;padding:0}
+}
