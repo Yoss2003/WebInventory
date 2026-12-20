@@ -228,7 +228,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   confirmCompanyDesignName():void{
     if(!this.designName.trim()||this.designName.trim().length<2){this.toast.error('Escribe un nombre de al menos 2 caracteres.');return;}
-    this.designName=this.designName.trim();this.savedDesignName='';this.savedTemplateJson='';this.toast.success('Nombre confirmado. Ahora puedes editar y guardar el diseño.');
+    this.designName=this.designName.trim();this.savedDesignName='';this.savedTemplateJson='';this.toast.success('Nombre confirmado. Ahora puedes editar y guardar el diseño.');this.closeDesigns();
   }
   saveCompanyDesign(): void {
     if (!this.isManager || this.saving || this.loading) return;
