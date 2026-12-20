@@ -135,10 +135,10 @@
         </label>
         <label *ngIf="item.type!=='qr'">Radio de esquinas (px) <input appUiControl type="number" min="0" max="48" [(ngModel)]="item.borderRadius" /></label><div class="property-grid">
            <label *ngIf="item.type!=='line'">Tamaño de texto <input appUiControl type="number" [(ngModel)]="item.fontSize" min="6" max="48" /></label>
-          <label *ngIf="item.type!=='container'" class="color-field">Color de texto <span class="color-control"><input class="color-picker-control" type="color" [(ngModel)]="item.color" /><span>{{item.color || '#202938'}}</span></span></label>
+          <label *ngIf="true" class="color-field">Color de texto <span class="color-control"><input class="color-picker-control" type="color" [(ngModel)]="item.color" /><span>{{item.color || '#202938'}}</span></span></label>
           <label *ngIf="item.type!=='container'" class="color-field">Fondo <span class="color-control"><input class="color-picker-control" type="color" [(ngModel)]="item.background" /><span>{{item.background || 'Transparente'}}</span></span></label>
         </div>
-        <label *ngIf="item.type!=='line' && item.type!=='qr' && item.type!=='container'">Alineación
+        <label *ngIf="item.type!=='line' && item.type!=='qr'">Alineación
           <app-ui-select ariaLabel="Alineación del elemento" [options]="alignOptions" [value]="item.align || 'left'" (valueChange)="item.align=$any($event)" />
         </label>
         <div class="format-tools" *ngIf="item.type==='text'||item.type==='field'">
