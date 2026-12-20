@@ -41,6 +41,10 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   private receiptDesignJson = '';
   private designVersion = 0;
   private clipboardElement: PrintElement | null = null;
+  private pendingMarqueeTimer?: ReturnType<typeof setTimeout>;
+  private pendingMarquee?: {x:number;y:number;pointerId:number;target:HTMLElement};
+  private referencePan?: {x:number;y:number;scrollLeft:number;scrollTop:number};
+  private childSelectedIds:string[]=[];
   @ViewChild('canvas') canvas?: ElementRef<HTMLElement>;
   documentType: PrintDocumentType = '01';
   template: PrintTemplate = this.defaultTemplate('01');
@@ -60,6 +64,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   alignReference:'margins'|'elements'='margins'; toolboxCollapsed=false; propertiesCollapsed=false; mobileView:'canvas'|'elements'|'properties'='canvas'; mobileViewportWidth=typeof window!=='undefined'?window.innerWidth:1024;
   previewWithCompanyData=false; companyPreviewData:any=null;
   referenceZoom=1;
+  referenceFitMode:'contain'|'cover'|'fill'|'natural'='contain';
   private childDrag?:{parentId:string;childId:string;pointerX:number;pointerY:number;originX:number;originY:number;originWidth?:number;originHeight?:number;scale:number;mode?:'move'|'resize'};
   referenceImageUrl: string | null = null;
   referenceImageName = '';
@@ -213,11 +218,17 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.closeDesigns();
   }
   createCompanyDesignDraft(): void {
-    if(!this.isManager||this.companyDesigns.length>=4||this.designName.trim().length<2)return;
-    this.selectedDesignId=0;this.savedDesignName='';this.designVersion=0;
+    if(!this.isManager||this.companyDesigns.length>=4)return;
+    this.selectedDesignId=0;this.designName='';this.savedDesignName='';this.designVersion=0;
+    this.template=this.defaultTemplate(this.documentType);
     this.invoiceDesignJson=this.documentType==='01'?JSON.stringify(this.template):JSON.stringify(this.defaultTemplate('01'));
     this.receiptDesignJson=this.documentType==='03'?JSON.stringify(this.template):JSON.stringify(this.defaultTemplate('03'));
-    this.savedTemplateJson='';this.toast.success('Diseño nuevo preparado. Pulsa Guardar diseño para conservarlo.');
+    this.savedTemplateJson='';this.history=[];this.future=[];this.selectedId=null;this.selectedIds=[];
+    this.toast.success('Documento en blanco preparado. Escribe el nombre y confirma para continuar.');
+  }
+  confirmCompanyDesignName():void{
+    if(!this.designName.trim()||this.designName.trim().length<2){this.toast.error('Escribe un nombre de al menos 2 caracteres.');return;}
+    this.designName=this.designName.trim();this.savedDesignName='';this.savedTemplateJson='';this.toast.success('Nombre confirmado. Ahora puedes editar y guardar el diseño.');
   }
   saveCompanyDesign(): void {
     if (!this.isManager || this.saving || this.loading) return;
@@ -319,7 +330,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     this.documentType = value;
     this.load();
   }
-  save(): void { this.openDesigns(); }
+  save(): void { if(!this.isManager||this.loading||this.saving||!this.hasUnsavedChanges)return;this.saveCompanyDesign(); }
   addElement(type: PrintElement['type']): void {
     this.commitHistory();
     const id = `element-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -339,7 +350,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   moveLayer(item:PrintElement,direction:'up'|'down'|'front'|'back'):void { const index=this.template.elements.findIndex(x=>x.id===item.id);if(index<0)return;this.commitHistory();const target=direction==='front'?this.template.elements.length-1:direction==='back'?0:direction==='up'?Math.min(this.template.elements.length-1,index+1):Math.max(0,index-1);if(target===index)return;this.template.elements.splice(index,1);this.template.elements.splice(target,0,item); }
   toggleLayerLock(item:PrintElement):void { this.commitHistory();item.locked=!item.locked; }
   toggleLayerVisibility(item:PrintElement):void { this.commitHistory();item.hidden=!item.hidden;if(item.hidden&&this.selectedIds.includes(item.id))this.deselect(); }
-  deselect(): void { this.selectedId = null; this.selectedIds = []; this.marquee = null; }
+  deselect(): void { this.selectedId = null; this.selectedIds = []; this.childSelectedIds=[]; this.activeGridCell=null; this.marquee = null; }
   startCanvasPointer(event: PointerEvent): void {
     if ((event.target as HTMLElement).closest('.design-element')) return;
     event.preventDefault(); this.deselect();
@@ -347,9 +358,23 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     const scale=rect.width/this.template.page.width || this.zoom;
     const x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale));
     const y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));
-    this.marquee={startX:x,startY:y,x,y,width:0,height:0};this.marqueePulse={x,y};
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    const target=event.currentTarget as HTMLElement;
+    this.pendingMarquee={x,y,pointerId:event.pointerId,target};
+    if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer);
+    this.pendingMarqueeTimer=setTimeout(()=>{
+      const pending=this.pendingMarquee;if(!pending)return;
+      this.marquee={startX:pending.x,startY:pending.y,x:pending.x,y:pending.y,width:0,height:0};
+      this.marqueePulse={x:pending.x,y:pending.y};
+      pending.target.setPointerCapture?.(pending.pointerId);
+      this.pendingMarquee=undefined;this.pendingMarqueeTimer=undefined;
+    },400);
   }
+  startReferencePan(event:PointerEvent):void{if(event.button!==0)return;const viewport=event.currentTarget as HTMLElement;this.referencePan={x:event.clientX,y:event.clientY,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};viewport.setPointerCapture?.(event.pointerId);viewport.classList.add('is-panning');}
+  moveReferencePan(event:PointerEvent):void{if(!this.referencePan)return;const viewport=event.currentTarget as HTMLElement;viewport.scrollLeft=this.referencePan.scrollLeft-(event.clientX-this.referencePan.x);viewport.scrollTop=this.referencePan.scrollTop-(event.clientY-this.referencePan.y);}
+  endReferencePan():void{this.referencePan=undefined;}
+  fitSelectedToContent():void{const item=this.selected;if(!item)return;const target=item.type==='text'?item.text??'':item.type==='field'?this.displayField(item.field):item.type==='image'?null:item.type==='line'?null:item.type==='grid'?null:item.type==='table'?null:item.type==='container'?null:null;if(target!==null){const font=Math.max(6,item.fontSize??12);const lines=String(target).split(/\\r?\\n/);const width=Math.max(24,Math.ceil(Math.max(...lines.map(x=>x.length),1)*font*.58)+8);const height=Math.max(16,Math.ceil(lines.length*font*(item.lineHeight??1.25))+6);this.commitHistory();item.width=width;item.height=height;return;}this.toast.error('El ajuste automático solo está disponible para texto y campos dinámicos.');}
+  copyElementProperties():void{const item=this.selected;if(!item)return;this.clipboardElement=structuredClone(item);this.toast.success('Propiedades copiadas.');}
+  pasteElementProperties():void{const source=this.clipboardElement,target=this.selected;if(!source||!target)return;if(source.type!==target.type){this.toast.error('Solo puedes pegar propiedades entre elementos del mismo tipo.');return;}this.commitHistory();const excluded=new Set(['id','name','x','y','width','height','children','cells','imageUrl','useCompanyLogo','field','text']);for(const key of Object.keys(source) as (keyof PrintElement)[]){if(!excluded.has(String(key))) (target as any)[key]=(source as any)[key];}this.toast.success('Propiedades aplicadas al elemento.');}
   onReferenceImageSelected(event: Event): void {
     const input=event.target as HTMLInputElement; const file=input.files?.[0]; input.value='';
     if(!file)return;
@@ -486,7 +511,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     item.y = Math.max(0, Math.min(this.template.page.height - item.height, y));
   }
   @HostListener('document:pointerup')
-  endDrag():void{this.drag=undefined;this.childDrag=undefined;this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
+  endDrag():void{if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer);this.pendingMarqueeTimer=undefined;this.pendingMarquee=undefined;this.drag=undefined;this.childDrag=undefined;this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
   private snapPosition(item: PrintElement, x: number, y: number): {x:number;y:number;guides:{axis:'x'|'y';position:number}[]} {
     const threshold = 7, guides: {axis:'x'|'y';position:number}[] = [];
     const xs = [0, 397, 794, ...this.template.elements.filter(e=>e.id!==item.id).flatMap(e=>[e.x,e.x+e.width/2,e.x+e.width])];
@@ -693,7 +718,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   onCompanyLogoToggle(item: PrintElement, checked: boolean): void {
     item.useCompanyLogo = checked;
   }
-  ngOnDestroy(): void { this.clearReferenceImage(); if(this.shortcutFeedbackTimer)clearTimeout(this.shortcutFeedbackTimer); }
+  ngOnDestroy(): void { this.clearReferenceImage(); if(this.shortcutFeedbackTimer)clearTimeout(this.shortcutFeedbackTimer);if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer); }
   private defaultTemplate(type: PrintDocumentType): PrintTemplate {
     const title=type==='01'?'FACTURA ELECTRÓNICA':'BOLETA DE VENTA ELECTRÓNICA';
     return { page:{width:794,height:1123,unit:'px',format:'A4',margins:{top:24,right:24,bottom:24,left:24}}, elements:[
