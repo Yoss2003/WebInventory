@@ -623,3 +623,46 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
   .canvas-area.reference-visible .canvas-wrapper{transform:none}
   .canvas-area{overflow:visible;border:0;padding:0}
 }
+
+/* Reference panel: animated, scrollable, and aligned to the fixed workspace dock. */
+.panel-toggle-dock{position:sticky;top:10px}
+.panel-toggle-dock>.reference-panel{position:absolute;top:0;left:42px;right:auto;z-index:110;display:block;box-sizing:border-box;width:360px;max-width:min(360px,calc(100% - 84px));max-height:min(760px,calc(100dvh - 100px));height:auto;min-width:0;margin:0;padding:8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--inv-panel);border:1px solid var(--inv-border);border-radius:10px;box-shadow:0 8px 24px #0003;opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;transition:max-height 280ms ease,opacity 220ms ease,transform 280ms ease,visibility 0s linear}
+.panel-toggle-dock>.reference-panel.reference-panel-collapsed{max-height:0;padding-block:0;border-width:0;opacity:0;transform:translateY(-10px);visibility:hidden;pointer-events:none;overflow:hidden;transition:max-height 280ms ease,opacity 180ms ease,transform 280ms ease,visibility 0s linear 280ms}
+.panel-toggle-dock .reference-preview{position:relative;display:block;box-sizing:border-box;width:100%;max-width:none;min-width:0;max-height:none;margin:0;padding:0;overflow:visible;background:transparent;border:0}
+.panel-toggle-dock .reference-preview-header{position:sticky;top:-8px;z-index:2;display:flex;align-items:center;gap:6px;min-width:0;padding:8px 0;background:var(--inv-panel)}
+.panel-toggle-dock .reference-preview-body{display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:4px}
+.panel-toggle-dock .reference-image-viewport{position:relative;display:block;box-sizing:border-box;width:100%;height:360px;max-height:48vh;min-height:180px;margin:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border:1px solid var(--inv-border);border-radius:7px;background:var(--inv-panel-subtle)}
+.panel-toggle-dock .reference-image-viewport img{display:block;max-width:none;height:auto;flex:none}
+.panel-toggle-dock .reference-preview-body>label{min-width:0}
+.panel-toggle-dock .reference-width-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0;width:100%;box-sizing:border-box}
+.panel-toggle-dock .reference-width-control input{grid-column:1/-1;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.property-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.property-actions>.property-copy-actions{display:contents}
+.property-actions>.action-icon-button{width:100%;min-width:0;justify-content:flex-start}
+.child-align-icon-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.child-align-icon-grid button{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:34px;padding:5px}
+.child-align-icon-grid mat-icon{width:18px;height:18px;font-size:18px;line-height:18px}
+@media(max-width:700px){
+  .panel-toggle-dock>.reference-panel{left:42px;width:300px;max-width:calc(100% - 84px);max-height:calc(100dvh - 90px)}
+  .panel-toggle-dock .reference-image-viewport{height:280px;max-height:42vh}
+}
+
+/* Final alignment of reference viewport and compact element actions. */
+.panel-toggle-dock>.reference-panel{height:min(760px,calc(100dvh - 100px));max-height:min(760px,calc(100dvh - 100px));overflow-x:hidden;overflow-y:auto}
+.panel-toggle-dock>.reference-panel.reference-panel-collapsed{height:0;max-height:0}
+.panel-toggle-dock .reference-image-viewport{height:400px;max-height:52vh;min-height:220px;overflow:auto;touch-action:pan-x pan-y}
+.element-action-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;margin-top:2px}
+.element-action-buttons .action-icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:34px;padding:5px}
+.element-action-buttons .action-icon-button mat-icon{width:18px;height:18px;font-size:18px;line-height:18px}
+.child-align-icon-grid button mat-icon{display:inline-flex;align-items:center;justify-content:center}
+.editable-grid{border-radius:inherit;overflow:hidden;isolation:isolate}
+.editable-grid table{border-radius:inherit;overflow:hidden;border-spacing:0 var(--grid-row-gap,0)}
+.editable-grid td{background-clip:padding-box;overflow:hidden}
+@media(max-width:700px){
+  .panel-toggle-dock>.reference-panel{height:calc(100dvh - 90px);max-height:calc(100dvh - 90px)}
+  .panel-toggle-dock .reference-image-viewport{height:320px;max-height:48vh}
+}
+@media print{
+  .editable-grid,.editable-grid table{overflow:hidden;border-radius:inherit}
+  .editable-grid td{background-clip:padding-box}
+}
