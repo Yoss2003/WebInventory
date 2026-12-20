@@ -666,3 +666,17 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
   .editable-grid,.editable-grid table{overflow:hidden;border-radius:inherit}
   .editable-grid td{background-clip:padding-box}
 }
+
+/* Final workspace sizing: panel scroll owns the overflow, layer contents grow naturally. */
+.toolbox,.properties{min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.toolbox .layers-group{overflow:visible}
+.toolbox .layers-group .layer-list{max-height:none;height:auto;overflow:visible;overscroll-behavior:initial;padding-right:0}
+.toolbox .layers-group .layer-row{min-height:34px}
+.canvas-area{position:relative;min-width:0;min-height:0}
+.canvas-loading{position:absolute;inset:0;z-index:30;display:grid;place-items:center;box-sizing:border-box;width:auto;height:auto;min-width:0;min-height:0;padding:20px;overflow:hidden;background:color-mix(in srgb,var(--inv-panel) 92%,transparent)}
+.canvas-loading app-loading-indicator{max-width:100%;min-width:0}
+.panel-toggle-dock>.reference-panel{max-height:calc(100dvh - 64px);height:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.panel-toggle-dock>.reference-panel.reference-panel-collapsed{max-height:0;overflow:hidden}
+.canvas-area.reference-visible .canvas-wrapper{transform:translateX(210px)}
+@media(max-width:1100px){.canvas-area.reference-visible .canvas-wrapper{transform:translateX(165px)}}
+@media(max-width:700px){.canvas-area.reference-visible .canvas-wrapper{transform:translateX(110px)}}
