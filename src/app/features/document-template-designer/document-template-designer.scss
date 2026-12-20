@@ -646,3 +646,23 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
   .panel-toggle-dock>.reference-panel{left:42px;width:300px;max-width:calc(100% - 84px);max-height:calc(100dvh - 90px)}
   .panel-toggle-dock .reference-image-viewport{height:280px;max-height:42vh}
 }
+
+/* Final alignment of reference viewport and compact element actions. */
+.panel-toggle-dock>.reference-panel{height:min(760px,calc(100dvh - 100px));max-height:min(760px,calc(100dvh - 100px));overflow-x:hidden;overflow-y:auto}
+.panel-toggle-dock>.reference-panel.reference-panel-collapsed{height:0;max-height:0}
+.panel-toggle-dock .reference-image-viewport{height:400px;max-height:52vh;min-height:220px;overflow:auto;touch-action:pan-x pan-y}
+.element-action-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;margin-top:2px}
+.element-action-buttons .action-icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:34px;padding:5px}
+.element-action-buttons .action-icon-button mat-icon{width:18px;height:18px;font-size:18px;line-height:18px}
+.child-align-icon-grid button mat-icon{display:inline-flex;align-items:center;justify-content:center}
+.editable-grid{border-radius:inherit;overflow:hidden;isolation:isolate}
+.editable-grid table{border-radius:inherit;overflow:hidden;border-spacing:0 var(--grid-row-gap,0)}
+.editable-grid td{background-clip:padding-box;overflow:hidden}
+@media(max-width:700px){
+  .panel-toggle-dock>.reference-panel{height:calc(100dvh - 90px);max-height:calc(100dvh - 90px)}
+  .panel-toggle-dock .reference-image-viewport{height:320px;max-height:48vh}
+}
+@media print{
+  .editable-grid,.editable-grid table{overflow:hidden;border-radius:inherit}
+  .editable-grid td{background-clip:padding-box}
+}
