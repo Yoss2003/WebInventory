@@ -409,3 +409,49 @@
  .properties .margin-locks{gap:3px}
  .properties .margin-locks label{font-size:9px}
 }
+
+
+/* Refinamientos de interacción y distribución del diseñador A4. */
+.canvas-area{position:relative}
+.panel-toggle{position:absolute;top:12px;z-index:80;width:34px;min-width:34px;height:34px;padding:3px;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
+.panel-toggle-left{left:8px}
+.panel-toggle-right{right:8px}
+.panel-toggle mat-icon{margin:0;font-size:20px}
+.reference-panel{transform-origin:top center;will-change:max-height,opacity,transform}
+.reference-panel-collapsed{transform:translateY(-8px)}
+.reference-image-viewport{cursor:grab;user-select:none;touch-action:pan-x pan-y}
+.reference-image-viewport.is-panning{cursor:grabbing}
+.reference-image-viewport img{user-select:none;-webkit-user-drag:none}
+.property-accordion>summary mat-icon{overflow:visible;flex-shrink:0}
+.property-accordion .grid-actions.cell-border-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cell-border-tools button{width:100%;min-width:0;height:34px;padding:3px;display:grid;place-items:center}
+.design-management-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.design-management-actions>button:first-of-type{margin-right:auto}
+.design-management-actions>button:not(:first-of-type){margin-left:0}
+.designs-modal-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.designs-modal-heading>button{margin-left:auto}
+.design-management{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.design-management>label{min-width:0}
+.design-management>button{justify-self:end}
+.container-child-editor{border:1px solid var(--inv-border);border-radius:9px;padding:12px;margin:12px 0;background:var(--inv-panel)}
+.container-child-editor>label,.container-child-editor>.property-grid{margin-bottom:10px}
+.container-child-editor>button{margin-top:6px}
+.properties label,.properties .property-grid,.properties .grid-actions,.properties .format-tools{margin-bottom:8px}
+.properties .property-grid{gap:10px}
+.properties .format-tools{gap:7px}
+.properties button mat-icon{flex:0 0 auto;overflow:visible}
+.properties input[type=checkbox]{accent-color:var(--inv-company-accent,var(--inv-brand));width:16px;height:16px;min-width:16px}
+.editable-grid{background:transparent}
+.editable-grid td{background:var(--grid-cell-background,transparent);color:inherit}
+.editable-grid input{width:100%;height:100%;padding:2px;border:0;background:transparent;color:inherit;font:inherit}
+.sample-table thead th{background:inherit;color:inherit}
+@media(max-width:700px){
+ .panel-toggle{top:8px}
+ .panel-toggle-left{left:8px}
+ .panel-toggle-right{right:8px}
+ .reference-image-viewport{max-height:180px;overflow:auto}
+ .design-management{grid-template-columns:minmax(0,1fr)}
+ .design-management-actions{justify-content:flex-end}
+ .design-management-actions>button:first-of-type{margin-right:auto}
+}
+@media(prefers-reduced-motion:reduce){.reference-panel{will-change:auto}}
