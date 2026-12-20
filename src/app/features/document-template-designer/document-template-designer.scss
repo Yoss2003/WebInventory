@@ -552,3 +552,10 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
 .container-child-editor .child-text-style-buttons button{flex:1;min-width:0;height:34px}
 .container-child-editor::details-content{block-size:0;overflow:clip;transition:block-size 220ms ease,content-visibility 220ms allow-discrete}
 .container-child-editor[open]::details-content{block-size:auto}
+
+.canvas-area{display:block}
+.canvas-wrapper{margin:0 auto}
+.panel-toggle-dock{position:sticky;top:10px;z-index:90;display:flex;align-items:center;justify-content:space-between;width:100%;height:34px;margin-bottom:-34px;pointer-events:none}
+.panel-toggle-dock .panel-toggle{position:relative;top:auto;left:auto;right:auto;align-self:auto;flex:0 0 34px;margin:0;pointer-events:auto}
+.panel-toggle-left,.panel-toggle-right{margin:0}
+@media(max-width:700px){.canvas-area{display:block}.panel-toggle-dock{top:6px}.canvas-wrapper{margin:0 auto}}
