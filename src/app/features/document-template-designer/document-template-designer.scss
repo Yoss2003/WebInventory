@@ -788,3 +788,51 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
     max-height:18vh;
   }
 }
+
+/* Reference panel usability refinements after PR #240. */
+.panel-toggle-dock>.reference-panel{
+  max-height:min(520px,calc(100dvh - 100px));
+}
+.panel-toggle-dock .reference-image-viewport{
+  height:clamp(190px,30vh,250px);
+  min-height:190px;
+  max-height:30vh;
+}
+.panel-toggle-dock .reference-zoom-control{
+  grid-template-columns:max-content max-content;
+  justify-content:start;
+  column-gap:8px;
+}
+.panel-toggle-dock .reference-zoom-control .reference-zoom-value{
+  grid-column:2;
+  justify-self:start;
+  text-align:left;
+}
+.panel-toggle-dock .reference-fit-control{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:5px;
+  min-width:0;
+  width:100%;
+}
+.panel-toggle-dock .reference-fit-heading{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:6px;
+  min-width:0;
+}
+.panel-toggle-dock .reference-fit-heading .inv-info-button{
+  flex:0 0 auto;
+}
+@media(max-width:700px){
+  .panel-toggle-dock>.reference-panel{
+    max-height:min(520px,calc(100dvh - 90px));
+  }
+  .panel-toggle-dock .reference-image-viewport{
+    height:clamp(160px,30vh,210px);
+    min-height:160px;
+    max-height:none;
+  }
+}
