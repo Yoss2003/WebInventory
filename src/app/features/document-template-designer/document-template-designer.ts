@@ -354,7 +354,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   toggleLayerLock(item:PrintElement):void { this.commitHistory();item.locked=!item.locked; }
   toggleLayerVisibility(item:PrintElement):void { this.commitHistory();item.hidden=!item.hidden;if(item.hidden&&this.selectedIds.includes(item.id))this.deselect(); }
   deselect(): void { this.blurGridCellEditor();this.selectedId = null; this.selectedIds = []; this.childSelectedIds=[];this.childGuides=[]; this.activeGridCell=null; this.marquee = null; }
-  onGridCellBlur(_id:string,_row:number,_col:number):void{this.activeGridCell=null;}
+  onGridCellBlur(event:FocusEvent,id:string,row:number,col:number):void{const next=event.relatedTarget as HTMLElement|null;if(next?.closest('.properties,.editable-grid'))return;if(this.activeGridCell?.id===id&&this.activeGridCell.row===row&&this.activeGridCell.col===col)this.activeGridCell=null;}
   private blurGridCellEditor():void{const active=document.activeElement as HTMLElement|null;if(active?.closest('.editable-grid'))active.blur();}
   startCanvasPointer(event: PointerEvent): void {
     if ((event.target as HTMLElement).closest('.design-element')) return;
