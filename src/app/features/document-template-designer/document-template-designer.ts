@@ -44,6 +44,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   private pendingMarqueeTimer?: ReturnType<typeof setTimeout>;
   private pendingMarquee?: {x:number;y:number;pointerId:number;target:HTMLElement};
   private referencePan?: {x:number;y:number;scrollLeft:number;scrollTop:number};
+  private canvasPan?: {x:number;y:number;scrollLeft:number;scrollTop:number;area:HTMLElement};
   childSelectedIds:string[]=[];
   childGuides:{axis:'x'|'y';position:number}[]=[];
   private childGroupOrigins:{id:string;x:number;y:number}[]=[];
@@ -359,6 +360,8 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   startCanvasPointer(event: PointerEvent): void {
     if ((event.target as HTMLElement).closest('.design-element')) return;
     this.blurGridCellEditor();event.preventDefault(); this.deselect();
+    const area=(event.currentTarget as HTMLElement).closest('.canvas-area') as HTMLElement|null;
+    if(area&&this.zoom>0.72){this.canvasPan={x:event.clientX,y:event.clientY,scrollLeft:area.scrollLeft,scrollTop:area.scrollTop,area};area.classList.add('is-panning');(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);return;}
     const rect=this.canvas?.nativeElement.getBoundingClientRect(); if(!rect)return;
     const scale=rect.width/this.template.page.width || this.zoom;
     const x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale));
@@ -376,7 +379,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   startReferencePan(event:PointerEvent):void{if(event.button!==0)return;event.preventDefault();const viewport=event.currentTarget as HTMLElement;this.referencePan={x:event.clientX,y:event.clientY,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};viewport.setPointerCapture?.(event.pointerId);viewport.classList.add('is-panning');}
   moveReferencePan(event:PointerEvent):void{if(!this.referencePan)return;const viewport=event.currentTarget as HTMLElement;viewport.scrollLeft=this.referencePan.scrollLeft-(event.clientX-this.referencePan.x);viewport.scrollTop=this.referencePan.scrollTop-(event.clientY-this.referencePan.y);}
-  endReferencePan():void{this.referencePan=undefined;}
+  endReferencePan():void{const viewport=document.querySelector('.reference-image-viewport.is-panning');viewport?.classList.remove('is-panning');this.referencePan=undefined;}
   fitSelectedToContent():void{const item=this.selected;if(!item)return;let target:string|null=null;if(item.type==='text')target=item.text??'';else if(item.type==='field')target=[item.label??'',this.displayField(item.field)].filter(Boolean).join(' ');if(target!==null){const font=Math.max(6,item.fontSize??12),lines=String(target).split(/\\r?\\n/),width=Math.max(24,Math.ceil(Math.max(...lines.map(x=>x.length),1)*font*.58)+8),height=Math.max(16,Math.ceil(lines.length*font*(item.lineHeight??1.25))+6);this.commitHistory();item.width=width;item.height=height;return;}this.toast.error('El ajuste automático solo está disponible para texto y campos dinámicos.');}
   copyElementProperties():void{const item=this.selected;if(!item)return;this.clipboardElement=structuredClone(item);this.toast.success('Propiedades copiadas.');}
   pasteElementProperties():void{const source=this.clipboardElement,target=this.selected;if(!source||!target)return;if(source.type!==target.type){this.toast.error('Solo puedes pegar propiedades entre elementos del mismo tipo.');return;}this.commitHistory();const excluded=new Set(['id','name','x','y','width','height','children','cells','imageUrl','useCompanyLogo','field','text']);for(const key of Object.keys(source) as (keyof PrintElement)[]){if(!excluded.has(String(key))) (target as any)[key]=(source as any)[key];}this.toast.success('Propiedades aplicadas al elemento.');}
@@ -482,6 +485,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
   }
   @HostListener('document:pointermove', ['$event'])
   moveDrag(event: PointerEvent): void {
+    if(this.canvasPan){this.canvasPan.area.scrollLeft=this.canvasPan.scrollLeft-(event.clientX-this.canvasPan.x);this.canvasPan.area.scrollTop=this.canvasPan.scrollTop-(event.clientY-this.canvasPan.y);return;}
     if(this.childDrag){const parent=this.template.elements.find(x=>x.id===this.childDrag!.parentId),child=parent?.children?.find(x=>x.id===this.childDrag!.childId);if(child&&parent){const dx=(event.clientX-this.childDrag.pointerX)/this.childDrag.scale,dy=(event.clientY-this.childDrag.pointerY)/this.childDrag.scale;if(this.childDrag.mode==='resize'){const handle=this.childDrag.handle??'se',minW=12,minH=child.type==='line'?2:12;let x=this.childDrag.originChildX??child.x,y=this.childDrag.originChildY??child.y,w=this.childDrag.originWidth??child.width,h=this.childDrag.originHeight??child.height;if(handle.includes('e'))w=Math.max(minW,Math.min(parent.width-x,w+dx));if(handle.includes('s'))h=Math.max(minH,Math.min(parent.height-y,h+dy));if(handle.includes('w')){const right=x+w,nx=Math.max(0,Math.min(right-minW,x+dx));w=right-nx;x=nx;}if(handle.includes('n')){const bottom=y+h,ny=Math.max(0,Math.min(bottom-minH,y+dy));h=bottom-ny;y=ny;}child.x=x;child.y=y;child.width=w;child.height=h;}else{for(const origin of this.childGroupOrigins){const target=parent.children?.find(x=>x.id===origin.id);if(target){let x=Math.max(0,Math.min(parent.width-target.width,origin.x+dx)),y=Math.max(0,Math.min(parent.height-target.height,origin.y+dy));if(this.childGroupOrigins.length===1){const snap=this.snapContainerChild(parent,target,x,y);x=snap.x;y=snap.y;this.childGuides=snap.guides;this.guides=[];}target.x=x;target.y=y;}}}}return;}
     if(this.marquee){const canvasElement=this.canvas?.nativeElement;if(!canvasElement)return;let rect=canvasElement.getBoundingClientRect();const area=canvasElement.closest('.canvas-area') as HTMLElement|null,edge=44,speed=18;if(area){const r=area.getBoundingClientRect();if(event.clientY>r.bottom-edge)area.scrollTop+=speed;else if(event.clientY<r.top+edge)area.scrollTop-=speed;if(event.clientX>r.right-edge)area.scrollLeft+=speed;else if(event.clientX<r.left+edge)area.scrollLeft-=speed;rect=canvasElement.getBoundingClientRect();}const scale=rect.width/this.template.page.width||this.zoom,x=Math.max(0,Math.min(this.template.page.width,(event.clientX-rect.left)/scale)),y=Math.max(0,Math.min(this.template.page.height,(event.clientY-rect.top)/scale));this.marquee={...this.marquee,x:Math.min(x,this.marquee.startX),y:Math.min(y,this.marquee.startY),width:Math.abs(x-this.marquee.startX),height:Math.abs(y-this.marquee.startY)};this.marqueePulse={x,y};const box=this.marquee;this.selectedIds=this.template.elements.filter(e=>!e.hidden&&!e.locked&&e.x<box.x+box.width&&e.x+e.width>box.x&&e.y<box.y+box.height&&e.y+e.height>box.y).map(e=>e.id);this.selectedId=this.selectedIds.length===1?this.selectedIds[0]:null;return;}
     if (!this.drag) return;
@@ -521,7 +525,7 @@ export class DocumentTemplateDesignerComponent implements OnInit, OnDestroy {
     item.y = Math.max(0, Math.min(this.template.page.height - item.height, y));
   }
   @HostListener('document:pointerup')
-  endDrag():void{if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer);this.pendingMarqueeTimer=undefined;this.pendingMarquee=undefined;this.drag=undefined;this.childDrag=undefined;this.childGroupOrigins=[];this.childGuides=[];this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
+  endDrag():void{if(this.canvasPan){this.canvasPan.area.classList.remove('is-panning');this.canvasPan=undefined;}if(this.pendingMarqueeTimer)clearTimeout(this.pendingMarqueeTimer);this.pendingMarqueeTimer=undefined;this.pendingMarquee=undefined;this.drag=undefined;this.childDrag=undefined;this.childGroupOrigins=[];this.childGuides=[];this.groupDragOrigins=[];this.marquee=null;this.marqueePulse=null;this.guides=[];}
   private snapPosition(item: PrintElement, x: number, y: number): {x:number;y:number;guides:{axis:'x'|'y';position:number}[]} {
     const threshold = 7, guides: {axis:'x'|'y';position:number}[] = [];
     const xs = [0, 397, 794, ...this.template.elements.filter(e=>e.id!==item.id).flatMap(e=>[e.x,e.x+e.width/2,e.x+e.width])];
