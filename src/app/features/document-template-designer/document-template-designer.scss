@@ -753,3 +753,38 @@ details.property-accordion[open]>:not(summary){animation:designer-accordion-in 2
     transform:none;
   }
 }
+
+
+/* Compact reference panel: keep its full footprint inside the visible viewport. */
+.panel-toggle-dock>.reference-panel{
+  width:320px;
+  max-width:min(320px,calc(100% - 84px));
+  height:auto;
+  max-height:min(460px,calc(100dvh - 120px));
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.panel-toggle-dock>.reference-panel.reference-panel-collapsed{
+  width:320px;
+  max-height:0;
+}
+.panel-toggle-dock .reference-image-viewport{
+  height:clamp(110px,20vh,180px);
+  min-height:110px;
+  max-height:20vh;
+}
+@media(max-width:700px){
+  .panel-toggle-dock>.reference-panel{
+    width:280px;
+    max-width:calc(100% - 84px);
+    max-height:calc(100dvh - 110px);
+  }
+  .panel-toggle-dock>.reference-panel.reference-panel-collapsed{width:280px;max-height:0}
+  .panel-toggle-dock .reference-image-viewport{
+    height:clamp(100px,18vh,150px);
+    min-height:100px;
+    max-height:18vh;
+  }
+}
